@@ -2250,6 +2250,7 @@ cv.addEventListener('pointerdown',e=>{
   // Var olan nokta taşınıyorsa düzeltme sayılır: önceki yer ve önceki sonuç saklanır, bırakınca fark gösterilir.
   corr=cur.points[drag]?{k:drag,pt:{...cur.points[drag]},r:postureCompute(cur)}:null;
   if(cur.a3){delete cur.a3; delete cur.yan;} // elle düzeltilen noktalar esas alınır
+  if(cur.auto)cur.pointsEdited=true; // raporda "otomatik, kontrol edilmedi" uyarısı kalkar (GH-007)
   cur.points[drag]=p; dragPos=p; cv.setPointerCapture(e.pointerId); e.preventDefault(); reqDraw(); updateScores();
 });
 cv.addEventListener('pointermove',e=>{if(!drag)return; const p=toCanvas(e); cur.points[drag]=p; dragPos=p; reqDraw(); updateScores();});
@@ -3540,7 +3541,10 @@ function pdfReport(stIds){
         {columns:[{text:[{text:'Geri ödeme süresi: ',bold:true},payTxt(C.pay)]},{text:[{text:'3 yıllık net kazanç: ',bold:true},f(C.net3)]}],fontSize:9.5,margin:[0,2,0,0]},
         {text:'Rakamlar değerlendirenin tahminleridir; önlemlerin işletme giderleri ve verimlilik etkisi dahil değildir.',fontSize:8.5,color:'#67706b',margin:[0,4,0,0]});} }
     // yöntemler ve onay
-    content.push(H(N()+'Yöntemler ve onay'),{ul:types.flatMap(t=>t==='posture'?['reba','rula','owas']:[t]).filter((v,i,a)=>a.indexOf(v)===i).map(k=>LIBK[k]?`${LIBK[k].n} — ${LIBK[k].full}`:typeName(k)),fontSize:9},
+    // Denetim GH-007: her yöntemin sınırı raporda; otomatik bulunup elle dokunulmamış duruş noktaları ayrıca belirtilir.
+    const otoKontrolsuz=recs.filter(r=>r.type==='posture'&&r.auto&&!r.pointsEdited).length;
+    content.push(H(N()+'Yöntemler ve onay'),{ul:types.flatMap(t=>t==='posture'?['reba','rula','owas']:[t]).filter((v,i,a)=>a.indexOf(v)===i).map(k=>LIBK[k]?{text:[{text:`${LIBK[k].n} — ${LIBK[k].full}`},...(LIBK[k].lim?[{text:'\nSınırı: '+LIBK[k].lim,color:'#67706b'}]:[])]}:typeName(k)),fontSize:9},
+      ...(otoKontrolsuz?[{text:[{text:'Otomatik nokta: ',bold:true},`${otoKontrolsuz} duruş kaydında eklem noktaları yapay zekâ modeliyle (MediaPipe Pose) bulundu ve elle düzeltilmedi. Model el, bilek ve kulakta kayabilir; bu kayıtların puanı değerlendiren kontrol etmeden kesin sonuç sayılmamalıdır.`],fontSize:9,color:'#9a3412',margin:[0,6,0,0]}]:[]),
       {text:'Bu rapor ergonomik risklerin ön değerlendirmesi ve önceliklendirilmesi içindir; değerlendirmeyi yapan uzmanın mesleki yargısının yerini tutmaz. Yöntem sonuçları kayıt tarihindeki gözlem ve ölçümlere dayanır.',fontSize:8.5,color:'#67706b',margin:[0,8,0,14]},
       {columns:[{stack:[{text:'Değerlendiren',bold:true,fontSize:9},{text:site.assessor||' ',fontSize:9},{text:'\n\nİmza: ____________________',fontSize:9}]},{stack:[{text:'İşveren / vekili',bold:true,fontSize:9},{text:' ',fontSize:9},{text:'\n\nİmza: ____________________',fontSize:9}]}]});
     const doc={pageSize:'A4',pageBreakBefore:(n,next)=>n.headlineLevel===1&&next.length<2,pageMargins:[36,44,36,44],info:{title:'Ergonomi risk değerlendirme raporu',author:site.assessor||'Duruş'},
