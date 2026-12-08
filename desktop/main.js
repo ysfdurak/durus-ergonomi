@@ -29,6 +29,7 @@ const adres = (dil) => (dil === 'en' ? 'app://durus/en/' : 'app://durus/');
 const SURUMLER = 'https://github.com/ysfdurak/durus-ergonomi/releases/latest';
 const sayi = (v) => String(v).replace(/^v/, '').split('.').map((x) => +x || 0);
 const yeniMi = (a, b) => { const x = sayi(a), y = sayi(b); for (let i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; };
+const otomatikDenetimKapali = () => /^(kapali|kapalı|0|false|off)$/i.test(String(process.env.DURUS_GUNCELLEME || ''));
 async function guncellemeDenetle(win, elle) {
   const en = ayarOku().dil === 'en';
   try {
@@ -149,7 +150,9 @@ async function baslat() {
 
   win.loadURL(adres(dil));
   // Açılıştan biraz sonra sessizce denetle (internet yoksa hiçbir şey göstermez)
-  setTimeout(() => guncellemeDenetle(win, false), 8000);
+  // Kurumda otomatik denetim kapatılabilir: sistem ortam değişkeni DURUS_GUNCELLEME=kapali (Intune/GPO ile verilir).
+  // Elle denetim (Yardım → Güncellemeleri denetle) her zaman çalışır. KURULUM.md → BT tablosu.
+  if (!otomatikDenetimKapali()) setTimeout(() => guncellemeDenetle(win, false), 8000);
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
