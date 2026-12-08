@@ -73,7 +73,7 @@ jobs:
           ref: ${{ needs.hazirla.outputs.ref }}
       - uses: actions/setup-node@v7
         with:
-          node-version: 24   # Node 20 Nisan 2026da ömrünü doldurdu (Aralık 2026 taraması)
+          node-version: 24   # Node 20 Nisan 2026'da ömrünü doldurdu (Aralık 2026 taraması)
           cache: npm
           cache-dependency-path: desktop/package-lock.json
       - run: npm ci
