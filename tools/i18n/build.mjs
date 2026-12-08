@@ -7,6 +7,7 @@
 // Kaynak dosyada yalnızca işaretler (<!--DIL-->, <!--HREFLANG-->) bulunur; build bunları doldurur.
 // Bu yüzden build her zaman işaretli kaynak üzerinden çalışır: i18n/source.html (ilk çalıştırmada index.html'den alınır).
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { findSegments, visibleText } from './segments.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -29,8 +30,17 @@ const yon = (buDil, hedefDil, hedefYol, tarayici) => `<script>(function(){try{va
 if(p==='tr'||p==='en'){localStorage.setItem(k,p);if(p==='${hedefDil}')git();return;}
 if(location.protocol==='app:'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;
 var s=localStorage.getItem(k);if(s==='${hedefDil}'){git();return;}
-${tarayici ? `if(!s&&!(navigator.languages||[navigator.language]).some(function(l){return /^tr/i.test(l||'');}))git();` : ''}}catch(e){}})();</script>`;
-const secim = (d) => ` onclick="try{localStorage.setItem('durus_dil','${d}')}catch(e){}"`;
+${tarayici ? `if(!s&&!(navigator.languages||[navigator.language]).some(function(l){return /^tr/i.test(l||'');}))git();` : ''}}catch(e){}})();
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-dil]');if(a)try{localStorage.setItem('durus_dil',a.getAttribute('data-dil'))}catch(x){}});</script>`;
+// Dil seçimi tıklaması satır içi onclick yerine data-dil + yukarıdaki dinleyici: CSP satır içi olay işleyicisine izin vermez.
+const secim = (d) => ` data-dil="${d}"`;
+
+// CSP: satır içi betikler 'unsafe-inline' yerine SHA-256 özetiyle izinli (Aralık 2026 portföy taraması). Özet derlemede
+// hesaplanır; kaynak betik değişince CSP de kendiliğinden değişir.
+const ozetliCsp = (html) => {
+  const oz = [...new Set([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1], 'utf8').digest('base64')}'`))];
+  return html.replace(/(Content-Security-Policy" content="[^"]*script-src 'self') 'unsafe-inline'/, `$1 ${oz.join(' ')}`);
+};
 
 // ---------- Türkçe ----------
 let tr = src.replace('<!--HREFLANG-->', HREFLANG).replace('<!--DILYON-->', yon('tr', 'en', 'en/', true))
@@ -87,8 +97,8 @@ head = head
 const en = head + js + tail;
 
 if (err.length) { console.error('HATA:\n' + err.join('\n')); process.exit(1); }
-fs.writeFileSync(new URL('index.html', ROOT), tr);
+fs.writeFileSync(new URL('index.html', ROOT), ozetliCsp(tr));
 fs.mkdirSync(new URL('en/', ROOT), { recursive: true });
-fs.writeFileSync(new URL('en/index.html', ROOT), en);
+fs.writeFileSync(new URL('en/index.html', ROOT), ozetliCsp(en));
 console.log(`Türkçe: index.html · İngilizce: en/index.html · parça ${segs.length} · çevrilmemiş Türkçe metin ${warn.length}`);
 if (warn.length) console.log(warn.slice(0, 20).map((w) => '  · ' + JSON.stringify(w).slice(0, 100)).join('\n'));
