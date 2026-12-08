@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yYv8ErmOVZI/SA+2QnDQKzeu0yeNlyXriNtlevJm85s=' 'sha256-tyx8/294pTfv66yXL8gIsbHjiJeBBpGdnXMHpP7Rpv8=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yYv8ErmOVZI/SA+2QnDQKzeu0yeNlyXriNtlevJm85s=' 'sha256-hd4MOiBHPv9Pvz75rm24A8bgua30/CJTZdeb6u6bV0A=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -473,7 +473,7 @@ input.bad{border-color:#c0392b!important;outline:2px solid rgba(192,57,43,.35)}
     <button data-go="field">Saha</button>
     <button data-go="stations">İstasyonlar</button>
     <button data-go="actions">Önlemler</button>
-    <button data-go="help">Kılavuz</button>
+    <button data-go="help">Nasıl çalışır?</button>
   </nav>
 </header>
 
@@ -3314,7 +3314,7 @@ function stationCard(s){
   const tks=S.tasks.filter(t=>t.st===s.id), rs=recsOfStation(s.id), acts=S.actions.filter(a=>a.st===s.id);
   const open=S.openSt&&S.openSt[s.id]!==undefined?S.openSt[s.id]:false;
   return `<div class="group" id="st_${esc(s.id)}"><div class="ghead"><div><button class="linkbtn" data-stog="${esc(s.id)}" style="font-size:16px;text-decoration:none">${open?'▾':'▸'} ${esc(s.name)}</button> <span class="muted">· ${tks.length} görev · ${rs.length} kayıt${s.workers?` · ${s.workers} çalışan`:''}${s.shiftH?` · ${String(s.shiftH).replace('.',',')} sa vardiya`:''}</span></div>
-    <div class="row" style="gap:6px"><button class="small" data-sted="${esc(s.id)}">Düzenle</button><button class="small" data-tkadd="${esc(s.id)}">+ Görev</button><button class="small xl" data-xls="${esc(s.id)}">Excel</button><button class="small xl" data-pdfst="${esc(s.id)}">PDF</button></div></div>
+    <div class="row" style="gap:6px"><button class="small" data-sted="${esc(s.id)}">Düzenle</button><button class="small" data-tkadd="${esc(s.id)}">+ Görev</button><button class="small xl" data-xls="${esc(s.id)}">Excel'e aktar</button><button class="small xl" data-pdfst="${esc(s.id)}">PDF indir</button></div></div>
     ${open?`<div class="gbody">${s.desc?`<p class="about">${esc(s.desc)}</p>`:''}
       ${tks.map(t=>taskBlock(t)).join('')}
       ${exposureHTML(s)}
@@ -3809,7 +3809,7 @@ const HELP=[
   <tr><td><b>Duruş analizi</b></td><td>Videodan kare seçip eklem noktalarını işaretleme; REBA, RULA, OWAS birlikte. Mesafe ölçme aracı da burada.</td></tr>
   <tr><td><b>Formlar</b></td><td>NIOSH, KIM, Liberty Mutual, OCRA, ROSA, Nordik ve diğer yöntemlerin formları.</td></tr>
   <tr><td><b>Önlemler</b></td><td>Tüm önlemlerin listesi, durumları, gecikenler ve önce/sonra sonuçları.</td></tr>
-  <tr><td><b>Kılavuz</b></td><td>Bu sayfa.</td></tr></tbody></table>`},
+  <tr><td><b>Nasıl çalışır?</b></td><td>Bu sayfa.</td></tr></tbody></table>`},
  {id:'field',t:'Saha modu: önce topla, sonra analiz et',b:`<p>Sahada her işi yerinde analiz etmek zaman alır. Saha modu gözlemi ve değerlendirmeyi ayırır.</p><ol>
   <li>Saha sayfasında istasyon ve görevi seç (bilmiyorsan boş bırakabilirsin, sonra “Düzenle” ile seçersin).</li>
   <li><b>📷 Fotoğraf</b> ile telefonun kamerasından çek veya galeriden seç. Birden fazla fotoğraf olabilir.</li>

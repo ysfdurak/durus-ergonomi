@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OArlZv1Wb/btfwIt/YnHR05TxH8bcPi3sa7A/z2fBp4=' 'sha256-YBohANMo8jgq3PDInB0z6/1ydaEVQLLR1DBUATg1c8g=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OArlZv1Wb/btfwIt/YnHR05TxH8bcPi3sa7A/z2fBp4=' 'sha256-d4RunRHKXHC0gOMzfVeN7PvFuj/ZY2hXPj5mw7ONuoY=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -473,7 +473,7 @@ input.bad{border-color:#c0392b!important;outline:2px solid rgba(192,57,43,.35)}
     <button data-go="field">Field</button>
     <button data-go="stations">Workstations</button>
     <button data-go="actions">Actions</button>
-    <button data-go="help">Help</button>
+    <button data-go="help">How it works</button>
   </nav>
 </header>
 
@@ -3314,7 +3314,7 @@ function stationCard(s){
   const tks=S.tasks.filter(t=>t.st===s.id), rs=recsOfStation(s.id), acts=S.actions.filter(a=>a.st===s.id);
   const open=S.openSt&&S.openSt[s.id]!==undefined?S.openSt[s.id]:false;
   return `<div class="group" id="st_${esc(s.id)}"><div class="ghead"><div><button class="linkbtn" data-stog="${esc(s.id)}" style="font-size:16px;text-decoration:none">${open?'▾':'▸'} ${esc(s.name)}</button> <span class="muted">· ${tks.length} tasks · ${rs.length} records${s.workers?` · ${s.workers} workers`:''}${s.shiftH?` · ${String(s.shiftH).replace('.','.')} h shift`:''}</span></div>
-    <div class="row" style="gap:6px"><button class="small" data-sted="${esc(s.id)}">Edit</button><button class="small" data-tkadd="${esc(s.id)}">+ Task</button><button class="small xl" data-xls="${esc(s.id)}">Excel</button><button class="small xl" data-pdfst="${esc(s.id)}">PDF</button></div></div>
+    <div class="row" style="gap:6px"><button class="small" data-sted="${esc(s.id)}">Edit</button><button class="small" data-tkadd="${esc(s.id)}">+ Task</button><button class="small xl" data-xls="${esc(s.id)}">Export to Excel</button><button class="small xl" data-pdfst="${esc(s.id)}">Download PDF</button></div></div>
     ${open?`<div class="gbody">${s.desc?`<p class="about">${esc(s.desc)}</p>`:''}
       ${tks.map(t=>taskBlock(t)).join('')}
       ${exposureHTML(s)}
@@ -3809,7 +3809,7 @@ const HELP=[
   <tr><td><b>Posture analysis</b></td><td>Pick a frame from a video and mark the joint points; REBA, RULA, OWAS together. The distance measuring tool is here too.</td></tr>
   <tr><td><b>Forms</b></td><td>Forms for QEC, NIOSH, KIM, Liberty Mutual, OCRA, ROSA, Nordic and other methods.</td></tr>
   <tr><td><b>Actions</b></td><td>List of all actions, their status, overdue items and before/after results.</td></tr>
-  <tr><td><b>Help</b></td><td>This page.</td></tr></tbody></table>`},
+  <tr><td><b>How it works</b></td><td>This page.</td></tr></tbody></table>`},
  {id:'field',t:'Field mode: collect first, analyse later',b:`<p>Analysing every job on the spot takes time. Field mode separates observation from assessment.</p><ol>
   <li>On the Field page, choose the workstation and task (you can leave them blank if you don’t know and choose later with “Edit”).</li>
   <li>Take a picture with the phone camera or choose from the gallery with <b>📷 Photo</b>. You can add several photos.</li>
