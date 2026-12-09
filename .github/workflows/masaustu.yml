@@ -124,7 +124,7 @@ jobs:
         run: gh release upload "$ETIKET" dist/*.exe dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY"
       - name: Release oluştur
         if: needs.hazirla.outputs.release == 'yok'
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4 — yazma yetkili üçüncü parti eylem, etiket kayarsa diye commit ile sabitlendi
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.4 — yazma yetkili üçüncü parti eylem, etiket kayarsa diye commit ile sabitlendi
         with:
           tag_name: ${{ env.ETIKET }}
           # Elle çalıştırmada etiket bu commit'e oluşturulur; etiket gönderiminde zaten bu commit'tir.
