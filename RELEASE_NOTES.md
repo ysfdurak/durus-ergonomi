@@ -2,6 +2,13 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-14 (web) · Kullanıcı kararları: OCRA toplu 0, BAuA formu, işyeri kuralları
+
+- **OCRA “Bu bölümde sorun yok (tümü 0)”:** Kuvvet, Vücut duruşu ve Ek faktörler bölümlerinin başında tek tıkla o bölümün boş alanlarını 0 yapan düğme. Bu alanlar “toplu seçildi” diye işaretlenir; işaret kayıtta saklanır ve hesap ayrıntısında, Excel formunda, CSV'nin yeni `toplu_secilen` sütununda ve PDF'in istasyon ayrıntısında görünür. Önceden seçilen değerler ezilmez; tek tek değiştirilen alanın işareti kalkar. Süre, kol ve sıklık toplu doldurulmaz; form yine boş açılır.
+- **KIM-LHC “Piktogramı resmî BAuA formunda gör”:** Duruş ağırlığı alanının altındaki düğme resmî formu BAuA'nın kendi adresinde, duruş bölümünün bulunduğu 2. sayfada (`#page=2`) yeni sekmede açar: Türkçe arayüzde Almanca asıl form (LMM-HHT), İngilizcede İngilizce form (KIM-LHC). Yanında BAuA yöntem sayfasına (Türkçe dahil diğer diller) bağlantı var. Piktogram ve PDF depoya kopyalanmaz, barındırılmaz, gömülmez; sayfa BAuA'dan hiçbir kaynak yüklemez.
+- **İşyeri kuralları (İstasyonlar › İşyeri kuralları):** Nordik anketinin “az katılım” eşiği (varsayılan 5 yanıtlayan ve %50) ve Fine-Kinney F 10 eşiği (varsayılan vardiyada 120 dk) işyeri başına tek yerden girilir. Varsayılanlar “Duruş kuralı (yöntemden değil)” diye etiketlenir; farklı değer girilince risk tablosunda, risk haritasında, Excel risk sayfasında ve PDF'te “İşyeri kuralı: …” yazar. Şiddet 15 eşlemesi aynı pencerede gerekçesiyle görünür (ayar değildir). Kurallar işyeri kaydında durur; yedekle ve JSON dışa/içe aktarmayla taşınır.
+- Arayüz testleri `test_ocra_toplu_sifir`, `test_baua_baglanti`, `test_isyeri_kurallari` bu üç kararı gerçek Chromium'da sınar (TR ve EN, CSV, Excel, PDF, yedekten geri yükleme).
+
 # 2026-12-14 (web) · İnceleme: kalan maddeler
 
 - **İngilizcede tarih ay adıyla:** “Due: 1 Dec 2026”, PDF'te “Date: 14 Dec 2026”, Excel hücrelerinde `d mmm yyyy`. Önceden `01/12/2026` yazıyordu; ABD'li okur bunu 12 Ocak anlar. Türkçe sürüm `01.12.2026` olarak kaldı.

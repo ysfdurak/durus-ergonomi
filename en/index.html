@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-TnYErieayghOtyhg1X/wlB0swa79p8k1oFtQ42vhZ4E=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-QNnZ8nuL9aCezD/wS1slzpbGb6HzWtODDENreZQZtCc=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -458,6 +458,14 @@ select.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
 input.bad,select.bad{border-color:#c0392b!important;outline:2px solid rgba(192,57,43,.35)}
 .exv{background:#fff8e6!important;border-color:#d39b16!important}
 .exnote{color:#8a5a00;font-size:12.5px;margin-top:3px}
+.fsecz{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fsecz button{text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink,#1b1f1d)}
+.bulkv{background:#eef6f4!important;border-color:#0f6b5f!important}
+.bulknote{color:#0f6b5f;font-size:12.5px;margin-top:3px}
+.fext{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px}
+.fext .muted{font-size:12.5px}
+a.btnlink{display:inline-flex;align-items:center;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:36px;padding:4px 10px;font-size:13px;color:var(--acc);font-weight:600;text-decoration:none}
+a.btnlink:hover{border-color:#c9cec8}
 .exbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 10px}.exbar .muted{font-size:12.5px}
 .ferr{color:#b42318;font-size:12.5px;font-weight:500;margin-top:3px;width:100%}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
@@ -735,7 +743,7 @@ input.bad,select.bad{border-color:#c0392b!important;outline:2px solid rgba(192,5
 </section>
 <section class="view" data-view="stations" hidden>
   <div class="card">
-    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Workstations <button class="linkbtn hl" data-help="start">How?</button></h2><div class="row"><select id="siteSel" class="sitesel"></select><button class="small" id="siteEdit">Edit site</button><button class="primary" id="stAdd">+ Workstation</button></div></div>
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Workstations <button class="linkbtn hl" data-help="start">How?</button></h2><div class="row"><select id="siteSel" class="sitesel"></select><button class="small" id="siteEdit">Edit site</button><button class="small" id="siteRules">Site rules</button><button class="primary" id="stAdd">+ Workstation</button></div></div>
     <p class="about" style="margin-top:8px">Structure: Site → Workstation → Task. Analyses are saved to a task; a workstation’s risk is the worst of the current measurements of its tasks.</p>
     <div id="recStats"></div>
     <h3>Risk map</h3><div id="riskMap"></div>
@@ -1472,18 +1480,18 @@ Object.assign(FORMS,{
       {sec:'Frequency'},
       {id:'dyn',t:'sel',l:'Frequency of dynamic technical actions',def:'3',o:[['0','Slow, about 20 per minute; frequent short pauses'],['1','About 30 per minute; short pauses'],['3','More than 40 per minute; pauses possible'],['4','More than 40 per minute; pauses rare and irregular'],['6','More than 50 per minute'],['8','More than 60 per minute'],['10','70 or more per minute; no pauses']]},
       {id:'sta',t:'sel',l:'Static holding (holding an object for more than 5 s)',def:'0',o:[['0','None or negligible'],['2.5','About 2/3 of the cycle'],['4.5','The whole cycle (4 in one source)']]},
-      {sec:'Force (Borg CR-10)'},
+      {sec:'Force (Borg CR-10)',zero:['fm','fi','fx']},
       {id:'fm',t:'sel',l:'Moderate force (Borg 3–4)',def:'0',o:[['0','None'],['2','About 1/3 of the time'],['4','About half the time'],['6','More than half the time'],['8','Almost all the time']]},
       {id:'fi',t:'sel',l:'Strong force (Borg 5–7)',def:'0',o:[['0','None'],['4','2 seconds every 10 minutes'],['8','1% of the time'],['16','5% of the time'],['24','More than 10% of the time']]},
       {id:'fx',t:'sel',l:'Near-maximal force (Borg 8–10)',def:'0',o:[['0','None'],['6','2 seconds every 10 minutes'],['12','1% of the time'],['24','5% of the time'],['32','More than 10% of the time']]},
-      {sec:'Posture'},
+      {sec:'Posture',zero:['sh','ovh','elb','wri','grp','ste']},
       {id:'sh',t:'sel',l:'Shoulder',def:'0',o:[['0','Arm down / supported'],['1','Arm slightly raised, more than half the time'],['2','Arm at shoulder level, about 10% of the time'],['6','Arm at shoulder level, about 1/3 of the time'],['12','Arm at shoulder level, more than half the time'],['24','Arm at shoulder level, almost all the time']]},
       {id:'ovh',t:'sel',l:'Hands above head level?',def:'0',o:[['0','No'],['1','Yes (shoulder score doubles)']]},
       {id:'elb',t:'sel',l:'Elbow (sudden flexion-extension, rotation)',def:'0',o:[['0','None or negligible'],['2','At least 1/3 of the time'],['4','More than half the time'],['8','Almost all the time']]},
       {id:'wri',t:'sel',l:'Wrist (extreme bending, deviation)',def:'0',o:[['0','None or negligible'],['2','At least 1/3 of the time'],['4','More than half the time'],['8','All the time']]},
       {id:'grp',t:'sel',l:'Grip (pinch, hook, palmar grip)',def:'0',o:[['0','None or negligible'],['2','About 1/3 of the time'],['4','More than half the time'],['8','Almost all the time']]},
       {id:'ste',t:'sel',l:'Stereotypy (repetition of the same movement)',def:'0',o:[['0','None'],['1.5','At least 2/3 of the time or cycle 8–15 s'],['3','Almost all the time or cycle shorter than 8 s']]},
-      {sec:'Additional factors'},
+      {sec:'Additional factors',zero:['phy','org']},
       {id:'phy',t:'sel',l:'Physical-mechanical factors',def:'0',o:[['0','None'],['2','At least one for more than half the time'],['3','One or more almost all the time']],h:'Gloves that hinder grip, 2+ jerky movements per minute, 10+ impacts per hour, cold below 0 °C, vibrating tools (1/3 of the time), tools pressing on the skin, precision work below 2–3 mm.'},
       {id:'org',t:'sel',l:'Organisational factor (pace)',def:'0',o:[['0','The worker sets the pace'],['1','Pace partly set by the machine (with buffer)'],['2','Pace entirely set by the machine']]}],
     calc(d){
@@ -1502,6 +1510,14 @@ Object.assign(FORMS,{
 });
 
 /* ---- ROSA ve KIM-LHC 2019 ---- */
+// Resmî BAuA KIM-LHC formu: yalnız BAuA'nın kendi adresine bağlantı (yeni sekme). BAuA çoğaltma haklarını saklı tutar; piktogram
+// ya da PDF depoya kopyalanmaz, Duruş'ta barındırılmaz, iframe ile gömülmez. Duruş ağırlığı (Körperhaltung / Body posture)
+// her iki formun 2. sayfasında (14 Aralık 2026'da iki PDF'in sayfa sayfa metniyle doğrulandı; form V12.5, 04.2019).
+// Türkçe arayüz Almanca asıl formu, İngilizce arayüz İngilizce formu açar. Adres değişirse BAUA_KIM.page her zaman çalışır.
+const BAUA_KIM={page:'https://www.baua.de/EN/Topics/Work-design/Risk-assessment/Key-indicator-method',
+  de:'https://www.baua.de/DE/Themen/Arbeitsgestaltung/Gefaehrdungsbeurteilung/Leitmerkmalmethode/pdf/LMM-Heben-Halten-Tragen.pdf?__blob=publicationFile&v=1#page=2',
+  en:'https://www.baua.de/EN/Topics/Work-design/Risk-assessment/Key-indicator-method/pdf/KIM-LHC-Lifting-Holding-Carrying.pdf?__blob=publicationFile&v=1#page=2'};
+const bauaLhc=()=>document.documentElement.lang==='en'?BAUA_KIM.en:BAUA_KIM.de;
 const ROSA_CHAIR=[[2,2,3,4,5,6,7,8],[2,2,3,4,5,6,7,8],[3,3,3,4,5,6,7,8],[4,4,4,4,5,6,7,8],[5,5,5,5,6,7,8,9],[6,6,6,7,7,8,8,9],[7,7,7,8,8,9,9,9]];
 const ROSA_B=[[1,1,1,2,3,4,5,6],[1,1,2,2,3,4,5,6],[1,2,2,3,3,4,6,7],[2,2,3,3,4,5,6,8],[3,3,4,4,5,6,7,8],[4,4,5,5,6,7,8,9],[5,5,6,7,8,8,9,9]];
 const ROSA_C=[[1,1,1,2,3,4,5,6],[1,1,2,3,4,5,6,7],[1,2,2,3,4,5,6,7],[2,3,3,3,5,6,7,8],[3,4,4,5,5,6,7,8],[4,5,5,6,6,7,8,9],[5,6,6,7,7,8,8,9],[6,7,7,8,8,9,9,9]];
@@ -1625,14 +1641,14 @@ Object.assign(FORMS,{
         bd:`Chair: height+depth ${h+dp}, armrests+back ${a+bk} → table ${chT} + duration ${d.chD} = <b>${chair}</b><br>Monitor ${mon} · telephone ${ph} → <b>${B}</b> · Mouse ${ms} · keyboard ${kb} → <b>${C}</b> · peripherals = ${per}<br>ROSA = max(chair ${chair}, peripherals ${per}) = <b>${s}</b><br><span style="opacity:.85">The action level of 5 is a published value; the other colour bands are the app’s own.</span>`};
     }},
   kim19:{g:'Manual handling',n:'KIM lifting-holding-carrying (BAuA)',short:'KIM-LHC 2019',
-    intro:'Key Indicator Method, 2019 version (BAuA, form V12.5). Score = time score × (load + load handling + posture + unfavourable conditions + work organisation); calculated separately for women and men. Holding and carrying are now scored under “unfavourable conditions”. The official form gives the posture weighting only as pictograms, with no written description, and Duruş does not show the pictograms. Keep the official BAuA form open while choosing (baua.de › Key Indicator Methods, KIM-LHC; also available in Turkish).',
+    intro:'Key Indicator Method, 2019 version (BAuA, form V12.5). Score = time score × (load + load handling + posture + unfavourable conditions + work organisation); calculated separately for women and men. Holding and carrying are now scored under “unfavourable conditions”. The official form gives the posture weighting only as pictograms, with no written description, and Duruş does not show the pictograms. The “See the pictogram on the official BAuA form” button under the posture weighting field opens the official form on BAuA’s website, at the page with the posture section.',
     fields:[
       {sec:'Time and load'},
       {id:'n',t:'num',l:'Daily number of lifts / holds / carries',u:'pcs',def:220,h:'Total number of this sub-activity per shift. Linear interpolation is used for intermediate values.'},
       {id:'kg',t:'num',l:'Effective load',u:'kg',def:12,step:.5,h:'When tipping, take about 50% of the load; in a two-person carry about 60% per person. If the load score is 25 or more, each different load should be a separate record.'},
       {id:'hd',t:'sel',l:'Load handling',def:'0',o:[['0','Both hands, symmetrical'],['2','Briefly one-handed and/or load unevenly distributed'],['4','Mainly one-handed or load centre of gravity unstable']]},
       {sec:'Posture'},
-      {id:'pw',t:'sel',l:'Posture weighting (pictogram row on the official form)',def:'3',o:[['0','Left block row 1 · 0'],['3','Left block row 2 · 3'],['5','Left block row 3 · 5'],['7','Left block row 4 · 7'],['9','Left block row 5 · 9'],['10','Right block row 1 · 10'],['13','Right block row 2 · 13'],['15','Right block row 3 · 15'],['18','Right block row 4 · 18'],['20','Right block row 5 · 20']],h:'No written source: the official BAuA KIM-LHC form gives these rows only as pictograms (a start and finish posture pair), with no written description, and Duruş does not show the pictograms. Choose the row by looking at the pictogram on the form. If a right-block row (10–20 points) is chosen, BAuA recommends also assessing this sub-activity with the awkward body postures method (KIM-ABP).'},
+      {id:'pw',t:'sel',l:'Posture weighting (pictogram row on the official form)',def:'3',ext:()=>({u:bauaLhc(),l:'See the pictogram on the official BAuA form',n:'Official English form (KIM-LHC), page 2: body posture section; opens on baua.de in a new tab.',p:BAUA_KIM.page,pl:'Other languages: BAuA method page'}),o:[['0','Left block row 1 · 0'],['3','Left block row 2 · 3'],['5','Left block row 3 · 5'],['7','Left block row 4 · 7'],['9','Left block row 5 · 9'],['10','Right block row 1 · 10'],['13','Right block row 2 · 13'],['15','Right block row 3 · 15'],['18','Right block row 4 · 18'],['20','Right block row 5 · 20']],h:'No written source: the official BAuA KIM-LHC form gives these rows only as pictograms (a start and finish posture pair), with no written description, and Duruş does not show the pictograms and does not copy them (BAuA reserves all reproduction rights). Choose the row by looking at the pictogram on the form. If a right-block row (10–20 points) is chosen, BAuA recommends also assessing this sub-activity with the awkward body postures method (KIM-ABP).'},
       {id:'tw',t:'sel',l:'Trunk twisting or side bending',def:'0',o:[['0','None'],['1','Occasionally +1'],['3','Frequent / continuous +3']]},
       {id:'far',t:'sel',l:'Load or hands far from the body (more than 17 cm chest to hands)',def:'0',o:[['0','None'],['1','Occasionally +1'],['3','Frequent / continuous +3']]},
       {id:'ra',t:'sel',l:'Arms raised (hands between elbow and shoulder)',def:'0',o:[['0','None'],['0.5','Occasionally +0.5'],['1','Frequent / continuous +1']]},
@@ -2425,7 +2441,15 @@ function missingReq(k,d){const out=[]; d=d||{};
 Object.keys(FORMS).forEach(k=>{const F=FORMS[k], c0=F.calc; F.calc=function(d){d=d||{}; const ms=missingReq(k,d);
   if(ms.length)return nul('Information missing','Fill in the required fields to get a result ('+ms.length+' empty): '+ms.slice(0,4).map(x=>x.l).join(', ')+(ms.length>4?'…':'.'));
   const o={...d}, ex=exRaw(k); F.fields.forEach(f=>{if(f.id&&reqF(f)&&isBlank(o[f.id]))o[f.id]=jclone(ex[f.id]);});
-  return c0.call(F,o);};});
+  const m=c0.call(F,o), bt=bulkTxt(k,d); if(bt&&m.v!=null)m.bd=(m.bd?m.bd+'<br>':'')+esc(bt); return m;};});
+/* “Bu bölümde sorun yok (tümü 0)” (OCRA, Aralık 2026 kullanıcı kararı): bölüm tanımındaki zero:[...] alanlarından boş olanlar
+   (ve örnek değerle doldurulanlar) tek tıkla 0 olur. Hangi alanların toplu seçildiği kayıtta data.bulk0 olarak saklanır;
+   hesap dökümünde, Excel girdilerinde, CSV'de ve PDF'te görünür. Alan tek tek değiştirilince işaret kalkar. Süre, kol ve
+   sıklık bölümlerinde zero yoktur: onlar her zaman bilerek seçilir. Form yine boş açılır (C24 kuralı bozulmaz). */
+function bulkIds(d){d=d||{}; return (Array.isArray(d.bulk0)?d.bulk0:[]).filter(id=>String(d[id])==='0');}
+function bulkSecs(k,d){const ids=new Set(bulkIds(d)), out=[]; let sec=null; if(!ids.size||!FORMS[k])return out;
+  FORMS[k].fields.forEach(f=>{if(f.sec){sec=f.sec; return;} if(ids.has(f.id)&&sec&&!out.includes(sec))out.push(sec);}); return out;}
+const bulkTxt=(k,d)=>{const s=bulkSecs(k,d); return s.length?'Set in bulk (“No issue in this section”, all 0): '+s.join(', '):'';};
 // FEX: “Örnek değerleri doldur” ile örnek değer alan alanlar · FMISS: boş zorunlu alanları hangi uyarıyla işaretleyeceğimiz
 const fdraft={}, fedit={}, FEX={}, FMISS={};
 function markMissing(k){const msg=FMISS[k]; if(!msg)return []; const ms=missingReq(k,fdraft[k]);
@@ -2444,11 +2468,11 @@ function buildFtabs(){
 }
 function setFtab(k){if(!FORMS[k])k='niosh'; S.ftab=k; persist(); renderForm();}
 function fieldHTML(f,d){
-  if(f.sec)return `<div class="fsec">${f.sec}</div>`;
+  if(f.sec)return f.zero?`<div class="fsec fsecz"><span>${f.sec}</span><button class="small" data-fzero="${esc(f.zero.join(','))}">No issue in this section (all 0)</button></div>`:`<div class="fsec">${f.sec}</div>`;
   if(f.show&&!f.show(d))return '';
   const help=f.h?`<div class="help">${f.h}</div>`:'';
   if(f.t==='num')return `<div class="fld"><label class="lab"><span>${f.l}</span><span><input type="number" min="${esc(f.min??0)}" step="${esc(f.step||'any')}" data-ff="${esc(f.id)}" value="${esc(d[f.id])}" inputmode="decimal"><span class="unit">${f.u||''}</span>${f.u==='cm'?`<button class="small mzf" data-fmz="${esc(f.id)}" title="Measure from image" aria-label="${esc(f.l)}: measure from image">📏</button>`:''}</span></label>${help}</div>`;
-  if(f.t==='sel')return `<div class="fld"><div class="lab">${f.l}</div><select data-ff="${esc(f.id)}">${isBlank(d[f.id])?SEL0:''}${f.o.map(([v,l])=>`<option value="${esc(v)}"${String(d[f.id])===v?' selected':''}>${l}</option>`).join('')}</select>${help}</div>`;
+  if(f.t==='sel'){const x=f.ext&&f.ext(); return `<div class="fld"><div class="lab">${f.l}</div><select data-ff="${esc(f.id)}">${isBlank(d[f.id])?SEL0:''}${f.o.map(([v,l])=>`<option value="${esc(v)}"${String(d[f.id])===v?' selected':''}>${l}</option>`).join('')}</select>${x?`<div class="fext"><a class="btnlink" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" data-ext="${esc(f.id)}">${x.l} ↗</a><span class="muted">${x.n}${x.p?` <a href="${esc(x.p)}" target="_blank" rel="noopener noreferrer">${x.pl} ↗</a>`:''}</span></div>`:''}${help}</div>`;}
   if(f.t==='chk')return `<div class="fld"><label class="lab" style="justify-content:flex-start;gap:10px;font-weight:500;cursor:pointer"><input type="checkbox" data-fc="${esc(f.id)}" ${d[f.id]?'checked':''} style="width:18px;height:18px;accent-color:var(--acc);flex:none">${f.l}</label>${help}</div>`;
   if(f.t==='yn')return `<div class="fld"><div class="lab"><span style="font-weight:500">${f.l}</span><span class="yn" data-yn="${esc(f.id)}">${[['1','Yes'],['0','No'],['-','—']].map(([v,l])=>`<button data-v="${esc(v)}" class="${esc(d[f.id]===v?'on':'')}" title="${esc(v==='-'?'Not applicable':l)}">${l}</button>`).join('')}</span></div></div>`;
   if(f.t==='rows'){const rows=d[f.id]||[];
@@ -2468,8 +2492,14 @@ function renderForm(){
   (FEX[k]||new Set()).forEach(id=>{const el=$(`#fFields [data-ff="${id}"]`), box=el&&el.closest('.fld'); if(!box)return; el.classList.add('exv');
     box.insertAdjacentHTML('beforeend','<div class="exnote">Example value: enter your own measurement.</div>');
     el.addEventListener('input',()=>{FEX[k].delete(id); el.classList.remove('exv'); const n=box.querySelector('.exnote'); if(n)n.remove();},{once:true});});
+  bulkIds(d).forEach(id=>{const el=$(`#fFields [data-ff="${id}"]`), box=el&&el.closest('.fld'); if(!box)return; el.classList.add('bulkv');
+    box.insertAdjacentHTML('beforeend','<div class="bulknote">Set in bulk: “No issue in this section”.</div>');});
+  $$('[data-fzero]').forEach(b=>b.onclick=()=>{const ids=b.dataset.fzero.split(','), mk=new Set(bulkIds(d)); let n=0, kept=0;
+    ids.forEach(id=>{const ex=FEX[k]&&FEX[k].has(id); if(isBlank(d[id])||ex){d[id]='0'; mk.add(id); n++; if(ex)FEX[k].delete(id);} else if(String(d[id])!=='0')kept++;});
+    d.bulk0=[...mk]; renderForm();
+    toast(n?`${n} fields set to 0 and marked “set in bulk”; this shows in the record and the reports.`+(kept?` The ${kept} fields you had chosen were not changed.`:''):'No empty fields in this section; nothing changed.');});
   $$('[data-ff]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
-    d[el.dataset.ff]=el.value; if(el.tagName==='SELECT')markRange(el,''); const f=F.fields.find(x=>x.id===el.dataset.ff); if(f.re)renderForm(); else updateForm();}));
+    d[el.dataset.ff]=el.value; if(el.tagName==='SELECT')markRange(el,''); if(Array.isArray(d.bulk0)&&d.bulk0.includes(el.dataset.ff)){d.bulk0=d.bulk0.filter(x=>x!==el.dataset.ff); el.classList.remove('bulkv'); const n=el.closest('.fld').querySelector('.bulknote'); if(n)n.remove();} const f=F.fields.find(x=>x.id===el.dataset.ff); if(f.re)renderForm(); else updateForm();}));
   $$('[data-yn] button').forEach(b=>b.onclick=()=>{const id=b.parentElement.dataset.yn; d[id]=d[id]===b.dataset.v?'':b.dataset.v; renderForm();});
   $$('[data-rf]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{const [fid,i,c]=el.dataset.rf.split('.'); d[fid][+i][c]=el.value; if(el.tagName==='SELECT')markRange(el,''); if(FEX[k])FEX[k].delete(fid); updateForm();}));
   $$('[data-radd]').forEach(b=>b.onclick=()=>{const f=F.fields.find(x=>x.id===b.dataset.radd); d[f.id].push(emptyRow(f)); renderForm();});
@@ -2501,7 +2531,7 @@ $('#fSave').onclick=()=>{
     toast('Empty required fields: '+ms.length+'. Fill in the marked fields and save again; to try it out, use “Fill example values”.'); return;} }
   if(badField('#fFields'))return; const k=S.ftab, tk=ctxTask(()=>$('#fSave').click()); if(!tk)return; const task=tkLabel(tk.id);
   const m=FORMS[k].calc(fdraft[k]); if(m.v==null){toast('Fill in the form before saving.');return;}
-  const rec={id:fedit[k]||uid(),type:k,task,taskId:tk.id,note:$('#fNote').value.trim(),created:new Date().toISOString(),data:{...fdraft[k]}};
+  const rec={id:fedit[k]||uid(),type:k,task,taskId:tk.id,note:$('#fNote').value.trim(),created:new Date().toISOString(),data:jclone(fdraft[k])};
   if(fedit[k]){const i=S.records.findIndex(x=>x.id===fedit[k]); if(i>=0){rec.created=S.records[i].created; S.records[i]=rec;}} else S.records.push(rec);
   linkPending(k,rec.id,rec); linkRemeasure(k,rec);
   const exN=FEX[k]?FEX[k].size:0; delete FEX[k]; delete FMISS[k];
@@ -2560,13 +2590,13 @@ const sideN=x=>x==='sag'?'Right':x==='sol'?'Left':'';
 $('#csvBtn').onclick=()=>{
   if(!S.records.length){toast('No records to copy.');return;}
   // Sütun adları tek dizede: İngilizce sürümde sözlükten çevrilir.
-  const hd='task;record_id;date;type;method;score;level_0_4;assessment;time_s;side;note;trunk_deg;neck_deg;upper_arm_deg;forearm_deg;wrist_deg;knee_deg;load_kg';
+  const hd='task;record_id;date;type;method;score;level_0_4;assessment;time_s;side;note;trunk_deg;neck_deg;upper_arm_deg;forearm_deg;wrist_deg;knee_deg;load_kg;set_in_bulk';
   const rows=[];
   S.records.forEach(r=>{
     let ang=['','','','','',''], kg='';
     if(r.type==='posture'){const pc=postureCompute(r); ang=['trunk','neck','ua','la','wr','kn'].map(k=>n1(pc.a[k])); kg=n1(+r.adj.loadKg||0);}
     else if(r.data&&r.data.kg!=null)kg=n1(+r.data.kg);
-    results(r).forEach(([n,m])=>rows.push([q(r.task),r.id,r.created.slice(0,10),typeName(r.type),n,m.v==null?'':n1(m.v),m.lv,q(m.nm),r.time!=null?n1(r.time):'',sideN(r.side),q(r.note),...ang,kg].join(';')));
+    results(r).forEach(([n,m])=>rows.push([q(r.task),r.id,r.created.slice(0,10),typeName(r.type),n,m.v==null?'':n1(m.v),m.lv,q(m.nm),r.time!=null?n1(r.time):'',sideN(r.side),q(r.note),...ang,kg,q(bulkSecs(r.type,r.data).join(', '))].join(';')));
   });
   copyText([hd,...rows].join('\n'),'CSV');
 };
@@ -2587,7 +2617,9 @@ $('#ioLoad').onclick=()=>{
   try{const d=JSON.parse($('#ioText').value); const ids=new Set(S.records.map(i=>i.id)); let k=0;
     // Yedekte işyeri varsa, “Tümünü sil”den sonra kendiliğinden açılan boş varsayılan işyerini at; yoksa geri yüklemede iki işyeri olur.
     if(Array.isArray(d.sites)&&d.sites.length) S.sites=S.sites.filter(s=>S.stations.some(st=>st.site===s.id)||S.records.length||s.addr||s.assessor||s.name!=='My site');
-    ['sites','stations','tasks','actions','field'].forEach(key=>{if(Array.isArray(d[key])){const have=new Set(S[key].map(x=>x.id)); d[key].forEach(x=>{if(x&&x.id&&!have.has(x.id))S[key].push(x);});}}); if(d.roi)S.roi={...d.roi,...(S.roi||{})}; if(d.riskOv)S.riskOv={...d.riskOv,...S.riskOv};
+    ['sites','stations','tasks','actions','field'].forEach(key=>{if(Array.isArray(d[key])){const have=new Set(S[key].map(x=>x.id)); d[key].forEach(x=>{if(x&&x.id&&!have.has(x.id))S[key].push(x);});}});
+    // İşyeri kuralları işyeri kaydıyla gelir; aynı işyeri zaten varsa ve kendi kuralı yoksa yedektekiler alınır (var olan ezilmez).
+    if(Array.isArray(d.sites))d.sites.forEach(x=>{const h=x&&x.rules&&S.sites.find(s=>s.id===x.id); if(h&&!h.rules)h.rules={...x.rules};}); if(d.roi)S.roi={...d.roi,...(S.roi||{})}; if(d.riskOv)S.riskOv={...d.riskOv,...S.riskOv};
     if(Array.isArray(d.records)) d.records.forEach(r=>{if(r&&r.type&&!ids.has(r.id)){if(r.type==='posture')r.adj=migrateAdj(r.adj); S.records.push(r); k++;}});
     else if(Array.isArray(d.items)) d.items.forEach(i=>{if(i&&i.points&&!ids.has(i.id)){S.records.push({id:i.id,type:'posture',task:'Imported',note:i.note||'',created:new Date().toISOString(),time:i.time,src:i.src,img:i.img,thumb:i.thumb,points:i.points,facing:i.facing||1,ov:i.ov||{},adj:migrateAdj(i.adj),side:''}); k++;}});
     else throw 0;
@@ -2658,7 +2690,7 @@ function recInputs(rec){
     else if(f.t==='rows')v=(v||[]).map((r,i)=>`${f.rl||'Row'} ${i+1}: `+f.cols.map(c=>`${c.l} ${c.t==='sel'?optLabel(c.o,r[c.id]):r[c.id]}${c.u?' '+c.u:''}`).join(', ')).join('\n')||'—';
     else if(f.t==='grid')v=f.rows.map(([r,l])=>{const x=(v||{})[r]||{}, s=f.cols.filter(([c])=>x[c]).map(([,cl])=>cl); return s.length?l+': '+s.join('; '):null;}).filter(Boolean).join('\n')||'Not marked';
     else if(f.t==='num')v=v===''||v==null?'—':String(+v).replace('.','.')+(f.u?' '+f.u:'');
-    out.push({l:f.l||f.id,v:String(v)});
+    out.push({l:f.l||f.id,v:String(v)+(bulkIds(d).includes(f.id)?' (set in bulk)':'')});
   });
   return out.filter((x,i,a)=>!(x.sec&&(i===a.length-1||a[i+1].sec)));
 }
@@ -2868,6 +2900,28 @@ function openSiteDlg(id){
      if(s)Object.assign(s,v,{name:v.name.trim()}); else {const n={id:uid(),...v,name:v.name.trim()}; S.sites.push(n); S.ctx={site:n.id};}
      persist(); refreshViews();},
    onDelete:s&&S.sites.length>1?()=>{if(S.stations.some(x=>x.site===s.id)){toast('This site has workstations; delete the workstations first.');return false;} S.sites=S.sites.filter(x=>x.id!==s.id); S.ctx={}; persist(); refreshViews();}:null});
+}
+// İşyeri kuralları: yöntemlerde olmayan, Duruş'un koyduğu eşikler tek yerde. Boş bırakılan alan varsayılana döner.
+function openRulesDlg(id){
+  const st=S.sites.find(x=>x.id===id); if(!st)return; const R=siteRules(id), own=st.rules&&(R.nmqOwn||R.fkOwn);
+  formDlg({title:'Site rules · '+esc(st.name),
+   note:`These thresholds are not part of the methods themselves; Duruş sets them. The defaults are labelled “${RULE_DEF}”. If you enter a different value, the risk table and the Excel and PDF reports say “Site rule: …”; the rule applies to every workstation at this site and travels with the backup.`
+     +`<br><br><b>Nordic questionnaire · low participation.</b> If the number of respondents is below the threshold <i>and</i> participation is below the threshold share, the complaint share is not coloured and is marked “not representative”. The Nordic questionnaire (Kuorinka 1987) has no such threshold. Default: ${RULE0.nmqN} respondents and ${RULE0.nmqPct}%.`
+     +`<br><br><b>Fine-Kinney · frequency.</b> If the task time per shift is at or above the threshold, F 10 (continuous) is suggested, otherwise F 6. Fine-Kinney defines frequency in verbal classes; the minute limit does not come from the method. Default: ${RULE0.fkMin} dk.`
+     +`<br><br><b>Fine-Kinney · severity 15 (information, not a setting).</b> For musculoskeletal hazards severity 7 (lost workdays) is suggested; if the record is in the method’s own top risk band (e.g. REBA 11 or more, OCRA above 14, KIM 100 or more), 15 is suggested. Reason: long exposure in the top band can lead to occupational disease or permanent damage. This too is an ${RULE_DEF}; it can be changed on each row with “Edit”.<br><i>${FK_NOTE}</i>`,
+   fields:[
+    {id:'nmqN',l:`Low participation: if respondents are fewer than (default ${RULE0.nmqN})`,t:'num',v:R.nmqN,min:1,max:500},
+    {id:'nmqPct',l:`and participation is below, % (default ${RULE0.nmqPct})`,t:'num',v:R.nmqPct,min:0,max:100},
+    {id:'fkMin',l:`Fine-Kinney F 10 threshold: at least, min per shift (default ${RULE0.fkMin})`,t:'num',v:R.fkMin,min:1,max:1440,full:true}],
+   saveLabel:'Save',
+   onSave:(v,err)=>{const o={};
+     for(const [k,lo,hi,int] of [['nmqN',1,500,1],['nmqPct',0,100,0],['fkMin',1,1440,0]]){const x=String(v[k]).trim().replace(',','.');
+       if(x==='')continue; const n=+x; if(!isFinite(n)||n<lo||n>hi||(int&&n!==Math.round(n)))return err(k,int?`${lo}–${hi}: enter a whole number in this range.`:`${lo}–${hi}: enter a value in this range.`);
+       if(n!==RULE0[k])o[k]=n;}
+     if(Object.keys(o).length)st.rules=o; else delete st.rules;
+     persist(); refreshViews(); renderRiskTable(); toast(Object.keys(o).length?'Site rules saved; they appear as “Site rule” in the reports.':'The default rules are in use ('+RULE_DEF+').');},
+   onDelete:own?()=>{delete st.rules; persist(); refreshViews(); renderRiskTable(); toast('Back to the default rules.');}:null});
+  const del=$('#editBody [data-ddel]'); if(del)del.textContent='Back to defaults';
 }
 function openStationDlg(id,cb){
   const s=id?stOf(id):null;
@@ -3241,10 +3295,22 @@ function currentRecs(recs){const g={}; recs.forEach(r=>{const k=r.taskId+'|'+r.t
 // Görevin son günü önleme bağlı yeniden ölçüm içeriyorsa o önlem (hücrede “yeniden ölçüldü” notu için)
 const remeasuredBy=rec=>rec&&rec.type==='posture'?S.actions.find(a=>a.tk===rec.taskId&&a.ver&&a.ver.after&&currentRecs(recsOfTask(rec.taskId)).some(r=>r.id===a.ver.after)&&a.created<rec.created):null;
 function areaWorst(recs){recs=currentRecs(recs); const o={}; recs.forEach(r=>{if(r.type==='nmq')return; const ar=AREA_OF[r.type]; const p=primary(r); if(!p)return; if(!o[ar]||p.m.lv>o[ar].m.lv||(p.m.lv===o[ar].m.lv&&p.m.v>o[ar].m.v))o[ar]={...p,rec:r};}); return o;}
-// Şikâyet oranı yanıtlayanlar içindedir; çalışan sayısı biliniyorsa katılım da verilir. Az katılımda (5 kişiden az ve
-// çalışanların yarısından az) oran renklendirilmez: tek yanıt "%100" olarak öncelik belirlemesin.
-function nmqRate(recs,workers){const n=recs.filter(r=>r.type==='nmq'); if(!n.length)return null; const any=n.filter(r=>{const g=(r.data&&r.data.g)||{}; return Object.values(g).some(x=>x&&(x.y12||x.d7||x.blk));}).length;
-  const w=+workers>0?+workers:0, N=n.length; return {n:N,any,p:any/N,w,cov:w?Math.min(1,N/w):null,low:N<5&&(!w||N/w<.5)};}
+/* İşyeri kuralları (Aralık 2026 kullanıcı kararı): yöntemlerin kendisinde olmayan, Duruş'un koyduğu iki eşik işyeri başına
+   tek yerden (İstasyonlar › İşyeri kuralları) değiştirilebilir. Değer işyeri kaydında (site.rules) durur; yedekle ve JSON
+   dışa/içe aktarmayla taşınır. Varsayılan kullanılıyorsa metinlerde “Duruş kuralı (yöntemden değil)”, değiştirilmişse
+   “İşyeri kuralı: …” yazar (ekran, risk tablosu, Excel, PDF). */
+const RULE0={nmqN:5,nmqPct:50,fkMin:120}, RULE_DEF='app rule (not from the method)';
+function siteRules(siteId){const st=S.sites.find(x=>x.id===(siteId||curSite())), r=(st&&st.rules)||{}, o={...RULE0};
+  Object.keys(RULE0).forEach(k=>{const v=+r[k]; if(r[k]!==''&&r[k]!=null&&isFinite(v)&&v>=(k==='nmqPct'?0:1))o[k]=v;});
+  o.nmqOwn=o.nmqN!==RULE0.nmqN||o.nmqPct!==RULE0.nmqPct; o.fkOwn=o.fkMin!==RULE0.fkMin; return o;}
+const nmqRuleTxt=R=>`low participation: respondents < ${fmtN(R.nmqN)} and participation < ${fmtN(R.nmqPct)}%`;
+const nmqRuleLine=R=>R.nmqOwn?'Site rule: '+nmqRuleTxt(R)+` (default ${RULE0.nmqN} and ${RULE0.nmqPct}%)`:nmqRuleTxt(R)+' · '+RULE_DEF;
+const fkRuleLine=R=>R.fkOwn?`Site rule: Fine-Kinney F 10 threshold ${fmtN(R.fkMin)} min per shift (default ${RULE0.fkMin} min)`:`Fine-Kinney F 10 threshold ${RULE0.fkMin} min per shift · `+RULE_DEF;
+const ruleLines=siteId=>{const R=siteRules(siteId); return [fkRuleLine(R),nmqRuleLine(R)];};
+// Şikâyet oranı yanıtlayanlar içindedir; çalışan sayısı biliniyorsa katılım da verilir. Az katılımda (varsayılan: 5 kişiden az
+// ve çalışanların yarısından az; işyeri kuralıyla değişir) oran renklendirilmez: tek yanıt "%100" olarak öncelik belirlemesin.
+function nmqRate(recs,workers,siteId){const n=recs.filter(r=>r.type==='nmq'); if(!n.length)return null; const any=n.filter(r=>{const g=(r.data&&r.data.g)||{}; return Object.values(g).some(x=>x&&(x.y12||x.d7||x.blk));}).length;
+  const R=siteRules(siteId), w=+workers>0?+workers:0, N=n.length; return {n:N,any,p:any/N,w,cov:w?Math.min(1,N/w):null,low:N<R.nmqN&&(!w||N/w<R.nmqPct/100),R};}
 const nmqColor=(p,low)=>low?'var(--muted)':p>=.5?LV[3]:p>0?LV[2]:LV[1];
 const MAP_COLS=['pos','mmh','rep','off','noise','vib','heat','light'];
 function renderStations(){
@@ -3254,9 +3320,9 @@ function renderStations(){
   $('#recStats').innerHTML=recs.length?statsHTML(recs):'';
   const cols=MAP_COLS.filter(c=>c in AREA_N&&(['pos','mmh','rep','off'].includes(c)||recs.some(r=>AREA_OF[r.type]===c)));
   $('#riskMap').innerHTML=sts.length?`<div class="tblwrap"><table class="rmap"><thead><tr><th>Workstation</th>${cols.map(c=>`<th>${AREA_N[c]}</th>`).join('')}<th>Complaints</th><th>Workers</th><th>Open actions</th></tr></thead><tbody>${sts.map(s=>{
-      const rs=recsOfStation(s.id), w=areaWorst(rs), nr=nmqRate(rs,s.workers), ao=S.actions.filter(a=>a.st===s.id&&(a.status==='plan'||a.status==='prog')).length;
+      const rs=recsOfStation(s.id), w=areaWorst(rs), nr=nmqRate(rs,s.workers,s.site), ao=S.actions.filter(a=>a.st===s.id&&(a.status==='plan'||a.status==='prog')).length;
       return `<tr><td><button class="linkbtn" data-goto="${esc(s.id)}">${esc(s.name)}</button>${s.dept?`<div class="muted" style="font-size:12px">${esc(s.dept)}</div>`:''}</td>${cols.map(c=>{const x=w[c]; return x?`<td style="background:${esc(LV[x.m.lv])};color:#fff"><b>${LVT[x.m.lv]}</b><div style="font-size:12.5px">${esc(x.n)} ${x.m.txt}${remeasuredBy(x.rec)?' · re-measured':''}</div></td>`:'<td class="muted">—</td>';}).join('')}
-        <td>${nr?`<b style="color:${esc(nmqColor(nr.p,nr.low))}">${Math.round(nr.p*100)}%</b><div class="muted" style="font-size:12.5px">${nr.any}/${cnt(nr.n,'respondents')}</div>${nr.w?`<div class="muted" style="font-size:12px">participation ${nr.n}/${nr.w} workers (${Math.round(nr.cov*100)}%)</div>`:''}${nr.low?'<div class="muted" style="font-size:12px">low participation: the share is not representative</div>':''}`:'<span class="muted">—</span>'}</td><td>${s.workers||'—'}</td><td>${ao||'—'}</td></tr>`;}).join('')}</tbody></table></div><p class="muted" style="margin:6px 0 0">Each cell shows the current worst result in that area (the latest measurement of each method in each task; for posture, the frames of the latest day, or the frames after a re-measurement linked to an action). Complaints: the share of workers reporting a complaint in at least one region in the last 12 months on the Nordic questionnaire.</p>`
+        <td>${nr?`<b style="color:${esc(nmqColor(nr.p,nr.low))}">${Math.round(nr.p*100)}%</b><div class="muted" style="font-size:12.5px">${nr.any}/${cnt(nr.n,'respondents')}</div>${nr.w?`<div class="muted" style="font-size:12px">participation ${nr.n}/${nr.w} workers (${Math.round(nr.cov*100)}%)</div>`:''}${nr.low?'<div class="muted" style="font-size:12px">low participation: the share is not representative</div>':''}`:'<span class="muted">—</span>'}</td><td>${s.workers||'—'}</td><td>${ao||'—'}</td></tr>`;}).join('')}</tbody></table></div><p class="muted" style="margin:6px 0 0">Each cell shows the current worst result in that area (the latest measurement of each method in each task; for posture, the frames of the latest day, or the frames after a re-measurement linked to an action). Complaints: the share of workers reporting a complaint in at least one region in the last 12 months on the Nordic questionnaire; ${esc(nmqRuleLine(siteRules(site)))}.</p>`
     :'<div class="empty">No workstations yet. Start with “+ Workstation” or create one while saving an analysis.</div>';
   $('#stList').innerHTML=sts.map(s=>stationCard(s)).join('');
   sts.forEach(s=>S.tasks.filter(t=>t.st===s.id).forEach(t=>{const pr=recsOfTask(t.id).filter(r=>r.type==='posture'&&r.time!=null); const el=$('#chart_'+t.id); if(el&&pr.length>=2)renderChart(el,pr,S.chartM[t.id]||'reba');}));
@@ -3340,7 +3406,7 @@ function bodySVG(lv){const c=k=>lv[k]?LV[lv[k]]:'#dfe3dd', t=k=>`<title>${BR_N[k
 function renderBody(){
   const el=$('#bodyMap'); if(!el)return;
   const tks=siteTasks().map(t=>({t,...taskRegions(t.id)})).filter(x=>Object.keys(x.lv).length);
-  const sts0=S.stations.filter(s=>s.site===curSite()), recs=sts0.flatMap(s=>recsOfStation(s.id)), nq=nmqRegions(recs), nqLow=nq&&nmqRate(recs,sts0.reduce((a,s)=>a+(+s.workers||0),0)).low;
+  const sts0=S.stations.filter(s=>s.site===curSite()), recs=sts0.flatMap(s=>recsOfStation(s.id)), nq=nmqRegions(recs), nqLow=nq&&nmqRate(recs,sts0.reduce((a,s)=>a+(+s.workers||0),0),curSite()).low;
   if(!tks.length&&!nq){el.innerHTML='<div class="empty">For a region profile, save a posture analysis or a form to the tasks.</div>'; $('#rotPlan').innerHTML=''; return;}
   const all={}; tks.forEach(x=>BR_K.forEach(k=>{if(x.lv[k]&&(!all[k]||x.lv[k]>all[k]))all[k]=x.lv[k];}));
   el.innerHTML=`<div class="bodyfig">${bodySVG(all)}<div class="tblwrap" style="flex:1;min-width:300px"><table class="cmp"><thead><tr><th>Task</th>${BR.map(b=>`<th>${b[1]}</th>`).join('')}</tr></thead><tbody>
@@ -3468,6 +3534,7 @@ function bindStations(root){
 }
 $('#siteSel').onchange=e=>{const v=e.target.value; if(v==='__new'){openSiteDlg(null);return;} S.ctx={site:v}; persist(); refreshViews();};
 $('#siteEdit').onclick=()=>openSiteDlg(curSite());
+$('#siteRules').onclick=()=>openRulesDlg(curSite());
 $('#stAdd').onclick=()=>openStationDlg(null,id=>{S.openSt=S.openSt||{}; S.openSt[id]=true;});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tipact]'); if(b){e.preventDefault(); actionFromTip(b.dataset.src,+b.dataset.tipact);} const o=e.target.closest('[data-tipopen]'); if(o){e.preventDefault(); openActionDlg(o.dataset.tipopen);}});
 function exportStation(stId){
@@ -3497,10 +3564,12 @@ const SEV_FK={pos:7,mmh:7,rep:7,off:7,noise:15,vib:15,heat:15,light:3}, SEV_L5={
 const fkClass=R=>R<20?[1,'Negligible / acceptable','Action not a priority; existing controls are maintained.']:R<70?[2,'Possible (attention indicated)','Should be monitored; measures should be planned.']:R<200?[3,'Substantial','Planned measures should be taken.']:R<400?[4,'High','Measures should be taken soon.']:[4,'Intolerable','Act immediately; stop the work if necessary.'];
 const l5Class=R=>R<=1?[1,'Negligible','Action not a priority.']:R<=6?[1,'Low','Existing controls are maintained.']:R<=12?[2,'Medium','Planned measures should be taken.']:R<=16?[3,'High','Measures should be taken soon.']:[4,'Intolerable','Act immediately; stop the work if necessary.'];
 const fkO=lv=>[0.2,0.5,1,3,6][lv]??1, l5O=lv=>[1,1,2,4,5][lv]??1;
-// Fine-Kinney frekansı görev süresinden (dk/vardiya). Öneri, tablo notu ve Kılavuz bu tek tablodan okunur (C14).
-const FK_FREQ=[[120,10,'120 min or more per shift → F 10 (continuous)'],[0,6,'less than 120 min → F 6 (every shift; once or several times a day)']];
+// Fine-Kinney frekansı görev süresinden (dk/vardiya). Öneri, tablo notu ve Kılavuz bu tek tablodan okunur (C14). Eşik işyeri
+// kuralıdır (varsayılan 120 dk; İşyeri kuralları).
+const fkBands=R=>{const m=fmtN(R.fkMin); return [[R.fkMin,10,`${m} min or more per shift → F 10 (continuous)`],[0,6,`less than ${m} min → F 6 (every shift; once or several times a day)`]];};
 const FK_FREQ_NONE='no duration entered → F 6 (the task is assumed to be done every shift)';
-const fkBand=m=>FK_FREQ.find(([lo])=>m>=lo), fkFreqTxt=()=>FK_FREQ.map(b=>b[2]).join('; ')+'; '+FK_FREQ_NONE;
+const fkBand=(m,R)=>fkBands(R).find(([lo])=>m>=lo);
+const fkFreqTxt=siteId=>{const R=siteId===undefined?{...RULE0}:siteRules(siteId); return (R.fkOwn?'Site rule: ':'')+fkBands(R).map(b=>b[2]).join('; ')+'; '+FK_FREQ_NONE+(R.fkOwn?'':' · '+RULE_DEF);};
 const FK_NOTE='The frequency and severity mappings are the app’s suggestion; the OHS specialist should confirm them.';
 // Yöntemin kendi süre alanı: k = dakikaya çarpan, c = seçimin alt sınırı (dk), rows = satırlardaki süre toplamı.
 const DUR_SRC={ocra:{id:'min',k:1},rsi:{id:'H',k:60},kim:{id:'holdMin',k:1,on:d=>d.mode==='hold'},kimpp:{id:'dur',k:1,on:d=>d.tm==='dur'},
@@ -3519,7 +3588,7 @@ function fkDur(rec,t){
   const c=rec.fieldId&&(S.field||[]).find(x=>x.id===rec.fieldId); if(c&&+c.min>0)return {m:+c.min,txt:`Field record · task time: ${fmtN(+c.min)} min`};
   return t&&+t.min>0?{m:+t.min,txt:`Task time: ${fmtN(+t.min)} min`}:null;
 }
-function fkFreq(rec,t){const d=fkDur(rec,t); if(!d)return {F:6,why:FK_FREQ_NONE}; const b=fkBand(d.m); return {F:b[1],why:`${d.txt} · ${b[2]}`};}
+function fkFreq(rec,t,siteId){const d=fkDur(rec,t); if(!d)return {F:6,why:FK_FREQ_NONE}; const R=siteRules(siteId), b=fkBand(d.m,R); return {F:b[1],why:`${d.txt} · ${R.fkOwn?'Site rule: ':''}${b[2]}`};}
 // Kas-iskelet tehlikelerinde şiddet: varsayılan 7 (5×5'te 3); kayıt yöntemin kendi en üst risk bandındaysa 15 (5×5'te 4) (C15).
 const SEV_HI={reba:'REBA 11 or more (very high risk)',rula:'RULA 7 (change required now)',owas:'OWAS AC4 (action now)',qec:'QEC very high exposure',
   niosh:'lifting index LI above 3',cli:'composite lifting index CLI above 3',kim:'KIM score 50 or more',kim19:'KIM score 100 or more',kimpp:'KIM score 100 or more',
@@ -3538,7 +3607,7 @@ function riskRows(siteId,stIds){
   const sts=S.stations.filter(s=>s.site===siteId&&(!stIds||stIds.includes(s.id))).sort((a,b)=>a.name.localeCompare(b.name,'en')), rows=[], fk=(S.rm||'fk')==='fk';
   sts.forEach(s=>{const w=areaWorst(recsOfStation(s.id));
     Object.entries(w).forEach(([ar,x])=>{ if(!HAZ[ar])return;
-      const key=s.id+'|'+ar, ov=S.riskOv[key]||{}, t=tkOf(x.rec.taskId), fq=fkFreq(x.rec,t), sv=sevSug(ar,x,fk);
+      const key=s.id+'|'+ar, ov=S.riskOv[key]||{}, t=tkOf(x.rec.taskId), fq=fkFreq(x.rec,t,siteId), sv=sevSug(ar,x,fk);
       const auto=fk?{O:fkO(x.m.lv),F:fq.F,S:sv.S}:{O:l5O(x.m.lv),S:sv.S}, why={F:fk?fq.why:'',S:sv.why,hi:sv.hi};
       const O=+(fk?ov.O:ov.O5)||auto.O, F=fk?(+ov.F||auto.F):1, Sv=+(fk?ov.S:ov.S5)||auto.S, R=Math.round(O*F*Sv*10)/10;
       const cls=fk?fkClass(R):l5Class(R);
@@ -3557,10 +3626,11 @@ function renderRiskTable(){
     <td><b style="font-size:15px">${fmtN(r.R)}</b><div><span class="badge" style="background:${esc(LV[r.cls[0]])}">${r.cls[1]}</span></div></td>
     <td style="font-size:12.5px">${r.acts.length?r.acts.map(a=>`${esc(a.title)} <span class="muted">(${(ASTAT.find(x=>x[0]===a.status)||[,''])[1]})</span>`).join('<br>'):'<span class="muted">No actions</span>'}</td>
     <td><button class="small" data-redit="${esc(r.key)}">Edit</button>${r.edited?'<div class="muted" style="font-size:12px">corrected by hand</div>':''}</td></tr>`).join('')}</tbody></table></div>
-    <p class="muted" style="margin:6px 0 0">${fk?'Fine-Kinney: Risk = Probability × Frequency × Severity. Probability is suggested from the method’s risk level, frequency from the task duration ('+fkFreqTxt()+'), severity from the type of hazard and the method’s risk band.':'5×5 matrix: Risk = Probability × Severity. Probability is suggested from the method’s risk level, severity from the type of hazard and the method’s risk band.'} These are starting values; a specialist should adjust each row to the site’s conditions.</p>
-    <p class="muted" style="margin:4px 0 0"><b>${FK_NOTE}</b></p>`
+    <p class="muted" style="margin:6px 0 0">${fk?'Fine-Kinney: Risk = Probability × Frequency × Severity. Probability is suggested from the method’s risk level, frequency from the task duration ('+fkFreqTxt(curSite())+'), severity from the type of hazard and the method’s risk band.':'5×5 matrix: Risk = Probability × Severity. Probability is suggested from the method’s risk level, severity from the type of hazard and the method’s risk band.'} These are starting values; a specialist should adjust each row to the site’s conditions.</p>
+    <p class="muted" style="margin:4px 0 0"><b>${FK_NOTE}</b> ${esc(ruleLines(curSite()).join(' · '))}. <button class="linkbtn" data-rules>Site rules</button></p>`
     :'<div class="muted">Risk rows are built from the analyses saved to the workstations.</div>';
   el.querySelectorAll('[data-redit]').forEach(b=>b.onclick=()=>openRiskDlg(b.dataset.redit));
+  el.querySelectorAll('[data-rules]').forEach(b=>b.onclick=()=>openRulesDlg(curSite()));
 }
 function openRiskDlg(key){
   const r=riskRows(curSite()).find(x=>x.key===key); if(!r)return; const fk=r.fk, ov=S.riskOv[key]||{};
@@ -3585,6 +3655,7 @@ function addRiskSheet(wb,siteId,stIds){
   ws.columns=cols.map(([h,w])=>({header:h,width:w})); styleHeader(ws.getRow(1));
   rows.forEach((r,i)=>{const row=ws.addRow([i+1,r.s.name,r.t?r.t.name:'',r.hazard,r.harm,`${r.x.n} ${r.x.m.txt} (${LVT[r.x.m.lv]})`,+r.s.workers||'',r.O,...(fk?[r.F]:[]),r.S,r.R,r.cls[1],r.cls[2],r.acts.map(a=>`${a.title} (${(ASTAT.find(x=>x[0]===a.status)||[,''])[1]}${a.owner?', '+a.owner:''}${a.due?', '+dateTR(a.due):''})`).join('\n'),[fk?`F ${fmtN(r.auto.F)}: ${r.why.F}`:'',r.why.S?`S ${r.auto.S}: ${r.why.S}`:'',FK_NOTE].filter(Boolean).join('\n')]);
     row.alignment={wrapText:true,vertical:'top'}; const c=row.getCell(fk?12:11); c.fill=lvFill(r.cls[0]); c.font={bold:true,color:{argb:XC.white}};});
+  ws.addRow([]); [...ruleLines(siteId),FK_NOTE].forEach(t=>{const rr=ws.addRow([t]); ws.mergeCells(rr.number,1,rr.number,cols.length); rr.font={italic:true,color:{argb:XC.muted}};});
   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:cols.length}};
 }
 function addBodySheet(wb,siteId,stIds){
@@ -3659,7 +3730,7 @@ function pdfReport(stIds){
     if(rows.length){content.push({text:'',pageBreak:'before',pageOrientation:'landscape'},H(`${N()}Risk assessment table (${fk?'Fine-Kinney':'5×5 matrix'})`),
       tbl([14,70,80,'*',62,36,...(fk?[24,24,24]:[24,24]),34,62,'*'],['#','Workstation / task','Hazard','Possible harm','Current situation','Exposed','O',...(fk?['F']:[]),'S','Risk','Class','Actions'],
         rows.map((r,i)=>[cell(i+1),cell(r.s.name+(r.t?'\n'+r.t.name:'')),cell(r.hazard),cell(r.harm),lvCell(r.x.m.lv,`${r.x.n} ${r.x.m.txt}`),cell(r.s.workers||'—'),cell(fmtN(r.O)),...(fk?[cell(fmtN(r.F))]:[]),cell(fmtN(r.S)),cell(fmtN(r.R),{bold:true}),lvCell(r.cls[0],r.cls[1]),cell(r.acts.length?r.acts.map(a=>`• ${a.title} (${(ASTAT.find(x=>x[0]===a.status)||[,''])[1]}${a.owner?', '+a.owner:''}${a.due?', '+dateTR(a.due):''})`).join('\n'):'No actions')])),
-      {text:(fk?'Risk = Probability × Frequency × Severity. Classes: below 20 negligible · 20–70 possible · 70–200 substantial · 200–400 high · 400 and above intolerable. Starting values were suggested from the method result, task duration ('+fkFreqTxt().replace(/ → /g,': ')+') and hazard type. For musculoskeletal hazards severity 7 is suggested, or 15 when the method is in its top risk band.':'Risk = Probability × Severity. Classes: 1 negligible · 2–6 low · 8–12 medium · 15–16 high · 20–25 intolerable. Starting values were suggested from the method result and hazard type. For musculoskeletal hazards severity 3 is suggested, or 4 when the method is in its top risk band.')+' '+FK_NOTE+' '+(rows.some(r=>r.edited)?`Rows corrected by the assessor: ${rows.filter(r=>r.edited).length}/${rows.length}; the others are suggested values.`:'No row was corrected by hand: the values are the suggested starting values and have not been reviewed by the assessor.'),fontSize:8,color:'#67706b'},
+      {text:(fk?'Risk = Probability × Frequency × Severity. Classes: below 20 negligible · 20–70 possible · 70–200 substantial · 200–400 high · 400 and above intolerable. Starting values were suggested from the method result, task duration ('+fkFreqTxt(site.id).replace(/ → /g,': ')+') and hazard type. For musculoskeletal hazards severity 7 is suggested, or 15 when the method is in its top risk band.':'Risk = Probability × Severity. Classes: 1 negligible · 2–6 low · 8–12 medium · 15–16 high · 20–25 intolerable. Starting values were suggested from the method result and hazard type. For musculoskeletal hazards severity 3 is suggested, or 4 when the method is in its top risk band.')+' '+FK_NOTE+' '+(rows.some(r=>r.edited)?`Rows corrected by the assessor: ${rows.filter(r=>r.edited).length}/${rows.length}; the others are suggested values.`:'No row was corrected by hand: the values are the suggested starting values and have not been reviewed by the assessor.'),fontSize:8,color:'#67706b'},
       {text:'',pageBreak:'after',pageOrientation:'portrait'});}
     // istasyon ayrıntıları
     content.push(H(N()+'Workstation details'));
@@ -3668,10 +3739,10 @@ function pdfReport(stIds){
       content.push(H(s.name,2),{text:[s.dept?`Department: ${s.dept} · `:'',`Workers: ${s.workers||'—'} · Shift: ${fmtN(+s.shiftH||8)} hours`,s.women?' · Women work here':''].join(''),fontSize:9,color:'#67706b'});
       if(s.desc)content.push({text:s.desc,fontSize:9,margin:[0,2,0,2]});
       const body=tks.flatMap(t=>{const tr=rs.filter(r=>r.taskId===t.id); const g={}; tr.forEach(r=>{const p=primary(r); if(!p)return; const k=r.type; if(!g[k]||p.m.lv>g[k].m.lv||(p.m.lv===g[k].m.lv&&p.m.v>g[k].m.v))g[k]={...p,r};});
-        const v=Object.values(g); return v.length?v.map((x,i)=>[cell(i?'':t.name+(t.min?`\n${t.min} min/shift`:'')),cell(typeName(x.type)+(x.type==='posture'?` (${cnt(tr.filter(r=>r.type==='posture').length,'frames')}, worst)`:'')),lvCell(x.m.lv,`${x.n} ${x.m.txt}`),cell(x.m.nm)]):[[cell(t.name),cell('No records',{color:'#999'}),cell(''),cell('')]];});
+        const v=Object.values(g); return v.length?v.map((x,i)=>[cell(i?'':t.name+(t.min?`\n${t.min} min/shift`:'')),cell(typeName(x.type)+(x.type==='posture'?` (${cnt(tr.filter(r=>r.type==='posture').length,'frames')}, worst)`:'')),lvCell(x.m.lv,`${x.n} ${x.m.txt}`),cell(x.m.nm+(x.r.type!=='posture'&&bulkSecs(x.r.type,x.r.data).length?'\n'+bulkTxt(x.r.type,x.r.data):''))]):[[cell(t.name),cell('No records',{color:'#999'}),cell(''),cell('')]];});
       content.push(tbl([110,'*',70,'*'],['Task','Method','Result','Assessment'],body));
       Object.entries(E.pos).forEach(([M,P])=>{const hi=P.tot[3]+P.tot[4]; content.push({text:`Posture exposure (${M.toUpperCase()}, ${P.useMin?'time-weighted':'equally weighted'}): ${M==='owas'?'AC3–AC4':'high/very high'} share ${Math.round(hi*100)}%${P.anMin&&hi>0?`, about ${Math.round(hi*P.anMin)} min/shift`:''}.`,fontSize:9});});
-      const nr=nmqRate(recsOfStation(s.id),s.workers); if(nr)content.push({text:`Nordic questionnaire: ${cnt(nr.n,'respondents')}${nr.w?` (${cnt(nr.w,'workers')}, participation ${Math.round(nr.cov*100)}%)`:''}; reporting complaints: ${cnt(nr.any,'people')} (${Math.round(nr.p*100)}%).${nr.low?' Participation is low; the share may not represent the workstation.':''}`,fontSize:9});
+      const nr=nmqRate(recsOfStation(s.id),s.workers,site.id); if(nr)content.push({text:`Nordic questionnaire: ${cnt(nr.n,'respondents')}${nr.w?` (${cnt(nr.w,'workers')}, participation ${Math.round(nr.cov*100)}%)`:''}; reporting complaints: ${cnt(nr.any,'people')} (${Math.round(nr.p*100)}%).${nr.low?` Participation is low; the share may not represent the workstation (${nmqRuleLine(nr.R)}).`:''}`,fontSize:9});
       const worstPost=rs.filter(r=>r.type==='posture'&&(r.thumb||r.img)).map(r=>({r,p:primary(r)})).sort((a,b)=>b.p.m.lv-a.p.m.lv||b.p.m.v-a.p.m.v)[0];
       const tips=[...new Map(rs.flatMap(r=>(primary(r)&&primary(r).m.lv>=2)?recTips(r):[]).map(t=>[t[0],t])).values()].slice(0,6);
       const left=tips.length?[{text:'Suggestions',bold:true,fontSize:9,margin:[0,4,0,2]},{ul:tips.map(([h,x])=>({text:[{text:h+': ',bold:true},x],fontSize:8.5}))}]:[];
@@ -3713,6 +3784,7 @@ function pdfReport(stIds){
     const otoKontrolsuz=recs.filter(r=>r.type==='posture'&&r.auto&&!r.pointsEdited).length;
     content.push(H(N()+'Methods and approval'),{ul:types.flatMap(t=>t==='posture'?['reba','rula','owas']:[t]).filter((v,i,a)=>a.indexOf(v)===i).map(k=>LIBK[k]?{text:[{text:`${LIBK[k].n} — ${LIBK[k].full}`},...(LIBK[k].lim?[{text:'\nLimitation: '+LIBK[k].lim,color:'#67706b'}]:[])]}:typeName(k)),fontSize:9},
       ...(otoKontrolsuz?[{text:[{text:'Automatic points: ',bold:true},`Joint points found by an AI model (MediaPipe Pose) and not corrected by hand: ${cnt(otoKontrolsuz,'posture records')}. The model can drift at the hand, wrist and ear; these scores should not be treated as final until the assessor has checked them.`],fontSize:9,color:'#9a3412',margin:[0,6,0,0]}]:[]),
+      {text:[{text:'Rules: ',bold:true},ruleLines(site.id).join(' · ')+'.'],fontSize:8.5,margin:[0,6,0,0]},
       {text:'This report is for the preliminary assessment and prioritisation of ergonomic risks; it does not replace the professional judgement of the specialist carrying out the assessment. Method results are based on the observations and measurements at the date of recording.',fontSize:8.5,color:'#67706b',margin:[0,8,0,14]},
       {columns:[{stack:[{text:'Assessor',bold:true,fontSize:9},{text:site.assessor||' ',fontSize:9},{text:'\n\nSignature: ____________________',fontSize:9}]},{stack:[{text:'Employer / representative',bold:true,fontSize:9},{text:' ',fontSize:9},{text:'\n\nSignature: ____________________',fontSize:9}]}]});
     const doc={pageSize:'A4',pageBreakBefore:(n,next)=>n.headlineLevel===1&&next.length<2,pageMargins:[36,44,36,44],info:{title:'Ergonomic risk assessment report',author:site.assessor||'Duruş'},
@@ -4007,6 +4079,8 @@ const HELP=[
   <li>Fill in the fields; the result and suggestions update as you type. Each field explains how to measure it.</li>
   <li>Choose the task and press “Save”. After saving you can open “+ Action” from the suggestions; to correct the same record, change it and press “Save changes”.</li>
   <li>“New / clear” resets the form. “Excel form” downloads that record’s A4 assessment form.</li></ol>
+  <p><b>“No issue in this section (all 0)” in OCRA:</b> the button at the top of the Force, Body posture and Additional factors sections sets that section’s empty fields to 0 in one click. These fields are marked “set in bulk”; the mark is stored with the record and shows in the calculation details, the Excel form, the CSV (set_in_bulk column) and the PDF report. Values you have already chosen are not changed; if you later change a field on its own, its mark is removed. Time, arm and frequency are always chosen one by one. The form still opens empty: 0 is a choice too, and in OCRA it means the lowest risk.</p>
+  <p><b>KIM-LHC posture weighting:</b> the official form gives the posture rows only as pictograms. The “See the pictogram on the official BAuA form” button under the field opens the form on BAuA’s own website, on page 2 where the posture section is, in a new tab (the original German form in the Turkish interface, the English form in English). Duruş does not copy or show the pictograms; the copyright stays with BAuA.</p>
   <p>Less used or old methods (KIM 2001, Strain Index, HAL, noise, vibration, heat, lighting…) appear when “Show advanced methods” is on.</p>
   <p><b>Why no EAWS?</b> The Ergonomic Assessment Worksheet (EAWS) is a licensed method together with its score tables, and its official form is not published openly. It was not added so as not to give wrong results from an unverifiable copy; on assembly lines OCRA, RULA and KIM can be used together.</p>`},
  {id:'actions',t:'Action tracking and re-measurement',b:`<ol>
@@ -4063,6 +4137,7 @@ const HELP=[
   <li><b>Frequency</b> from the task duration: ${fkFreqTxt()}. The duration is taken first from the method’s own field (OCRA net repetitive time, RSI daily duration, KIM holding or push-pull time, NIOSH total work duration, QEC and Strain Index daily duration, noise and vibration durations), otherwise from the field record, otherwise from the task time.</li>
   <li><b>Severity:</b> for musculoskeletal hazards (posture, manual handling, repetitive work, office) 7 “lost work days” is suggested. When the record is in the method’s own top risk band, 15 “occupational disease / permanent damage” is suggested: REBA 11 or more, RULA 7, OWAS AC4, QEC very high, NIOSH LI or CLI above 3, KIM 2001 50 or more, KIM 2019 100 or more, OCRA above 14, Strain Index above 7, RSI above 10, LiFFT/DUET probability one in two or more. 15 is not suggested for office methods. The Edit dialog gives the reason for each suggestion. In the 5×5 matrix the same rule applies with 3 and 4.</li>
   <li><b>${FK_NOTE}</b></li>
+  <li><b>Site rules:</b> The frequency threshold (default ${RULE0.fkMin} min) and the Nordic questionnaire’s “low participation” threshold (default ${RULE0.nmqN} respondents and ${RULE0.nmqPct}%) do not come from the methods but from Duruş; the defaults are labelled “${RULE_DEF}”. Change them under Workstations › “Site rules” to match the site’s own procedure; once changed, the risk table and the Excel and PDF reports say “Site rule: …”, and the rules travel with the backup. The severity 15 mapping is not a setting; its reason is written in the same window.</li>
   <li><b>Adjust:</b> with “Edit”, change the hazard, possible harm, probability, frequency and severity to suit the site. A changed row is marked “corrected by hand”; undo with “Back to suggested values”.</li>
   <li>The scale values are taken from common practice; compare them with your own organisation’s table.</li></ul>`},
  {id:'exposure',t:'Daily exposure',b:`<p>When you enter the tasks’ durations per shift (min), the workstation card shows the shift profile: each task’s share of the shift, the time-weighted share of high-risk postures (REBA and OWAS) and a sub-activity table for the other methods. Tasks without a duration are weighted equally, and the screen says so.</p>`},

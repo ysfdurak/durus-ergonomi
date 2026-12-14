@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-CDvXi9bkbfYxk1b9nCcB3rZoAXWeEEdj8ARSwoSv9HM=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-HTrR5NL3mbiJFEL+iT3ltDb1Bzgf7WRxp6ypNiQBs/M=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -458,6 +458,14 @@ select.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
 input.bad,select.bad{border-color:#c0392b!important;outline:2px solid rgba(192,57,43,.35)}
 .exv{background:#fff8e6!important;border-color:#d39b16!important}
 .exnote{color:#8a5a00;font-size:12.5px;margin-top:3px}
+.fsecz{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fsecz button{text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink,#1b1f1d)}
+.bulkv{background:#eef6f4!important;border-color:#0f6b5f!important}
+.bulknote{color:#0f6b5f;font-size:12.5px;margin-top:3px}
+.fext{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px}
+.fext .muted{font-size:12.5px}
+a.btnlink{display:inline-flex;align-items:center;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:36px;padding:4px 10px;font-size:13px;color:var(--acc);font-weight:600;text-decoration:none}
+a.btnlink:hover{border-color:#c9cec8}
 .exbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 10px}.exbar .muted{font-size:12.5px}
 .ferr{color:#b42318;font-size:12.5px;font-weight:500;margin-top:3px;width:100%}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
@@ -735,7 +743,7 @@ input.bad,select.bad{border-color:#c0392b!important;outline:2px solid rgba(192,5
 </section>
 <section class="view" data-view="stations" hidden>
   <div class="card">
-    <div class="row" style="justify-content:space-between"><h2 style="margin:0">İstasyonlar <button class="linkbtn hl" data-help="start">Nasıl?</button></h2><div class="row"><select id="siteSel" class="sitesel"></select><button class="small" id="siteEdit">İşyerini düzenle</button><button class="primary" id="stAdd">+ İstasyon</button></div></div>
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">İstasyonlar <button class="linkbtn hl" data-help="start">Nasıl?</button></h2><div class="row"><select id="siteSel" class="sitesel"></select><button class="small" id="siteEdit">İşyerini düzenle</button><button class="small" id="siteRules">İşyeri kuralları</button><button class="primary" id="stAdd">+ İstasyon</button></div></div>
     <p class="about" style="margin-top:8px">Yapı: İşyeri → İstasyon → Görev. Analizler göreve kaydedilir; istasyonun riski, görevlerindeki güncel ölçümlerin en kötüsüdür.</p>
     <div id="recStats"></div>
     <h3>Risk haritası</h3><div id="riskMap"></div>
@@ -1472,18 +1480,18 @@ Object.assign(FORMS,{
       {sec:'Sıklık'},
       {id:'dyn',t:'sel',l:'Dinamik teknik hareket sıklığı',def:'3',o:[['0','Yavaş, dakikada yaklaşık 20; sık kısa duraklamalar'],['1','Dakikada yaklaşık 30; kısa duraklamalar'],['3','Dakikada 40’tan fazla; duraklama mümkün'],['4','Dakikada 40’tan fazla; duraklama seyrek ve düzensiz'],['6','Dakikada 50’den fazla'],['8','Dakikada 60’tan fazla'],['10','Dakikada 70 veya fazla; duraklama yok']]},
       {id:'sta',t:'sel',l:'Statik tutma (bir nesneyi 5 sn’den uzun tutma)',def:'0',o:[['0','Yok veya önemsiz'],['2.5','Çevrimin yaklaşık 2/3’ü'],['4.5','Çevrimin tamamı (bir kaynakta 4)']]},
-      {sec:'Kuvvet (Borg CR-10)'},
+      {sec:'Kuvvet (Borg CR-10)',zero:['fm','fi','fx']},
       {id:'fm',t:'sel',l:'Orta kuvvet (Borg 3–4)',def:'0',o:[['0','Yok'],['2','Sürenin yaklaşık 1/3’ü'],['4','Sürenin yaklaşık yarısı'],['6','Sürenin yarısından fazlası'],['8','Neredeyse tüm süre']]},
       {id:'fi',t:'sel',l:'Yoğun kuvvet (Borg 5–7)',def:'0',o:[['0','Yok'],['4','10 dakikada bir, 2 saniye'],['8','Sürenin %1’i'],['16','Sürenin %5’i'],['24','Sürenin %10’undan fazlası']]},
       {id:'fx',t:'sel',l:'Maksimuma yakın kuvvet (Borg 8–10)',def:'0',o:[['0','Yok'],['6','10 dakikada bir, 2 saniye'],['12','Sürenin %1’i'],['24','Sürenin %5’i'],['32','Sürenin %10’undan fazlası']]},
-      {sec:'Vücut duruşu'},
+      {sec:'Vücut duruşu',zero:['sh','ovh','elb','wri','grp','ste']},
       {id:'sh',t:'sel',l:'Omuz',def:'0',o:[['0','Kol aşağıda / desteklenmiş'],['1','Kol hafif kalkık, sürenin yarısından fazlası'],['2','Kol omuz hizasında, sürenin yaklaşık %10’u'],['6','Kol omuz hizasında, sürenin yaklaşık 1/3’ü'],['12','Kol omuz hizasında, sürenin yarısından fazlası'],['24','Kol omuz hizasında, neredeyse tüm süre']]},
       {id:'ovh',t:'sel',l:'Eller baş hizasının üstünde mi?',def:'0',o:[['0','Hayır'],['1','Evet (omuz puanı iki katına çıkar)']]},
       {id:'elb',t:'sel',l:'Dirsek (ani bükme-açma, dönme)',def:'0',o:[['0','Yok veya önemsiz'],['2','Sürenin en az 1/3’ü'],['4','Sürenin yarısından fazlası'],['8','Neredeyse tüm süre']]},
       {id:'wri',t:'sel',l:'Bilek (uç bükülmeler, sapmalar)',def:'0',o:[['0','Yok veya önemsiz'],['2','Sürenin en az 1/3’ü'],['4','Sürenin yarısından fazlası'],['8','Tüm süre']]},
       {id:'grp',t:'sel',l:'Kavrama (parmak ucu, çengel, avuç içi kavrama)',def:'0',o:[['0','Yok veya önemsiz'],['2','Sürenin yaklaşık 1/3’ü'],['4','Sürenin yarısından fazlası'],['8','Neredeyse tüm süre']]},
       {id:'ste',t:'sel',l:'Stereotipi (aynı hareketin tekrarı)',def:'0',o:[['0','Yok'],['1.5','Sürenin en az 2/3’ü veya çevrim 8–15 sn'],['3','Neredeyse tüm süre veya çevrim 8 sn’den kısa']]},
-      {sec:'Ek faktörler'},
+      {sec:'Ek faktörler',zero:['phy','org']},
       {id:'phy',t:'sel',l:'Fiziksel-mekanik faktörler',def:'0',o:[['0','Yok'],['2','En az biri sürenin yarısından fazlası'],['3','Biri veya birkaçı neredeyse tüm süre']],h:'Kavramayı zorlaştıran eldiven, dakikada 2+ ani hareket, saatte 10+ darbe, 0 °C altı soğuk, titreşimli alet (sürenin 1/3’ü), deriye baskı yapan alet, 2–3 mm altı hassas iş.'},
       {id:'org',t:'sel',l:'Organizasyonel faktör (tempo)',def:'0',o:[['0','Tempoyu çalışan belirliyor'],['1','Tempo kısmen makinede (tampon var)'],['2','Tempo tamamen makinede']]}],
     calc(d){
@@ -1502,6 +1510,14 @@ Object.assign(FORMS,{
 });
 
 /* ---- ROSA ve KIM-LHC 2019 ---- */
+// Resmî BAuA KIM-LHC formu: yalnız BAuA'nın kendi adresine bağlantı (yeni sekme). BAuA çoğaltma haklarını saklı tutar; piktogram
+// ya da PDF depoya kopyalanmaz, Duruş'ta barındırılmaz, iframe ile gömülmez. Duruş ağırlığı (Körperhaltung / Body posture)
+// her iki formun 2. sayfasında (14 Aralık 2026'da iki PDF'in sayfa sayfa metniyle doğrulandı; form V12.5, 04.2019).
+// Türkçe arayüz Almanca asıl formu, İngilizce arayüz İngilizce formu açar. Adres değişirse BAUA_KIM.page her zaman çalışır.
+const BAUA_KIM={page:'https://www.baua.de/EN/Topics/Work-design/Risk-assessment/Key-indicator-method',
+  de:'https://www.baua.de/DE/Themen/Arbeitsgestaltung/Gefaehrdungsbeurteilung/Leitmerkmalmethode/pdf/LMM-Heben-Halten-Tragen.pdf?__blob=publicationFile&v=1#page=2',
+  en:'https://www.baua.de/EN/Topics/Work-design/Risk-assessment/Key-indicator-method/pdf/KIM-LHC-Lifting-Holding-Carrying.pdf?__blob=publicationFile&v=1#page=2'};
+const bauaLhc=()=>document.documentElement.lang==='en'?BAUA_KIM.en:BAUA_KIM.de;
 const ROSA_CHAIR=[[2,2,3,4,5,6,7,8],[2,2,3,4,5,6,7,8],[3,3,3,4,5,6,7,8],[4,4,4,4,5,6,7,8],[5,5,5,5,6,7,8,9],[6,6,6,7,7,8,8,9],[7,7,7,8,8,9,9,9]];
 const ROSA_B=[[1,1,1,2,3,4,5,6],[1,1,2,2,3,4,5,6],[1,2,2,3,3,4,6,7],[2,2,3,3,4,5,6,8],[3,3,4,4,5,6,7,8],[4,4,5,5,6,7,8,9],[5,5,6,7,8,8,9,9]];
 const ROSA_C=[[1,1,1,2,3,4,5,6],[1,1,2,3,4,5,6,7],[1,2,2,3,4,5,6,7],[2,3,3,3,5,6,7,8],[3,4,4,5,5,6,7,8],[4,5,5,6,6,7,8,9],[5,6,6,7,7,8,8,9],[6,7,7,8,8,9,9,9]];
@@ -1625,14 +1641,14 @@ Object.assign(FORMS,{
         bd:`Sandalye: yükseklik+derinlik ${h+dp}, kolçak+sırt ${a+bk} → tablo ${chT} + süre ${d.chD} = <b>${chair}</b><br>Ekran ${mon} · telefon ${ph} → <b>${B}</b> · Fare ${ms} · klavye ${kb} → <b>${C}</b> · çevre birimleri = ${per}<br>ROSA = en büyük(sandalye ${chair}, çevre birimleri ${per}) = <b>${s}</b><br><span style="opacity:.85">5 eylem düzeyi yayımlanmış değerdir; diğer renk bantları uygulamaya aittir.</span>`};
     }},
   kim19:{g:'Elle taşıma',n:'KIM kaldırma-tutma-taşıma (BAuA)',short:'KIM-LHC 2019',
-    intro:'Anahtar Göstergeler Yöntemi, 2019 sürümü (BAuA, form V12.5). Puan = zaman puanı × (yük + yük tutuşu + duruş + elverişsiz koşullar + iş organizasyonu); kadın ve erkek için ayrı hesaplanır. Tutma ve taşıma artık “elverişsiz koşullar”da puanlanır. Duruş ağırlığı resmî formda yalnız piktogramlarla verilir, yazılı tanımı yoktur; Duruş piktogramları göstermez. Seçim için resmî BAuA formunu yanında aç (baua.de › Leitmerkmalmethoden, KIM-LHC; Türkçe formu da var).',
+    intro:'Anahtar Göstergeler Yöntemi, 2019 sürümü (BAuA, form V12.5). Puan = zaman puanı × (yük + yük tutuşu + duruş + elverişsiz koşullar + iş organizasyonu); kadın ve erkek için ayrı hesaplanır. Tutma ve taşıma artık “elverişsiz koşullar”da puanlanır. Duruş ağırlığı resmî formda yalnız piktogramlarla verilir, yazılı tanımı yoktur; Duruş piktogramları göstermez. Duruş ağırlığı alanındaki “Piktogramı resmî BAuA formunda gör” düğmesi resmî formu BAuA’nın sitesinde, duruş bölümünün bulunduğu sayfada açar.',
     fields:[
       {sec:'Zaman ve yük'},
       {id:'n',t:'num',l:'Günlük kaldırma / tutma / taşıma sayısı',u:'adet',def:220,h:'Bu alt faaliyetin vardiyadaki toplam sayısı. Ara değerlerde doğrusal enterpolasyon kullanılır.'},
       {id:'kg',t:'num',l:'Etkin yük',u:'kg',def:12,step:.5,h:'Devirmede yükün yaklaşık %50’si, iki kişilik taşımada kişi başına yaklaşık %60’ı alınır. Yük puanı 25 ve üzeriyse her farklı yük ayrı kayıt olmalı.'},
       {id:'hd',t:'sel',l:'Yükün tutuluşu',def:'0',o:[['0','İki elle, simetrik'],['2','Kısa süre tek elle ve/veya yük eşit dağılmamış'],['4','Ağırlıklı olarak tek elle veya yükün ağırlık merkezi dengesiz']]},
       {sec:'Vücut duruşu'},
-      {id:'pw',t:'sel',l:'Duruş ağırlığı (resmî formdaki piktogram satırı)',def:'3',o:[['0','Sol blok 1. satır · 0'],['3','Sol blok 2. satır · 3'],['5','Sol blok 3. satır · 5'],['7','Sol blok 4. satır · 7'],['9','Sol blok 5. satır · 9'],['10','Sağ blok 1. satır · 10'],['13','Sağ blok 2. satır · 13'],['15','Sağ blok 3. satır · 15'],['18','Sağ blok 4. satır · 18'],['20','Sağ blok 5. satır · 20']],h:'Kaynak yok: resmî BAuA KIM-LHC formu bu satırları yalnız piktogramla (başlangıç ve bitiş duruşu çifti) verir, yazılı tanım yoktur; Duruş piktogramları göstermez. Satırı formdaki piktograma bakarak seç. Sağ blok (10–20 puan) seçildiyse BAuA bu alt faaliyetin ayrıca zorlayıcı vücut duruşları yöntemiyle (KIM-ABP) değerlendirilmesini önerir.'},
+      {id:'pw',t:'sel',l:'Duruş ağırlığı (resmî formdaki piktogram satırı)',def:'3',ext:()=>({u:bauaLhc(),l:'Piktogramı resmî BAuA formunda gör',n:'Almanca resmî form (LMM-HHT), 2. sayfa: duruş bölümü; baua.de’de yeni sekmede açılır.',p:BAUA_KIM.page,pl:'Türkçe ve diğer diller: BAuA yöntem sayfası'}),o:[['0','Sol blok 1. satır · 0'],['3','Sol blok 2. satır · 3'],['5','Sol blok 3. satır · 5'],['7','Sol blok 4. satır · 7'],['9','Sol blok 5. satır · 9'],['10','Sağ blok 1. satır · 10'],['13','Sağ blok 2. satır · 13'],['15','Sağ blok 3. satır · 15'],['18','Sağ blok 4. satır · 18'],['20','Sağ blok 5. satır · 20']],h:'Kaynak yok: resmî BAuA KIM-LHC formu bu satırları yalnız piktogramla (başlangıç ve bitiş duruşu çifti) verir, yazılı tanım yoktur; Duruş piktogramları göstermez ve kopyalamaz (BAuA bütün çoğaltma haklarını saklı tutar). Satırı formdaki piktograma bakarak seç. Sağ blok (10–20 puan) seçildiyse BAuA bu alt faaliyetin ayrıca zorlayıcı vücut duruşları yöntemiyle (KIM-ABP) değerlendirilmesini önerir.'},
       {id:'tw',t:'sel',l:'Gövde dönmesi veya yana eğilme',def:'0',o:[['0','Yok'],['1','Ara sıra +1'],['3','Sık / sürekli +3']]},
       {id:'far',t:'sel',l:'Yük veya eller vücuttan uzakta (göğüs–el arası 17 cm’den fazla)',def:'0',o:[['0','Yok'],['1','Ara sıra +1'],['3','Sık / sürekli +3']]},
       {id:'ra',t:'sel',l:'Kollar kalkık (eller dirsek–omuz arası)',def:'0',o:[['0','Yok'],['0.5','Ara sıra +0,5'],['1','Sık / sürekli +1']]},
@@ -2425,7 +2441,15 @@ function missingReq(k,d){const out=[]; d=d||{};
 Object.keys(FORMS).forEach(k=>{const F=FORMS[k], c0=F.calc; F.calc=function(d){d=d||{}; const ms=missingReq(k,d);
   if(ms.length)return nul('Bilgi eksik','Sonuç için zorunlu alanları doldur ('+ms.length+' boş): '+ms.slice(0,4).map(x=>x.l).join(', ')+(ms.length>4?'…':'.'));
   const o={...d}, ex=exRaw(k); F.fields.forEach(f=>{if(f.id&&reqF(f)&&isBlank(o[f.id]))o[f.id]=jclone(ex[f.id]);});
-  return c0.call(F,o);};});
+  const m=c0.call(F,o), bt=bulkTxt(k,d); if(bt&&m.v!=null)m.bd=(m.bd?m.bd+'<br>':'')+esc(bt); return m;};});
+/* “Bu bölümde sorun yok (tümü 0)” (OCRA, Aralık 2026 kullanıcı kararı): bölüm tanımındaki zero:[...] alanlarından boş olanlar
+   (ve örnek değerle doldurulanlar) tek tıkla 0 olur. Hangi alanların toplu seçildiği kayıtta data.bulk0 olarak saklanır;
+   hesap dökümünde, Excel girdilerinde, CSV'de ve PDF'te görünür. Alan tek tek değiştirilince işaret kalkar. Süre, kol ve
+   sıklık bölümlerinde zero yoktur: onlar her zaman bilerek seçilir. Form yine boş açılır (C24 kuralı bozulmaz). */
+function bulkIds(d){d=d||{}; return (Array.isArray(d.bulk0)?d.bulk0:[]).filter(id=>String(d[id])==='0');}
+function bulkSecs(k,d){const ids=new Set(bulkIds(d)), out=[]; let sec=null; if(!ids.size||!FORMS[k])return out;
+  FORMS[k].fields.forEach(f=>{if(f.sec){sec=f.sec; return;} if(ids.has(f.id)&&sec&&!out.includes(sec))out.push(sec);}); return out;}
+const bulkTxt=(k,d)=>{const s=bulkSecs(k,d); return s.length?'Toplu seçildi (“Bu bölümde sorun yok”, tümü 0): '+s.join(', '):'';};
 // FEX: “Örnek değerleri doldur” ile örnek değer alan alanlar · FMISS: boş zorunlu alanları hangi uyarıyla işaretleyeceğimiz
 const fdraft={}, fedit={}, FEX={}, FMISS={};
 function markMissing(k){const msg=FMISS[k]; if(!msg)return []; const ms=missingReq(k,fdraft[k]);
@@ -2444,11 +2468,11 @@ function buildFtabs(){
 }
 function setFtab(k){if(!FORMS[k])k='niosh'; S.ftab=k; persist(); renderForm();}
 function fieldHTML(f,d){
-  if(f.sec)return `<div class="fsec">${f.sec}</div>`;
+  if(f.sec)return f.zero?`<div class="fsec fsecz"><span>${f.sec}</span><button class="small" data-fzero="${esc(f.zero.join(','))}">Bu bölümde sorun yok (tümü 0)</button></div>`:`<div class="fsec">${f.sec}</div>`;
   if(f.show&&!f.show(d))return '';
   const help=f.h?`<div class="help">${f.h}</div>`:'';
   if(f.t==='num')return `<div class="fld"><label class="lab"><span>${f.l}</span><span><input type="number" min="${esc(f.min??0)}" step="${esc(f.step||'any')}" data-ff="${esc(f.id)}" value="${esc(d[f.id])}" inputmode="decimal"><span class="unit">${f.u||''}</span>${f.u==='cm'?`<button class="small mzf" data-fmz="${esc(f.id)}" title="Görüntüden ölç" aria-label="${esc(f.l)}: görüntüden ölç">📏</button>`:''}</span></label>${help}</div>`;
-  if(f.t==='sel')return `<div class="fld"><div class="lab">${f.l}</div><select data-ff="${esc(f.id)}">${isBlank(d[f.id])?SEL0:''}${f.o.map(([v,l])=>`<option value="${esc(v)}"${String(d[f.id])===v?' selected':''}>${l}</option>`).join('')}</select>${help}</div>`;
+  if(f.t==='sel'){const x=f.ext&&f.ext(); return `<div class="fld"><div class="lab">${f.l}</div><select data-ff="${esc(f.id)}">${isBlank(d[f.id])?SEL0:''}${f.o.map(([v,l])=>`<option value="${esc(v)}"${String(d[f.id])===v?' selected':''}>${l}</option>`).join('')}</select>${x?`<div class="fext"><a class="btnlink" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" data-ext="${esc(f.id)}">${x.l} ↗</a><span class="muted">${x.n}${x.p?` <a href="${esc(x.p)}" target="_blank" rel="noopener noreferrer">${x.pl} ↗</a>`:''}</span></div>`:''}${help}</div>`;}
   if(f.t==='chk')return `<div class="fld"><label class="lab" style="justify-content:flex-start;gap:10px;font-weight:500;cursor:pointer"><input type="checkbox" data-fc="${esc(f.id)}" ${d[f.id]?'checked':''} style="width:18px;height:18px;accent-color:var(--acc);flex:none">${f.l}</label>${help}</div>`;
   if(f.t==='yn')return `<div class="fld"><div class="lab"><span style="font-weight:500">${f.l}</span><span class="yn" data-yn="${esc(f.id)}">${[['1','Evet'],['0','Hayır'],['-','—']].map(([v,l])=>`<button data-v="${esc(v)}" class="${esc(d[f.id]===v?'on':'')}" title="${esc(v==='-'?'Uygulanmaz':l)}">${l}</button>`).join('')}</span></div></div>`;
   if(f.t==='rows'){const rows=d[f.id]||[];
@@ -2468,8 +2492,14 @@ function renderForm(){
   (FEX[k]||new Set()).forEach(id=>{const el=$(`#fFields [data-ff="${id}"]`), box=el&&el.closest('.fld'); if(!box)return; el.classList.add('exv');
     box.insertAdjacentHTML('beforeend','<div class="exnote">Örnek değer: kendi ölçünü gir.</div>');
     el.addEventListener('input',()=>{FEX[k].delete(id); el.classList.remove('exv'); const n=box.querySelector('.exnote'); if(n)n.remove();},{once:true});});
+  bulkIds(d).forEach(id=>{const el=$(`#fFields [data-ff="${id}"]`), box=el&&el.closest('.fld'); if(!box)return; el.classList.add('bulkv');
+    box.insertAdjacentHTML('beforeend','<div class="bulknote">Toplu seçildi: “Bu bölümde sorun yok”.</div>');});
+  $$('[data-fzero]').forEach(b=>b.onclick=()=>{const ids=b.dataset.fzero.split(','), mk=new Set(bulkIds(d)); let n=0, kept=0;
+    ids.forEach(id=>{const ex=FEX[k]&&FEX[k].has(id); if(isBlank(d[id])||ex){d[id]='0'; mk.add(id); n++; if(ex)FEX[k].delete(id);} else if(String(d[id])!=='0')kept++;});
+    d.bulk0=[...mk]; renderForm();
+    toast(n?`${n} alan 0 yapıldı ve “toplu seçildi” diye işaretlendi; kayıtta ve raporda görünür.`+(kept?` Seçtiğin ${kept} alan değiştirilmedi.`:''):'Bu bölümde boş alan yok; değişiklik yapılmadı.');});
   $$('[data-ff]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
-    d[el.dataset.ff]=el.value; if(el.tagName==='SELECT')markRange(el,''); const f=F.fields.find(x=>x.id===el.dataset.ff); if(f.re)renderForm(); else updateForm();}));
+    d[el.dataset.ff]=el.value; if(el.tagName==='SELECT')markRange(el,''); if(Array.isArray(d.bulk0)&&d.bulk0.includes(el.dataset.ff)){d.bulk0=d.bulk0.filter(x=>x!==el.dataset.ff); el.classList.remove('bulkv'); const n=el.closest('.fld').querySelector('.bulknote'); if(n)n.remove();} const f=F.fields.find(x=>x.id===el.dataset.ff); if(f.re)renderForm(); else updateForm();}));
   $$('[data-yn] button').forEach(b=>b.onclick=()=>{const id=b.parentElement.dataset.yn; d[id]=d[id]===b.dataset.v?'':b.dataset.v; renderForm();});
   $$('[data-rf]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{const [fid,i,c]=el.dataset.rf.split('.'); d[fid][+i][c]=el.value; if(el.tagName==='SELECT')markRange(el,''); if(FEX[k])FEX[k].delete(fid); updateForm();}));
   $$('[data-radd]').forEach(b=>b.onclick=()=>{const f=F.fields.find(x=>x.id===b.dataset.radd); d[f.id].push(emptyRow(f)); renderForm();});
@@ -2501,7 +2531,7 @@ $('#fSave').onclick=()=>{
     toast('Boş zorunlu alan: '+ms.length+'. İşaretli alanları doldurup yeniden kaydet; denemek için “Örnek değerleri doldur”.'); return;} }
   if(badField('#fFields'))return; const k=S.ftab, tk=ctxTask(()=>$('#fSave').click()); if(!tk)return; const task=tkLabel(tk.id);
   const m=FORMS[k].calc(fdraft[k]); if(m.v==null){toast('Kaydetmeden önce formu doldur.');return;}
-  const rec={id:fedit[k]||uid(),type:k,task,taskId:tk.id,note:$('#fNote').value.trim(),created:new Date().toISOString(),data:{...fdraft[k]}};
+  const rec={id:fedit[k]||uid(),type:k,task,taskId:tk.id,note:$('#fNote').value.trim(),created:new Date().toISOString(),data:jclone(fdraft[k])};
   if(fedit[k]){const i=S.records.findIndex(x=>x.id===fedit[k]); if(i>=0){rec.created=S.records[i].created; S.records[i]=rec;}} else S.records.push(rec);
   linkPending(k,rec.id,rec); linkRemeasure(k,rec);
   const exN=FEX[k]?FEX[k].size:0; delete FEX[k]; delete FMISS[k];
@@ -2560,13 +2590,13 @@ const sideN=x=>x==='sag'?'Sağ':x==='sol'?'Sol':'';
 $('#csvBtn').onclick=()=>{
   if(!S.records.length){toast('Kopyalanacak kayıt yok.');return;}
   // Sütun adları tek dizede: İngilizce sürümde sözlükten çevrilir.
-  const hd='gorev;kayit_id;tarih;tur;yontem;skor;seviye_0_4;degerlendirme;zaman_sn;taraf;not;govde_derece;boyun_derece;ust_kol_derece;on_kol_derece;bilek_derece;diz_derece;yuk_kg';
+  const hd='gorev;kayit_id;tarih;tur;yontem;skor;seviye_0_4;degerlendirme;zaman_sn;taraf;not;govde_derece;boyun_derece;ust_kol_derece;on_kol_derece;bilek_derece;diz_derece;yuk_kg;toplu_secilen';
   const rows=[];
   S.records.forEach(r=>{
     let ang=['','','','','',''], kg='';
     if(r.type==='posture'){const pc=postureCompute(r); ang=['trunk','neck','ua','la','wr','kn'].map(k=>n1(pc.a[k])); kg=n1(+r.adj.loadKg||0);}
     else if(r.data&&r.data.kg!=null)kg=n1(+r.data.kg);
-    results(r).forEach(([n,m])=>rows.push([q(r.task),r.id,r.created.slice(0,10),typeName(r.type),n,m.v==null?'':n1(m.v),m.lv,q(m.nm),r.time!=null?n1(r.time):'',sideN(r.side),q(r.note),...ang,kg].join(';')));
+    results(r).forEach(([n,m])=>rows.push([q(r.task),r.id,r.created.slice(0,10),typeName(r.type),n,m.v==null?'':n1(m.v),m.lv,q(m.nm),r.time!=null?n1(r.time):'',sideN(r.side),q(r.note),...ang,kg,q(bulkSecs(r.type,r.data).join(', '))].join(';')));
   });
   copyText([hd,...rows].join('\n'),'CSV');
 };
@@ -2587,7 +2617,9 @@ $('#ioLoad').onclick=()=>{
   try{const d=JSON.parse($('#ioText').value); const ids=new Set(S.records.map(i=>i.id)); let k=0;
     // Yedekte işyeri varsa, “Tümünü sil”den sonra kendiliğinden açılan boş varsayılan işyerini at; yoksa geri yüklemede iki işyeri olur.
     if(Array.isArray(d.sites)&&d.sites.length) S.sites=S.sites.filter(s=>S.stations.some(st=>st.site===s.id)||S.records.length||s.addr||s.assessor||s.name!=='İşyerim');
-    ['sites','stations','tasks','actions','field'].forEach(key=>{if(Array.isArray(d[key])){const have=new Set(S[key].map(x=>x.id)); d[key].forEach(x=>{if(x&&x.id&&!have.has(x.id))S[key].push(x);});}}); if(d.roi)S.roi={...d.roi,...(S.roi||{})}; if(d.riskOv)S.riskOv={...d.riskOv,...S.riskOv};
+    ['sites','stations','tasks','actions','field'].forEach(key=>{if(Array.isArray(d[key])){const have=new Set(S[key].map(x=>x.id)); d[key].forEach(x=>{if(x&&x.id&&!have.has(x.id))S[key].push(x);});}});
+    // İşyeri kuralları işyeri kaydıyla gelir; aynı işyeri zaten varsa ve kendi kuralı yoksa yedektekiler alınır (var olan ezilmez).
+    if(Array.isArray(d.sites))d.sites.forEach(x=>{const h=x&&x.rules&&S.sites.find(s=>s.id===x.id); if(h&&!h.rules)h.rules={...x.rules};}); if(d.roi)S.roi={...d.roi,...(S.roi||{})}; if(d.riskOv)S.riskOv={...d.riskOv,...S.riskOv};
     if(Array.isArray(d.records)) d.records.forEach(r=>{if(r&&r.type&&!ids.has(r.id)){if(r.type==='posture')r.adj=migrateAdj(r.adj); S.records.push(r); k++;}});
     else if(Array.isArray(d.items)) d.items.forEach(i=>{if(i&&i.points&&!ids.has(i.id)){S.records.push({id:i.id,type:'posture',task:'İçe aktarılan',note:i.note||'',created:new Date().toISOString(),time:i.time,src:i.src,img:i.img,thumb:i.thumb,points:i.points,facing:i.facing||1,ov:i.ov||{},adj:migrateAdj(i.adj),side:''}); k++;}});
     else throw 0;
@@ -2658,7 +2690,7 @@ function recInputs(rec){
     else if(f.t==='rows')v=(v||[]).map((r,i)=>`${f.rl||'Satır'} ${i+1}: `+f.cols.map(c=>`${c.l} ${c.t==='sel'?optLabel(c.o,r[c.id]):r[c.id]}${c.u?' '+c.u:''}`).join(', ')).join('\n')||'—';
     else if(f.t==='grid')v=f.rows.map(([r,l])=>{const x=(v||{})[r]||{}, s=f.cols.filter(([c])=>x[c]).map(([,cl])=>cl); return s.length?l+': '+s.join('; '):null;}).filter(Boolean).join('\n')||'İşaretlenmedi';
     else if(f.t==='num')v=v===''||v==null?'—':String(+v).replace('.',',')+(f.u?' '+f.u:'');
-    out.push({l:f.l||f.id,v:String(v)});
+    out.push({l:f.l||f.id,v:String(v)+(bulkIds(d).includes(f.id)?' (toplu seçildi)':'')});
   });
   return out.filter((x,i,a)=>!(x.sec&&(i===a.length-1||a[i+1].sec)));
 }
@@ -2868,6 +2900,28 @@ function openSiteDlg(id){
      if(s)Object.assign(s,v,{name:v.name.trim()}); else {const n={id:uid(),...v,name:v.name.trim()}; S.sites.push(n); S.ctx={site:n.id};}
      persist(); refreshViews();},
    onDelete:s&&S.sites.length>1?()=>{if(S.stations.some(x=>x.site===s.id)){toast('Bu işyerinde istasyon var; önce istasyonları sil.');return false;} S.sites=S.sites.filter(x=>x.id!==s.id); S.ctx={}; persist(); refreshViews();}:null});
+}
+// İşyeri kuralları: yöntemlerde olmayan, Duruş'un koyduğu eşikler tek yerde. Boş bırakılan alan varsayılana döner.
+function openRulesDlg(id){
+  const st=S.sites.find(x=>x.id===id); if(!st)return; const R=siteRules(id), own=st.rules&&(R.nmqOwn||R.fkOwn);
+  formDlg({title:'İşyeri kuralları · '+esc(st.name),
+   note:`Bu eşikler yöntemlerin kendisinde yoktur; Duruş koyar. Varsayılanlar “${RULE_DEF}” diye etiketlenir. Farklı bir değer girersen risk tablosunda, Excel ve PDF raporda “İşyeri kuralı: …” yazar; kural bu işyerinin bütün istasyonlarına uygulanır ve yedekle taşınır.`
+     +`<br><br><b>Nordik anketi · az katılım.</b> Yanıtlayan sayısı eşikten az <i>ve</i> katılım oranı eşikten düşükse şikâyet oranı renklendirilmez, “temsil edici değil” yazar. Nordik anketinde (Kuorinka 1987) böyle bir eşik yoktur. Varsayılan: ${RULE0.nmqN} yanıtlayan ve %${RULE0.nmqPct}.`
+     +`<br><br><b>Fine-Kinney · frekans.</b> Görev süresi vardiyada eşik ve üstündeyse F 10 (sürekli), altındaysa F 6 önerilir. Fine-Kinney frekansı sözlü sınıflarla tanımlar; dakika sınırı yöntemden değildir. Varsayılan: ${RULE0.fkMin} dk.`
+     +`<br><br><b>Fine-Kinney · şiddet 15 (ayar değil, bilgi).</b> Kas-iskelet tehlikelerinde şiddet 7 (iş günü kaybı) önerilir; kayıt yöntemin kendi en üst risk bandındaysa (ör. REBA 11 ve üstü, OCRA 14’ün üstü, KIM 100 ve üstü) 15 önerilir. Gerekçe: uzun süre en üst bantta maruziyet meslek hastalığına ya da kalıcı hasara yol açabilir. Bu da ${RULE_DEF}; her satırda “Düzenle” ile değiştirilebilir.<br><i>${FK_NOTE}</i>`,
+   fields:[
+    {id:'nmqN',l:`Az katılım: yanıtlayan sayısı bundan azsa (varsayılan ${RULE0.nmqN})`,t:'num',v:R.nmqN,min:1,max:500},
+    {id:'nmqPct',l:`ve katılım oranı bundan düşükse, % (varsayılan ${RULE0.nmqPct})`,t:'num',v:R.nmqPct,min:0,max:100},
+    {id:'fkMin',l:`Fine-Kinney F 10 eşiği: vardiyada en az, dk (varsayılan ${RULE0.fkMin})`,t:'num',v:R.fkMin,min:1,max:1440,full:true}],
+   saveLabel:'Kaydet',
+   onSave:(v,err)=>{const o={};
+     for(const [k,lo,hi,int] of [['nmqN',1,500,1],['nmqPct',0,100,0],['fkMin',1,1440,0]]){const x=String(v[k]).trim().replace(',','.');
+       if(x==='')continue; const n=+x; if(!isFinite(n)||n<lo||n>hi||(int&&n!==Math.round(n)))return err(k,int?`${lo}–${hi} arasında tam sayı gir.`:`${lo}–${hi} arasında bir değer gir.`);
+       if(n!==RULE0[k])o[k]=n;}
+     if(Object.keys(o).length)st.rules=o; else delete st.rules;
+     persist(); refreshViews(); renderRiskTable(); toast(Object.keys(o).length?'İşyeri kuralları kaydedildi; raporlarda “İşyeri kuralı” olarak görünür.':'Varsayılan kurallar kullanılıyor ('+RULE_DEF+').');},
+   onDelete:own?()=>{delete st.rules; persist(); refreshViews(); renderRiskTable(); toast('Varsayılan kurallara dönüldü.');}:null});
+  const del=$('#editBody [data-ddel]'); if(del)del.textContent='Varsayılanlara dön';
 }
 function openStationDlg(id,cb){
   const s=id?stOf(id):null;
@@ -3241,10 +3295,22 @@ function currentRecs(recs){const g={}; recs.forEach(r=>{const k=r.taskId+'|'+r.t
 // Görevin son günü önleme bağlı yeniden ölçüm içeriyorsa o önlem (hücrede “yeniden ölçüldü” notu için)
 const remeasuredBy=rec=>rec&&rec.type==='posture'?S.actions.find(a=>a.tk===rec.taskId&&a.ver&&a.ver.after&&currentRecs(recsOfTask(rec.taskId)).some(r=>r.id===a.ver.after)&&a.created<rec.created):null;
 function areaWorst(recs){recs=currentRecs(recs); const o={}; recs.forEach(r=>{if(r.type==='nmq')return; const ar=AREA_OF[r.type]; const p=primary(r); if(!p)return; if(!o[ar]||p.m.lv>o[ar].m.lv||(p.m.lv===o[ar].m.lv&&p.m.v>o[ar].m.v))o[ar]={...p,rec:r};}); return o;}
-// Şikâyet oranı yanıtlayanlar içindedir; çalışan sayısı biliniyorsa katılım da verilir. Az katılımda (5 kişiden az ve
-// çalışanların yarısından az) oran renklendirilmez: tek yanıt "%100" olarak öncelik belirlemesin.
-function nmqRate(recs,workers){const n=recs.filter(r=>r.type==='nmq'); if(!n.length)return null; const any=n.filter(r=>{const g=(r.data&&r.data.g)||{}; return Object.values(g).some(x=>x&&(x.y12||x.d7||x.blk));}).length;
-  const w=+workers>0?+workers:0, N=n.length; return {n:N,any,p:any/N,w,cov:w?Math.min(1,N/w):null,low:N<5&&(!w||N/w<.5)};}
+/* İşyeri kuralları (Aralık 2026 kullanıcı kararı): yöntemlerin kendisinde olmayan, Duruş'un koyduğu iki eşik işyeri başına
+   tek yerden (İstasyonlar › İşyeri kuralları) değiştirilebilir. Değer işyeri kaydında (site.rules) durur; yedekle ve JSON
+   dışa/içe aktarmayla taşınır. Varsayılan kullanılıyorsa metinlerde “Duruş kuralı (yöntemden değil)”, değiştirilmişse
+   “İşyeri kuralı: …” yazar (ekran, risk tablosu, Excel, PDF). */
+const RULE0={nmqN:5,nmqPct:50,fkMin:120}, RULE_DEF='Duruş kuralı (yöntemden değil)';
+function siteRules(siteId){const st=S.sites.find(x=>x.id===(siteId||curSite())), r=(st&&st.rules)||{}, o={...RULE0};
+  Object.keys(RULE0).forEach(k=>{const v=+r[k]; if(r[k]!==''&&r[k]!=null&&isFinite(v)&&v>=(k==='nmqPct'?0:1))o[k]=v;});
+  o.nmqOwn=o.nmqN!==RULE0.nmqN||o.nmqPct!==RULE0.nmqPct; o.fkOwn=o.fkMin!==RULE0.fkMin; return o;}
+const nmqRuleTxt=R=>`az katılım: yanıtlayan < ${fmtN(R.nmqN)} ve katılım < %${fmtN(R.nmqPct)}`;
+const nmqRuleLine=R=>R.nmqOwn?'İşyeri kuralı: '+nmqRuleTxt(R)+` (varsayılan ${RULE0.nmqN} ve %${RULE0.nmqPct})`:nmqRuleTxt(R)+' · '+RULE_DEF;
+const fkRuleLine=R=>R.fkOwn?`İşyeri kuralı: Fine-Kinney F 10 eşiği vardiyada ${fmtN(R.fkMin)} dk (varsayılan ${RULE0.fkMin} dk)`:`Fine-Kinney F 10 eşiği vardiyada ${RULE0.fkMin} dk · `+RULE_DEF;
+const ruleLines=siteId=>{const R=siteRules(siteId); return [fkRuleLine(R),nmqRuleLine(R)];};
+// Şikâyet oranı yanıtlayanlar içindedir; çalışan sayısı biliniyorsa katılım da verilir. Az katılımda (varsayılan: 5 kişiden az
+// ve çalışanların yarısından az; işyeri kuralıyla değişir) oran renklendirilmez: tek yanıt "%100" olarak öncelik belirlemesin.
+function nmqRate(recs,workers,siteId){const n=recs.filter(r=>r.type==='nmq'); if(!n.length)return null; const any=n.filter(r=>{const g=(r.data&&r.data.g)||{}; return Object.values(g).some(x=>x&&(x.y12||x.d7||x.blk));}).length;
+  const R=siteRules(siteId), w=+workers>0?+workers:0, N=n.length; return {n:N,any,p:any/N,w,cov:w?Math.min(1,N/w):null,low:N<R.nmqN&&(!w||N/w<R.nmqPct/100),R};}
 const nmqColor=(p,low)=>low?'var(--muted)':p>=.5?LV[3]:p>0?LV[2]:LV[1];
 const MAP_COLS=['pos','mmh','rep','off','noise','vib','heat','light'];
 function renderStations(){
@@ -3254,9 +3320,9 @@ function renderStations(){
   $('#recStats').innerHTML=recs.length?statsHTML(recs):'';
   const cols=MAP_COLS.filter(c=>c in AREA_N&&(['pos','mmh','rep','off'].includes(c)||recs.some(r=>AREA_OF[r.type]===c)));
   $('#riskMap').innerHTML=sts.length?`<div class="tblwrap"><table class="rmap"><thead><tr><th>İstasyon</th>${cols.map(c=>`<th>${AREA_N[c]}</th>`).join('')}<th>Şikâyet</th><th>Çalışan</th><th>Açık önlem</th></tr></thead><tbody>${sts.map(s=>{
-      const rs=recsOfStation(s.id), w=areaWorst(rs), nr=nmqRate(rs,s.workers), ao=S.actions.filter(a=>a.st===s.id&&(a.status==='plan'||a.status==='prog')).length;
+      const rs=recsOfStation(s.id), w=areaWorst(rs), nr=nmqRate(rs,s.workers,s.site), ao=S.actions.filter(a=>a.st===s.id&&(a.status==='plan'||a.status==='prog')).length;
       return `<tr><td><button class="linkbtn" data-goto="${esc(s.id)}">${esc(s.name)}</button>${s.dept?`<div class="muted" style="font-size:12px">${esc(s.dept)}</div>`:''}</td>${cols.map(c=>{const x=w[c]; return x?`<td style="background:${esc(LV[x.m.lv])};color:#fff"><b>${LVT[x.m.lv]}</b><div style="font-size:12.5px">${esc(x.n)} ${x.m.txt}${remeasuredBy(x.rec)?' · yeniden ölçüldü':''}</div></td>`:'<td class="muted">—</td>';}).join('')}
-        <td>${nr?`<b style="color:${esc(nmqColor(nr.p,nr.low))}">%${Math.round(nr.p*100)}</b><div class="muted" style="font-size:12.5px">${nr.any}/${cnt(nr.n,'yanıtlayan')}</div>${nr.w?`<div class="muted" style="font-size:12px">katılım ${nr.n}/${nr.w} çalışan (%${Math.round(nr.cov*100)})</div>`:''}${nr.low?'<div class="muted" style="font-size:12px">az katılım: oran temsil edici değil</div>':''}`:'<span class="muted">—</span>'}</td><td>${s.workers||'—'}</td><td>${ao||'—'}</td></tr>`;}).join('')}</tbody></table></div><p class="muted" style="margin:6px 0 0">Her hücre o alandaki güncel en kötü sonucu gösterir (her görevde her yöntemin son ölçümü; duruşta son günün kareleri, önleme bağlı yeniden ölçüm varsa ondan sonraki kareler). Şikâyet: Nordik anketinde son 12 ayda en az bir bölgede şikâyet bildirenlerin oranı.</p>`
+        <td>${nr?`<b style="color:${esc(nmqColor(nr.p,nr.low))}">%${Math.round(nr.p*100)}</b><div class="muted" style="font-size:12.5px">${nr.any}/${cnt(nr.n,'yanıtlayan')}</div>${nr.w?`<div class="muted" style="font-size:12px">katılım ${nr.n}/${nr.w} çalışan (%${Math.round(nr.cov*100)})</div>`:''}${nr.low?'<div class="muted" style="font-size:12px">az katılım: oran temsil edici değil</div>':''}`:'<span class="muted">—</span>'}</td><td>${s.workers||'—'}</td><td>${ao||'—'}</td></tr>`;}).join('')}</tbody></table></div><p class="muted" style="margin:6px 0 0">Her hücre o alandaki güncel en kötü sonucu gösterir (her görevde her yöntemin son ölçümü; duruşta son günün kareleri, önleme bağlı yeniden ölçüm varsa ondan sonraki kareler). Şikâyet: Nordik anketinde son 12 ayda en az bir bölgede şikâyet bildirenlerin oranı; ${esc(nmqRuleLine(siteRules(site)))}.</p>`
     :'<div class="empty">Henüz istasyon yok. “+ İstasyon” ile başla ya da bir analizi kaydederken yeni istasyon oluştur.</div>';
   $('#stList').innerHTML=sts.map(s=>stationCard(s)).join('');
   sts.forEach(s=>S.tasks.filter(t=>t.st===s.id).forEach(t=>{const pr=recsOfTask(t.id).filter(r=>r.type==='posture'&&r.time!=null); const el=$('#chart_'+t.id); if(el&&pr.length>=2)renderChart(el,pr,S.chartM[t.id]||'reba');}));
@@ -3340,7 +3406,7 @@ function bodySVG(lv){const c=k=>lv[k]?LV[lv[k]]:'#dfe3dd', t=k=>`<title>${BR_N[k
 function renderBody(){
   const el=$('#bodyMap'); if(!el)return;
   const tks=siteTasks().map(t=>({t,...taskRegions(t.id)})).filter(x=>Object.keys(x.lv).length);
-  const sts0=S.stations.filter(s=>s.site===curSite()), recs=sts0.flatMap(s=>recsOfStation(s.id)), nq=nmqRegions(recs), nqLow=nq&&nmqRate(recs,sts0.reduce((a,s)=>a+(+s.workers||0),0)).low;
+  const sts0=S.stations.filter(s=>s.site===curSite()), recs=sts0.flatMap(s=>recsOfStation(s.id)), nq=nmqRegions(recs), nqLow=nq&&nmqRate(recs,sts0.reduce((a,s)=>a+(+s.workers||0),0),curSite()).low;
   if(!tks.length&&!nq){el.innerHTML='<div class="empty">Bölge profili için görevlere duruş analizi ya da bir form kaydet.</div>'; $('#rotPlan').innerHTML=''; return;}
   const all={}; tks.forEach(x=>BR_K.forEach(k=>{if(x.lv[k]&&(!all[k]||x.lv[k]>all[k]))all[k]=x.lv[k];}));
   el.innerHTML=`<div class="bodyfig">${bodySVG(all)}<div class="tblwrap" style="flex:1;min-width:300px"><table class="cmp"><thead><tr><th>Görev</th>${BR.map(b=>`<th>${b[1]}</th>`).join('')}</tr></thead><tbody>
@@ -3468,6 +3534,7 @@ function bindStations(root){
 }
 $('#siteSel').onchange=e=>{const v=e.target.value; if(v==='__new'){openSiteDlg(null);return;} S.ctx={site:v}; persist(); refreshViews();};
 $('#siteEdit').onclick=()=>openSiteDlg(curSite());
+$('#siteRules').onclick=()=>openRulesDlg(curSite());
 $('#stAdd').onclick=()=>openStationDlg(null,id=>{S.openSt=S.openSt||{}; S.openSt[id]=true;});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tipact]'); if(b){e.preventDefault(); actionFromTip(b.dataset.src,+b.dataset.tipact);} const o=e.target.closest('[data-tipopen]'); if(o){e.preventDefault(); openActionDlg(o.dataset.tipopen);}});
 function exportStation(stId){
@@ -3497,10 +3564,12 @@ const SEV_FK={pos:7,mmh:7,rep:7,off:7,noise:15,vib:15,heat:15,light:3}, SEV_L5={
 const fkClass=R=>R<20?[1,'Önemsiz / kabul edilebilir','Önlem öncelikli değil; mevcut kontroller sürdürülür.']:R<70?[2,'Olası (dikkate değer)','Gözetim altında tutulmalı, önlemler planlanmalı.']:R<200?[3,'Önemli','Planlı önlem alınmalı.']:R<400?[4,'Yüksek','Kısa sürede önlem alınmalı.']:[4,'Tolerans gösterilemez','Hemen önlem alınmalı; gerekirse iş durdurulmalı.'];
 const l5Class=R=>R<=1?[1,'Önemsiz','Önlem öncelikli değil.']:R<=6?[1,'Düşük','Mevcut kontroller sürdürülür.']:R<=12?[2,'Orta','Planlı önlem alınmalı.']:R<=16?[3,'Yüksek','Kısa sürede önlem alınmalı.']:[4,'Tolerans gösterilemez','Hemen önlem alınmalı; gerekirse iş durdurulmalı.'];
 const fkO=lv=>[0.2,0.5,1,3,6][lv]??1, l5O=lv=>[1,1,2,4,5][lv]??1;
-// Fine-Kinney frekansı görev süresinden (dk/vardiya). Öneri, tablo notu ve Kılavuz bu tek tablodan okunur (C14).
-const FK_FREQ=[[120,10,'vardiyada 120 dk ve üstü → F 10 (sürekli)'],[0,6,'120 dk’dan az → F 6 (her vardiya; günde bir veya birkaç kez)']];
+// Fine-Kinney frekansı görev süresinden (dk/vardiya). Öneri, tablo notu ve Kılavuz bu tek tablodan okunur (C14). Eşik işyeri
+// kuralıdır (varsayılan 120 dk; İşyeri kuralları).
+const fkBands=R=>{const m=fmtN(R.fkMin); return [[R.fkMin,10,`${m} dk ve üstü (vardiyada) → F 10 (sürekli)`],[0,6,`vardiyada ${m} dk’dan az → F 6 (her vardiya; günde bir veya birkaç kez)`]];};
 const FK_FREQ_NONE='süre girilmemişse → F 6 (iş her vardiya yapılıyor sayılır)';
-const fkBand=m=>FK_FREQ.find(([lo])=>m>=lo), fkFreqTxt=()=>FK_FREQ.map(b=>b[2]).join('; ')+'; '+FK_FREQ_NONE;
+const fkBand=(m,R)=>fkBands(R).find(([lo])=>m>=lo);
+const fkFreqTxt=siteId=>{const R=siteId===undefined?{...RULE0}:siteRules(siteId); return (R.fkOwn?'İşyeri kuralı: ':'')+fkBands(R).map(b=>b[2]).join('; ')+'; '+FK_FREQ_NONE+(R.fkOwn?'':' · '+RULE_DEF);};
 const FK_NOTE='Frekans ve şiddet eşlemeleri uygulamanın önerisidir; İSG uzmanı onaylamalıdır.';
 // Yöntemin kendi süre alanı: k = dakikaya çarpan, c = seçimin alt sınırı (dk), rows = satırlardaki süre toplamı.
 const DUR_SRC={ocra:{id:'min',k:1},rsi:{id:'H',k:60},kim:{id:'holdMin',k:1,on:d=>d.mode==='hold'},kimpp:{id:'dur',k:1,on:d=>d.tm==='dur'},
@@ -3519,7 +3588,7 @@ function fkDur(rec,t){
   const c=rec.fieldId&&(S.field||[]).find(x=>x.id===rec.fieldId); if(c&&+c.min>0)return {m:+c.min,txt:`Saha kaydı · görev süresi: ${fmtN(+c.min)} dk`};
   return t&&+t.min>0?{m:+t.min,txt:`Görev süresi: ${fmtN(+t.min)} dk`}:null;
 }
-function fkFreq(rec,t){const d=fkDur(rec,t); if(!d)return {F:6,why:FK_FREQ_NONE}; const b=fkBand(d.m); return {F:b[1],why:`${d.txt} · ${b[2]}`};}
+function fkFreq(rec,t,siteId){const d=fkDur(rec,t); if(!d)return {F:6,why:FK_FREQ_NONE}; const R=siteRules(siteId), b=fkBand(d.m,R); return {F:b[1],why:`${d.txt} · ${R.fkOwn?'İşyeri kuralı: ':''}${b[2]}`};}
 // Kas-iskelet tehlikelerinde şiddet: varsayılan 7 (5×5'te 3); kayıt yöntemin kendi en üst risk bandındaysa 15 (5×5'te 4) (C15).
 const SEV_HI={reba:'REBA 11 ve üstü (çok yüksek risk)',rula:'RULA 7 (hemen değişiklik gerekir)',owas:'OWAS AC4 (hemen önlem)',qec:'QEC çok yüksek maruziyet',
   niosh:'kaldırma indeksi LI 3’ün üstünde',cli:'bileşik kaldırma indeksi CLI 3’ün üstünde',kim:'KIM puanı 50 ve üstü',kim19:'KIM puanı 100 ve üstü',kimpp:'KIM puanı 100 ve üstü',
@@ -3538,7 +3607,7 @@ function riskRows(siteId,stIds){
   const sts=S.stations.filter(s=>s.site===siteId&&(!stIds||stIds.includes(s.id))).sort((a,b)=>a.name.localeCompare(b.name,'tr')), rows=[], fk=(S.rm||'fk')==='fk';
   sts.forEach(s=>{const w=areaWorst(recsOfStation(s.id));
     Object.entries(w).forEach(([ar,x])=>{ if(!HAZ[ar])return;
-      const key=s.id+'|'+ar, ov=S.riskOv[key]||{}, t=tkOf(x.rec.taskId), fq=fkFreq(x.rec,t), sv=sevSug(ar,x,fk);
+      const key=s.id+'|'+ar, ov=S.riskOv[key]||{}, t=tkOf(x.rec.taskId), fq=fkFreq(x.rec,t,siteId), sv=sevSug(ar,x,fk);
       const auto=fk?{O:fkO(x.m.lv),F:fq.F,S:sv.S}:{O:l5O(x.m.lv),S:sv.S}, why={F:fk?fq.why:'',S:sv.why,hi:sv.hi};
       const O=+(fk?ov.O:ov.O5)||auto.O, F=fk?(+ov.F||auto.F):1, Sv=+(fk?ov.S:ov.S5)||auto.S, R=Math.round(O*F*Sv*10)/10;
       const cls=fk?fkClass(R):l5Class(R);
@@ -3557,10 +3626,11 @@ function renderRiskTable(){
     <td><b style="font-size:15px">${fmtN(r.R)}</b><div><span class="badge" style="background:${esc(LV[r.cls[0]])}">${r.cls[1]}</span></div></td>
     <td style="font-size:12.5px">${r.acts.length?r.acts.map(a=>`${esc(a.title)} <span class="muted">(${(ASTAT.find(x=>x[0]===a.status)||[,''])[1]})</span>`).join('<br>'):'<span class="muted">Önlem yok</span>'}</td>
     <td><button class="small" data-redit="${esc(r.key)}">Düzenle</button>${r.edited?'<div class="muted" style="font-size:12px">elle düzeltildi</div>':''}</td></tr>`).join('')}</tbody></table></div>
-    <p class="muted" style="margin:6px 0 0">${fk?'Fine-Kinney: Risk = Olasılık × Frekans × Şiddet. Olasılık yöntemin risk düzeyinden, frekans görev süresinden ('+fkFreqTxt()+'), şiddet tehlike türünden ve yöntemin risk bandından önerilir.':'5×5 matris: Risk = Olasılık × Şiddet. Olasılık yöntemin risk düzeyinden, şiddet tehlike türünden ve yöntemin risk bandından önerilir.'} Bunlar başlangıç değerleridir; uzman her satırı işyerinin koşullarına göre düzeltmelidir.</p>
-    <p class="muted" style="margin:4px 0 0"><b>${FK_NOTE}</b></p>`
+    <p class="muted" style="margin:6px 0 0">${fk?'Fine-Kinney: Risk = Olasılık × Frekans × Şiddet. Olasılık yöntemin risk düzeyinden, frekans görev süresinden ('+fkFreqTxt(curSite())+'), şiddet tehlike türünden ve yöntemin risk bandından önerilir.':'5×5 matris: Risk = Olasılık × Şiddet. Olasılık yöntemin risk düzeyinden, şiddet tehlike türünden ve yöntemin risk bandından önerilir.'} Bunlar başlangıç değerleridir; uzman her satırı işyerinin koşullarına göre düzeltmelidir.</p>
+    <p class="muted" style="margin:4px 0 0"><b>${FK_NOTE}</b> ${esc(ruleLines(curSite()).join(' · '))}. <button class="linkbtn" data-rules>İşyeri kuralları</button></p>`
     :'<div class="muted">Risk satırları, istasyonlara kaydedilen analizlerden oluşur.</div>';
   el.querySelectorAll('[data-redit]').forEach(b=>b.onclick=()=>openRiskDlg(b.dataset.redit));
+  el.querySelectorAll('[data-rules]').forEach(b=>b.onclick=()=>openRulesDlg(curSite()));
 }
 function openRiskDlg(key){
   const r=riskRows(curSite()).find(x=>x.key===key); if(!r)return; const fk=r.fk, ov=S.riskOv[key]||{};
@@ -3585,6 +3655,7 @@ function addRiskSheet(wb,siteId,stIds){
   ws.columns=cols.map(([h,w])=>({header:h,width:w})); styleHeader(ws.getRow(1));
   rows.forEach((r,i)=>{const row=ws.addRow([i+1,r.s.name,r.t?r.t.name:'',r.hazard,r.harm,`${r.x.n} ${r.x.m.txt} (${LVT[r.x.m.lv]})`,+r.s.workers||'',r.O,...(fk?[r.F]:[]),r.S,r.R,r.cls[1],r.cls[2],r.acts.map(a=>`${a.title} (${(ASTAT.find(x=>x[0]===a.status)||[,''])[1]}${a.owner?', '+a.owner:''}${a.due?', '+dateTR(a.due):''})`).join('\n'),[fk?`F ${fmtN(r.auto.F)}: ${r.why.F}`:'',r.why.S?`Ş ${r.auto.S}: ${r.why.S}`:'',FK_NOTE].filter(Boolean).join('\n')]);
     row.alignment={wrapText:true,vertical:'top'}; const c=row.getCell(fk?12:11); c.fill=lvFill(r.cls[0]); c.font={bold:true,color:{argb:XC.white}};});
+  ws.addRow([]); [...ruleLines(siteId),FK_NOTE].forEach(t=>{const rr=ws.addRow([t]); ws.mergeCells(rr.number,1,rr.number,cols.length); rr.font={italic:true,color:{argb:XC.muted}};});
   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:cols.length}};
 }
 function addBodySheet(wb,siteId,stIds){
@@ -3659,7 +3730,7 @@ function pdfReport(stIds){
     if(rows.length){content.push({text:'',pageBreak:'before',pageOrientation:'landscape'},H(`${N()}Risk değerlendirme tablosu (${fk?'Fine-Kinney':'5×5 matris'})`),
       tbl([14,70,80,'*',62,36,...(fk?[24,24,24]:[24,24]),34,62,'*'],['#','İstasyon / görev','Tehlike','Olası zarar','Mevcut durum','Etkilenen','O',...(fk?['F']:[]),'Ş','Risk','Sınıf','Önlemler'],
         rows.map((r,i)=>[cell(i+1),cell(r.s.name+(r.t?'\n'+r.t.name:'')),cell(r.hazard),cell(r.harm),lvCell(r.x.m.lv,`${r.x.n} ${r.x.m.txt}`),cell(r.s.workers||'—'),cell(fmtN(r.O)),...(fk?[cell(fmtN(r.F))]:[]),cell(fmtN(r.S)),cell(fmtN(r.R),{bold:true}),lvCell(r.cls[0],r.cls[1]),cell(r.acts.length?r.acts.map(a=>`• ${a.title} (${(ASTAT.find(x=>x[0]===a.status)||[,''])[1]}${a.owner?', '+a.owner:''}${a.due?', '+dateTR(a.due):''})`).join('\n'):'Önlem yok')])),
-      {text:(fk?'Risk = Olasılık × Frekans × Şiddet. Sınıflar: 20 altı önemsiz · 20–70 olası · 70–200 önemli · 200–400 yüksek · 400 ve üstü tolerans gösterilemez. Başlangıç değerleri yöntem sonucundan, görev süresinden ('+fkFreqTxt().replace(/ → /g,': ')+') ve tehlike türünden önerildi. Kas-iskelet tehlikelerinde şiddet 7, yöntem en üst risk bandındaysa 15 önerilir.':'Risk = Olasılık × Şiddet. Sınıflar: 1 önemsiz · 2–6 düşük · 8–12 orta · 15–16 yüksek · 20–25 tolerans gösterilemez. Başlangıç değerleri yöntem sonucundan ve tehlike türünden önerildi. Kas-iskelet tehlikelerinde şiddet 3, yöntem en üst risk bandındaysa 4 önerilir.')+' '+FK_NOTE+' '+(rows.some(r=>r.edited)?`Değerlendirenin elle düzelttiği satır: ${rows.filter(r=>r.edited).length}/${rows.length}; diğerleri önerilen değerlerdir.`:'Hiçbir satır elle düzeltilmedi: değerler önerilen başlangıç değerleridir, değerlendiren tarafından gözden geçirilmemiştir.'),fontSize:8,color:'#67706b'},
+      {text:(fk?'Risk = Olasılık × Frekans × Şiddet. Sınıflar: 20 altı önemsiz · 20–70 olası · 70–200 önemli · 200–400 yüksek · 400 ve üstü tolerans gösterilemez. Başlangıç değerleri yöntem sonucundan, görev süresinden ('+fkFreqTxt(site.id).replace(/ → /g,': ')+') ve tehlike türünden önerildi. Kas-iskelet tehlikelerinde şiddet 7, yöntem en üst risk bandındaysa 15 önerilir.':'Risk = Olasılık × Şiddet. Sınıflar: 1 önemsiz · 2–6 düşük · 8–12 orta · 15–16 yüksek · 20–25 tolerans gösterilemez. Başlangıç değerleri yöntem sonucundan ve tehlike türünden önerildi. Kas-iskelet tehlikelerinde şiddet 3, yöntem en üst risk bandındaysa 4 önerilir.')+' '+FK_NOTE+' '+(rows.some(r=>r.edited)?`Değerlendirenin elle düzelttiği satır: ${rows.filter(r=>r.edited).length}/${rows.length}; diğerleri önerilen değerlerdir.`:'Hiçbir satır elle düzeltilmedi: değerler önerilen başlangıç değerleridir, değerlendiren tarafından gözden geçirilmemiştir.'),fontSize:8,color:'#67706b'},
       {text:'',pageBreak:'after',pageOrientation:'portrait'});}
     // istasyon ayrıntıları
     content.push(H(N()+'İstasyon ayrıntıları'));
@@ -3668,10 +3739,10 @@ function pdfReport(stIds){
       content.push(H(s.name,2),{text:[s.dept?`Bölüm: ${s.dept} · `:'',`Çalışan: ${s.workers||'—'} · Vardiya: ${fmtN(+s.shiftH||8)} saat`,s.women?' · Kadın çalışan var':''].join(''),fontSize:9,color:'#67706b'});
       if(s.desc)content.push({text:s.desc,fontSize:9,margin:[0,2,0,2]});
       const body=tks.flatMap(t=>{const tr=rs.filter(r=>r.taskId===t.id); const g={}; tr.forEach(r=>{const p=primary(r); if(!p)return; const k=r.type; if(!g[k]||p.m.lv>g[k].m.lv||(p.m.lv===g[k].m.lv&&p.m.v>g[k].m.v))g[k]={...p,r};});
-        const v=Object.values(g); return v.length?v.map((x,i)=>[cell(i?'':t.name+(t.min?`\n${t.min} dk/vardiya`:'')),cell(typeName(x.type)+(x.type==='posture'?` (${cnt(tr.filter(r=>r.type==='posture').length,'kare')}, en kötü)`:'')),lvCell(x.m.lv,`${x.n} ${x.m.txt}`),cell(x.m.nm)]):[[cell(t.name),cell('Kayıt yok',{color:'#999'}),cell(''),cell('')]];});
+        const v=Object.values(g); return v.length?v.map((x,i)=>[cell(i?'':t.name+(t.min?`\n${t.min} dk/vardiya`:'')),cell(typeName(x.type)+(x.type==='posture'?` (${cnt(tr.filter(r=>r.type==='posture').length,'kare')}, en kötü)`:'')),lvCell(x.m.lv,`${x.n} ${x.m.txt}`),cell(x.m.nm+(x.r.type!=='posture'&&bulkSecs(x.r.type,x.r.data).length?'\n'+bulkTxt(x.r.type,x.r.data):''))]):[[cell(t.name),cell('Kayıt yok',{color:'#999'}),cell(''),cell('')]];});
       content.push(tbl([110,'*',70,'*'],['Görev','Yöntem','Sonuç','Değerlendirme'],body));
       Object.entries(E.pos).forEach(([M,P])=>{const hi=P.tot[3]+P.tot[4]; content.push({text:`Duruş maruziyeti (${M.toUpperCase()}, ${P.useMin?'süre ağırlıklı':'eşit ağırlıklı'}): ${M==='owas'?'AC3–AC4':'yüksek/çok yüksek'} payı %${Math.round(hi*100)}${P.anMin&&hi>0?`, yaklaşık ${Math.round(hi*P.anMin)} dk/vardiya`:''}.`,fontSize:9});});
-      const nr=nmqRate(recsOfStation(s.id),s.workers); if(nr)content.push({text:`Nordik anketi: ${cnt(nr.n,'yanıtlayan')}${nr.w?` (${cnt(nr.w,'çalışan')} içinde katılım %${Math.round(nr.cov*100)})`:''}; şikâyet bildiren ${cnt(nr.any,'kişi')} (yanıtlayanlar içinde %${Math.round(nr.p*100)}).${nr.low?' Katılım düşük; oran istasyonu temsil etmeyebilir.':''}`,fontSize:9});
+      const nr=nmqRate(recsOfStation(s.id),s.workers,site.id); if(nr)content.push({text:`Nordik anketi: ${cnt(nr.n,'yanıtlayan')}${nr.w?` (${cnt(nr.w,'çalışan')} içinde katılım %${Math.round(nr.cov*100)})`:''}; şikâyet bildiren ${cnt(nr.any,'kişi')} (yanıtlayanlar içinde %${Math.round(nr.p*100)}).${nr.low?` Katılım düşük; oran istasyonu temsil etmeyebilir (${nmqRuleLine(nr.R)}).`:''}`,fontSize:9});
       const worstPost=rs.filter(r=>r.type==='posture'&&(r.thumb||r.img)).map(r=>({r,p:primary(r)})).sort((a,b)=>b.p.m.lv-a.p.m.lv||b.p.m.v-a.p.m.v)[0];
       const tips=[...new Map(rs.flatMap(r=>(primary(r)&&primary(r).m.lv>=2)?recTips(r):[]).map(t=>[t[0],t])).values()].slice(0,6);
       const left=tips.length?[{text:'Öneriler',bold:true,fontSize:9,margin:[0,4,0,2]},{ul:tips.map(([h,x])=>({text:[{text:h+': ',bold:true},x],fontSize:8.5}))}]:[];
@@ -3713,6 +3784,7 @@ function pdfReport(stIds){
     const otoKontrolsuz=recs.filter(r=>r.type==='posture'&&r.auto&&!r.pointsEdited).length;
     content.push(H(N()+'Yöntemler ve onay'),{ul:types.flatMap(t=>t==='posture'?['reba','rula','owas']:[t]).filter((v,i,a)=>a.indexOf(v)===i).map(k=>LIBK[k]?{text:[{text:`${LIBK[k].n} — ${LIBK[k].full}`},...(LIBK[k].lim?[{text:'\nSınırı: '+LIBK[k].lim,color:'#67706b'}]:[])]}:typeName(k)),fontSize:9},
       ...(otoKontrolsuz?[{text:[{text:'Otomatik nokta: ',bold:true},`Eklem noktaları yapay zekâ modeliyle (MediaPipe Pose) bulunup elle düzeltilmeyen: ${cnt(otoKontrolsuz,'duruş kaydı')}. Model el, bilek ve kulakta kayabilir; bu kayıtların puanı değerlendiren kontrol etmeden kesin sonuç sayılmamalıdır.`],fontSize:9,color:'#9a3412',margin:[0,6,0,0]}]:[]),
+      {text:[{text:'Kurallar: ',bold:true},ruleLines(site.id).join(' · ')+'.'],fontSize:8.5,margin:[0,6,0,0]},
       {text:'Bu rapor ergonomik risklerin ön değerlendirmesi ve önceliklendirilmesi içindir; değerlendirmeyi yapan uzmanın mesleki yargısının yerini tutmaz. Yöntem sonuçları kayıt tarihindeki gözlem ve ölçümlere dayanır.',fontSize:8.5,color:'#67706b',margin:[0,8,0,14]},
       {columns:[{stack:[{text:'Değerlendiren',bold:true,fontSize:9},{text:site.assessor||' ',fontSize:9},{text:'\n\nİmza: ____________________',fontSize:9}]},{stack:[{text:'İşveren / vekili',bold:true,fontSize:9},{text:' ',fontSize:9},{text:'\n\nİmza: ____________________',fontSize:9}]}]});
     const doc={pageSize:'A4',pageBreakBefore:(n,next)=>n.headlineLevel===1&&next.length<2,pageMargins:[36,44,36,44],info:{title:'Ergonomi risk değerlendirme raporu',author:site.assessor||'Duruş'},
@@ -4007,6 +4079,8 @@ const HELP=[
   <li>Alanları doldur; sonuç ve öneriler siz yazarken anında güncellenir. Her alanın altında nasıl ölçüleceği yazar.</li>
   <li>Görevi seç, “Kaydet”. Kaydettikten sonra önerilerden “+ Önlem” açabilirsin; aynı kaydı düzeltmek için değiştir ve “Değişiklikleri kaydet”.</li>
   <li>“Yeni / temizle” formu sıfırlar. “Excel formu” o kaydın A4 değerlendirme formunu indirir.</li></ol>
+  <p><b>OCRA’da “Bu bölümde sorun yok (tümü 0)”:</b> Kuvvet, Vücut duruşu ve Ek faktörler bölümlerinin başındaki düğme o bölümün boş alanlarını tek tıkla 0 yapar. Bu alanlar “toplu seçildi” diye işaretlenir; işaret kayıtta saklanır, hesap ayrıntısında, Excel formunda, CSV’de (toplu_secilen sütunu) ve PDF raporda görünür. Daha önce seçtiğin değerler değişmez; bir alanı sonradan tek tek değiştirirsen işareti kalkar. Süre, kol ve sıklık her zaman tek tek seçilir. Form yine boş açılır: 0 da bir seçimdir ve OCRA’da en düşük risk demektir.</p>
+  <p><b>KIM-LHC duruş ağırlığı:</b> Resmî form duruş satırlarını yalnız piktogramla verir. Alanın altındaki “Piktogramı resmî BAuA formunda gör” düğmesi formu BAuA’nın kendi sitesinde, duruş bölümünün bulunduğu 2. sayfada yeni sekmede açar (Türkçe arayüzde Almanca asıl form, İngilizcede İngilizce form). Duruş piktogramları kopyalamaz ve göstermez; telif BAuA’dadır.</p>
   <p>Az kullanılan veya eski yöntemler (KIM 2001, Strain Index, HAL, gürültü, titreşim, sıcaklık, aydınlatma…) “İleri düzey yöntemleri göster” açıkken görünür.</p>
   <p><b>EAWS neden yok?</b> Avrupa Montaj Çalışma Sayfası (EAWS) puan tablolarıyla birlikte lisanslı bir yöntemdir ve resmî formu açık kaynaklarda yayımlanmaz. Doğrulanamayan bir kopyayla yanlış sonuç vermemek için eklenmedi; montaj hatlarında OCRA, RULA ve KIM birlikte kullanılabilir.</p>`},
  {id:'actions',t:'Önlem takibi ve yeniden ölçüm',b:`<ol>
@@ -4063,6 +4137,7 @@ const HELP=[
   <li><b>Frekans</b> görev süresinden: ${fkFreqTxt()}. Süre önce yöntemin kendi alanından (OCRA net tekrarlı iş süresi, RSI günlük süre, KIM tutma veya itme-çekme süresi, NIOSH toplam iş süresi, QEC ve Strain Index günlük süre, gürültü ve titreşim süreleri), yoksa saha kaydından, yoksa görevin süresinden alınır.</li>
   <li><b>Şiddet:</b> Kas-iskelet tehlikelerinde (duruş, elle taşıma, tekrarlı iş, ofis) 7 “iş günü kaybı” önerilir. Kayıt yöntemin kendi en üst risk bandındaysa 15 “meslek hastalığı / kalıcı hasar” önerilir: REBA 11 ve üstü, RULA 7, OWAS AC4, QEC çok yüksek, NIOSH LI veya CLI 3’ün üstünde, KIM 2001 50 ve üstü, KIM 2019 100 ve üstü, OCRA 14’ün üstünde, Strain Index 7’nin üstünde, RSI 10’un üstünde, LiFFT/DUET olasılık yarı yarıya ve üstü. Ofis yöntemlerinde 15 önerilmez. Düzenle penceresi her önerinin gerekçesini yazar. 5×5 matriste aynı kural 3 ve 4 ile uygulanır.</li>
   <li><b>${FK_NOTE}</b></li>
+  <li><b>İşyeri kuralları:</b> Frekans eşiği (varsayılan ${RULE0.fkMin} dk) ve Nordik anketinin “az katılım” eşiği (varsayılan ${RULE0.nmqN} yanıtlayan ve %${RULE0.nmqPct}) yöntemlerden değil, Duruş’tan gelir; varsayılanlar “${RULE_DEF}” diye yazılır. İstasyonlar › “İşyeri kuralları” ile işyerinin kendi prosedürüne göre değiştirilir; değiştirilince risk tablosunda, Excel ve PDF raporda “İşyeri kuralı: …” yazar ve yedekle taşınır. Şiddet 15 eşlemesi ayar değildir; gerekçesi aynı pencerede yazar.</li>
   <li><b>Düzelt:</b> “Düzenle” ile tehlike, olası zarar, olasılık, frekans ve şiddeti işyerine göre değiştir. Değiştirilen satır “elle düzeltildi” olarak işaretlenir; “Önerilen değerlere dön” ile geri alınır.</li>
   <li>Ölçek değerleri yaygın uygulamadan alınmıştır; kendi kurum tablonla karşılaştır.</li></ul>`},
  {id:'exposure',t:'Günlük maruziyet',b:`<p>Görevlerin vardiyadaki sürelerini (dk) girdiğinde istasyon kartı vardiya profilini gösterir: her görevin vardiyadaki payı, duruşta yüksek riskli duruşların süre ağırlıklı payı (REBA ve OWAS) ve diğer yöntemlerin alt aktivite tablosu. Süre girilmemiş görevlerde eşit ağırlık kullanılır ve bu ekranda belirtilir.</p>`},

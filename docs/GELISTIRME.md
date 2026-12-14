@@ -128,7 +128,7 @@ Kullanıcı gözüyle incelemede doğrulanan bulgular üzerine:
 | İlk kayıtta istasyon yoksa kayıt sessizce “İstasyon 1”e alınmaz; istasyon penceresi açılır, kaydedilince kayıt sürer | `ctxTask(retry)` |
 | Formlar boş açılır; örnek değerler yalnız “Örnek değerleri doldur” ile gelir (sarı, “Örnek değer” notlu). Zorunlu alan boşken sonuç “Bilgi eksik”, kaydetme durur ve her boş alanın altında uyarı çıkar | `defaults`, `exampleOf`, `missingReq`, `markMissing`, `FEX`, `FMISS` |
 | Saha kaydından forma geçişte yalnız saha kaydındaki değerler gelir; gerisi boş kalır ve “Saha kaydından gelmedi” diye işaretlenir (örnek değer karışmaz); NIOSH sıklığı tablonun bir üst satırına yuvarlanır | `startFromCapture` |
-| Nordik oranı yanıtlayanlar içindedir; çalışan sayısına göre katılım yazılır, az katılımda renklendirilmez | `nmqRate(recs, workers)` |
+| Nordik oranı yanıtlayanlar içindedir; çalışan sayısına göre katılım yazılır, az katılımda renklendirilmez (eşik işyeri kuralı) | `nmqRate(recs, workers, siteId)` |
 
 **Boş form ve örnek değerler (Aralık 2026, C24–C25):** Önceden her form alan tanımındaki `def` değerleriyle (NIOSH 12 kg, H 30, V 75…) dolu açılıyordu; hiçbir şeye dokunmadan kaydedilen form gerçek ölçüm gibi görünüyordu. Şimdi:
 
@@ -147,7 +147,7 @@ Risk tablosu her istasyonun her risk alanı için başlangıç değeri önerir; 
 
 | Ne | Kural | Kod |
 |---|---|---|
-| Frekans | Tek tablo: vardiyada 120 dk ve üstü → F 10 (sürekli); 120 dk'dan az → F 6; süre yoksa F 6. Öneri, tablo notu, Kılavuz ve PDF notu bu tablodan yazılır; metin ve kod ayrışamaz. | `FK_FREQ`, `FK_FREQ_NONE`, `fkBand`, `fkFreqTxt` |
+| Frekans | Tek tablo: eşik (işyeri kuralı, varsayılan 120 dk) ve üstü → F 10 (sürekli); altı → F 6; süre yoksa F 6. Öneri, tablo notu, Kılavuz ve PDF notu bu tablodan yazılır; metin ve kod ayrışamaz. | `fkBands(R)`, `FK_FREQ_NONE`, `fkBand`, `fkFreqTxt(siteId)` |
 | Süre nereden? | Önce yöntemin kendi alanı (OCRA net tekrarlı süre, RSI günlük saat, KIM tutma ya da itme-çekme süresi, NIOSH/CLI toplam iş süresi, Strain Index ve QEC günlük süre, gürültü ve titreşim satır süreleri toplamı), yoksa kaydın geldiği saha kaydının görev süresi (`rec.fieldId`), yoksa görev süresi. Seçimli alanlarda bandın alt sınırı kullanılır (NIOSH “1–2 saat” → 120'nin altı → F 6; “2–8 saat” → F 10). Koşula bağlı alan görünmüyorsa (KIM'de tutma değilse) sayılmaz. | `DUR_SRC`, `recDur`, `fkDur`, `fkFreq` |
 | Şiddet | Kas-iskelet alanlarında (duruş, elle taşıma, tekrarlı iş, ofis) 7. Kayıt yöntemin kendi en üst risk bandındaysa (uygulamadaki düzey 4) 15: REBA ≥ 11, RULA 7, OWAS AC4, QEC çok yüksek, NIOSH LI / CLI > 3, KIM 2001 ≥ 50, KIM 2019 (LHC, PP) ≥ 100, LM-MMH çalışanların %25'inden azı, LiFFT/DUET olasılık ≥ %50, OCRA > 14 (kırmızı/mor), SI > 7, RSI > 10, HAL tepe kuvvet > 1,5 × TLV. Ofis yöntemlerinde (ROSA, kontrol listesi, çalışma yüksekliği) 15 önerilmez. 5×5 matriste aynı kural 3 / 4 ile. | `SEV_HI`, `MSD_AR`, `sevSug` |
 | Gerekçe | Düzenle penceresi “F 10: OCRA · Vardiyadaki net tekrarlı iş süresi: 420 dakika · vardiyada 120 dk ve üstü → F 10” ve “Ş 15: OCRA 19,5 en üst risk bandında (OCRA 14'ün üstünde…)” yazar; tabloda Ş hücresinin altında “OCRA üst bant”. Excel risk sayfasında “Önerilen değerlerin gerekçesi” sütunu. | `riskRows` → `why`, `openRiskDlg`, `addRiskSheet` |
@@ -159,6 +159,16 @@ Risk tablosu her istasyonun her risk alanı için başlangıç değeri önerir; 
 **Neden PDF'te “→” yok?** PDF yazı tipinde ok işareti çizilmiyor; PDF notunda bantlar “120 dk ve üstü: F 10” biçiminde yazılır.
 
 Testi: `arayuz-test.py` → `test_fine_kinney` (420 dk OCRA → F 10, düşük OCRA → Ş 7 ve gerekçesi; OCRA 19,5 ve 100 dk → Ş 15 gerekçeli, F 6; uzman Ş'yi 7'ye çekebilir; Kılavuz bantları tablodan yazıyor; şiddet 1/3 ayrı).
+
+### Kullanıcı kararları (14 Aralık 2026)
+
+**1. OCRA “Bu bölümde sorun yok (tümü 0)”.** Bölüm başlığı alanına `zero:[alan kimlikleri]` yazılınca `fieldHTML` başlıkta düğmeyi çizer (`data-fzero`). Düğme o bölümde boş olan (ya da “Örnek değerleri doldur” ile gelen) alanları `'0'` yapar ve kimliklerini taslağa `data.bulk0` olarak yazar; önceden seçilmiş sıfırdan farklı değer ezilmez. Alan tek tek değiştirilince kimliği `bulk0`'dan çıkar. `bulkIds(d)` yalnız hâlâ 0 olanları sayar; `bulkSecs(k,d)` bölüm adlarını, `bulkTxt` görünen metni verir. Metin `FORMS[k].calc` sarmalayıcısında hesap dökümüne (`bd`) eklenir; böylece ekran, Excel “Hesap ayrıntısı” ve yöntem sayfası aynı yerden alır. `recInputs` alanın değerine “(toplu seçildi)” ekler; CSV'de `toplu_secilen` sütunu, PDF istasyon ayrıntısında değerlendirme hücresi. OCRA'da yalnız Kuvvet, Vücut duruşu, Ek faktörler bölümlerinde `zero` var; süre, kol, toparlanma ve sıklık her zaman tek tek seçilir. Neden B (nötr varsayılan) değil: OCRA toplamsal puan; 0 nötr değil en düşük risk, sessiz varsayılan kaydı yeşile çeker. Kaydederken taslak `jclone` ile kopyalanır (`bulk0` dizisi taslakla paylaşılmasın).
+
+**2. KIM-LHC piktogram bağlantısı.** `BAUA_KIM` iki resmî PDF'in BAuA'daki adresini ve yöntem sayfasını tutar; `bauaLhc()` arayüz diline göre (İngilizce sayfada `lang="en"`) birini seçer. Alanın `ext` tanımı `fieldHTML`'de `<a target="_blank" rel="noopener noreferrer">` olarak çizilir; masaüstünde `setWindowOpenHandler` bağlantıyı sistem tarayıcısında açar. Bu yalnız gezinmedir: CSP'de `navigate-to` yok, `img-src`/`frame-src`'e BAuA eklenmedi, sayfa BAuA'dan kaynak yüklemez. Piktogram ve PDF depoya alınmaz (BAuA bütün çoğaltma haklarını saklı tutar). Sayfa numarası 14 Aralık 2026'da iki PDF'in metni sayfa sayfa okunarak doğrulandı: duruş bölümü (Körperhaltung / Body posture) her iki formda 2. sayfada (V12.5, 04.2019). BAuA dosyayı güncellerse `v=` değeri değişebilir; o zaman `BAUA_KIM` güncellenir, yöntem sayfası bağlantısı yine çalışır.
+
+**3. İşyeri kuralları.** `RULE0` varsayılanları (Nordik 5 yanıtlayan ve %50, Fine-Kinney 120 dk) tutar; işyerinin kendi değerleri `site.rules`'ta yalnız varsayılandan farklıysa saklanır. `siteRules(siteId)` geçerli değerleri ve `nmqOwn`/`fkOwn` bayraklarını verir; `nmqRuleLine`, `fkRuleLine`, `ruleLines` metni üretir: varsayılanda “… · Duruş kuralı (yöntemden değil)”, değiştirilmişte “İşyeri kuralı: … (varsayılan …)”. Pencere `openRulesDlg` (İstasyonlar başlığı ve risk tablosu notu); Ş 15 eşlemesi aynı pencerede gerekçesiyle bilgi olarak yazar. `site.rules` işyeri kaydında olduğu için `backupJSON` ve JSON kopyası ile taşınır; içe aktarmada aynı işyeri zaten varsa ve kendi kuralı yoksa yedektekiler alınır. Kurallar risk tablosu, satır penceresi, risk haritası dipnotu, Excel risk sayfası (tablonun altı) ve PDF (risk tablosu notu, istasyon Nordik satırı, “Yöntemler ve onay” › Kurallar) metinlerine girer.
+
+Testi: `arayuz-test.py` → `test_ocra_toplu_sifir`, `test_baua_baglanti`, `test_isyeri_kurallari`.
 
 ### Yöntem sınırlılıkları ve kaynak (Aralık 2026, C18, C28, C36)
 
