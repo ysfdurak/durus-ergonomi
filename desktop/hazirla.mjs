@@ -10,7 +10,7 @@ const WEB = path.join(BURA, 'web');
 const kopya = (a, b) => { fs.mkdirSync(path.dirname(b), { recursive: true }); fs.copyFileSync(a, b); };
 
 fs.rmSync(WEB, { recursive: true, force: true });
-for (const f of ['index.html', 'en/index.html', 'favicon.svg']) kopya(path.join(KOK, f), path.join(WEB, f));
+for (const f of ['index.html', 'en/index.html', 'favicon.svg', 'geri-bildirim.js']) kopya(path.join(KOK, f), path.join(WEB, f));
 
 // Kütüphaneler ve yazı tipleri: web sürümüyle aynı, depo kökündeki lib/ klasöründen (tools/kutuphaneler.mjs üretir).
 if (!fs.existsSync(path.join(KOK, 'lib', 'exceljs.min.js'))) { console.error('lib/ yok: önce node tools/kutuphaneler.mjs'); process.exit(1); }

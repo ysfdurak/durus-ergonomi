@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-FudbBnJ7P4tABEH35M68aylavmF7HN8pk8ndjT7NO7c=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-qjITIY3fhA3Z9DfIoTWx9fwOCn696IxIDZyYYPt6L0I=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -260,8 +260,6 @@ body:not(.dl-on) .xl{display:none!important}
 .grec{margin-top:10px;border:2px solid var(--acc);border-radius:12px;padding:12px;background:#fbfdfc}
 .gnote{margin-top:8px;background:#fff8e6;border:1px solid #f3e1b0;border-radius:10px;padding:8px 10px;font-size:13.5px}
 .galt{margin-top:8px;font-size:13.5px;display:flex;flex-direction:column;gap:4px}
-.hbody a.fbtn{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;margin:4px 8px 4px 0;border:1px solid var(--acc);border-radius:8px;text-decoration:none;font-weight:600}
-.hbody a.fbtn.primary{background:var(--acc);color:#fff}
 .linkbtn{border:0;background:none;padding:0;min-height:0;color:var(--acc);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-size:inherit}
 .envq{border-top:1px solid var(--line);padding:9px 0}
 .envq:first-of-type{border-top:0}
@@ -786,7 +784,7 @@ input.bad,select.bad{border-color:#c0392b!important;outline:2px solid rgba(192,5
   </div>
 </section>
 </main>
-<footer class="disc">Duruş bir karar destek aracıdır: sonuçlar risk değerlendirmesine girdi sağlar, iş güvenliği uzmanının ve işyeri hekiminin değerlendirmesinin yerine geçmez. <button class="linkbtn" data-help="law">Mevzuat ve sorumluluk</button> · <button class="linkbtn" data-help="limits">Sonuçların sınırları</button> · <button class="linkbtn" data-help="feedback">Geri bildirim ver</button></footer>
+<footer class="disc">Duruş bir karar destek aracıdır: sonuçlar risk değerlendirmesine girdi sağlar, iş güvenliği uzmanının ve işyeri hekiminin değerlendirmesinin yerine geçmez. <button class="linkbtn" data-help="law">Mevzuat ve sorumluluk</button> · <button class="linkbtn" data-help="limits">Sonuçların sınırları</button> · <button class="linkbtn" data-gb-ac>Geri bildirim ver</button></footer>
 <datalist id="taskList"></datalist>
 <div class="dlg" id="editDlg" hidden><div class="dlgin" id="editBody" role="dialog" aria-modal="true" aria-labelledby="editTitle" style="max-width:580px"></div></div>
 <div class="dlg" id="measDlg" hidden><div class="dlgin" id="measBody" role="dialog" aria-modal="true" aria-label="Mesafe ölç" style="max-width:960px;width:100%"></div></div>
@@ -4100,8 +4098,8 @@ const HELP=[
   <li>Rehberin önerdiği yöntem sahadaki seçiminle uyuşuyor mu?</li>
   <li>Bir değerlendirmede ya da eğitimde kullanır mıydın, kullanmazsan neden?</li>
 </ul>
-<p><a class="fbtn primary" href="mailto:iletisim@ysfdurak.com?subject=Duru%C5%9F%20geri%20bildirimi">E-postayla gönder</a><a class="fbtn" href="https://github.com/ysfdurak/durus-ergonomi/issues/new" target="_blank" rel="noopener">GitHub’da konu aç</a></p>
-<p>E-posta programın açılmazsa adres: <b>iletisim@ysfdurak.com</b></p>`},
+<p><button class="primary" data-gb-ac>Geri bildirim penceresini aç</button></p>
+<p>Pencerede e-postayla gönderme, GitHub’da konu açma ve adresi kopyalama seçenekleri var.</p>`},
  {id:'faq',t:'Sık sorulan sorular ve sorunlar',b:`<dl>
   <dt>Video açılmıyor.</dt><dd>Tarayıcı bazı biçimleri (ör. HEVC/H.265, bazı iPhone videoları) açamaz. MP4 (H.264) olarak dışa aktar veya telefonda “En uyumlu” kamera ayarını seç.</dd>
   <dt>Skor beklediğimden düşük çıktı.</dt><dd>Eksik açı varsa nötr sayılır ve uyarı çıkar. Tüm noktaları koy, gözlem kutularını (yük, dönme, tekrar) işaretle.</dd>
@@ -4120,6 +4118,7 @@ function renderHelp(){
 function openHelp(id){S.helpOpen=id; if(view!=='help')go('help'); else renderHelp(); const d=$('#help_'+id); if(d){d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'});}}
 $('#hSearch').oninput=renderHelp;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-help]'); if(b){e.preventDefault(); openHelp(b.dataset.help);}});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-gb-ac]'))return; e.preventDefault(); if(window.geriBildirim)window.geriBildirim.ac();});
 
 /* ---------- başlat ---------- */
 $('#mzBtn').onclick=()=>{if(!cur||!cur.img){toast('Mesafe ölçmek için görüntülü bir kare gerekir.');return;} openMeasure({img:cur.img,cal:cur.cal,onCal:c=>{cur.cal=c;},pts:cur.points,kg:cur.adj.loadKg});};
@@ -4154,6 +4153,7 @@ go(location.hash.slice(1)||'home');
 })();
 
 </script>
+<script src="/geri-bildirim.js" defer data-proje="Duruş" data-depo="ysfdurak/durus-ergonomi" data-dugme="yok"></script>
 <script>/* Çevrimdışı çalışma: yalnız web sürümünde (masaüstü app:// adresinde çalışır, gerek yok) */if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));</script>
 </body>
 </html>

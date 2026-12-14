@@ -93,6 +93,7 @@ function menuKur(win, dil) {
       { label: 'English', type: 'radio', checked: en, click: () => dilDegistir('en') },
     ] },
     { label: en ? 'Help' : 'Yardım', submenu: [
+      ...(geriBildirimAyari().kapali ? [] : [{ label: en ? 'Give feedback' : 'Geri bildirim ver', click: () => win.webContents.executeJavaScript('window.geriBildirim && window.geriBildirim.ac()').catch(() => {}) }]),
       { label: en ? 'Web version' : 'Web sürümü', click: () => shell.openExternal(SITE + (en ? 'en/' : '')) },
       { label: en ? 'Check for updates' : 'Güncellemeleri denetle', click: () => guncellemeDenetle(win, true) },
       { label: en ? 'Source code and releases' : 'Kaynak kod ve sürümler', click: () => shell.openExternal('https://github.com/ysfdurak/durus-ergonomi') },
@@ -100,6 +101,17 @@ function menuKur(win, dil) {
       { label: (en ? 'Version ' : 'Sürüm ') + app.getVersion(), enabled: false },
     ] },
   ]));
+}
+
+// Geri bildirim kurum ayarı: kurum, geri bildirimi kendi adresine yönlendirmek ya da kapatmak isterse
+// uygulama klasörüne (Duruş.exe'nin yanına) ya da kullanıcı veri klasörüne geri-bildirim.json koyar:
+//   { "adres": "isg@kurum.example" }   ya da   { "kapali": true }
+// Dosya yoksa geri bildirim geliştiriciye gider (iletisim@ / contact@ysfdurak.com). Hiçbir veri gönderilmez.
+function geriBildirimAyari() {
+  for (const k of [path.dirname(app.getPath('exe')), app.getPath('userData')]) {
+    try { return JSON.parse(fs.readFileSync(path.join(k, 'geri-bildirim.json'), 'utf8')) || {}; } catch { /* yok ya da bozuk: varsayılan */ }
+  }
+  return {};
 }
 
 async function baslat() {
@@ -148,6 +160,11 @@ async function baslat() {
     item.setSaveDialogOptions({ title: en ? 'Save file' : 'Dosyayı kaydet', defaultPath: path.join(app.getPath('documents'), item.getFilename()) });
   });
 
+  // Kurum geri bildirim ayarı her sayfa yüklemesinde (dil değişimi dahil) sayfadaki ortak düğmeye verilir
+  win.webContents.on('did-finish-load', () => {
+    const gb = geriBildirimAyari();
+    if (gb.adres || gb.kapali) win.webContents.executeJavaScript(`window.geriBildirim && window.geriBildirim.ayarla(${JSON.stringify({ adres: String(gb.adres || ''), kapali: !!gb.kapali })})`).catch(() => {});
+  });
   win.loadURL(adres(dil));
   // Açılıştan biraz sonra sessizce denetle (internet yoksa hiçbir şey göstermez)
   // Kurumda otomatik denetim kapatılabilir: sistem ortam değişkeni DURUS_GUNCELLEME=kapali (Intune/GPO ile verilir).
