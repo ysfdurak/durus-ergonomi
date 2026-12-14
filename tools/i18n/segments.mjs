@@ -9,7 +9,7 @@ const LETTER = /[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]/;
 const TR_CHAR = /[ÇĞİÖŞÜçğıöşü]/;
 const ATTRS = new Set(['title', 'placeholder', 'aria-label', 'alt']);
 // Küçük harfli ve Türkçe karakter içermediği için kod sanılabilecek ama ekranda görünen birim sözcükleri.
-const INCLUDE = new Set(['adet', 'dakika', 'metre', 'saat', 'dakikada', 'saatte', 'erkek', 'kez', 'saniye', 'uzunluk', 'yatay', 'dikey', ' ay', 'evet', 'otomatik']);
+const INCLUDE = new Set(['adet', 'dakika', 'metre', 'saat', 'dakikada', 'saatte', 'erkek', 'kez', 'saniye', 'uzunluk', 'yatay', 'dikey', ' ay', 'evet', 'otomatik', 'kare', 'istasyon']);
 
 // İşaretlemeyi çıkarıp kalan görünür metni verir (yalnızca karar vermek için kullanılır).
 export const visibleText = (s) => s.replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ');
@@ -57,6 +57,9 @@ export function findSegments(src) {
     if (node.content) walk(node.content, inSkip); // <template>
   })(doc, false);
 
+  // Kod sanılıp atlanan ama Türkçe harf içeren dizeler: build bunları "çevrilmemiş" sayar (ör. `.__other">Başka yöntem…`
+  // seçici gibi başladığı için atlanmış, İngilizce sayfada Türkçe kalmıştı; Aralık 2026).
+  const skipped = [];
   for (const script of scripts) {
     const js = src.slice(script.start, script.end);
     for (const t of acorn.tokenizer(js, { ecmaVersion: 'latest', allowHashBang: true })) {
@@ -64,12 +67,15 @@ export function findSegments(src) {
       if (lab === 'string') {
         const raw = js.slice(t.start + 1, t.end - 1);
         if (isUiText(raw)) segs.push({ start: script.start + t.start + 1, end: script.start + t.end - 1, raw, kind: 'js' });
+        else if (TR_CHAR.test(visibleText(raw))) skipped.push(raw);
       } else if (lab === 'template') {
         const raw = js.slice(t.start, t.end);
         if (raw && isUiText(raw)) segs.push({ start: script.start + t.start, end: script.start + t.end, raw, kind: 'tpl' });
+        else if (raw && TR_CHAR.test(visibleText(raw))) skipped.push(raw);
       }
     }
   }
   segs.sort((a, b) => a.start - b.start);
+  segs.skipped = skipped;
   return segs;
 }

@@ -31,8 +31,9 @@ if(p==='tr'||p==='en'){localStorage.setItem(k,p);if(p==='${hedefDil}')git();retu
 if(location.protocol==='app:'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;
 var s=localStorage.getItem(k);if(s==='${hedefDil}'){git();return;}
 ${tarayici ? `if(!s&&!(navigator.languages||[navigator.language]).some(function(l){return /^tr/i.test(l||'');}))git();` : ''}}catch(e){}})();
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-dil]');if(a)try{localStorage.setItem('durus_dil',a.getAttribute('data-dil'))}catch(x){}});</script>`;
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-dil]');if(a){try{localStorage.setItem('durus_dil',a.getAttribute('data-dil'))}catch(x){}a.href=a.getAttribute('href').split('#')[0]+location.hash;}});</script>`;
 // Dil seçimi tıklaması satır içi onclick yerine data-dil + yukarıdaki dinleyici: CSP satır içi olay işleyicisine izin vermez.
+// Dinleyici adresteki sekmeyi (#stations gibi) bağlantıya ekler: dil değişince aynı sayfada kalınır.
 const secim = (d) => ` data-dil="${d}"`;
 
 // CSP: satır içi betikler 'unsafe-inline' yerine SHA-256 özetiyle izinli (Aralık 2026 portföy taraması). Özet derlemede
@@ -70,6 +71,7 @@ for (const sg of segs) {
   out += src.slice(pos, sg.start) + t; pos = sg.end;
 }
 out += src.slice(pos);
+for (const r of segs.skipped || []) warn.push('(kod sanılıp atlandı) ' + r);
 
 // Kod düzeyindeki yerel ayarlar (yalnız İngilizce sürümde).
 const sIdx = out.indexOf('<script>'), eIdx = out.lastIndexOf('</script>');
@@ -85,6 +87,9 @@ js = js
   .replace("txt:'%'+Math.round(worst*100),", "txt:Math.round(worst*100)+'%',")
   .replace("const pctS=x=>'%'+x;", "const pctS=x=>x+'%';")
   .replace(/'%'\+(Math\.round\([^()]*(?:\([^()]*\))?[^()]*\))/g, "$1+'%'")
+  .replace("'durus-yedek-'", "'durus-backup-'")
+  // Sayı + ad (cnt): İngilizcede 1 için tekil ad. Anahtarlar sözlükteki çoğul çevirilerdir.
+  .replace('const PL1={};', "const PL1={actions:'action',tasks:'task',records:'record',regions:'region',respondents:'respondent',workers:'worker',workstations:'workstation','posture records':'posture record',people:'person',frames:'frame','risk rows':'risk row'};")                   // yedek dosya adı (kod gibi göründüğü için sözlüğe girmez)
   .replace(/%\$\{((?:[^{}]|\{[^{}]*\})*)\}/g, '${$1}%');             // "%42" → "42%"
 head = head
   .replace('<html lang="tr">', '<html lang="en">')
