@@ -160,6 +160,15 @@ Risk tablosu her istasyonun her risk alanı için başlangıç değeri önerir; 
 
 Testi: `arayuz-test.py` → `test_fine_kinney` (420 dk OCRA → F 10, düşük OCRA → Ş 7 ve gerekçesi; OCRA 19,5 ve 100 dk → Ş 15 gerekçeli, F 6; uzman Ş'yi 7'ye çekebilir; Kılavuz bantları tablodan yazıyor; şiddet 1/3 ayrı).
 
+### Yöntem sınırlılıkları ve kaynak (Aralık 2026, C18, C28, C36)
+
+- **Sınırlılık metni rapor okuru içindir.** `LIB[].lim` PDF'in “Yöntemler ve onay” bölümüne aynen basılır. “Doğrulanamadı” gibi geliştirme notları yerine uygulamanın ne yaptığı yazılır: OCRA “klasik sürüm uygulanır; 2011 revize sürüm bu araçta yoktur”, ROSA “ek puan resmî formda var, yazılı açıklamada yok”.
+- **KIM-LHC kadın yük puanları.** Eski not “30–35 ve 40 kg üzeri kadın yük puanları çıkarımla 100 alındı” diyordu; resmî BAuA formu (KIM-LHC, 2019) bu satırlarda 100 yazıyor. Değerler (`KIM19_F`) zaten formla aynıydı; yalnız yanlış not kaldırıldı.
+- **KIM-LHC duruş satırları (C28).** Resmî form duruş ağırlığını yalnız piktogram çiftleriyle verir (sol blok 0–9, sağ blok 10–20); yazılı tanımı yoktur. Duruş piktogramları göstermez (telif), bu yüzden alanın yardımında “Kaynak yok” açıkça yazar ve resmî forma yönlendirir. Sağ blok seçilince formun dipnotu öneri olarak çıkar: alt faaliyeti ayrıca KIM-ABP ile değerlendir. Piktogram gösterme kararı kullanıcıda.
+- **OCRA puanı tek sayı (C36).** Bantlar tek ondalıkla yayımlanır (≤7,5 · 7,6–11 …); puan hesapta bir kez yuvarlanır, ekran, bant, CSV ve raporlar aynı sayıyı kullanır (önce CSV 6,65, ekran 6,7 diyordu).
+
+Testi: `arayuz-test.py` → `test_tarih_kaynak_yuvarlama`.
+
 ## 3. İki dil nasıl çalışıyor?
 
 Uygulama Türkçe yazılır; İngilizce sürüm otomatik üretilir. Kodu iki kez yazmazsın.
@@ -168,7 +177,7 @@ Uygulama Türkçe yazılır; İngilizce sürüm otomatik üretilir. Kodu iki kez
 2. `en.json` bu metinlerin çevirilerini tutar. Anahtar Türkçe metnin kendisidir. Değeri boş bırakılan ya da hiç yazılmayan metin İngilizce sürümde Türkçe kalır (kod parçaları bilerek böyle).
 3. `build.mjs` her metni çevirisiyle değiştirir ve ayrıca İngilizce sürümde:
    - ondalık ayırıcıyı virgülden noktaya çevirir (`0,78` → `0.78`),
-   - tarih biçimini `tr-TR` → `en-GB` yapar,
+   - tarih biçimini `tr-TR` → `en-GB` yapar; tarihler ay adıyla yazılır (`const DTF={}` → `{dateStyle:'medium'}`, ekranda ve PDF'te “1 Dec 2026”, Excel hücresinde `d mmm yyyy`). Sebep: `01/12/2026` ABD'de 12 Ocak okunur (C46). Değişimlerden biri kaynakta bulunamazsa derleme durur; İngilizce betikte `'tr-TR'` kalırsa da durur,
    - yüzde işaretini sayının arkasına alır (`%49` → `49%`),
    - `lang`, canonical ve hreflang etiketlerini ayarlar, dil düğmesini koyar.
    - Bir çevirideki HTML etiketleri orijinalle aynı değilse durur ve hatayı söyler (bozuk sayfa yayınlanmasın diye).

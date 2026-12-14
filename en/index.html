@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-L9MtiOnywsez/U2EWMMu0fItstyW3jFoNtVnzpxF+AY=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-TnYErieayghOtyhg1X/wlB0swa79p8k1oFtQ42vhZ4E=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -1464,7 +1464,7 @@ Object.assign(FORMS,{
         bd:ms.map(m=>m[0]+' '+f2(m[1])).join(' × ')+` = <b>${f2(r)}</b>`+warn};
     }},
   ocra:{g:'Repetitive work',n:'OCRA checklist',short:'OCRA',
-    intro:'OCRA checklist, classic version (Colombini and Occhipinti). For repetitive upper-limb work it scores recovery, frequency, force, posture and additional factors, then multiplies by the net repetitive work time. Assess each arm separately. The 2011 revised version (ISO TR 12295) applies recovery as a multiplier; its tables could not be verified, so the classic version is used.',
+    intro:'OCRA checklist, classic version (Colombini and Occhipinti). For repetitive upper-limb work it scores recovery, frequency, force, posture and additional factors, then multiplies by the net repetitive work time. Assess each arm separately. This tool applies the classic version; the 2011 revised version (ISO TR 12295), which applies recovery as a multiplier, is not included.',
     fields:[{id:'hand',t:'sel',l:'Arm assessed',def:'r',o:[['r','Right'],['l','Left']]},
       {sec:'Duration and recovery'},
       {id:'min',t:'num',l:'Net repetitive work time per shift',u:'minutes',def:420,h:'Shift length minus breaks and non-repetitive work.'},
@@ -1491,13 +1491,13 @@ Object.assign(FORMS,{
       const freq=Math.max(+d.dyn,+d.sta), force=(+d.fm)+(+d.fi)+(+d.fx);
       const sh=(+d.sh)*(d.ovh==='1'?2:1), pmax=Math.max(sh,+d.elb,+d.wri,+d.grp), post=pmax+(+d.ste);
       const add=(+d.phy)+(+d.org), rec=+d.rec, sum=rec+freq+force+post+add;
-      const mult=m<60?.5:OCRA_DUR.find(x=>m<=x[0])[1], s=sum*mult;
+      const mult=m<60?.5:OCRA_DUR.find(x=>m<=x[0])[1], s=Math.round(sum*mult*10+1e-9)/10;   // bantlar tek ondalıkla verilir (≤7,5 · 7,6–11 …): puan önce yuvarlanır, ekran, bant ve dışa aktarma aynı sayıyı kullanır
       const lv=s<=7.5?1:s<=11?2:s<=14?3:4, zone=s<=7.5?'Green · acceptable':s<=11?'Yellow · borderline / very low risk':s<=14?'Light red · low risk':s<=22.5?'Red · medium risk':'Purple · high risk';
       const parts=[['Recovery',rec,'Improve break distribution: at least 8–10 minutes of recovery every hour.'],['Frequency',freq,'Reduce technical actions: remove unnecessary movements, share between both hands, automate.'],['Force',force,'Lower the force requirement: tool maintenance, powered tools, lighter parts.'],['Duruş',post,'Correct shoulder, elbow and wrist postures through the layout of the work point; bring parts within arm’s reach.'],['Additional factors',add,'Review gloves, vibration and machine pace; add buffer stock.']];
       const tips=lv>1?parts.filter(p=>p[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(p=>[p[0]+' '+String(p[1]).replace('.','.'),p[2]]):[];
-      return {v:Math.round(s*100)/100,txt:(Math.round(s*10+1e-9)/10).toFixed(1).replace('.','.'),lv,tips,nm:zone,
+      return {v:s,txt:s.toFixed(1).replace('.','.'),lv,tips,nm:zone,
         ac:['','No further action needed.','Borderline risk; improvement recommended, should be monitored.','Improvement and health surveillance recommended.','The job must be reorganised; health surveillance needed.'][lv],
-        bd:`(Recovery ${String(rec).replace('.','.')} + Frequency ${String(freq).replace('.','.')} + Force ${force} + Posture ${String(post).replace('.','.')} + Additional ${add}) × duration multiplier ${String(mult).replace('.','.')}<br>= ${String(sum).replace('.','.')} × ${String(mult).replace('.','.')} = <b>${(Math.round(s*10+1e-9)/10).toFixed(1).replace('.','.')}</b>`+(m<60?'<br>⚠ Below 60 minutes is outside the table; 0.5 used.':'')+'<br>Bands: ≤7.5 green · ≤11 yellow · ≤14 light red · ≤22.5 red · above purple'};
+        bd:`(Recovery ${String(rec).replace('.','.')} + Frequency ${String(freq).replace('.','.')} + Force ${force} + Posture ${String(post).replace('.','.')} + Additional ${add}) × duration multiplier ${String(mult).replace('.','.')}<br>= ${String(sum).replace('.','.')} × ${String(mult).replace('.','.')} = <b>${s.toFixed(1).replace('.','.')}</b>`+(m<60?'<br>⚠ Below 60 minutes is outside the table; 0.5 used.':'')+'<br>Bands: ≤7.5 green · ≤11 yellow · ≤14 light red · ≤22.5 red · above purple'};
     }}
 });
 
@@ -1578,7 +1578,7 @@ Object.assign(FORMS,{
       ck('shSp','Insufficient space under the desk (legs can’t move) +1'),ck('shNa','Height not adjustable +1'),
       {sec:'Chair · seat depth'},
       {id:'dp',t:'sel',l:'Seat depth',def:'1',o:[['1','About 8 cm between the back of the knee and the seat edge'],['2a','Too deep (less than 8 cm gap)'],['2b','Too shallow (more than 8 cm gap)']]},
-      ck('dpNa','Depth not adjustable +1','This extra point appears on the official form but not in the written guide; it could not be verified.'),
+      ck('dpNa','Depth not adjustable +1','This extra point appears on the official ROSA form but not in the method’s written description.'),
       {sec:'Chair · armrests'},
       {id:'ar',t:'sel',l:'Armrests',def:'1',o:[['1','Elbows supported in line with the shoulders, shoulders relaxed'],['2a','Too high (shoulders raised)'],['2b','Too low or no armrests']]},
       ck('arHd','Hard or damaged surface +1'),ck('arWd','Armrests too wide +1'),ck('arNa','Armrests not adjustable +1'),
@@ -1625,14 +1625,14 @@ Object.assign(FORMS,{
         bd:`Chair: height+depth ${h+dp}, armrests+back ${a+bk} → table ${chT} + duration ${d.chD} = <b>${chair}</b><br>Monitor ${mon} · telephone ${ph} → <b>${B}</b> · Mouse ${ms} · keyboard ${kb} → <b>${C}</b> · peripherals = ${per}<br>ROSA = max(chair ${chair}, peripherals ${per}) = <b>${s}</b><br><span style="opacity:.85">The action level of 5 is a published value; the other colour bands are the app’s own.</span>`};
     }},
   kim19:{g:'Manual handling',n:'KIM lifting-holding-carrying (BAuA)',short:'KIM-LHC 2019',
-    intro:'Key Indicator Method, 2019 version (BAuA, form V12.5). Score = time score × (load + load handling + posture + unfavourable conditions + work organisation); calculated separately for women and men. Holding and carrying are now scored under “unfavourable conditions”. Because the posture weighting is given with pictograms on the official form, choose it by looking at the row on the form.',
+    intro:'Key Indicator Method, 2019 version (BAuA, form V12.5). Score = time score × (load + load handling + posture + unfavourable conditions + work organisation); calculated separately for women and men. Holding and carrying are now scored under “unfavourable conditions”. The official form gives the posture weighting only as pictograms, with no written description, and Duruş does not show the pictograms. Keep the official BAuA form open while choosing (baua.de › Key Indicator Methods, KIM-LHC; also available in Turkish).',
     fields:[
       {sec:'Time and load'},
       {id:'n',t:'num',l:'Daily number of lifts / holds / carries',u:'pcs',def:220,h:'Total number of this sub-activity per shift. Linear interpolation is used for intermediate values.'},
       {id:'kg',t:'num',l:'Effective load',u:'kg',def:12,step:.5,h:'When tipping, take about 50% of the load; in a two-person carry about 60% per person. If the load score is 25 or more, each different load should be a separate record.'},
       {id:'hd',t:'sel',l:'Load handling',def:'0',o:[['0','Both hands, symmetrical'],['2','Briefly one-handed and/or load unevenly distributed'],['4','Mainly one-handed or load centre of gravity unstable']]},
       {sec:'Posture'},
-      {id:'pw',t:'sel',l:'Posture weighting (pictogram row on the official form)',def:'3',o:[['0','Left block row 1 · 0'],['3','Left block row 2 · 3'],['5','Left block row 3 · 5'],['7','Left block row 4 · 7'],['9','Left block row 5 · 9'],['10','Right block row 1 · 10'],['13','Right block row 2 · 13'],['15','Right block row 3 · 15'],['18','Right block row 4 · 18'],['20','Right block row 5 · 20']],h:'Choose by the pictogram pair showing the start and end posture (BAuA KIM-LHC form). The left block covers upright and slightly bent postures, the right block deep bending and squatting.'},
+      {id:'pw',t:'sel',l:'Posture weighting (pictogram row on the official form)',def:'3',o:[['0','Left block row 1 · 0'],['3','Left block row 2 · 3'],['5','Left block row 3 · 5'],['7','Left block row 4 · 7'],['9','Left block row 5 · 9'],['10','Right block row 1 · 10'],['13','Right block row 2 · 13'],['15','Right block row 3 · 15'],['18','Right block row 4 · 18'],['20','Right block row 5 · 20']],h:'No written source: the official BAuA KIM-LHC form gives these rows only as pictograms (a start and finish posture pair), with no written description, and Duruş does not show the pictograms. Choose the row by looking at the pictogram on the form. If a right-block row (10–20 points) is chosen, BAuA recommends also assessing this sub-activity with the awkward body postures method (KIM-ABP).'},
       {id:'tw',t:'sel',l:'Trunk twisting or side bending',def:'0',o:[['0','None'],['1','Occasionally +1'],['3','Frequent / continuous +3']]},
       {id:'far',t:'sel',l:'Load or hands far from the body (more than 17 cm chest to hands)',def:'0',o:[['0','None'],['1','Occasionally +1'],['3','Frequent / continuous +3']]},
       {id:'ra',t:'sel',l:'Arms raised (hands between elbow and shoulder)',def:'0',o:[['0','None'],['0.5','Occasionally +0.5'],['1','Frequent / continuous +1']]},
@@ -1654,6 +1654,7 @@ Object.assign(FORMS,{
       const band=s=>s<20?1:s<50?2:s<100?3:4, lv=Math.max(band(sm),band(sf)), worse=sf>=sm?'women':'men', s=Math.max(sm,sf), tips=[];
       if(Math.max(Lm,Lf)>=12) tips.push(['Load score high','Reduce or split the load; lifting aid, vacuum gripper, trolley.']);
       if(post>=7) tips.push(['Posture score '+post,'Bring pick-up and put-down heights to waist level, keep the load close, remove twisting.']);
+      if(+d.pw>=10) tips.push(['Posture in the right block','Note on the BAuA form: also assess this sub-activity with the awkward body postures method (KIM-ABP).']);
       if(unf>=3) tips.push(['Unfavourable conditions '+unf,'Shorten holding/carrying time and distance, widen the space, level the floor, ensure a good grip.']);
       if(org>=2) tips.push(['Work organisation','Alternate high-load jobs with other work; avoid consecutive heavy loading.']);
       if(T>=5) tips.push(['Time score '+f2(T),'Reduce daily operations: batch transport, automation, rotation.']);
@@ -1774,14 +1775,14 @@ const LIB=[
   {k:'light',cat:'Environment',tag:'Measurement',n:'Lighting',full:'Illuminance check',what:'Compares the measured average and lowest lux with the typical requirement of the task.',when:'Visually demanding work, warehouse picking areas, offices.',need:'Measurements with a lux meter at several points on the working plane.',scale:[['≥%100',1],['%80–99',2],['%50–79',3],['<%50',4]],lim:'References are typical values from EN 12464-1; glare and colour are not measured.',go:['tasks','light']},
   {k:'nmq',cat:'Worker feedback',tag:'Survey',n:'Nordic questionnaire',full:'Nordic Musculoskeletal Questionnaire (NMQ)',what:'Pain/discomfort in nine body regions in the last 12 months and last 7 days.',when:'Collecting complaints systematically, setting analysis priorities, before-after comparison.',need:'A short interview with each worker (about 5 minutes).',scale:[['None',1],['Past',2],['Current',3],['Widespread',4]],lim:'Not a diagnostic tool; contains health information, use a code instead of a name.',go:['tasks','nmq']},
   {k:'lmm',cat:'Manual handling',tag:'Measurement',n:'LM-MMH',full:'Liberty Mutual push, pull and carry equations',what:'Calculates the maximum acceptable push-pull force or carrying weight for the task conditions and what percentage of the population finds the measured value acceptable.',when:'Pushing-pulling trolleys, pallet trucks, roller conveyors; manual carrying.',need:'Hand height, distance, frequency; initial and sustained force (N) with a force gauge, or the weight carried.',scale:[['≥%75',1],['%50–74',2],['%25–49',3],['<%25',4]],lim:'Results outside the valid ranges are given with a warning; an 8-hour day and temperate environment are assumed. The publication defines only the 75% of women target.',go:['tasks','lmm']},
-  {k:'kim19',cat:'Manual handling',tag:'Observation',n:'KIM (BAuA)',full:'Key Indicator Method – Lifting, Holding, Carrying (2019)',what:'Separate load scores for women and men from daily count, load, handling, posture, unfavourable conditions and organisation.',when:'Common in Germany/EU; a detailed screening of manual handling jobs.',need:'Daily count, effective load, posture pictogram from the official form, observation of conditions.',scale:[['<20',1],['20–49',2],['50–99',3],['100+',4]],lim:'The posture weighting must be chosen from the pictograms on the official form; linear interpolation is used for intermediate counts; female load scores for 30–35 and over 40 kg were extrapolated as 100.',go:['tasks','kim19']},
+  {k:'kim19',cat:'Manual handling',tag:'Observation',n:'KIM (BAuA)',full:'Key Indicator Method – Lifting, Holding, Carrying (2019)',what:'Separate load scores for women and men from daily count, load, handling, posture, unfavourable conditions and organisation.',when:'Common in Germany/EU; a detailed screening of manual handling jobs.',need:'Daily count, effective load, posture pictogram from the official form, observation of conditions.',scale:[['<20',1],['20–49',2],['50–99',3],['100+',4]],lim:'The posture weighting must be chosen from the pictograms on the official form: the form has no written description of these rows and Duruş does not show the pictograms. Linear interpolation is used for intermediate counts.',go:['tasks','kim19']},
   {k:'kimpp',cat:'Manual handling',tag:'Observation',n:'KIM pushing-pulling (BAuA)',full:'Key Indicator Method – Pushing and Pulling (BAuA LMM-ZS, 2019)',what:'Push-pull load score from device type and total weight, daily distance, floor, conditions, device condition, posture and organisation.',when:'Manual pushing-pulling with trolleys, pallet trucks, sack trucks, containers, overhead rails or suspended cranes; without a force gauge.',need:'Device type, total weight including the device, daily distance or duration, observation of floor and device.',scale:[['<20',1],['20–49',2],['50–99',3],['100+',4]],lim:'Rolling or dragging without a device, powered vehicles and special trolleys with support wheels are out of scope. For suspended systems the floor score is 0.',go:['tasks','kimpp']},
-  {k:'lifft',cat:'Manual handling',tag:'Measurement',n:'LiFFT',full:'Lifting Fatigue Failure Tool',what:'Probability of a high-risk job from the fatigue damage that all lifts during the day accumulate in the low back.',when:'Many lifts with different weights and distances; comparing the effect of improvements.',need:'Load, horizontal distance from spine to load, and daily count for each type of lift.',scale:[['<%25',1],['%25–50',2],['>%50',4]],lim:'Moments above 100 N·m should be interpreted with care; one published example probability (25%) cannot be reproduced with these coefficients.',go:['tasks','lifft']},
+  {k:'lifft',cat:'Manual handling',tag:'Measurement',n:'LiFFT',full:'Lifting Fatigue Failure Tool',what:'Probability of a high-risk job from the fatigue damage that all lifts during the day accumulate in the low back.',when:'Many lifts with different weights and distances; comparing the effect of improvements.',need:'Load, horizontal distance from spine to load, and daily count for each type of lift.',scale:[['<%25',1],['%25–50',2],['>%50',4]],lim:'Interpret moments above 100 N·m with care. The probability is calculated with the coefficients published in the paper; one example value in the paper (25%) is not reproduced exactly with these coefficients, so interpret results near a boundary with care.',go:['tasks','lifft']},
   {k:'duet',cat:'Repetitive work',tag:'Observation',n:'DUET',full:'Distal Upper Extremity Tool (DUET)',what:'Cumulative damage and probability of discomfort for hand-wrist-elbow from exertion difficulty (OMNI-RES) and daily repetitions.',when:'Repetitive hand work; several movements of different difficulty.',need:'0–10 difficulty rating and daily count for each type of movement.',scale:[['<%25',1],['%25–50',2],['>%50',4]],lim:'Later web versions of the tool may have updated the coefficients; the published article values are used.',go:['tasks','duet']},
   {k:'rsi',cat:'Repetitive work',tag:'Measurement / observation',n:'Revised Strain Index',full:'Revised Strain Index (2017)',what:'A continuous risk index from force (%MVC), frequency, duration per exertion, wrist angle and daily duration.',when:'Repetitive hand work; more precise than the original Strain Index when numerical measurements are available.',need:'%MVC (or Borg × 10), exertions per minute, seconds per exertion, wrist angle, daily hours.',scale:[['≤10',1],['>10',4]],lim:'For a single task; multi-task composite (COSI/CUSI) rules are not included.',go:['tasks','rsi']},
-  {k:'ocra',cat:'Repetitive work',tag:'Observation',n:'OCRA',full:'OCRA checklist (classic version)',what:'Combines recovery, frequency, force, posture and additional factor scores with a duration multiplier.',when:'Repetitive upper-limb work on assembly and packing lines; ISO 11228-3 approach.',need:'Break pattern, movement frequency, force durations, observation of shoulder-elbow-wrist-grip, net repetitive time.',scale:[['≤7,5',1],['≤11',2],['≤14',3],['>14',4]],lim:'The classic version is applied; the tables of the 2011 revised version could not be verified.',go:['tasks','ocra']},
+  {k:'ocra',cat:'Repetitive work',tag:'Observation',n:'OCRA',full:'OCRA checklist (classic version)',what:'Combines recovery, frequency, force, posture and additional factor scores with a duration multiplier.',when:'Repetitive upper-limb work on assembly and packing lines; ISO 11228-3 approach.',need:'Break pattern, movement frequency, force durations, observation of shoulder-elbow-wrist-grip, net repetitive time.',scale:[['≤7,5',1],['≤11',2],['≤14',3],['>14',4]],lim:'The classic version is applied; the 2011 revised version (ISO TR 12295) is not included, and scores from assessments made with it may differ.',go:['tasks','ocra']},
   {k:'qec',cat:'Whole-body screening',tag:'Observation + worker',n:'QEC',full:'Quick Exposure Check',what:'Separate exposure levels for the back, shoulder-arm, wrist-hand and neck from observer and worker answers; driving, vibration, work pace and stress are also asked.',when:'Seeing quickly which body region a job strains; before-after comparison of measures; bringing the worker’s view into the assessment.',need:'Observing the job for a few cycles and asking the worker 8 short questions.',scale:[['Low',1],['Medium',2],['High',3],['Very high',4]],lim:'Regional scores are not added together; there is no single overall score. The lower bound of ‘very high’ for the static back is printed differently in some copies of the guide; 30 is used here.',go:['tasks','qec']},
-  {k:'rosa',cat:'Workstation design',tag:'Observation',n:'ROSA',full:'Rapid Office Strain Assessment',what:'Office risk score of 1–10 from chair, monitor, telephone, mouse and keyboard.',when:'Computer work; a scored, comparable office assessment.',need:'A choice for each item while looking at the workstation, plus daily usage durations.',scale:[['1–2',1],['3–4',2],['5–7',3],['8–10',4]],lim:'Only the action level of 5 is published; the extra point for depth adjustment could not be verified.',go:['tasks','rosa']},
+  {k:'rosa',cat:'Workstation design',tag:'Observation',n:'ROSA',full:'Rapid Office Strain Assessment',what:'Office risk score of 1–10 from chair, monitor, telephone, mouse and keyboard.',when:'Computer work; a scored, comparable office assessment.',need:'A choice for each item while looking at the workstation, plus daily usage durations.',scale:[['1–2',1],['3–4',2],['5–7',3],['8–10',4]],lim:'Only the action level of 5 is published; the extra point for a non-adjustable seat depth appears on the official form but not in the method’s written description.',go:['tasks','rosa']},
 ];
 const LIBK=Object.fromEntries(LIB.map(x=>[x.k,x]));
 
@@ -1799,6 +1800,8 @@ let S={records:[],fps:30,ptab:'reba',ftab:'niosh',chartM:{}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // Sayı + ad: Türkçede ad sayıdan sonra tekil kalır. İngilizce derlemede PL1 doldurulur (build.mjs): 1 ise tekil ad yazılır.
 const PL1={actions:'action',tasks:'task',records:'record',regions:'region',respondents:'respondent',workers:'worker',workstations:'workstation','posture records':'posture record',people:'person',frames:'frame','risk rows':'risk row'};
+// Tarih biçimi: Türkçede gg.aa.yyyy; İngilizce derlemede "1 Dec 2026" (01/12/2026 ABD'de 12 Ocak okunur).
+const DTF={dateStyle:'medium'};
 const cnt=(n,w)=>n+' '+(n===1&&PL1[w]||w);
 function migrateAdj(adj){
   adj=adj||{}; const j={...ADJ0,...adj};
@@ -1871,7 +1874,7 @@ function itemCard(rec,actions=true){
   const rs=results(rec);
   const badges=rs.filter(([,m])=>m.v!=null).map(([n,m])=>`<span class="badge" style="background:${esc(LV[m.lv])}">${esc(n)} ${m.txt}</span>`).join('');
   const img=rec.thumb?`<img src="${esc(rec.thumb)}" alt="">`:'';
-  const when=rec.type==='posture'&&rec.time!=null?'t = '+fmt(rec.time):new Date(rec.created).toLocaleDateString('en-GB');
+  const when=rec.type==='posture'&&rec.time!=null?'t = '+fmt(rec.time):new Date(rec.created).toLocaleDateString('en-GB',DTF);
   return `<div class="item">${img}<div class="meta"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(typeName(rec.type))}</b><span class="mono muted" style="font-size:12px">${when}</span></div>
     <div class="badges">${badges||'<span class="muted">No result</span>'}</div>
     <div style="font-size:13px">${esc(rec.note)||'<span class="muted">No note</span>'}${rec.side?` <span class="muted">· ${rec.side==='sag'?'right side':'left side'}</span>`:''}</div>
@@ -2685,10 +2688,10 @@ async function addFormSheet(wb,rec){
     if(o.fill){b.fill=o.fill; b.font={bold:true,size:13,color:{argb:XC.white}};} else if(o.bold)b.font={bold:true};
     ws.getRow(r).height=Math.max(18,15*Math.max(estLines(k,34),estLines(v,64))); r++;};
   merge(); ws.getCell(r,1).value='Ergonomic Assessment Form'; ws.getCell(r,1).font={bold:true,size:16}; ws.getRow(r).height=26; r++;
-  merge(); ws.getCell(r,1).value='Duruş · Ergonomics analysis centre · '+new Date().toLocaleDateString('en-GB'); ws.getCell(r,1).font={size:9,color:{argb:XC.muted}}; r+=2;
+  merge(); ws.getCell(r,1).value='Duruş · Ergonomics analysis centre · '+new Date().toLocaleDateString('en-GB',DTF); ws.getCell(r,1).font={size:9,color:{argb:XC.muted}}; r+=2;
   head('General information');
   kv('Method',methodTitle(rec)); kv('Task / workstation',rec.task||'—');
-  kv('Assessment date',new Date(rec.created||Date.now()).toLocaleDateString('en-GB'));
+  kv('Assessment date',new Date(rec.created||Date.now()).toLocaleDateString('en-GB',DTF));
   if(rec.type==='posture'){ if(rec.time!=null)kv('Video time',fmt(rec.time)+(rec.src?' · '+rec.src:'')); kv('Assessed side',rec.side==='sag'?'Right':rec.side==='sol'?'Left':'Not specified'); }
   kv('Note',rec.note||'—');
   const src=rec.type==='posture'&&(rec.thumb||rec.img);
@@ -2713,7 +2716,7 @@ function addSummarySheet(wb,recs,title){
   const ws=wb.addWorksheet('Summary',{views:[{state:'frozen',ySplit:4}]});
   ws.columns=[{width:34},{width:22},{width:10},{width:14},{width:14},{width:34}];
   ws.mergeCells(1,1,1,6); ws.getCell(1,1).value=title; ws.getCell(1,1).font={bold:true,size:15};
-  ws.mergeCells(2,1,2,6); ws.getCell(2,1).value=`${cnt(recs.length,'records')} · ${cnt(new Set(recs.map(r=>r.task)).size,'tasks')} · created ${new Date().toLocaleDateString('en-GB')}`; ws.getCell(2,1).font={size:9,color:{argb:XC.muted}};
+  ws.mergeCells(2,1,2,6); ws.getCell(2,1).value=`${cnt(recs.length,'records')} · ${cnt(new Set(recs.map(r=>r.task)).size,'tasks')} · created ${new Date().toLocaleDateString('en-GB',DTF)}`; ws.getCell(2,1).font={size:9,color:{argb:XC.muted}};
   const hr=ws.getRow(4); hr.values=['Task / workstation','Method','Number of records','Worst score','Level','Assessment']; styleHeader(hr);
   const agg={};
   recs.forEach(rec=>results(rec).forEach(([n,m])=>{if(m.v==null)return; const k=(rec.task||'Untitled')+'\u0000'+n, a=agg[k]=agg[k]||{task:rec.task||'Untitled',n,cnt:0,w:null}; a.cnt++; if(!a.w||m.lv>a.w.lv||(m.lv===a.w.lv&&m.v>a.w.v))a.w=m;}));
@@ -2730,7 +2733,7 @@ function addResultsSheet(wb,recs){
   ws.columns=cols.map(([h,w])=>({header:h,width:w})); styleHeader(ws.getRow(1));
   recs.forEach(rec=>results(rec).forEach(([n,m])=>{
     const row=ws.addRow([rec.task,rec.id,rec.created?new Date(rec.created):null,typeName(rec.type),n,numOf(m),m.txt,m.lv,LVN[m.lv],m.nm,rec.time!=null?Math.round(rec.time*100)/100:null,sideN(rec.side),rec.note||'']);
-    row.getCell(3).numFmt='dd/mm/yyyy'; const c=row.getCell(9); c.fill=lvFill(m.lv); c.font={color:{argb:XC.white},bold:true};}));
+    row.getCell(3).numFmt='d mmm yyyy'; const c=row.getCell(9); c.fill=lvFill(m.lv); c.font={color:{argb:XC.white},bold:true};}));
   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:cols.length}};
   return ws;
 }
@@ -2746,7 +2749,7 @@ function addTypeSheet(wb,type,recs){
     const inp=Object.fromEntries(recInputs(rec).filter(x=>!x.sec).map(x=>[x.l,x.v])), rs=results(rec);
     const row=ws.addRow([rec.task,rec.created?new Date(rec.created):null,rec.note||'',...(post?[rec.time!=null?fmt(rec.time):'',sideN(rec.side)]:[]),
       ...labels.map(l=>inp[l]??''),...rs.flatMap(([,m])=>[m.txt,m.nm]),rs.map(([n,m])=>(rs.length>1?n+': ':'')+plain(m.bd)).join('\n'),recTips(rec).map(([h,t])=>'• '+h+': '+t).join('\n')]);
-    row.getCell(2).numFmt='dd/mm/yyyy'; row.alignment={wrapText:true,vertical:'top'};
+    row.getCell(2).numFmt='d mmm yyyy'; row.alignment={wrapText:true,vertical:'top'};
     const base=3+(post?2:0)+labels.length; rs.forEach(([,m],i)=>{const c=row.getCell(base+1+i*2); c.fill=lvFill(m.lv); c.font={bold:true,color:{argb:XC.white}};});
   });
   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:head.length}};
@@ -2940,7 +2943,7 @@ function beforeAfter(tkId){
   });
   return out;
 }
-const dateTR=d=>d?new Date(d+(d.length===10?'T12:00:00':'')).toLocaleDateString('en-GB'):'—';
+const dateTR=d=>d?new Date(d+(d.length===10?'T12:00:00':'')).toLocaleDateString('en-GB',DTF):'—';
 function deltaHTML(a,b){const better=b.lv<a.lv, worse=b.lv>a.lv;
   return `<span class="badge" style="background:${esc(LV[a.lv])}">${esc(a.n)} ${a.txt}</span> → <span class="badge" style="background:${esc(LV[b.lv])}">${esc(b.n)} ${b.txt}</span> <b style="color:${esc(better?LV[1]:worse?LV[4]:'var(--muted)')}">${better?'improved':worse?'worse':'same level'}</b>`;}
 // Önleme bağlanmamış eski yol: aynı görevde aynı yöntemin önlemden sonraki ölçümü
@@ -3614,7 +3617,7 @@ function addActionsSheet(wb,siteId,stIds){
   const cols=[['No',5],['Action',34],['Description',40],['Workstation › task',30],['Type of measure',22],['Responsible',18],['Due date',12],['Status',14],['Completion',12],['Before (measured)',16],[EST_L,18],['On-site re-measurement',16],['Re-measurement date',12],['Measurement type',30],['Comparison conditions',40],['Result',14],['Estimated cost',14]];
   ws.columns=cols.map(([h,w])=>({header:h,width:w})); styleHeader(ws.getRow(1));
   acts.forEach((a,i)=>{const af=afterOf(a), vm=verOf(a); const row=ws.addRow([i+1,a.title,a.detail||'',tkLabel(a.tk),(CTRL.find(c=>c[0]===a.ctrl)||[,''])[1],a.owner||'',a.due?new Date(a.due+'T12:00:00'):null,(ASTAT.find(x=>x[0]===a.status)||[,''])[1],a.done?new Date(a.done+'T12:00:00'):null,a.before?`${a.before.n} ${a.before.txt}`:'',a.exp?`${a.exp.n} ${a.exp.txt}`:'',af?`${af.n} ${af.txt}`:'',vm&&vm.date?new Date(vm.date+'T12:00:00'):null,a.before?measLabel(a):'',condText(a),af&&a.before?(af.lv<a.before.lv?'Improved':af.lv>a.before.lv?'Worse':'Same level'):'',+a.cost||'']);
-    row.getCell(7).numFmt='dd/mm/yyyy'; row.getCell(9).numFmt='dd/mm/yyyy'; row.getCell(13).numFmt='dd/mm/yyyy';
+    row.getCell(7).numFmt='d mmm yyyy'; row.getCell(9).numFmt='d mmm yyyy'; row.getCell(13).numFmt='d mmm yyyy';
     if(fieldVerified(a))row.getCell(14).font={bold:true,color:{argb:'FF15803D'}}; if(a.exp)row.getCell(11).font={italic:true,color:{argb:'FF57534E'}}; row.alignment={wrapText:true,vertical:'top'}; if(overdue(a)){row.getCell(7).font={bold:true,color:{argb:'FFDC2626'}};}});
   ws.addRow([]); ws.addRow(['“'+EST_L+'” is an expectation calculated from scenario values. “Improvement re-measured on site” is only shown for a measurement linked to the action, taken at the same station and task with the same method, with its conditions, before–after photos and date recorded.']);
 }
@@ -3641,7 +3644,7 @@ function pdfReport(stIds){
     const clsMap={}; rows.forEach(r=>{clsMap[r.cls[1]]=(clsMap[r.cls[1]]||0)+1;}); const clsN=Object.entries(clsMap).map(([l,n])=>[n,l.toLowerCase()]);
     const content=[]; let secN=0; const N=()=>(++secN)+'. ';
     content.push({text:'Ergonomic Risk Assessment Report',style:'title'},{text:site.name+(site.addr?' · '+site.addr:''),style:'sub'},
-      {columns:[{text:[{text:'Date: ',bold:true},new Date().toLocaleDateString('en-GB')]},{text:[{text:'Assessor: ',bold:true},site.assessor||'—']}],margin:[0,6,0,0],fontSize:10},
+      {columns:[{text:[{text:'Date: ',bold:true},new Date().toLocaleDateString('en-GB',DTF)]},{text:[{text:'Assessor: ',bold:true},site.assessor||'—']}],margin:[0,6,0,0],fontSize:10},
       {text:[{text:'Scope: ',bold:true},`${cnt(sts.length,'workstations')}, ${cnt(sts.reduce((a,s)=>a+S.tasks.filter(t=>t.st===s.id).length,0),'tasks')}, ${cnt(recs.length,'records')}. Methods: ${types.map(typeName).join(', ')}.`],fontSize:10,margin:[0,4,0,0]});
     content.push(H(N()+'Executive summary'),
       {ul:[...(rows.length?[`${rows.length} risk rows assessed: ${clsN.map(([n,l])=>`${n} ${l}`).join(', ')}.`]:[]),
@@ -3757,7 +3760,7 @@ async function mzPick(){
   S.records.filter(r=>r.type==='posture'&&r.img&&(!tk||r.taskId===tk)).slice(-6).reverse().forEach(r=>{ if(cur&&r.id===cur.id)return;
     srcs.push({l:'Posture record'+(r.time!=null?' · t = '+fmt(r.time):''),src:r.img,cal:r.cal,save:c=>{r.cal=c; persist();}});});
   for(const c of S.field.filter(c=>!tk||c.taskId===tk).slice(-8).reverse())for(const [i,p] of c.photos.entries()){
-    srcs.push({l:'Field record · '+new Date(c.created).toLocaleDateString('en-GB'),thumb:p.th,load:()=>getPhoto(p),cal:c.cal&&c.cal[i],save:v=>{c.cal=c.cal||{}; c.cal[i]=v; persist();}});}
+    srcs.push({l:'Field record · '+new Date(c.created).toLocaleDateString('en-GB',DTF),thumb:p.th,load:()=>getPhoto(p),cal:c.cal&&c.cal[i],save:v=>{c.cal=c.cal||{}; c.cal[i]=v; persist();}});}
   $('#measBody').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Measure distance · choose image</h2><button class="ghost" data-mzx>✕</button></div>
     <p class="about">Choose a frame showing the object to measure and a reference of known length.${tk?' Images for this task are listed.':''}</p>
     <div class="mzsrc">${srcs.map((s,i)=>`<button data-mzs="${esc(i)}"><img src="${esc(s.thumb||s.src)}" alt=""><span>${esc(s.l)}</span>${s.cal&&s.cal.cm?'<em>calibrated</em>':''}</button>`).join('')}
@@ -3872,7 +3875,7 @@ function renderFieldList(){
   $('#sList').innerHTML=list.length?list.map(c=>{
     const ms=[...new Set(c.tags.flatMap(t=>TAGK[t]?TAGK[t][2]:[]))]; if(!ms.length&&c.photos.length)ms.push('posture');
     const recs=c.recs.map(id=>S.records.find(r=>r.id===id)).filter(Boolean);
-    return `<div class="fcap${esc(c.done?' done':'')}"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b>${esc(c.taskId?tkLabel(c.taskId):'No task selected')}</b><div class="muted" style="font-size:12.5px">${new Date(c.created).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'})}${c.vname?' · video: '+esc(c.vname):''}</div></div>
+    return `<div class="fcap${esc(c.done?' done':'')}"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b>${esc(c.taskId?tkLabel(c.taskId):'No task selected')}</b><div class="muted" style="font-size:12.5px">${new Date(c.created).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})}${c.vname?' · video: '+esc(c.vname):''}</div></div>
       <div class="row" style="gap:6px"><button class="small ghost danger" data-sfdel="${esc(c.id)}">Delete</button><button class="small" data-sfed="${esc(c.id)}">Edit</button><button class="small${esc(c.done?'':' primary')}" data-sfdone="${esc(c.id)}">${c.done?'Reopen':'Completed'}</button></div></div>
       ${c.photos.length?`<div class="fths">${c.photos.map((p,i)=>`<div class="fth"><img src="${esc(p.th)}" alt="">${p.t!=null?`<small>t = ${fmt(p.t)}</small>`:''}<div class="row" style="gap:4px;margin-top:4px"><button class="small" data-sfpos="${esc(c.id)}.${i}">Posture</button><button class="small" data-sfmz="${esc(c.id)}.${i}" aria-label="Measure distance">📏</button></div></div>`).join('')}</div>`:''}
       <div class="fmeta">${c.tags.map(t=>`<span class="pill">${TAGK[t]?TAGK[t][1]:t}</span>`).join(' ')}${c.kg?` <span>Load <b>${n1(+c.kg)} kg</b></span>`:''}${c.n?` <span><b>${c.n}</b> times/shift</span>`:''}${c.min?` <span><b>${c.min}</b> min/shift</span>`:''}</div>

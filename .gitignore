@@ -8,3 +8,7 @@ desktop/web/
 !.env.example
 .dev.vars*
 *.pem
+
+# Python önbelleği (arayüz testi çalışınca oluşur)
+__pycache__/
+*.pyc

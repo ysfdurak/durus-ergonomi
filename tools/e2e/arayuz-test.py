@@ -3,7 +3,9 @@
 # dışa aktarmalarda Türkçe kalmaması (C3–C6, C31), aralık dışı değerde görünür uyarı (C8, C11, C19, C21, C22, C39),
 # odak kaybı (C7), Escape ve pencere adı (C37, C38), dil geçişinde aynı sayfa (C48), formların boş açılması ve
 # “Örnek değerleri doldur” (C24), saha kaydından forma geçişte örnek değer karışmaması (C25), Fine-Kinney frekansının
-# kaydın süresinden, şiddetin yöntemin en üst risk bandından önerilmesi ve şiddet 1/3 tanımlarının ayrışması (C14–C16).
+# kaydın süresinden, şiddetin yöntemin en üst risk bandından önerilmesi ve şiddet 1/3 tanımlarının ayrışması (C14–C16),
+# İngilizcede tarih biçimi (C46), raporda iç geliştirme notu kalmaması (C18), KIM-LHC duruş satırlarında yazılı kaynağın
+# olmadığının ekranda yazması (C28), OCRA puanının ekranda ve CSV'de aynı yuvarlanması (C36).
 #
 # Çalıştırma (depo kökünde):
 #   pip install playwright pypdf openpyxl && python -m playwright install chromium
@@ -44,8 +46,8 @@ def acilar(pg, d):
     for k, v in d.items():
         pg.fill(f'[data-ang="{k}"]', str(v))
 
-def yeni_sayfa(b, url, w=1366, h=900):
-    ctx = b.new_context(viewport={'width': w, 'height': h}, accept_downloads=True, locale='en-GB', bypass_csp=True)
+def yeni_sayfa(b, url, w=1366, h=900, dil='en-GB'):
+    ctx = b.new_context(viewport={'width': w, 'height': h}, accept_downloads=True, locale=dil, bypass_csp=True)
     pg = ctx.new_page(); pg._hatalar = []
     pg.on('pageerror', lambda e: pg._hatalar.append(str(e)))
     pg.goto(url); pg.wait_for_function('window.__durus&&window.__durus.S'); return pg
@@ -319,10 +321,68 @@ def test_fine_kinney(b, base):
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
     pg.context.close()
 
+def test_tarih_kaynak_yuvarlama(b, base):
+    print('Tarih biçimi, yöntem sınırlılıkları, KIM-LHC duruş kaynağı, OCRA yuvarlaması (C18, C28, C36, C46)')
+    GGAA = re.compile(r'\b\d{2}/\d{2}/\d{4}\b')   # 01/12/2026: ABD okuru 12 Ocak anlar
+    pg = yeni_sayfa(b, base + 'en/#tasks')
+    pg.click('#advT')   # ileri düzey yöntemler (LiFFT) de görünsün
+    # C36: OCRA puanı ekranda, bantta ve CSV'de aynı sayı (6,65 → 6,7)
+    pg.click('#ftabs [data-ftab="ocra"]'); pg.click('#fExample'); pg.wait_for_timeout(60)
+    ekran = pg.inner_text('#fResult .num')
+    pg.click('#fSave'); pg.wait_for_selector('#editDlg:not([hidden])')
+    pg.fill('#editBody [data-df="name"]', 'Dock'); pg.fill('#editBody [data-df="workers"]', '6'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
+    # C28: KIM-LHC duruş satırları için yazılı kaynak olmadığı ekranda; sağ blokta KIM-ABP notu
+    pg.click('#ftabs [data-ftab="kim19"]'); pg.wait_for_timeout(60)
+    alanlar = pg.inner_text('#fFields')
+    denetle('No written source' in alanlar and 'does not show the pictograms' in alanlar, 'KIM-LHC duruş seçiminde yazılı kaynağın olmadığı ve piktogramların gösterilmediği yazıyor (C28)')
+    pg.click('#fExample'); pg.select_option('[data-ff="pw"]', '13'); pg.wait_for_timeout(60)
+    denetle('KIM-ABP' in pg.inner_text('#fTips'), 'sağ blok duruşta BAuA notu: ayrıca KIM-ABP ile değerlendir')
+    pg.select_option('[data-ff="pw"]', '3'); pg.wait_for_timeout(60)
+    denetle('KIM-ABP' not in pg.inner_text('#fTips'), 'sol blok duruşta KIM-ABP notu yok')
+    pg.click('#fSave'); pg.wait_for_timeout(150)
+    for k in ['rosa', 'lifft']:
+        pg.click(f'#ftabs [data-ftab="{k}"]'); pg.click('#fExample'); pg.click('#fSave'); pg.wait_for_timeout(150)
+    pg.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+    pg.click('[data-go="stations"]'); pg.click('#csvBtn'); pg.wait_for_timeout(200)
+    csv = [l for l in pg.evaluate("navigator.clipboard.readText()").splitlines() if ';OCRA;' in l]
+    denetle(csv and csv[0].split(';')[5] == ekran, f'OCRA CSV puanı ekrandakiyle aynı ({ekran}) (C36): {csv[0].split(";")[5] if csv else "-"}')
+    # C46: termin tarihi İngilizcede "1 Dec 2026"
+    pg.click('[data-go="actions"]'); pg.click('#acAdd'); pg.fill('#editBody [data-df="title"]', 'Lift table')
+    pg.select_option('#editBody [data-df="tk"]', index=1); pg.fill('#editBody [data-df="due"]', '2026-12-01'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(150)
+    ac = pg.inner_text('main')
+    denetle('Due: 1 Dec 2026' in ac and not GGAA.search(ac), 'İngilizcede termin "1 Dec 2026", gg/aa/yyyy yok (C46): ' + ','.join(re.findall(r'Due: [^·\n]*', ac)))
+    pg.click('[data-go="stations"]'); pg.wait_for_timeout(150)
+    denetle(not GGAA.search(pg.inner_text('main')), 'İstasyonlar sayfasında gg/aa/yyyy yok')
+    with pg.expect_download() as d: pg.click('#xlSite')
+    z = zipfile.ZipFile(d.value.path()); stil = z.read('xl/styles.xml').decode('utf8')
+    denetle('d mmm yyyy' in stil and 'dd/mm/yyyy' not in stil and 'dd.mm.yyyy' not in stil, 'Excel tarih hücreleri "d mmm yyyy"')
+    try:
+        import pypdf
+        with pg.expect_download(timeout=30000) as d: pg.click('#pdfSite')
+        pdf = ' '.join(p.extract_text() for p in pypdf.PdfReader(d.value.path()).pages)
+        denetle(not GGAA.search(pdf) and re.search(r'Date: \d{1,2} [A-Z][a-z]{2,3} \d{4}', pdf), 'PDF tarihi "14 Dec 2026" biçiminde, gg/aa/yyyy yok')
+        ic = re.findall(r'could not be verified|extrapolated|No fully worked example', pdf)
+        denetle(not ic, 'PDF "Yöntemler ve onay" iç geliştirme notu içermiyor (C18) ' + ','.join(ic))
+        denetle('ISO TR 12295) is not included' in re.sub(r'\s+', ' ', pdf), 'PDF OCRA sınırlılığı kullanıcıya dönük yazılmış')
+    except ImportError:
+        print('  - pypdf yok, PDF denetimi atlandı')
+    pg.context.close()
+    # Türkçe sürüm gg.aa.yyyy kalır
+    pg = yeni_sayfa(b, base + '#posture', dil='tr-TR')   # İngilizce tarayıcı kök sayfadan en/ sürümüne yönlenir
+    duruş_kaydı(pg, {'trunk': 70, 'neck': 25, 'ua': 60, 'la': 50, 'wr': 20, 'kn': 40}, istasyon='Rampa')
+    pg.click('[data-go="actions"]'); pg.click('#acAdd'); pg.fill('#editBody [data-df="title"]', 'Kaldırma masası'); pg.select_option('#editBody [data-df="tk"]', index=1)
+    pg.fill('#editBody [data-df="due"]', '2026-12-01'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(150)
+    tr = pg.inner_text('main')
+    denetle('Termin: 01.12.2026' in tr, 'Türkçede termin "01.12.2026": ' + ','.join(re.findall(r'Termin[^·\n]*', tr)))
+    pg.context.close()
+    # İngilizce sayfanın tamamında iç geliştirme notu kalmadı (yardım ve form metinleri dahil)
+    en = open(os.path.join(KOK, 'en', 'index.html'), encoding='utf8').read()
+    denetle(not re.search(r'could not be verified|extrapolated as 100', en), 'en/index.html içinde "could not be verified" / "extrapolated" yok (C18)')
+
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()
-        for t in (test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney):
+        for t in (test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney, test_tarih_kaynak_yuvarlama):
             try: t(b, base)
             except Exception as e:
                 hatalar.append(f'{t.__name__}: {e}'); print('  ✗', t.__name__, e)
