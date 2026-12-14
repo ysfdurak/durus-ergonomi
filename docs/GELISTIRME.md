@@ -141,6 +141,25 @@ Kullanıcı gözüyle incelemede doğrulanan bulgular üzerine:
 
 Testi: `python3 tools/e2e/arayuz-test.py` (CI'da gerçek Chromium ile).
 
+### Fine-Kinney önerileri (Aralık 2026, C14–C16)
+
+Risk tablosu her istasyonun her risk alanı için başlangıç değeri önerir; uzman “Düzenle” ile değiştirir (`S.riskOv`). İncelemede üç sorun bulundu: Kılavuz “≥120 dk/vardiya → sürekli” dediği hâlde 420 dk'lık OCRA kaydı F 6 alıyordu (kod yalnız görev süresine bakıyordu, OCRA'nın kendi süresine değil); kas-iskelet tehlikelerinde şiddet her zaman 7'ydi, oysa olası zararlar (bel fıtığı, karpal tünel) meslek hastalığıdır; şiddet 1 ve 3'ün tanımı neredeyse aynıydı.
+
+| Ne | Kural | Kod |
+|---|---|---|
+| Frekans | Tek tablo: vardiyada 120 dk ve üstü → F 10 (sürekli); 120 dk'dan az → F 6; süre yoksa F 6. Öneri, tablo notu, Kılavuz ve PDF notu bu tablodan yazılır; metin ve kod ayrışamaz. | `FK_FREQ`, `FK_FREQ_NONE`, `fkBand`, `fkFreqTxt` |
+| Süre nereden? | Önce yöntemin kendi alanı (OCRA net tekrarlı süre, RSI günlük saat, KIM tutma ya da itme-çekme süresi, NIOSH/CLI toplam iş süresi, Strain Index ve QEC günlük süre, gürültü ve titreşim satır süreleri toplamı), yoksa kaydın geldiği saha kaydının görev süresi (`rec.fieldId`), yoksa görev süresi. Seçimli alanlarda bandın alt sınırı kullanılır (NIOSH “1–2 saat” → 120'nin altı → F 6; “2–8 saat” → F 10). Koşula bağlı alan görünmüyorsa (KIM'de tutma değilse) sayılmaz. | `DUR_SRC`, `recDur`, `fkDur`, `fkFreq` |
+| Şiddet | Kas-iskelet alanlarında (duruş, elle taşıma, tekrarlı iş, ofis) 7. Kayıt yöntemin kendi en üst risk bandındaysa (uygulamadaki düzey 4) 15: REBA ≥ 11, RULA 7, OWAS AC4, QEC çok yüksek, NIOSH LI / CLI > 3, KIM 2001 ≥ 50, KIM 2019 (LHC, PP) ≥ 100, LM-MMH çalışanların %25'inden azı, LiFFT/DUET olasılık ≥ %50, OCRA > 14 (kırmızı/mor), SI > 7, RSI > 10, HAL tepe kuvvet > 1,5 × TLV. Ofis yöntemlerinde (ROSA, kontrol listesi, çalışma yüksekliği) 15 önerilmez. 5×5 matriste aynı kural 3 / 4 ile. | `SEV_HI`, `MSD_AR`, `sevSug` |
+| Gerekçe | Düzenle penceresi “F 10: OCRA · Vardiyadaki net tekrarlı iş süresi: 420 dakika · vardiyada 120 dk ve üstü → F 10” ve “Ş 15: OCRA 19,5 en üst risk bandında (OCRA 14'ün üstünde…)” yazar; tabloda Ş hücresinin altında “OCRA üst bant”. Excel risk sayfasında “Önerilen değerlerin gerekçesi” sütunu. | `riskRows` → `why`, `openRiskDlg`, `addRiskSheet` |
+| Onay notu | Tablo, pencere, Kılavuz, Excel ve PDF'te tek satır: “Frekans ve şiddet eşlemeleri uygulamanın önerisidir; İSG uzmanı onaylamalıdır.” | `FK_NOTE` |
+| Şiddet 1 / 3 | 1 “Önemsiz (ihmal edilebilir; tedavi gerekmez)”, 3 “Hafif (küçük yaralanma; ilk yardım, iş günü kaybı yok)” | `FK_S` |
+
+**Neden düzey 4?** Her yöntemin düzey 4 eşiği, o yöntemin kendi yayımlanmış en yüksek bandıdır (ör. REBA 11–15 “çok yüksek”, OCRA kırmızı/mor). Böylece yeni bir eşik uydurulmadı; `SEV_HI` yalnız gerekçe metnini ve hangi yöntemlerin 15'e çıkabileceğini tutar. Yeni bir kas-iskelet yöntemi eklenirse `SEV_HI`'ye satırı eklenmezse 15 önerilmez (güvenli taraf: gerekçesiz yükseltme yok).
+
+**Neden PDF'te “→” yok?** PDF yazı tipinde ok işareti çizilmiyor; PDF notunda bantlar “120 dk ve üstü: F 10” biçiminde yazılır.
+
+Testi: `arayuz-test.py` → `test_fine_kinney` (420 dk OCRA → F 10, düşük OCRA → Ş 7 ve gerekçesi; OCRA 19,5 ve 100 dk → Ş 15 gerekçeli, F 6; uzman Ş'yi 7'ye çekebilir; Kılavuz bantları tablodan yazıyor; şiddet 1/3 ayrı).
+
 ## 3. İki dil nasıl çalışıyor?
 
 Uygulama Türkçe yazılır; İngilizce sürüm otomatik üretilir. Kodu iki kez yazmazsın.

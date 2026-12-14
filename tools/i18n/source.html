@@ -3471,7 +3471,7 @@ function exportStation(stId){
    ===================================================================== */
 const FK_O=[[0.2,'0,2 · Hemen hemen imkânsız'],[0.5,'0,5 · Zayıf ihtimal'],[1,'1 · Oldukça düşük ihtimal'],[3,'3 · Nadir ama olabilir'],[6,'6 · Kuvvetle muhtemel'],[10,'10 · Çok kuvvetli ihtimal']];
 const FK_F=[[0.5,'0,5 · Çok nadir (yılda bir veya daha az)'],[1,'1 · Oldukça nadir (yılda birkaç kez)'],[2,'2 · Nadir (ayda bir)'],[3,'3 · Ara sıra (haftada bir)'],[6,'6 · Sıklıkla (günde bir veya birkaç kez)'],[10,'10 · Sürekli (saatte birden fazla)']];
-const FK_S=[[1,'1 · Önemsiz (ilk yardım, iş saati kaybı yok)'],[3,'3 · Hafif (ilk yardım, iş günü kaybı yok)'],[7,'7 · Önemli (iş günü kaybı, ayakta tedavi)'],[15,'15 · Ciddi (uzun tedavi, meslek hastalığı)'],[40,'40 · Çok ciddi (ölüm)'],[100,'100 · Felaket (birden fazla ölüm)']];
+const FK_S=[[1,'1 · Önemsiz (ihmal edilebilir; tedavi gerekmez)'],[3,'3 · Hafif (küçük yaralanma; ilk yardım, iş günü kaybı yok)'],[7,'7 · Önemli (iş günü kaybı, ayakta tedavi)'],[15,'15 · Ciddi (uzun tedavi, meslek hastalığı)'],[40,'40 · Çok ciddi (ölüm)'],[100,'100 · Felaket (birden fazla ölüm)']];
 const L5_O=[[1,'1 · Çok küçük'],[2,'2 · Küçük'],[3,'3 · Orta'],[4,'4 · Yüksek'],[5,'5 · Çok yüksek']];
 const L5_S=[[1,'1 · Çok hafif'],[2,'2 · Hafif'],[3,'3 · Orta (iş günü kaybı)'],[4,'4 · Ciddi (meslek hastalığı, uzun tedavi)'],[5,'5 · Çok ciddi (ölüm, kalıcı iş göremezlik)']];
 const HAZ={
@@ -3487,17 +3487,53 @@ const SEV_FK={pos:7,mmh:7,rep:7,off:7,noise:15,vib:15,heat:15,light:3}, SEV_L5={
 const fkClass=R=>R<20?[1,'Önemsiz / kabul edilebilir','Önlem öncelikli değil; mevcut kontroller sürdürülür.']:R<70?[2,'Olası (dikkate değer)','Gözetim altında tutulmalı, önlemler planlanmalı.']:R<200?[3,'Önemli','Planlı önlem alınmalı.']:R<400?[4,'Yüksek','Kısa sürede önlem alınmalı.']:[4,'Tolerans gösterilemez','Hemen önlem alınmalı; gerekirse iş durdurulmalı.'];
 const l5Class=R=>R<=1?[1,'Önemsiz','Önlem öncelikli değil.']:R<=6?[1,'Düşük','Mevcut kontroller sürdürülür.']:R<=12?[2,'Orta','Planlı önlem alınmalı.']:R<=16?[3,'Yüksek','Kısa sürede önlem alınmalı.']:[4,'Tolerans gösterilemez','Hemen önlem alınmalı; gerekirse iş durdurulmalı.'];
 const fkO=lv=>[0.2,0.5,1,3,6][lv]??1, l5O=lv=>[1,1,2,4,5][lv]??1;
+// Fine-Kinney frekansı görev süresinden (dk/vardiya). Öneri, tablo notu ve Kılavuz bu tek tablodan okunur (C14).
+const FK_FREQ=[[120,10,'vardiyada 120 dk ve üstü → F 10 (sürekli)'],[0,6,'120 dk’dan az → F 6 (her vardiya; günde bir veya birkaç kez)']];
+const FK_FREQ_NONE='süre girilmemişse → F 6 (iş her vardiya yapılıyor sayılır)';
+const fkBand=m=>FK_FREQ.find(([lo])=>m>=lo), fkFreqTxt=()=>FK_FREQ.map(b=>b[2]).join('; ')+'; '+FK_FREQ_NONE;
+const FK_NOTE='Frekans ve şiddet eşlemeleri uygulamanın önerisidir; İSG uzmanı onaylamalıdır.';
+// Yöntemin kendi süre alanı: k = dakikaya çarpan, c = seçimin alt sınırı (dk), rows = satırlardaki süre toplamı.
+const DUR_SRC={ocra:{id:'min',k:1},rsi:{id:'H',k:60},kim:{id:'holdMin',k:1,on:d=>d.mode==='hold'},kimpp:{id:'dur',k:1,on:d=>d.tm==='dur'},
+  niosh:{id:'dur',c:{0:1,1:60,2:120}},cli:{id:'dur',c:{0:1,1:60,2:120}},si:{id:'dd',c:{'0.25':1,'0.5':60,'0.75':120,'1':240,'1.5':480}},qec:{id:'J',c:{1:1,2:120,3:240}},
+  noise:{id:'rows',col:'T',k:60},vib:{id:'rows',col:'T',k:60}};
+function recDur(rec){
+  const D=DUR_SRC[rec.type], F=FORMS[rec.type], d=rec.data||{}; if(!D||!F||(D.on&&!D.on(d)))return null;
+  const f=F.fields.find(x=>x.id===D.id); if(!f)return null; const v=d[D.id];
+  if(D.c){const m=D.c[String(v)], o=(f.o||[]).find(x=>x[0]===String(v)); return m?{m,txt:`${F.short} · ${f.l}: ${o?o[1]:v}`}:null;}
+  if(D.col){const h=(Array.isArray(v)?v:[]).reduce((a,r)=>a+(+r[D.col]>0?+r[D.col]:0),0); return h>0?{m:h*D.k,txt:`${F.short} · ${f.l}: toplam ${fmtN(h)} saat`}:null;}
+  return +v>0?{m:+v*D.k,txt:`${F.short} · ${f.l}: ${fmtN(+v)} ${f.u||''}`}:null;
+}
+// Süre sırası: yöntemin kendi alanı → kaydın geldiği saha kaydı → görev süresi.
+function fkDur(rec,t){
+  const r=recDur(rec); if(r)return r;
+  const c=rec.fieldId&&(S.field||[]).find(x=>x.id===rec.fieldId); if(c&&+c.min>0)return {m:+c.min,txt:`Saha kaydı · görev süresi: ${fmtN(+c.min)} dk`};
+  return t&&+t.min>0?{m:+t.min,txt:`Görev süresi: ${fmtN(+t.min)} dk`}:null;
+}
+function fkFreq(rec,t){const d=fkDur(rec,t); if(!d)return {F:6,why:FK_FREQ_NONE}; const b=fkBand(d.m); return {F:b[1],why:`${d.txt} · ${b[2]}`};}
+// Kas-iskelet tehlikelerinde şiddet: varsayılan 7 (5×5'te 3); kayıt yöntemin kendi en üst risk bandındaysa 15 (5×5'te 4) (C15).
+const SEV_HI={reba:'REBA 11 ve üstü (çok yüksek risk)',rula:'RULA 7 (hemen değişiklik gerekir)',owas:'OWAS AC4 (hemen önlem)',qec:'QEC çok yüksek maruziyet',
+  niosh:'kaldırma indeksi LI 3’ün üstünde',cli:'bileşik kaldırma indeksi CLI 3’ün üstünde',kim:'KIM puanı 50 ve üstü',kim19:'KIM puanı 100 ve üstü',kimpp:'KIM puanı 100 ve üstü',
+  lmm:'çalışanların dörtte birinden azı bu işi yapabilir',lifft:'yorulma hasarı olasılığı en az yarı yarıya',duet:'yorulma hasarı olasılığı en az yarı yarıya',
+  ocra:'OCRA 14’ün üstünde (kırmızı / mor bölge)',si:'Strain Index 7’nin üstünde (tehlikeli)',rsi:'RSI 10’un üstünde (tehlikeli)',hal:'tepe kuvvet TLV’nin 1,5 katından fazla'};
+const MSD_AR=['pos','mmh','rep','off'];
+function sevSug(ar,x,fk){
+  const base=fk?SEV_FK[ar]:SEV_L5[ar]; if(!MSD_AR.includes(ar))return {S:base,why:'',hi:false};
+  const mk=x.type==='posture'?String(x.n).toLowerCase():x.type, hi=SEV_HI[mk];
+  if(!hi)return {S:base,why:`${x.n}: bu yöntem için 15 önerilmez (yüksek kronik maruziyet bandı tanımlı değil); iş günü kaybı düzeyi önerildi`,hi:false};
+  if(x.m.lv===4)return {S:fk?15:4,why:`${x.n} ${x.m.txt} en üst risk bandında (${hi}); uzun süreli yüksek maruziyet meslek hastalığına ya da kalıcı hasara yol açabilir`,hi:true};
+  return {S:base,why:`${x.n} ${x.m.txt} en üst risk bandında değil (${hi} olsaydı daha yüksek önerilirdi); iş günü kaybı düzeyi önerildi`,hi:false};
+}
 const fmtN=v=>String(v).replace('.',',');
 function riskRows(siteId,stIds){
   const sts=S.stations.filter(s=>s.site===siteId&&(!stIds||stIds.includes(s.id))).sort((a,b)=>a.name.localeCompare(b.name,'tr')), rows=[], fk=(S.rm||'fk')==='fk';
   sts.forEach(s=>{const w=areaWorst(recsOfStation(s.id));
     Object.entries(w).forEach(([ar,x])=>{ if(!HAZ[ar])return;
-      const key=s.id+'|'+ar, ov=S.riskOv[key]||{}, t=tkOf(x.rec.taskId), long=t&&+t.min>=120;
-      const auto=fk?{O:fkO(x.m.lv),F:t&&+t.min>0?(long?10:6):6,S:SEV_FK[ar]}:{O:l5O(x.m.lv),S:SEV_L5[ar]};
+      const key=s.id+'|'+ar, ov=S.riskOv[key]||{}, t=tkOf(x.rec.taskId), fq=fkFreq(x.rec,t), sv=sevSug(ar,x,fk);
+      const auto=fk?{O:fkO(x.m.lv),F:fq.F,S:sv.S}:{O:l5O(x.m.lv),S:sv.S}, why={F:fk?fq.why:'',S:sv.why,hi:sv.hi};
       const O=+(fk?ov.O:ov.O5)||auto.O, F=fk?(+ov.F||auto.F):1, Sv=+(fk?ov.S:ov.S5)||auto.S, R=Math.round(O*F*Sv*10)/10;
       const cls=fk?fkClass(R):l5Class(R);
       const acts=S.actions.filter(a=>a.st===s.id&&a.status!=='cancel'&&(a.before?AREA_OF[a.before.type]===ar:(!a.tk||recsOfTask(a.tk).some(r=>AREA_OF[r.type]===ar))));
-      rows.push({key,s,ar,x,t,hazard:ov.hazard||HAZ[ar][0],harm:ov.harm||HAZ[ar][1],O,F,S:Sv,R,cls,auto,edited:!!(ov.O||ov.F||ov.S||ov.O5||ov.S5||ov.hazard||ov.harm),acts,fk});});});
+      rows.push({key,s,ar,x,t,hazard:ov.hazard||HAZ[ar][0],harm:ov.harm||HAZ[ar][1],O,F,S:Sv,R,cls,auto,why,edited:!!(ov.O||ov.F||ov.S||ov.O5||ov.S5||ov.hazard||ov.harm),acts,fk});});});
   return rows.sort((a,b)=>b.R-a.R);
 }
 function renderRiskTable(){
@@ -3507,18 +3543,19 @@ function renderRiskTable(){
   el.innerHTML=rows.length?`<div class="tblwrap"><table class="cmp rtbl"><thead><tr><th>#</th><th>İstasyon</th><th>Tehlike</th><th>Olası zarar</th><th>Mevcut durum</th><th>Etkilenen</th>${fk?'<th>O</th><th>F</th><th>Ş</th>':'<th>O</th><th>Ş</th>'}<th>Risk</th><th>Önlemler</th><th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr>
     <td>${i+1}</td><td><b>${esc(r.s.name)}</b><div class="muted" style="font-size:12px">${esc(r.t?r.t.name:'')}</div></td><td>${esc(r.hazard)}</td><td style="font-size:12.5px">${esc(r.harm)}</td>
     <td><span class="badge" style="background:${esc(LV[r.x.m.lv])}">${esc(r.x.n)} ${r.x.m.txt}</span></td><td>${r.s.workers||'—'}</td>
-    <td>${fmtN(r.O)}</td>${fk?`<td>${fmtN(r.F)}</td>`:''}<td>${fmtN(r.S)}</td>
+    <td>${fmtN(r.O)}</td>${fk?`<td>${fmtN(r.F)}</td>`:''}<td>${fmtN(r.S)}${r.why.hi&&r.S===r.auto.S?`<div class="muted" style="font-size:11px">${esc(r.x.n)} üst bant</div>`:''}</td>
     <td><b style="font-size:15px">${fmtN(r.R)}</b><div><span class="badge" style="background:${esc(LV[r.cls[0]])}">${r.cls[1]}</span></div></td>
     <td style="font-size:12.5px">${r.acts.length?r.acts.map(a=>`${esc(a.title)} <span class="muted">(${(ASTAT.find(x=>x[0]===a.status)||[,''])[1]})</span>`).join('<br>'):'<span class="muted">Önlem yok</span>'}</td>
     <td><button class="small" data-redit="${esc(r.key)}">Düzenle</button>${r.edited?'<div class="muted" style="font-size:12px">elle düzeltildi</div>':''}</td></tr>`).join('')}</tbody></table></div>
-    <p class="muted" style="margin:6px 0 0">${fk?'Fine-Kinney: Risk = Olasılık × Frekans × Şiddet. Olasılık yöntemin risk düzeyinden, frekans görev süresinden (≥120 dk/vardiya → sürekli), şiddet tehlike türünden önerilir.':'5×5 matris: Risk = Olasılık × Şiddet. Olasılık yöntemin risk düzeyinden, şiddet tehlike türünden önerilir.'} Bunlar başlangıç değerleridir; uzman her satırı işyerinin koşullarına göre düzeltmelidir.</p>`
+    <p class="muted" style="margin:6px 0 0">${fk?'Fine-Kinney: Risk = Olasılık × Frekans × Şiddet. Olasılık yöntemin risk düzeyinden, frekans görev süresinden ('+fkFreqTxt()+'), şiddet tehlike türünden ve yöntemin risk bandından önerilir.':'5×5 matris: Risk = Olasılık × Şiddet. Olasılık yöntemin risk düzeyinden, şiddet tehlike türünden ve yöntemin risk bandından önerilir.'} Bunlar başlangıç değerleridir; uzman her satırı işyerinin koşullarına göre düzeltmelidir.</p>
+    <p class="muted" style="margin:4px 0 0"><b>${FK_NOTE}</b></p>`
     :'<div class="muted">Risk satırları, istasyonlara kaydedilen analizlerden oluşur.</div>';
   el.querySelectorAll('[data-redit]').forEach(b=>b.onclick=()=>openRiskDlg(b.dataset.redit));
 }
 function openRiskDlg(key){
   const r=riskRows(curSite()).find(x=>x.key===key); if(!r)return; const fk=r.fk, ov=S.riskOv[key]||{};
   const opt=(arr,v)=>arr.map(([a,b])=>[String(a),b]);
-  formDlg({title:'Risk satırı · '+esc(r.s.name)+' · '+AREA_N[r.ar],note:`Mevcut durum: ${esc(r.x.n)} ${r.x.m.txt} (${LVT[r.x.m.lv]}). Önerilen: ${fk?`O ${fmtN(r.auto.O)} × F ${fmtN(r.auto.F)} × Ş ${r.auto.S}`:`O ${r.auto.O} × Ş ${r.auto.S}`}.`,fields:[
+  formDlg({title:'Risk satırı · '+esc(r.s.name)+' · '+AREA_N[r.ar],note:`Mevcut durum: ${esc(r.x.n)} ${r.x.m.txt} (${LVT[r.x.m.lv]}). Önerilen: ${fk?`O ${fmtN(r.auto.O)} × F ${fmtN(r.auto.F)} × Ş ${r.auto.S}`:`O ${r.auto.O} × Ş ${r.auto.S}`}.<span class="rwhy">${fk?`<br>F ${fmtN(r.auto.F)}: ${esc(r.why.F)}.`:''}${r.why.S?`<br>Ş ${r.auto.S}: ${esc(r.why.S)}.`:''}</span><br><i>${FK_NOTE}</i>`,fields:[
     {id:'hazard',l:'Tehlike',v:r.hazard,full:true},{id:'harm',l:'Olası zarar',t:'area',v:r.harm},
     ...(fk?[{id:'O',l:'Olasılık',t:'sel',v:String(r.O),o:opt(FK_O)},{id:'F',l:'Frekans',t:'sel',v:String(r.F),o:opt(FK_F)},{id:'S',l:'Şiddet',t:'sel',v:String(r.S),o:opt(FK_S),full:true}]
          :[{id:'O5',l:'Olasılık',t:'sel',v:String(r.O),o:opt(L5_O)},{id:'S5',l:'Şiddet',t:'sel',v:String(r.S),o:opt(L5_S)}])],
@@ -3534,9 +3571,9 @@ function openRiskDlg(key){
 function addRiskSheet(wb,siteId,stIds){
   const rows=riskRows(siteId,stIds), fk=(S.rm||'fk')==='fk'; if(!rows.length)return;
   const ws=wb.addWorksheet('Risk tablosu',{views:[{state:'frozen',ySplit:1}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
-  const cols=[['No',5],['İstasyon',22],['Görev',18],['Tehlike',28],['Olası zarar',36],['Mevcut durum',18],['Etkilenen çalışan',10],...(fk?[['Olasılık',9],['Frekans',9],['Şiddet',9]]:[['Olasılık',9],['Şiddet',9]]),['Risk',9],['Risk sınıfı',22],['Yapılması gereken',34],['Önlemler',40]];
+  const cols=[['No',5],['İstasyon',22],['Görev',18],['Tehlike',28],['Olası zarar',36],['Mevcut durum',18],['Etkilenen çalışan',10],...(fk?[['Olasılık',9],['Frekans',9],['Şiddet',9]]:[['Olasılık',9],['Şiddet',9]]),['Risk',9],['Risk sınıfı',22],['Yapılması gereken',34],['Önlemler',40],['Önerilen değerlerin gerekçesi',48]];
   ws.columns=cols.map(([h,w])=>({header:h,width:w})); styleHeader(ws.getRow(1));
-  rows.forEach((r,i)=>{const row=ws.addRow([i+1,r.s.name,r.t?r.t.name:'',r.hazard,r.harm,`${r.x.n} ${r.x.m.txt} (${LVT[r.x.m.lv]})`,+r.s.workers||'',r.O,...(fk?[r.F]:[]),r.S,r.R,r.cls[1],r.cls[2],r.acts.map(a=>`${a.title} (${(ASTAT.find(x=>x[0]===a.status)||[,''])[1]}${a.owner?', '+a.owner:''}${a.due?', '+dateTR(a.due):''})`).join('\n')]);
+  rows.forEach((r,i)=>{const row=ws.addRow([i+1,r.s.name,r.t?r.t.name:'',r.hazard,r.harm,`${r.x.n} ${r.x.m.txt} (${LVT[r.x.m.lv]})`,+r.s.workers||'',r.O,...(fk?[r.F]:[]),r.S,r.R,r.cls[1],r.cls[2],r.acts.map(a=>`${a.title} (${(ASTAT.find(x=>x[0]===a.status)||[,''])[1]}${a.owner?', '+a.owner:''}${a.due?', '+dateTR(a.due):''})`).join('\n'),[fk?`F ${fmtN(r.auto.F)}: ${r.why.F}`:'',r.why.S?`Ş ${r.auto.S}: ${r.why.S}`:'',FK_NOTE].filter(Boolean).join('\n')]);
     row.alignment={wrapText:true,vertical:'top'}; const c=row.getCell(fk?12:11); c.fill=lvFill(r.cls[0]); c.font={bold:true,color:{argb:XC.white}};});
   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:cols.length}};
 }
@@ -3612,7 +3649,7 @@ function pdfReport(stIds){
     if(rows.length){content.push({text:'',pageBreak:'before',pageOrientation:'landscape'},H(`${N()}Risk değerlendirme tablosu (${fk?'Fine-Kinney':'5×5 matris'})`),
       tbl([14,70,80,'*',62,36,...(fk?[24,24,24]:[24,24]),34,62,'*'],['#','İstasyon / görev','Tehlike','Olası zarar','Mevcut durum','Etkilenen','O',...(fk?['F']:[]),'Ş','Risk','Sınıf','Önlemler'],
         rows.map((r,i)=>[cell(i+1),cell(r.s.name+(r.t?'\n'+r.t.name:'')),cell(r.hazard),cell(r.harm),lvCell(r.x.m.lv,`${r.x.n} ${r.x.m.txt}`),cell(r.s.workers||'—'),cell(fmtN(r.O)),...(fk?[cell(fmtN(r.F))]:[]),cell(fmtN(r.S)),cell(fmtN(r.R),{bold:true}),lvCell(r.cls[0],r.cls[1]),cell(r.acts.length?r.acts.map(a=>`• ${a.title} (${(ASTAT.find(x=>x[0]===a.status)||[,''])[1]}${a.owner?', '+a.owner:''}${a.due?', '+dateTR(a.due):''})`).join('\n'):'Önlem yok')])),
-      {text:(fk?'Risk = Olasılık × Frekans × Şiddet. Sınıflar: 20 altı önemsiz · 20–70 olası · 70–200 önemli · 200–400 yüksek · 400 ve üstü tolerans gösterilemez. Başlangıç değerleri yöntem sonucundan, görev süresinden ve tehlike türünden önerildi.':'Risk = Olasılık × Şiddet. Sınıflar: 1 önemsiz · 2–6 düşük · 8–12 orta · 15–16 yüksek · 20–25 tolerans gösterilemez. Başlangıç değerleri yöntem sonucundan ve tehlike türünden önerildi.')+' '+(rows.some(r=>r.edited)?`Değerlendirenin elle düzelttiği satır: ${rows.filter(r=>r.edited).length}/${rows.length}; diğerleri önerilen değerlerdir.`:'Hiçbir satır elle düzeltilmedi: değerler önerilen başlangıç değerleridir, değerlendiren tarafından gözden geçirilmemiştir.'),fontSize:8,color:'#67706b'},
+      {text:(fk?'Risk = Olasılık × Frekans × Şiddet. Sınıflar: 20 altı önemsiz · 20–70 olası · 70–200 önemli · 200–400 yüksek · 400 ve üstü tolerans gösterilemez. Başlangıç değerleri yöntem sonucundan, görev süresinden ('+fkFreqTxt().replace(/ → /g,': ')+') ve tehlike türünden önerildi. Kas-iskelet tehlikelerinde şiddet 7, yöntem en üst risk bandındaysa 15 önerilir.':'Risk = Olasılık × Şiddet. Sınıflar: 1 önemsiz · 2–6 düşük · 8–12 orta · 15–16 yüksek · 20–25 tolerans gösterilemez. Başlangıç değerleri yöntem sonucundan ve tehlike türünden önerildi. Kas-iskelet tehlikelerinde şiddet 3, yöntem en üst risk bandındaysa 4 önerilir.')+' '+FK_NOTE+' '+(rows.some(r=>r.edited)?`Değerlendirenin elle düzelttiği satır: ${rows.filter(r=>r.edited).length}/${rows.length}; diğerleri önerilen değerlerdir.`:'Hiçbir satır elle düzeltilmedi: değerler önerilen başlangıç değerleridir, değerlendiren tarafından gözden geçirilmemiştir.'),fontSize:8,color:'#67706b'},
       {text:'',pageBreak:'after',pageOrientation:'portrait'});}
     // istasyon ayrıntıları
     content.push(H(N()+'İstasyon ayrıntıları'));
@@ -4012,7 +4049,10 @@ const HELP=[
   <li>Rakamlar senin tahminlerin olduğundan sonuç kesin değildir; yönetime sunarken varsayımları da yaz. Beklenen azalma için yeniden ölçümle doğrulanan iyileşmeler iyi bir dayanaktır.</li>
 </ul>`},
  {id:'risk',t:'Risk değerlendirme tablosu (Fine-Kinney / 5×5)',b:`<p>İstasyonlar sayfasındaki tablo, her istasyonun her risk alanını bir satır yapar. Üstteki düğmeyle Fine-Kinney veya 5×5 matris seçilir.</p><ul>
-  <li><b>Önerilen değerler:</b> Olasılık yöntemin risk düzeyinden, frekans görev süresinden (vardiyada 120 dk ve üstü “sürekli”), şiddet tehlike türünden gelir.</li>
+  <li><b>Olasılık</b> yöntemin risk düzeyinden önerilir.</li>
+  <li><b>Frekans</b> görev süresinden: ${fkFreqTxt()}. Süre önce yöntemin kendi alanından (OCRA net tekrarlı iş süresi, RSI günlük süre, KIM tutma veya itme-çekme süresi, NIOSH toplam iş süresi, QEC ve Strain Index günlük süre, gürültü ve titreşim süreleri), yoksa saha kaydından, yoksa görevin süresinden alınır.</li>
+  <li><b>Şiddet:</b> Kas-iskelet tehlikelerinde (duruş, elle taşıma, tekrarlı iş, ofis) 7 “iş günü kaybı” önerilir. Kayıt yöntemin kendi en üst risk bandındaysa 15 “meslek hastalığı / kalıcı hasar” önerilir: REBA 11 ve üstü, RULA 7, OWAS AC4, QEC çok yüksek, NIOSH LI veya CLI 3’ün üstünde, KIM 2001 50 ve üstü, KIM 2019 100 ve üstü, OCRA 14’ün üstünde, Strain Index 7’nin üstünde, RSI 10’un üstünde, LiFFT/DUET olasılık yarı yarıya ve üstü. Ofis yöntemlerinde 15 önerilmez. Düzenle penceresi her önerinin gerekçesini yazar. 5×5 matriste aynı kural 3 ve 4 ile uygulanır.</li>
+  <li><b>${FK_NOTE}</b></li>
   <li><b>Düzelt:</b> “Düzenle” ile tehlike, olası zarar, olasılık, frekans ve şiddeti işyerine göre değiştir. Değiştirilen satır “elle düzeltildi” olarak işaretlenir; “Önerilen değerlere dön” ile geri alınır.</li>
   <li>Ölçek değerleri yaygın uygulamadan alınmıştır; kendi kurum tablonla karşılaştır.</li></ul>`},
  {id:'exposure',t:'Günlük maruziyet',b:`<p>Görevlerin vardiyadaki sürelerini (dk) girdiğinde istasyon kartı vardiya profilini gösterir: her görevin vardiyadaki payı, duruşta yüksek riskli duruşların süre ağırlıklı payı (REBA ve OWAS) ve diğer yöntemlerin alt aktivite tablosu. Süre girilmemiş görevlerde eşit ağırlık kullanılır ve bu ekranda belirtilir.</p>`},

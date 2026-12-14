@@ -2,7 +2,8 @@
 # korumasıdır: önce–sonra aynı yöntem (C1, C44, C49), yeniden ölçümün güncel durum sayılması (C2, C50), İngilizce sayfada ve
 # dışa aktarmalarda Türkçe kalmaması (C3–C6, C31), aralık dışı değerde görünür uyarı (C8, C11, C19, C21, C22, C39),
 # odak kaybı (C7), Escape ve pencere adı (C37, C38), dil geçişinde aynı sayfa (C48), formların boş açılması ve
-# “Örnek değerleri doldur” (C24), saha kaydından forma geçişte örnek değer karışmaması (C25).
+# “Örnek değerleri doldur” (C24), saha kaydından forma geçişte örnek değer karışmaması (C25), Fine-Kinney frekansının
+# kaydın süresinden, şiddetin yöntemin en üst risk bandından önerilmesi ve şiddet 1/3 tanımlarının ayrışması (C14–C16).
 #
 # Çalıştırma (depo kökünde):
 #   pip install playwright pypdf openpyxl && python -m playwright install chromium
@@ -273,10 +274,55 @@ def test_bos_form(b, base):
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
     pg.context.close()
 
+def test_fine_kinney(b, base):
+    print('Fine-Kinney: frekans kaydın süresinden, şiddet yöntemin en üst bandından, gerekçe görünür (C14, C15, C16)')
+    pg = yeni_sayfa(b, base + 'en/#tasks')
+    def satir():   # risk tablosunun ilk satırı: [..., O, F, Ş, Risk, ...] hücre metinleri
+        pg.click('[data-go="stations"]'); pg.wait_for_timeout(150)
+        return pg.evaluate("[...document.querySelectorAll('#riskTbl tbody tr:first-child td')].map(td=>td.innerText.trim())")
+    def pencere():
+        pg.click('#riskTbl [data-redit]'); pg.wait_for_timeout(120); t = pg.inner_text('#editBody p.about')
+        sev = pg.evaluate("[...document.querySelectorAll('#editBody [data-df=S] option')].map(o=>o.textContent)")
+        pg.keyboard.press('Escape'); return t, sev
+    # 1) OCRA örnek değerleri: net tekrarlı süre 420 dk, puan düşük (yeşil)
+    pg.click('#ftabs [data-ftab="ocra"]'); pg.click('#fExample')
+    denetle(pg.input_value('[data-ff="min"]') == '420', 'OCRA net tekrarlı süre 420 dk')
+    pg.click('#fSave'); pg.wait_for_selector('#editDlg:not([hidden])')
+    pg.fill('#editBody [data-df="name"]', 'Dispatch dock'); pg.fill('#editBody [data-df="workers"]', '6'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
+    h = satir()
+    denetle(h[6:9] == ['0.5', '10', '7'], f'420 dk OCRA → F 10, düşük OCRA → Ş 7 (C14): O/F/Ş = {h[6:9]}')
+    not_, sev = pencere()
+    denetle('F 10: OCRA' in not_ and '420 minutes' in not_ and '120 min or more per shift' in not_, 'pencerede F 10 gerekçesi: OCRA süresi 420 dk ≥ 120 dk')
+    denetle('S 7: OCRA' in not_ and 'not in the method’s top risk band' in not_, 'pencerede Ş 7 gerekçesi: en üst bantta değil')
+    denetle('OHS specialist should confirm' in not_ and 'OHS specialist should confirm' in pg.inner_text('#riskTbl'), 'eşlemelerin öneri olduğu ve İSG uzmanınca onaylanacağı yazıyor (pencere ve tablo)')
+    denetle(sev[0] == '1 · Negligible (no treatment needed)' and sev[1].startswith('3 · Minor (minor injury; first aid'), f'şiddet 1 ve 3 tanımları ayrışıyor (C16): {sev[:2]}')
+    # 2) Yüksek OCRA (maksimuma yakın kuvvet), net süre 100 dk → Ş 15 gerekçeli, F 6
+    pg.click('[data-go="tasks"]'); pg.click('#ftabs [data-ftab="ocra"]'); pg.click('#fNew'); pg.click('#fExample')
+    pg.select_option('[data-ff="fx"]', '32'); pg.fill('[data-ff="min"]', '100'); pg.wait_for_timeout(80)
+    puan = pg.inner_text('#fResult .num')
+    pg.click('#fSave'); pg.wait_for_timeout(200)
+    h = satir()
+    denetle(h[7] == '6' and h[8].split('\n')[0] == '15' and 'OCRA top band' in h[8],
+            f'yüksek OCRA {puan} → Ş 15 ve tabloda "OCRA top band"; 100 dk → F 6 (C15): O/F/Ş = {h[6:9]}')
+    not_, _ = pencere()
+    denetle(f'S 15: OCRA {puan} is in the method’s top risk band (OCRA above 14 (red / purple zone))' in not_ and 'occupational disease' in not_,
+            'pencerede Ş 15 gerekçesi: "OCRA … en üst bantta (OCRA 14’ün üstünde)"')
+    denetle('F 6: OCRA · Net repetitive work time per shift: 100 minutes · less than 120 min' in not_, 'pencerede F 6 gerekçesi: 100 dk < 120 dk')
+    # 3) Kullanıcı yine değiştirebilir: Ş 7 seçilince satır elle düzeltildi olur
+    pg.click('#riskTbl [data-redit]'); pg.select_option('#editBody [data-df="S"]', '7'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(120)
+    h = satir()
+    denetle(h[8] == '7' and 'corrected by hand' in h[-1], f'uzman şiddeti 7’ye çekebiliyor, satır "corrected by hand": {h[8]!r}')
+    # Kılavuz kuralı kodla aynı tablodan
+    pg.click('[data-go="help"]'); pg.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
+    kl = pg.inner_text('main')
+    denetle('120 min or more per shift → F 10 (continuous)' in kl and 'less than 120 min → F 6' in kl, 'Kılavuz frekans bantlarını koddaki tablodan yazıyor')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
+    pg.context.close()
+
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()
-        for t in (test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form):
+        for t in (test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney):
             try: t(b, base)
             except Exception as e:
                 hatalar.append(f'{t.__name__}: {e}'); print('  ✗', t.__name__, e)
