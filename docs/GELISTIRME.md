@@ -126,8 +126,18 @@ Kullanıcı gözüyle incelemede doğrulanan bulgular üzerine:
 | Maliyet ve geri ödeme: girdiler bir kez çizilir, değer değişince yalnız sonuç yenilenir (odak kaybolmaz); sınırlar `ROI_LIM`; sınır dışı değer varsa ekran, Excel ve PDF hesap göstermez; yıllık maliyet yokken net kazanç “—”; geri ödeme bir ondalık | `renderRoi`, `renderRoiOut`, `roiCalc().bad` |
 | Escape en üstteki pencereyi kapatır, odak açan düğmeye döner; düzenleme penceresinin adı başlıktan (`aria-labelledby="editTitle"`) | `keydown` dinleyicisi, `MutationObserver` |
 | İlk kayıtta istasyon yoksa kayıt sessizce “İstasyon 1”e alınmaz; istasyon penceresi açılır, kaydedilince kayıt sürer | `ctxTask(retry)` |
-| Saha kaydından forma geçişte saha kaydından gelmeyen sayı alanları “örnek değer” diye işaretlenir; NIOSH sıklığı tablonun bir üst satırına yuvarlanır | `FEX`, `startFromCapture` |
+| Formlar boş açılır; örnek değerler yalnız “Örnek değerleri doldur” ile gelir (sarı, “Örnek değer” notlu). Zorunlu alan boşken sonuç “Bilgi eksik”, kaydetme durur ve her boş alanın altında uyarı çıkar | `defaults`, `exampleOf`, `missingReq`, `markMissing`, `FEX`, `FMISS` |
+| Saha kaydından forma geçişte yalnız saha kaydındaki değerler gelir; gerisi boş kalır ve “Saha kaydından gelmedi” diye işaretlenir (örnek değer karışmaz); NIOSH sıklığı tablonun bir üst satırına yuvarlanır | `startFromCapture` |
 | Nordik oranı yanıtlayanlar içindedir; çalışan sayısına göre katılım yazılır, az katılımda renklendirilmez | `nmqRate(recs, workers)` |
+
+**Boş form ve örnek değerler (Aralık 2026, C24–C25):** Önceden her form alan tanımındaki `def` değerleriyle (NIOSH 12 kg, H 30, V 75…) dolu açılıyordu; hiçbir şeye dokunmadan kaydedilen form gerçek ölçüm gibi görünüyordu. Şimdi:
+
+- `def` yalnız örnek değerdir. `defaults(k)` örnek değeri olan sayı ve seçim alanlarını boş verir (seçimlerde “— seç —”); satırlı alanlar en az satır sayısında boş satırla açılır, “+ satır ekle” de boş satır ekler.
+- **Zorunlu alan** = `def`i dolu olan sayı/seçim alanı ve satırlı alanların hücreleri (`reqF`, `missingReq`). `def: ''` olan alanlar (ör. tepe ses basıncı) eskisi gibi isteğe bağlıdır.
+- Her `FORMS[k].calc` açılışta sarılır: görünen zorunlu alan boşsa `nul('Bilgi eksik', …)` döner. Böylece ekran, senaryo, Excel ve PDF eksik formdan puan üretmez. Koşula bağlı olup görünmeyen alanlar hesaba eskisi gibi örnek değerle girer, ekranda ve raporda görünmez; bu sayede örnek değerlerle sonuç eskisiyle birebir aynıdır (test her yöntem için denetler).
+- “Örnek değerleri doldur” yalnız **boş** alanları doldurur; kullanıcının ya da saha kaydının girdiği değer ezilmez. Dolan alanlar `FEX`'e yazılır, sarı görünür; kaydederken toast kaç alanın örnek değerle kaydedildiğini söyler.
+- Kaydet'e boş zorunlu alanla basılırsa `FMISS[k]` uyarı metnini tutar, `markMissing` her boş alanın altına uyarı koyar (aynı `markRange` altyapısı) ve ilk boş alana odaklanır. Yazınca uyarı kalkar; form yeniden çizilirse hâlâ boş olanlar yeniden işaretlenir.
+- Saha kaydından forma geçişte (`startFromCapture`) saha kaydından gelmeyen alanlar boş kalır ve “Saha kaydından gelmedi; ölçüp gir.” diye baştan işaretlenir.
 
 Testi: `python3 tools/e2e/arayuz-test.py` (CI'da gerçek Chromium ile).
 

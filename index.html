@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-bIF76jUFeSwJWeG/aDhczEOk8sKPmESXLsRoikkHJEU=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-sNdx5QO8EIiyj0ptv2aMvoTV4TV80jtzfvoYo4HPeb4=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -458,6 +458,7 @@ select.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
 input.bad,select.bad{border-color:#c0392b!important;outline:2px solid rgba(192,57,43,.35)}
 .exv{background:#fff8e6!important;border-color:#d39b16!important}
 .exnote{color:#8a5a00;font-size:12.5px;margin-top:3px}
+.exbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 10px}.exbar .muted{font-size:12.5px}
 .ferr{color:#b42318;font-size:12.5px;font-weight:500;margin-top:3px;width:100%}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
 </head>
@@ -683,6 +684,7 @@ input.bad,select.bad{border-color:#c0392b!important;outline:2px solid rgba(192,5
         <p class="about" id="fIntro"></p>
         <button class="small scentop" id="fScenTop">⇄ Senaryo dene</button>
         <div class="fmeta" id="fMeta"></div>
+        <div class="exbar" id="fExBar"><button class="small" id="fExample">Örnek değerleri doldur</button><span class="muted">Form boş açılır. Denemek için örnek değerleri doldur; gerçek değerlendirmede kendi ölçülerini gir.</span></div>
         <div id="fFields"></div>
       </div>
       <div class="stickyRes">
@@ -2398,8 +2400,33 @@ $('#saveBtn').onclick=()=>{
 /* =====================================================================
    10) GÖREV FORMLARI
    ===================================================================== */
-const defaults=k=>JSON.parse(JSON.stringify(Object.fromEntries(FORMS[k].fields.filter(f=>f.id).map(f=>[f.id,f.def]))));
-const fdraft={}, fedit={}, FEX={}; // FEX: saha kaydından forma geçerken örnek değerle kalan alanlar
+/* Formlar boş açılır (Aralık 2026, C24). Alan tanımındaki def değerleri örnektir; forma yalnız “Örnek değerleri doldur”
+   ile gelir. Zorunlu alan: örnek değeri olan sayı ve seçim alanları ile satırlı alanların hücreleri (seçimler “— seç —”
+   ile boş açılır). Zorunlu alan boşken yöntem hesaplanmaz (sonuç “Bilgi eksik”), kaydetme durur ve boş alanların altında
+   uyarı çıkar. Görünmeyen (koşula bağlı) alanlar hesaba eskisi gibi örnek değerle girer; ekranda ve raporda görünmezler. */
+const jclone=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
+const EXC={}, exRaw=k=>EXC[k]||(EXC[k]=Object.fromEntries(FORMS[k].fields.filter(f=>f.id).map(f=>[f.id,f.def])));
+const exampleOf=k=>jclone(exRaw(k));
+const reqF=f=>(f.t==='num'||f.t==='sel')&&f.def!==''&&f.def!=null;
+const emptyRow=f=>Object.fromEntries(f.cols.map(c=>[c.id,'']));
+const defaults=k=>Object.fromEntries(FORMS[k].fields.filter(f=>f.id).map(f=>[f.id,reqF(f)?'':f.t==='rows'?Array.from({length:f.min||1},()=>emptyRow(f)):jclone(f.def)]));
+const isBlank=v=>v==null||String(v).trim()==='';
+const hasExample=k=>FORMS[k].fields.some(f=>reqF(f)||f.t==='rows');
+const SEL0='<option value="" selected disabled>— seç —</option>';
+function missingReq(k,d){const out=[]; d=d||{};
+  FORMS[k].fields.forEach(f=>{if(!f.id||(f.show&&!f.show(d)))return;
+    if(reqF(f)&&isBlank(d[f.id]))out.push({q:`[data-ff="${f.id}"]`,l:f.l.split(' · ')[0]});
+    if(f.t==='rows')(d[f.id]||[]).forEach((r,i)=>f.cols.forEach(c=>{if(isBlank(r[c.id]))out.push({q:`[data-rf="${f.id}.${i}.${c.id}"]`,l:(f.rl||'Satır')+' '+(i+1)+': '+c.l});}));});
+  return out;}
+// Bütün hesaplar (ekran, senaryo, rapor) aynı denetimden geçer: eksik formdan uydurma puan çıkmaz.
+Object.keys(FORMS).forEach(k=>{const F=FORMS[k], c0=F.calc; F.calc=function(d){d=d||{}; const ms=missingReq(k,d);
+  if(ms.length)return nul('Bilgi eksik','Sonuç için zorunlu alanları doldur ('+ms.length+' boş): '+ms.slice(0,4).map(x=>x.l).join(', ')+(ms.length>4?'…':'.'));
+  const o={...d}, ex=exRaw(k); F.fields.forEach(f=>{if(f.id&&reqF(f)&&isBlank(o[f.id]))o[f.id]=jclone(ex[f.id]);});
+  return c0.call(F,o);};});
+// FEX: “Örnek değerleri doldur” ile örnek değer alan alanlar · FMISS: boş zorunlu alanları hangi uyarıyla işaretleyeceğimiz
+const fdraft={}, fedit={}, FEX={}, FMISS={};
+function markMissing(k){const msg=FMISS[k]; if(!msg)return []; const ms=missingReq(k,fdraft[k]);
+  ms.forEach(x=>{const el=$('#fFields '+x.q); if(el)markRange(el,msg);}); return ms;}
 Object.keys(FORMS).forEach(k=>{fdraft[k]=defaults(k); fedit[k]=null;});
 function buildFtabs(){
   const chip=k=>{const F=FORMS[k], old=LIBK[k]&&LIBK[k].lvl==='Eski sürüm'; return `<button data-ftab="${esc(k)}" class="${esc(old?'old':'')}">${F.n.replace(/ \((2001)\)$/,'')}${old?'<small>eski</small>':''}</button>`;};
@@ -2418,12 +2445,12 @@ function fieldHTML(f,d){
   if(f.show&&!f.show(d))return '';
   const help=f.h?`<div class="help">${f.h}</div>`:'';
   if(f.t==='num')return `<div class="fld"><label class="lab"><span>${f.l}</span><span><input type="number" min="${esc(f.min??0)}" step="${esc(f.step||'any')}" data-ff="${esc(f.id)}" value="${esc(d[f.id])}" inputmode="decimal"><span class="unit">${f.u||''}</span>${f.u==='cm'?`<button class="small mzf" data-fmz="${esc(f.id)}" title="Görüntüden ölç" aria-label="${esc(f.l)}: görüntüden ölç">📏</button>`:''}</span></label>${help}</div>`;
-  if(f.t==='sel')return `<div class="fld"><div class="lab">${f.l}</div><select data-ff="${esc(f.id)}">${f.o.map(([v,l])=>`<option value="${esc(v)}"${String(d[f.id])===v?' selected':''}>${l}</option>`).join('')}</select>${help}</div>`;
+  if(f.t==='sel')return `<div class="fld"><div class="lab">${f.l}</div><select data-ff="${esc(f.id)}">${isBlank(d[f.id])?SEL0:''}${f.o.map(([v,l])=>`<option value="${esc(v)}"${String(d[f.id])===v?' selected':''}>${l}</option>`).join('')}</select>${help}</div>`;
   if(f.t==='chk')return `<div class="fld"><label class="lab" style="justify-content:flex-start;gap:10px;font-weight:500;cursor:pointer"><input type="checkbox" data-fc="${esc(f.id)}" ${d[f.id]?'checked':''} style="width:18px;height:18px;accent-color:var(--acc);flex:none">${f.l}</label>${help}</div>`;
   if(f.t==='yn')return `<div class="fld"><div class="lab"><span style="font-weight:500">${f.l}</span><span class="yn" data-yn="${esc(f.id)}">${[['1','Evet'],['0','Hayır'],['-','—']].map(([v,l])=>`<button data-v="${esc(v)}" class="${esc(d[f.id]===v?'on':'')}" title="${esc(v==='-'?'Uygulanmaz':l)}">${l}</button>`).join('')}</span></div></div>`;
   if(f.t==='rows'){const rows=d[f.id]||[];
     return `<div class="fld"><div class="lab">${f.l}</div>${help}<div class="rows">${rows.map((r,i)=>`<div class="rowc"><div class="rowh"><b>${f.rl||'Satır'} ${i+1}</b>${rows.length>(f.min||1)?`<button class="small ghost danger" data-rdel="${esc(f.id)}.${i}">Kaldır</button>`:''}</div><div class="rgrid">${f.cols.map(c=>c.t==='sel'
-      ?`<label>${c.l}<select data-rf="${esc(f.id)}.${i}.${c.id}">${c.o.map(([v,l])=>`<option value="${esc(v)}"${String(r[c.id])===v?' selected':''}>${l}</option>`).join('')}</select></label>`
+      ?`<label>${c.l}<select data-rf="${esc(f.id)}.${i}.${c.id}">${isBlank(r[c.id])?SEL0:''}${c.o.map(([v,l])=>`<option value="${esc(v)}"${String(r[c.id])===v?' selected':''}>${l}</option>`).join('')}</select></label>`
       :`<label><span>${c.l}${c.u?` <span class="unit">${c.u}</span>`:''}</span><input type="number" min="0" step="${esc(c.step||'any')}" inputmode="decimal" data-rf="${esc(f.id)}.${i}.${c.id}" value="${esc(r[c.id])}"></label>`).join('')}</div></div>`).join('')}</div>${rows.length<(f.max||8)?`<button class="small" data-radd="${esc(f.id)}" style="margin-top:8px">+ ${f.rl||'Satır'} ekle</button>`:''}</div>`;}
   if(f.t==='grid'){const g=d[f.id]||{};
     return `<div class="fld" style="overflow-x:auto"><table class="grid"><thead><tr><th></th>${f.cols.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${f.rows.map(([r,l])=>`<tr><td>${l}</td>${f.cols.map(([c])=>`<td><input type="checkbox" data-gf="${esc(f.id)}.${r}.${c}" ${g[r]&&g[r][c]?'checked':''} aria-label="${esc(l)}"></td>`).join('')}</tr>`).join('')}</tbody></table>${help}</div>`;}
@@ -2436,17 +2463,18 @@ function renderForm(){
   { const L=LIBK[k]; $('#fMeta').innerHTML=(k==='niosh'||k==='cli'?`<div class="seg" style="margin-bottom:4px"><button data-mode="niosh" class="${esc(k==='niosh'?'on':'')}">Tek tip kaldırma</button><button data-mode="cli" class="${esc(k==='cli'?'on':'')}">Farklı yükler / yükseklikler (çok görevli)</button></div><div style="width:100%"></div>`:'')+(L?`${lvlBadge(L.lvl)} <span class="muted">${L.time} · ${L.tools}</span> <button class="small" data-card="${esc(k)}">Yöntem kartı</button>`+(L.lvl==='Eski sürüm'?`<div class="gnote" style="width:100%">Eski sürüm: yeni değerlendirmelerde ${L.sim.map(x=>LIBK[x].n).join(', ')} önerilir.</div>`:'')+(L.sim&&L.sim.length?`<div class="muted" style="width:100%">Benzerleri: ${L.sim.map(x=>`<button class="linkbtn" data-card="${esc(x)}">${LIBK[x].n}</button>`).join(' · ')}</div>`:''):''); $$('#fMeta [data-mode]').forEach(b=>b.onclick=()=>setFtab(b.dataset.mode)); }
   $('#fFields').innerHTML=F.fields.map(f=>fieldHTML(f,d)).join('');
   (FEX[k]||new Set()).forEach(id=>{const el=$(`#fFields [data-ff="${id}"]`), box=el&&el.closest('.fld'); if(!box)return; el.classList.add('exv');
-    box.insertAdjacentHTML('beforeend','<div class="exnote">Örnek değer: saha kaydından gelmedi; ölçüp gir.</div>');
+    box.insertAdjacentHTML('beforeend','<div class="exnote">Örnek değer: kendi ölçünü gir.</div>');
     el.addEventListener('input',()=>{FEX[k].delete(id); el.classList.remove('exv'); const n=box.querySelector('.exnote'); if(n)n.remove();},{once:true});});
   $$('[data-ff]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
-    d[el.dataset.ff]=el.value; const f=F.fields.find(x=>x.id===el.dataset.ff); if(f.re)renderForm(); else updateForm();}));
+    d[el.dataset.ff]=el.value; if(el.tagName==='SELECT')markRange(el,''); const f=F.fields.find(x=>x.id===el.dataset.ff); if(f.re)renderForm(); else updateForm();}));
   $$('[data-yn] button').forEach(b=>b.onclick=()=>{const id=b.parentElement.dataset.yn; d[id]=d[id]===b.dataset.v?'':b.dataset.v; renderForm();});
-  $$('[data-rf]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{const [fid,i,c]=el.dataset.rf.split('.'); d[fid][+i][c]=el.value; updateForm();}));
-  $$('[data-radd]').forEach(b=>b.onclick=()=>{const f=F.fields.find(x=>x.id===b.dataset.radd); d[f.id].push(JSON.parse(JSON.stringify(f.newRow))); renderForm();});
+  $$('[data-rf]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{const [fid,i,c]=el.dataset.rf.split('.'); d[fid][+i][c]=el.value; if(el.tagName==='SELECT')markRange(el,''); if(FEX[k])FEX[k].delete(fid); updateForm();}));
+  $$('[data-radd]').forEach(b=>b.onclick=()=>{const f=F.fields.find(x=>x.id===b.dataset.radd); d[f.id].push(emptyRow(f)); renderForm();});
   $$('[data-rdel]').forEach(b=>b.onclick=()=>{const [fid,i]=b.dataset.rdel.split('.'); d[fid].splice(+i,1); renderForm();});
   $$('[data-fc]').forEach(el=>el.onchange=()=>{d[el.dataset.fc]=el.checked; updateForm();});
   $$('[data-fmz]').forEach(b=>b.onclick=e=>{e.preventDefault(); const f=F.fields.find(x=>x.id===b.dataset.fmz); openMeasure({target:{label:f.l,ax:axisOf(f),use:v=>{d[f.id]=String(v); renderForm();}}});});
   $$('[data-gf]').forEach(el=>el.onchange=()=>{const [fid,r,c]=el.dataset.gf.split('.'); d[fid]=d[fid]||{}; d[fid][r]=d[fid][r]||{}; d[fid][r][c]=el.checked; updateForm();});
+  $('#fExBar').hidden=!hasExample(k); markMissing(k);
   $('#fEditing').hidden=!fedit[k];
   $('#fSave').textContent=fedit[k]?'Değişiklikleri kaydet':'Kaydet';
   updateForm();
@@ -2457,14 +2485,23 @@ function updateForm(){
   $('#fTips').innerHTML=tipsHTML(m.tips||[],m.v==null?'Sonuç oluşunca öneriler burada görünür.':'Belirgin bir iyileştirme noktası görünmüyor.',fedit[k]);
   renderScen('form');
 }
-$('#fNew').onclick=()=>{const k=S.ftab; delete FEX[k]; delete SC['f:'+k]; fdraft[k]=defaults(k); fedit[k]=null; $('#fNote').value=''; renderForm();};
+$('#fExample').onclick=()=>{const k=S.ftab, d=fdraft[k], ex=exampleOf(k), set=FEX[k]||(FEX[k]=new Set()); let n=0;
+  // Yalnız boş alanlar doldurulur: kullanıcının ya da saha kaydının girdiği değerler ezilmez.
+  FORMS[k].fields.forEach(f=>{if(!f.id)return;
+    if(reqF(f)&&isBlank(d[f.id])){d[f.id]=String(ex[f.id]); set.add(f.id); n++;}
+    else if(f.t==='rows'&&(d[f.id]||[]).every(r=>f.cols.every(c=>isBlank(r[c.id])))){d[f.id]=ex[f.id]; set.add(f.id); n++;}});
+  delete FMISS[k]; renderForm();
+  toast(n?'Örnek değerler dolduruldu (sarı alanlar). Gerçek bir değerlendirme için kendi ölçülerinle değiştir.':'Boş alan yok; örnek değer eklenmedi.');};
+$('#fNew').onclick=()=>{const k=S.ftab; delete FEX[k]; delete FMISS[k]; delete SC['f:'+k]; fdraft[k]=defaults(k); fedit[k]=null; $('#fNote').value=''; renderForm();};
 $('#fSave').onclick=()=>{
+  { const k=S.ftab; if(missingReq(k,fdraft[k]).length){FMISS[k]='Zorunlu alan: değeri gir.'; const ms=markMissing(k); const el=ms.length&&$('#fFields '+ms[0].q); if(el)el.focus();
+    toast('Boş zorunlu alan: '+ms.length+'. İşaretli alanları doldurup yeniden kaydet; denemek için “Örnek değerleri doldur”.'); return;} }
   if(badField('#fFields'))return; const k=S.ftab, tk=ctxTask(()=>$('#fSave').click()); if(!tk)return; const task=tkLabel(tk.id);
   const m=FORMS[k].calc(fdraft[k]); if(m.v==null){toast('Kaydetmeden önce formu doldur.');return;}
   const rec={id:fedit[k]||uid(),type:k,task,taskId:tk.id,note:$('#fNote').value.trim(),created:new Date().toISOString(),data:{...fdraft[k]}};
   if(fedit[k]){const i=S.records.findIndex(x=>x.id===fedit[k]); if(i>=0){rec.created=S.records[i].created; S.records[i]=rec;}} else S.records.push(rec);
   linkPending(k,rec.id,rec); linkRemeasure(k,rec);
-  const exN=FEX[k]?FEX[k].size:0; delete FEX[k];
+  const exN=FEX[k]?FEX[k].size:0; delete FEX[k]; delete FMISS[k];
   fedit[k]=rec.id; persist(); toast('Kaydedildi · '+FORMS[k].short+' '+m.txt+' ('+m.nm.toLowerCase()+').'+(exN?` Dikkat: ${exN} alan saha ölçüsü yerine örnek değerle kaydedildi.`:' Önerilerden önlem oluşturabilirsin; yeni kayıt için “Yeni / temizle”.'));
   renderForm();
 };
@@ -2479,7 +2516,7 @@ function openRecord(id){
     if(!cur.img&&cur.time!=null&&vid.videoWidth){vid.pause(); const f=()=>{vid.removeEventListener('seeked',f); cur.img=frameFrom(vid,vid.videoWidth,vid.videoHeight); openCur();}; vid.addEventListener('seeked',f); vid.currentTime=cur.time; return;}
     openCur();
   } else {
-    delete SC['f:'+r.type]; fdraft[r.type]={...defaults(r.type),...JSON.parse(JSON.stringify(r.data||{}))}; fedit[r.type]=r.id; delete FEX[r.type];
+    delete SC['f:'+r.type]; fdraft[r.type]={...defaults(r.type),...JSON.parse(JSON.stringify(r.data||{}))}; fedit[r.type]=r.id; delete FEX[r.type]; delete FMISS[r.type];
     setCtxFromRec(r); $('#fNote').value=r.note||''; go('tasks',r.type);
   }
 }
@@ -3116,7 +3153,7 @@ function remeasure(aId){
   if(!ty){go('guide');return;}
   REM={a:a.id,ty,tk:a.tk};
   if(ty==='posture'){cur=null; $('#workCard').hidden=true; go('posture'); renderRem(); toast('Aynı görevi önlem sonrası yeniden kaydet; seçili görev hazır.');}
-  else {delete SC['f:'+ty]; delete FEX[ty]; fdraft[ty]={...defaults(ty),...JSON.parse(JSON.stringify(a.sdata||(src?src.data:{})))}; fedit[ty]=null; go('tasks',ty); toast(a.sdata?'Senaryodaki değerlerle açıldı; sahadaki gerçek değerleri kontrol et ve kaydet.':'Önceki değerlerle açıldı; değişen değerleri güncelle ve kaydet.');}
+  else {delete SC['f:'+ty]; delete FEX[ty]; delete FMISS[ty]; fdraft[ty]={...defaults(ty),...JSON.parse(JSON.stringify(a.sdata||(src?src.data:{})))}; fedit[ty]=null; go('tasks',ty); toast(a.sdata?'Senaryodaki değerlerle açıldı; sahadaki gerçek değerleri kontrol et ve kaydet.':'Önceki değerlerle açıldı; değişen değerleri güncelle ve kaydet.');}
 }
 // Yeniden ölçüm sürerken duruş sayfasında hangi önlem ve görevin ölçüldüğünü gösteren şerit
 function renderRem(){const el=$('#remBanner'); if(!el)return; const a=REM&&REM.ty==='posture'?S.actions.find(x=>x.id===REM.a):null;
@@ -3836,15 +3873,15 @@ async function startFromCapture(c,k,i){
   const d={...defaults(k)}, F=FORMS[k], has=id=>F.fields.some(f=>f.id===id);
   if(c.kg&&has('kg'))d.kg=String(c.kg);
   if(c.n&&has('n'))d.n=String(c.n);
-  const got=new Set(['kg','n'].filter(id=>c[id]&&has(id))); let fq='';
+  let fq='';
   // Sıklık tablonun bir üst satırına yuvarlanır (ör. 0,67/dk → 1/dk): alt satır daha az koruyucu olurdu.
-  if(k==='niosh'&&c.n&&c.min){const f=c.n/c.min; d.F=NF_KEYS.find(b=>+b>=f-1e-9)||'16'; d.dur=c.min<=60?'0':c.min<=120?'1':'2'; got.add('F'); got.add('dur');
+  if(k==='niosh'&&c.n&&c.min){const f=c.n/c.min; d.F=NF_KEYS.find(b=>+b>=f-1e-9)||'16'; d.dur=c.min<=60?'0':c.min<=120?'1':'2';
     fq=` Kaldırma sıklığı ${c.n} ÷ ${c.min} dk = ${String(Math.round(f*100)/100).replace('.',',')}/dk; tablonun bir üst satırı (${String(d.F).replace('.',',')}/dk) seçildi.`;}
-  // Saha kaydından gelmeyen sayı alanları örnek değerdir: işaretlenir, kullanıcı ölçüp girince işaret kalkar.
-  FEX[k]=new Set(F.fields.filter(f=>f.t==='num'&&!got.has(f.id)).map(f=>f.id));
+  // Saha kaydından gelmeyen zorunlu alanlar boş kalır (örnek değer karışmaz) ve işaretlenir; ölçüp girince işaret kalkar.
+  delete FEX[k]; delete SC['f:'+k]; FMISS[k]='Saha kaydından gelmedi; ölçüp gir.';
   fdraft[k]=d; fedit[k]=null; $('#fNote').value=c.note?c.note.split('\n')[0].slice(0,120):''; go('tasks',k);
-  const ex=F.fields.filter(f=>FEX[k].has(f.id)).map(f=>f.l.split(' · ')[0]);
-  toast('Saha kaydındaki bilgiler forma aktarıldı.'+fq+(ex.length?` Örnek değerle kalan alanlar işaretlendi (${ex.join(', ')}); sahadaki ölçüyü gir.`:''));
+  const ex=missingReq(k,d).map(x=>x.l);
+  toast('Saha kaydındaki bilgiler forma aktarıldı.'+fq+(ex.length?` Saha kaydından gelmeyen alanlar boş bırakıldı ve işaretlendi (${ex.join(', ')}); sahadaki ölçüyü gir.`:''));
 }
 function linkPending(k,id,rec){ if(!PEND||PEND.k!==k)return; const c=S.field.find(x=>x.id===PEND.cap); if(!c)return; if(!c.recs.includes(id))c.recs.push(id); if(rec)rec.fieldId=c.id; }
 function editCapture(c){

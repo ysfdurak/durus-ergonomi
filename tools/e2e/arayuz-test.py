@@ -1,7 +1,8 @@
 # Duruş arayüz testleri (gerçek Chromium, Playwright). Aralık 2026 kullanıcı gözüyle incelemede doğrulanan bulguların
 # korumasıdır: önce–sonra aynı yöntem (C1, C44, C49), yeniden ölçümün güncel durum sayılması (C2, C50), İngilizce sayfada ve
 # dışa aktarmalarda Türkçe kalmaması (C3–C6, C31), aralık dışı değerde görünür uyarı (C8, C11, C19, C21, C22, C39),
-# odak kaybı (C7), Escape ve pencere adı (C37, C38), dil geçişinde aynı sayfa (C48).
+# odak kaybı (C7), Escape ve pencere adı (C37, C38), dil geçişinde aynı sayfa (C48), formların boş açılması ve
+# “Örnek değerleri doldur” (C24), saha kaydından forma geçişte örnek değer karışmaması (C25).
 #
 # Çalıştırma (depo kökünde):
 #   pip install playwright pypdf openpyxl && python -m playwright install chromium
@@ -33,6 +34,7 @@ def sunucu():
         def log_message(self, *a): pass
     h = functools.partial(Sessiz, directory=KOK)
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), h)
+    srv.handle_error = lambda *a: None   # sayfa kapanırken yarım kalan indirmeler (BrokenPipe) çıktıyı kirletmesin
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     try: yield f'http://127.0.0.1:{port}/'
     finally: srv.shutdown()
@@ -153,7 +155,7 @@ def test_aralik_ve_odak(b, base):
     pg.click('[data-go="home"]'); pg.click('[data-go="actions"]')
     denetle('-2,500' not in pg.inner_text('#roiOut'), 'yıllık maliyet yokken "-2,500 € net kazanç" yazmıyor (C9)')
     # NIOSH eksi açı / eksi yükseklik / 500 kg
-    pg.click('[data-go="tasks"]'); pg.click('#ftabs [data-ftab="niosh"]')
+    pg.click('[data-go="tasks"]'); pg.click('#ftabs [data-ftab="niosh"]'); pg.click('#fExample')
     pg.fill('[data-ff="A"]', '-90'); pg.press('[data-ff="A"]', 'Tab'); pg.wait_for_timeout(100)
     denetle(pg.input_value('[data-ff="A"]') == '-90' and 'Minimum: 0' in pg.inner_text('#fFields'), 'NIOSH A = −90 sessizce 0 yapılmadı, uyarı görünüyor (C21)')
     pg.click('#fSave'); pg.wait_for_timeout(100)
@@ -199,10 +201,82 @@ def test_pencere_ve_dil(b, base):
     denetle(sag <= 390, f'390 px telefonda bütün sekmeler ekranda (en sağ {sag:.0f}) (C47)')
     pg.context.close()
 
+def test_bos_form(b, base):
+    print('Formlar boş açılır, örnek değer yalnız düğmeyle gelir, boş zorunlu alanda kayıt yok (C24, C25)')
+    pg = yeni_sayfa(b, base + 'en/#tasks')
+    pg.click('#advT')   # ileri düzey yöntemler (KIM 2001, NIOSH çok görevli) de görünsün
+    def sec(k):   # NIOSH çok görevli, NIOSH formundaki geçiş düğmesiyle açılır
+        if k == 'cli': pg.click('#ftabs [data-ftab="niosh"]'); pg.click('#fMeta [data-mode="cli"]')
+        else: pg.click(f'#ftabs [data-ftab="{k}"]')
+        pg.wait_for_timeout(60)
+    secimler = "[...document.querySelectorAll('#fFields select')].filter(e=>e.offsetParent).map(e=>e.value)"
+    sayilar = "[...document.querySelectorAll('#fFields input[type=number]')].filter(e=>e.offsetParent).map(e=>e.value)"
+    for k in ['niosh', 'kim19', 'kimpp', 'lmm', 'ocra', 'kim', 'cli', 'si', 'rsi', 'heat', 'noise', 'vib', 'lifft', 'duet', 'height', 'hal']:
+        sec(k); v = pg.evaluate(sayilar); se = pg.evaluate(secimler)
+        denetle((v or se) and all(x == '' for x in v + se), f'{k}: form boş açıldı ({len(v)} sayı, {len(se)} seçim alanı) ' + ','.join(x for x in v + se if x)[:60])
+        denetle('Information missing' in pg.inner_text('#fResult'), f'{k}: boş formda uydurma puan yok, "Information missing"')
+        denetle(pg.is_visible('#fExample') and pg.inner_text('#fExample') == 'Fill example values', f'{k}: "Fill example values" düğmesi görünüyor')
+    pg.click('#ftabs [data-ftab="office"]')
+    denetle(pg.is_hidden('#fExample'), 'örnek değeri olmayan formda (Ofis kontrol listesi) düğme gizli')
+    # Her yöntemde “Örnek değerleri doldur” eski örnek sonucu aynen verir (hesap değişmedi)
+    beklenen = pg.evaluate("""(()=>{const F=window.__durus.FORMS, o={}; Object.keys(F).forEach(k=>{
+      const ex=Object.fromEntries(F[k].fields.filter(f=>f.id).map(f=>[f.id,JSON.parse(JSON.stringify(f.def??null))]));
+      if(F[k].fields.some(f=>(f.t==='num'||f.t==='sel')&&f.def!==''&&f.def!=null||f.t==='rows'))o[k]=F[k].calc(ex).txt;}); return o;})()""")
+    farkli = []
+    for k, txt in beklenen.items():
+        sec(k); pg.click('#fExample'); pg.wait_for_timeout(40)
+        if pg.inner_text('#fResult .num') != txt: farkli.append(f'{k}: {pg.inner_text("#fResult .num")} ≠ {txt}')
+        pg.click('#fNew')
+    denetle(len(beklenen) >= 18 and not farkli, f'{len(beklenen)} yöntemde örnek değerlerle sonuç beklenenle aynı ' + '; '.join(farkli))
+    # NIOSH: boşken kaydet → alan altı uyarılar, kayıt yok
+    sec('niosh'); pg.click('#fSave'); pg.wait_for_timeout(100)
+    uy = pg.locator('#fFields .ferr')
+    denetle(uy.count() == 8 and 'Required field: enter a value.' in pg.inner_text('#fFields'), f'boş NIOSH kaydedilmedi; {uy.count()} alanın altında uyarı')
+    denetle(pg.evaluate("window.__durus.S.records.length") == 0, 'boş zorunlu alanla kayıt oluşmadı')
+    denetle(pg.evaluate("document.activeElement.dataset.ff") == 'kg', 'odak ilk boş alanda (Load)')
+    pg.fill('[data-ff="kg"]', '10'); pg.wait_for_timeout(60)
+    denetle(pg.locator('[data-ff="kg"].bad').count() == 0 and uy.count() == 7, 'değer girilen alanın uyarısı kalktı, diğerleri duruyor')
+    # Örnek değerleri doldur: yalnız boş alanlar, girilen değer ezilmez
+    pg.click('#fExample'); pg.wait_for_timeout(80)
+    v = {k: pg.input_value(f'[data-ff="{k}"]') for k in ['kg', 'H', 'V', 'D', 'A']}
+    denetle(v == {'kg': '10', 'H': '30', 'V': '75', 'D': '50', 'A': '0'}, f'örnek değerler boş alanlara geldi, girilen yük ezilmedi: {v}')
+    denetle(pg.locator('#fFields .exv').count() == 7 and uy.count() == 0, 'örnek değerli alanlar sarı ve işaretli, uyarılar kalktı')
+    denetle('Information missing' not in pg.inner_text('#fResult'), 'örnek değerlerle sonuç hesaplandı')
+    pg.click('#fSave'); pg.wait_for_selector('#editDlg:not([hidden])')
+    pg.fill('#editBody [data-df="name"]', 'Dock'); pg.fill('#editBody [data-df="workers"]', '4'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
+    denetle(pg.evaluate("window.__durus.S.records.length") == 1, 'örnek değerler bilerek doldurulunca kayıt yapılabildi')
+    # Yeni / temizle formu yine boşaltır; çok satırlı formda yeni satır boş gelir
+    pg.click('#fNew'); denetle(all(x == '' for x in pg.evaluate(sayilar)), '"New / clear" formu boşalttı')
+    sec('cli'); pg.click('[data-radd="rows"]')
+    v = pg.evaluate(sayilar)
+    se = pg.evaluate(secimler)
+    denetle(len(v) == 18 and all(x == '' for x in v + se) and len(se) == 4, f'NIOSH çok görevli: 3 satırın {len(v)} sayı ve kavrama hücreleri boş (eklenen satır dahil)')
+    pg.click('#fExample'); pg.wait_for_timeout(60)
+    denetle(pg.evaluate(sayilar)[0] == '15', 'çok satırlı formda örnek satırlar yüklendi')
+    # Saha kaydı → NIOSH: yük ve sıklık gelir, geometri boş kalır (C25)
+    pg.click('[data-go="field"]'); pg.click('#sTags [data-stag="lift"]')
+    pg.fill('#sKg', '18'); pg.fill('#sN', '400'); pg.fill('#sMin', '300'); pg.click('#sSave'); pg.wait_for_timeout(150)
+    pg.click('#sList [data-sfm$=".niosh"]'); pg.wait_for_timeout(200)
+    v = {k: pg.input_value(f'[data-ff="{k}"]') for k in ['kg', 'H', 'V', 'D', 'A']}
+    denetle(v == {'kg': '18', 'H': '', 'V': '', 'D': '', 'A': ''}, f'saha kaydından yük geldi, geometri boş (örnek karışmadı): {v}')
+    denetle(pg.input_value('[data-ff="F"]') == '2' and pg.input_value('[data-ff="cp"]') == '', 'sıklık saha kaydından (400 ÷ 300 dk → 2/dk), kavrama boş')
+    denetle(pg.locator('#fFields .ferr').count() == 5 and 'Not in the field record' in pg.inner_text('#fFields'), f'saha kaydından gelmeyen 5 alan işaretli ({pg.locator("#fFields .ferr").count()})')
+    denetle('Information missing' in pg.inner_text('#fResult'), 'eksik alanlarla sonuç gösterilmiyor')
+    n0 = pg.evaluate("window.__durus.S.records.length"); pg.click('#fSave'); pg.wait_for_timeout(100)
+    denetle(pg.evaluate("window.__durus.S.records.length") == n0, 'saha kaydından gelen eksik form kaydedilmedi')
+    # Ana sayfadaki "1 dakikada örnekle dene" çalışmaya devam ediyor
+    pg.click('[data-go="home"]'); pg.click('[data-demo]')
+    ok = True
+    try: pg.wait_for_function("!document.querySelector('#workCard').hidden&&[...document.querySelectorAll('[data-ang]')].filter(e=>e.placeholder&&e.placeholder!=='—').length>=4", timeout=30000)
+    except Exception: ok = False
+    denetle(ok, '"Try it with an example in 1 minute" duruş analizini noktaları yerleşmiş ve puanlanmış açtı')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
+    pg.context.close()
+
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()
-        for t in (test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil):
+        for t in (test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form):
             try: t(b, base)
             except Exception as e:
                 hatalar.append(f'{t.__name__}: {e}'); print('  ✗', t.__name__, e)
