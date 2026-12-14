@@ -96,7 +96,11 @@ Excel “Önlem planı” sayfasında yeni sütunlar: Önce (ölçüm), Tahmini 
 
 Önlem kartında açılır “Değerlendirme zinciri”: **gözlenen** (önceki ölçüm ve tarihi) → **değerlendirme gerekçesi** (puanın hesabı, `primary(rec).m.bd`) → **önerilen iş düzenlemesi** (önlem başlığı ve ayrıntısı) → **yeniden değerlendirme** (bağlı sonraki ölçüm, iyileşme ve yeni hesap). Bağlı ölçüm varsa iki kayıt arasındaki girdi farkları “Sonucu değiştiren girdiler” başlığıyla listelenir: duruşta `postureDiff`, formlarda `formDiff` (Senaryo dene'deki fonksiyonların aynısı). Kod: `chainBlock(a)`. Fark hesaplanamazsa “Girdi farkları hesaplanamadı” yazar; “fark yok” demez.
 
-**Aynı gün yeniden ölçüm:** Duruşta bir günün sonucu o gün o görevdeki karelerin en kötüsüdür (`postureDay`). Önlemin önceki ölçümü bu gruptan çıkarılır (`postureDay(tk, rec, a.rec)`); böylece önlem aynı gün uygulanıp yeniden ölçülürse sonucu önceki kare belirlemez. Kasım 2026'dan önce bu durumda iyileşme “aynı seviye” görünüyordu.
+**Aynı gün yeniden ölçüm:** Duruşta bir günün sonucu o gün o görevdeki karelerin en kötüsüdür (`postureDay`). Önlemden önceki kareler (önlemin önceki ölçümü dahil) bu gruptan çıkarılır (`postureDay(tk, rec, a)`); böylece önlem aynı gün uygulanıp yeniden ölçülürse sonucu önceki kareler belirlemez. Kasım 2026'dan önce bu durumda iyileşme “aynı seviye” görünüyordu.
+
+**Aynı yöntemle karşılaştırma (Aralık 2026):** Önce ve sonra her zaman aynı yöntemle karşılaştırılır: `snapM(rec, a.before.n)` kayıttaki o yöntemin sonucunu verir (duruş kaydında REBA, RULA ve OWAS ayrı). Önceden “sonra” kaydın en kötü yöntemi alınıyordu ve kart “OWAS AC3 → RULA 2 iyileşti” gibi iki farklı yöntemi karşılaştırabiliyordu. Duruş önerileri (`postureTips`) üçüncü öğe olarak öneriyi doğuran yöntemi taşır (bileşen skorları REBA'dan); öneriden açılan önlemin “önce” sonucu o yöntemdendir. Senaryodan açılan önlemde beklenen sonuç da aynı yöntemle yazılır. Kart ve zincir duruş kaydı için üç yöntemi bilgi olarak ayrıca gösterir.
+
+**Yeniden ölçüm güncel durumdur:** `currentRecs` (risk haritası, risk tablosu, Fine-Kinney, vücut bölgeleri, maruziyet ve PDF'in ortak kaynağı) son gün önleme bağlı bir yeniden ölçüm bulursa o önlemden önceki kareleri güncel durum saymaz; haritadaki hücreye “yeniden ölçüldü” yazar. “Yeniden ölç” duruş sayfasını boş açar (eski kayıt açık kalıp üzerine yazılmasın) ve sayfanın üstünde hangi görev, önlem ve önceki sonucun ölçüldüğünü gösterir (`renderRem`).
 
 ### Silme ve ortak cihaz (19 Kasım 2026)
 
@@ -110,6 +114,51 @@ Ortak cihazda bir çalışmanın fotoğrafları ve kayıtları birlikte silinmel
 | “Tümünü sil” | Yalnız analiz kayıtlarını siliyordu | `wipeAll`: localStorage (`durus_v3`, `durus_v1`), IndexedDB `durus_media`, önlemler, saha kayıtları ve tanımlar. MDB bağlantısı `onversionchange` ile kapanır; yoksa silme sayfa kapanana kadar bekliyordu |
 
 Sentetik kayıtla tarayıcıda denendi (kayıt, saha fotoğrafı, önlem fotoğrafı, tümünü sil). Kılavuz › Veriler bölümüne ortak cihaz notu eklendi.
+
+### Girdi denetimi ve pencereler (Aralık 2026)
+
+Kullanıcı gözüyle incelemede doğrulanan bulgular üzerine:
+
+| Ne | Kod |
+|---|---|
+| Sınırı olan sayı alanı (min/max) sınır dışında sessizce değiştirilmez; alan kırmızı çerçeve alır, altında kalıcı uyarı çıkar, değer hesaba girmez, kaydetme durur | `rangeMsg`, `markRange`, `badField` |
+| Pencerelerde zorunlu alan, aynı adlı istasyon, vardiya × sayı > 24 saat, görev süresi > vardiya: alanın altında uyarı ve odak | `formDlg` → `onSave(v, err)` |
+| Maliyet ve geri ödeme: girdiler bir kez çizilir, değer değişince yalnız sonuç yenilenir (odak kaybolmaz); sınırlar `ROI_LIM`; sınır dışı değer varsa ekran, Excel ve PDF hesap göstermez; yıllık maliyet yokken net kazanç “—”; geri ödeme bir ondalık | `renderRoi`, `renderRoiOut`, `roiCalc().bad` |
+| Escape en üstteki pencereyi kapatır, odak açan düğmeye döner; düzenleme penceresinin adı başlıktan (`aria-labelledby="editTitle"`) | `keydown` dinleyicisi, `MutationObserver` |
+| İlk kayıtta istasyon yoksa kayıt sessizce “İstasyon 1”e alınmaz; istasyon penceresi açılır, kaydedilince kayıt sürer | `ctxTask(retry)` |
+| Formlar boş açılır; örnek değerler yalnız “Örnek değerleri doldur” ile gelir (sarı, “Örnek değer” notlu). Zorunlu alan boşken sonuç “Bilgi eksik”, kaydetme durur ve her boş alanın altında uyarı çıkar | `defaults`, `exampleOf`, `missingReq`, `markMissing`, `FEX`, `FMISS` |
+| Saha kaydından forma geçişte yalnız saha kaydındaki değerler gelir; gerisi boş kalır ve “Saha kaydından gelmedi” diye işaretlenir (örnek değer karışmaz); NIOSH sıklığı tablonun bir üst satırına yuvarlanır | `startFromCapture` |
+| Nordik oranı yanıtlayanlar içindedir; çalışan sayısına göre katılım yazılır, az katılımda renklendirilmez | `nmqRate(recs, workers)` |
+
+**Boş form ve örnek değerler (Aralık 2026, C24–C25):** Önceden her form alan tanımındaki `def` değerleriyle (NIOSH 12 kg, H 30, V 75…) dolu açılıyordu; hiçbir şeye dokunmadan kaydedilen form gerçek ölçüm gibi görünüyordu. Şimdi:
+
+- `def` yalnız örnek değerdir. `defaults(k)` örnek değeri olan sayı ve seçim alanlarını boş verir (seçimlerde “— seç —”); satırlı alanlar en az satır sayısında boş satırla açılır, “+ satır ekle” de boş satır ekler.
+- **Zorunlu alan** = `def`i dolu olan sayı/seçim alanı ve satırlı alanların hücreleri (`reqF`, `missingReq`). `def: ''` olan alanlar (ör. tepe ses basıncı) eskisi gibi isteğe bağlıdır.
+- Her `FORMS[k].calc` açılışta sarılır: görünen zorunlu alan boşsa `nul('Bilgi eksik', …)` döner. Böylece ekran, senaryo, Excel ve PDF eksik formdan puan üretmez. Koşula bağlı olup görünmeyen alanlar hesaba eskisi gibi örnek değerle girer, ekranda ve raporda görünmez; bu sayede örnek değerlerle sonuç eskisiyle birebir aynıdır (test her yöntem için denetler).
+- “Örnek değerleri doldur” yalnız **boş** alanları doldurur; kullanıcının ya da saha kaydının girdiği değer ezilmez. Dolan alanlar `FEX`'e yazılır, sarı görünür; kaydederken toast kaç alanın örnek değerle kaydedildiğini söyler.
+- Kaydet'e boş zorunlu alanla basılırsa `FMISS[k]` uyarı metnini tutar, `markMissing` her boş alanın altına uyarı koyar (aynı `markRange` altyapısı) ve ilk boş alana odaklanır. Yazınca uyarı kalkar; form yeniden çizilirse hâlâ boş olanlar yeniden işaretlenir.
+- Saha kaydından forma geçişte (`startFromCapture`) saha kaydından gelmeyen alanlar boş kalır ve “Saha kaydından gelmedi; ölçüp gir.” diye baştan işaretlenir.
+
+Testi: `python3 tools/e2e/arayuz-test.py` (CI'da gerçek Chromium ile).
+
+### Fine-Kinney önerileri (Aralık 2026, C14–C16)
+
+Risk tablosu her istasyonun her risk alanı için başlangıç değeri önerir; uzman “Düzenle” ile değiştirir (`S.riskOv`). İncelemede üç sorun bulundu: Kılavuz “≥120 dk/vardiya → sürekli” dediği hâlde 420 dk'lık OCRA kaydı F 6 alıyordu (kod yalnız görev süresine bakıyordu, OCRA'nın kendi süresine değil); kas-iskelet tehlikelerinde şiddet her zaman 7'ydi, oysa olası zararlar (bel fıtığı, karpal tünel) meslek hastalığıdır; şiddet 1 ve 3'ün tanımı neredeyse aynıydı.
+
+| Ne | Kural | Kod |
+|---|---|---|
+| Frekans | Tek tablo: vardiyada 120 dk ve üstü → F 10 (sürekli); 120 dk'dan az → F 6; süre yoksa F 6. Öneri, tablo notu, Kılavuz ve PDF notu bu tablodan yazılır; metin ve kod ayrışamaz. | `FK_FREQ`, `FK_FREQ_NONE`, `fkBand`, `fkFreqTxt` |
+| Süre nereden? | Önce yöntemin kendi alanı (OCRA net tekrarlı süre, RSI günlük saat, KIM tutma ya da itme-çekme süresi, NIOSH/CLI toplam iş süresi, Strain Index ve QEC günlük süre, gürültü ve titreşim satır süreleri toplamı), yoksa kaydın geldiği saha kaydının görev süresi (`rec.fieldId`), yoksa görev süresi. Seçimli alanlarda bandın alt sınırı kullanılır (NIOSH “1–2 saat” → 120'nin altı → F 6; “2–8 saat” → F 10). Koşula bağlı alan görünmüyorsa (KIM'de tutma değilse) sayılmaz. | `DUR_SRC`, `recDur`, `fkDur`, `fkFreq` |
+| Şiddet | Kas-iskelet alanlarında (duruş, elle taşıma, tekrarlı iş, ofis) 7. Kayıt yöntemin kendi en üst risk bandındaysa (uygulamadaki düzey 4) 15: REBA ≥ 11, RULA 7, OWAS AC4, QEC çok yüksek, NIOSH LI / CLI > 3, KIM 2001 ≥ 50, KIM 2019 (LHC, PP) ≥ 100, LM-MMH çalışanların %25'inden azı, LiFFT/DUET olasılık ≥ %50, OCRA > 14 (kırmızı/mor), SI > 7, RSI > 10, HAL tepe kuvvet > 1,5 × TLV. Ofis yöntemlerinde (ROSA, kontrol listesi, çalışma yüksekliği) 15 önerilmez. 5×5 matriste aynı kural 3 / 4 ile. | `SEV_HI`, `MSD_AR`, `sevSug` |
+| Gerekçe | Düzenle penceresi “F 10: OCRA · Vardiyadaki net tekrarlı iş süresi: 420 dakika · vardiyada 120 dk ve üstü → F 10” ve “Ş 15: OCRA 19,5 en üst risk bandında (OCRA 14'ün üstünde…)” yazar; tabloda Ş hücresinin altında “OCRA üst bant”. Excel risk sayfasında “Önerilen değerlerin gerekçesi” sütunu. | `riskRows` → `why`, `openRiskDlg`, `addRiskSheet` |
+| Onay notu | Tablo, pencere, Kılavuz, Excel ve PDF'te tek satır: “Frekans ve şiddet eşlemeleri uygulamanın önerisidir; İSG uzmanı onaylamalıdır.” | `FK_NOTE` |
+| Şiddet 1 / 3 | 1 “Önemsiz (ihmal edilebilir; tedavi gerekmez)”, 3 “Hafif (küçük yaralanma; ilk yardım, iş günü kaybı yok)” | `FK_S` |
+
+**Neden düzey 4?** Her yöntemin düzey 4 eşiği, o yöntemin kendi yayımlanmış en yüksek bandıdır (ör. REBA 11–15 “çok yüksek”, OCRA kırmızı/mor). Böylece yeni bir eşik uydurulmadı; `SEV_HI` yalnız gerekçe metnini ve hangi yöntemlerin 15'e çıkabileceğini tutar. Yeni bir kas-iskelet yöntemi eklenirse `SEV_HI`'ye satırı eklenmezse 15 önerilmez (güvenli taraf: gerekçesiz yükseltme yok).
+
+**Neden PDF'te “→” yok?** PDF yazı tipinde ok işareti çizilmiyor; PDF notunda bantlar “120 dk ve üstü: F 10” biçiminde yazılır.
+
+Testi: `arayuz-test.py` → `test_fine_kinney` (420 dk OCRA → F 10, düşük OCRA → Ş 7 ve gerekçesi; OCRA 19,5 ve 100 dk → Ş 15 gerekçeli, F 6; uzman Ş'yi 7'ye çekebilir; Kılavuz bantları tablodan yazıyor; şiddet 1/3 ayrı).
 
 ## 3. İki dil nasıl çalışıyor?
 
@@ -137,6 +186,10 @@ node i18n/build.mjs              # index.html ve en/index.html üretilir
 ```
 
 `build.mjs` sonunda “çevrilmemiş Türkçe metin” listesi verir; 0 olmalı. Marka adı gibi aynen kalacak metinler (`&L&8Duruş · `) sözlüğe kendisiyle aynı değerle yazılır.
+
+- **Kod sanılıp atlanan Türkçe:** `segments.mjs`, kod gibi görünüp atlanan ama Türkçe harf içeren dizeleri de toplar; `build.mjs` bunları çevrilmemiş sayar (`.__other">Başka yöntem…` seçici gibi başladığı için İngilizce sayfada Türkçe kalmıştı). Türkçe harfsiz Türkçe sözcükler (`Eksik: `, `Not: `) bu sayaçta görünmez; `tools/e2e/arayuz-test.py` İngilizce ekranda, Excel'de ve PDF'te bunları da arar.
+- **Sayı + ad:** `cnt(n, 'önlem')` Türkçede “1 önlem”, İngilizcede “1 action / 2 actions” yazar. Sözlükte ad çoğul çevrilir; `build.mjs` İngilizce sürümde `PL1` tablosunu tekil karşılıklarla doldurur. Yeni bir ad eklenirse `PL1` satırına tekili eklenir.
+- **Kod düzeyinde çeviri:** Sözlüğe girmeyen kod biçimli metinler `build.mjs`'te değiştirilir (yedek dosya adı `durus-yedek-` → `durus-backup-`). Dışa aktarmada kayıttaki kodlar görünen ada çevrilir (taraf `sag/sol` → `sideN`).
 
 ## 4. Web yayını
 

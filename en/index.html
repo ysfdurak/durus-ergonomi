@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OArlZv1Wb/btfwIt/YnHR05TxH8bcPi3sa7A/z2fBp4=' 'sha256-d4RunRHKXHC0gOMzfVeN7PvFuj/ZY2hXPj5mw7ONuoY=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-L9MtiOnywsez/U2EWMMu0fItstyW3jFoNtVnzpxF+AY=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -15,7 +15,7 @@ if(p==='tr'||p==='en'){localStorage.setItem(k,p);if(p==='tr')git();return;}
 if(location.protocol==='app:'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;
 var s=localStorage.getItem(k);if(s==='tr'){git();return;}
 }catch(e){}})();
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-dil]');if(a)try{localStorage.setItem('durus_dil',a.getAttribute('data-dil'))}catch(x){}});</script>
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-dil]');if(a){try{localStorage.setItem('durus_dil',a.getAttribute('data-dil'))}catch(x){}a.href=a.getAttribute('href').split('#')[0]+location.hash;}});</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Duruş — Ergonomics Analysis Centre">
 <meta property="og:description" content="Ergonomic risk analysis from video and observation, method guidance and Excel/PDF reports. Runs in the browser.">
@@ -345,7 +345,7 @@ table.rmap td{padding:6px 8px;border-radius:8px;background:#f6f7f5;vertical-alig
 .item .acts button{flex:1;min-height:32px;padding:4px 6px;font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .stat{background:#f6f7f5;border-radius:12px;padding:10px}
-.stat b{display:block;font-size:22px}
+.stat b{display:block;font-size:22px;overflow-wrap:anywhere}
 .stat span{font-size:12px;color:var(--muted)}
 .chart svg{width:100%;height:auto;display:block;margin-top:8px}
 textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:10px;padding:8px;font:12px "IBM Plex Mono",monospace}
@@ -420,7 +420,9 @@ select.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
   header p{display:none}
   .logo{width:32px;height:32px;border-radius:10px}
   h1{font-size:19px}
-  nav{margin-top:8px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+  /* Telefonda sekmeler iki satıra sarılır: Saha, İstasyonlar ve Önlemler ekran dışında kalmasın (yalnız kaydırmayla bulunuyordu). */
+  nav{margin-top:8px;flex-wrap:wrap;overflow-x:visible;gap:2px;-webkit-mask-image:none;mask-image:none}
+  nav button{padding:6px 9px;font-size:13.5px}
 }
 @media (pointer:coarse){button.small,.linkbtn{min-height:40px}.linkbtn{padding:0 4px}}
 .ba2{margin-top:8px;background:#f6f7f5;border-radius:10px;padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:5px}
@@ -453,7 +455,11 @@ select.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
 .chol>li>b{display:block;font-size:12px;letter-spacing:.02em}
 .chbd{font-size:12px;line-height:1.5;margin-top:2px}
 .chnew{font-size:12px;font-weight:600;margin-top:6px}.chdiff{margin-top:4px}.chdiff b{font-size:12px}.chdiff ul{margin:2px 0 0;padding-left:18px}
-input.bad{border-color:#c0392b!important;outline:2px solid rgba(192,57,43,.35)}
+input.bad,select.bad{border-color:#c0392b!important;outline:2px solid rgba(192,57,43,.35)}
+.exv{background:#fff8e6!important;border-color:#d39b16!important}
+.exnote{color:#8a5a00;font-size:12.5px;margin-top:3px}
+.exbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 10px}.exbar .muted{font-size:12.5px}
+.ferr{color:#b42318;font-size:12.5px;font-weight:500;margin-top:3px;width:100%}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
 </head>
 <body>
@@ -514,6 +520,7 @@ input.bad{border-color:#c0392b!important;outline:2px solid rgba(192,57,43,.35)}
 
 <!-- ============ DURUŞ ANALİZİ ============ -->
 <section class="view" data-view="posture" hidden>
+  <div class="gnote" id="remBanner" role="status" hidden></div>
   <div class="card">
     <h2><span class="step">1</span> Choose the source and find the frame to analyse <button class="linkbtn hl" data-help="posture">How?</button></h2>
     <div class="drop" id="drop">
@@ -677,6 +684,7 @@ input.bad{border-color:#c0392b!important;outline:2px solid rgba(192,57,43,.35)}
         <p class="about" id="fIntro"></p>
         <button class="small scentop" id="fScenTop">⇄ Try a scenario</button>
         <div class="fmeta" id="fMeta"></div>
+        <div class="exbar" id="fExBar"><button class="small" id="fExample">Fill example values</button><span class="muted">The form opens empty. Fill example values to try it out; for a real assessment, enter your own measurements.</span></div>
         <div id="fFields"></div>
       </div>
       <div class="stickyRes">
@@ -778,7 +786,7 @@ input.bad{border-color:#c0392b!important;outline:2px solid rgba(192,57,43,.35)}
 </main>
 <footer class="disc">Duruş is a decision-support tool: its results are an input to risk assessment and do not replace the judgement of an occupational safety specialist or occupational physician. <button class="linkbtn" data-help="law">Legislation and responsibility</button> · <button class="linkbtn" data-help="limits">Limits of the results</button></footer>
 <datalist id="taskList"></datalist>
-<div class="dlg" id="editDlg" hidden><div class="dlgin" id="editBody" role="dialog" aria-modal="true" style="max-width:580px"></div></div>
+<div class="dlg" id="editDlg" hidden><div class="dlgin" id="editBody" role="dialog" aria-modal="true" aria-labelledby="editTitle" style="max-width:580px"></div></div>
 <div class="dlg" id="measDlg" hidden><div class="dlgin" id="measBody" role="dialog" aria-modal="true" aria-label="Measure distance" style="max-width:960px;width:100%"></div></div>
 <div class="dlg" id="cardDlg" hidden><div class="dlgin" id="cardBody" role="dialog" aria-modal="true" aria-label="Method card"></div></div>
 <button id="fMini" aria-label="Go to result"></button>
@@ -943,18 +951,19 @@ function postureCompute(rec){
 // Duruş sonuçlarından iyileştirme önerileri: hangi bileşen skoru yükseltiyorsa ona yönelik
 function postureTips(r,j){
   const t=[], p=r.reba.p, q=r.rula.p, kg=+j.loadKg||0;
-  if(p.trunk>=3) t.push(['Trunk clearly bent forward','Bring the work point between waist and shoulder: lift table, pallet raiser, tilted bin. Reduce picks from the floor.']);
-  else if(p.trunk===2&&!j.trunkTwist&&!j.trunkSide) t.push(['Trunk slightly bent','Set the work height to elbow level; bring materials closer to the body.']);
-  if(j.trunkTwist||j.trunkSide) t.push(['Trunk twisting or side-bending','Put pick-up and put-down points in front of the worker; leave space to turn with the feet instead of twisting.']);
-  if(p.neck>=2||q.neck>=3) t.push(['Neck bent','Bring the screen, display or workpiece closer to eye level; improve lighting and viewing distance.']);
-  if(p.ua>=3) t.push(['Arm high or far out','Shorten the reach, lower the work point; place frequently used parts within arm’s length.']);
-  if(j.uaRaised) t.push(['Shoulder raised','Lower the work surface or raise the worker with a platform/step.']);
-  if(p.wr>=2||q.wr>=3) t.push(['Wrist deviation','Use a hand tool with a bent handle, put the workpiece on a rotating fixture; lay out the work so the wrist stays straight.']);
-  if(p.legs>=3) t.push(['Knees bent or poor balance','Raise jobs that require squatting; provide a firm, level floor and, if needed, knee pads or sitting support.']);
-  if(kg>10||j.shock) t.push(['Load or force high','Split the load, use a mechanical aid (vacuum lifter, pallet truck, balancer arm); use a two-person lift if necessary.']);
-  if(+j.coupling>=2) t.push(['Poor coupling','Switch to crates and boxes with hand holds; add handles to slippery surfaces.']);
-  if(j.actStatic||j.actRepeat) t.push(['Static posture or frequent repetition','Plan job rotation and short micro-breaks; reduce long holding with a fixture or support.']);
-  if(j.actRapid) t.push(['Rapid change in posture','Rearrange the flow and remove steps that require sudden movements; check floor stability.']);
+  // Üçüncü öğe öneriyi doğuran yöntemdir: öneriden açılan önlemin “önce” sonucu bu yöntemden alınır (bileşen skorları REBA'dan).
+  if(p.trunk>=3) t.push(['Trunk clearly bent forward','Bring the work point between waist and shoulder: lift table, pallet raiser, tilted bin. Reduce picks from the floor.','REBA']);
+  else if(p.trunk===2&&!j.trunkTwist&&!j.trunkSide) t.push(['Trunk slightly bent','Set the work height to elbow level; bring materials closer to the body.','REBA']);
+  if(j.trunkTwist||j.trunkSide) t.push(['Trunk twisting or side-bending','Put pick-up and put-down points in front of the worker; leave space to turn with the feet instead of twisting.','REBA']);
+  if(p.neck>=2||q.neck>=3) t.push(['Neck bent','Bring the screen, display or workpiece closer to eye level; improve lighting and viewing distance.',p.neck>=2?'REBA':'RULA']);
+  if(p.ua>=3) t.push(['Arm high or far out','Shorten the reach, lower the work point; place frequently used parts within arm’s length.','REBA']);
+  if(j.uaRaised) t.push(['Shoulder raised','Lower the work surface or raise the worker with a platform/step.','REBA']);
+  if(p.wr>=2||q.wr>=3) t.push(['Wrist deviation','Use a hand tool with a bent handle, put the workpiece on a rotating fixture; lay out the work so the wrist stays straight.',p.wr>=2?'REBA':'RULA']);
+  if(p.legs>=3) t.push(['Knees bent or poor balance','Raise jobs that require squatting; provide a firm, level floor and, if needed, knee pads or sitting support.','REBA']);
+  if(kg>10||j.shock) t.push(['Load or force high','Split the load, use a mechanical aid (vacuum lifter, pallet truck, balancer arm); use a two-person lift if necessary.','REBA']);
+  if(+j.coupling>=2) t.push(['Poor coupling','Switch to crates and boxes with hand holds; add handles to slippery surfaces.','REBA']);
+  if(j.actStatic||j.actRepeat) t.push(['Static posture or frequent repetition','Plan job rotation and short micro-breaks; reduce long holding with a fixture or support.','REBA']);
+  if(j.actRapid) t.push(['Rapid change in posture','Rearrange the flow and remove steps that require sudden movements; check floor stability.','REBA']);
   return t;
 }
 
@@ -1012,6 +1021,8 @@ function nioshTips(p,FM,prefix=''){
   return ms.filter(m=>m[1]<.9).sort((a,b)=>a[1]-b[1]).map(m=>[prefix+m[0]+' = '+f2(m[1]),m[2]]);
 }
 const fx=v=>isFinite(v)?f2(v):'∞';
+// Akla yatkınlık uyarısı: tek kişinin elle kaldırdığı yük için olağan dışı ağırlık (değer kullanılır, yalnız uyarılır)
+const kgWarn=kg=>kg>50?`${String(kg).replace('.','.')} kg is unusual for one person to lift by hand; check the value. Manual lifting this heavy is outside the work the NIOSH equation is meant for; consider mechanical help.`:'';
 const nul=(nm,ac)=>({v:null,txt:'—',lv:0,nm,ac,bd:'',tips:[]});
 const CP_OPTS=[['0','Good: crate with handles or an easy-to-grip object'],['1','Fair: no handles but fingers can wrap 90°'],['2','Poor: large, slippery or irregularly shaped object']];
 const DUR_OPTS=[['0','Up to 1 hour (followed by at least as long of light work)'],['1','1–2 hours'],['2','2–8 hours']];
@@ -1025,7 +1036,7 @@ const HT={stand:{prec:['Precision work',5,10],light:['Light work',-15,-10],heavy
 const FORMS={
   /* ------------------------------ ELLE TAŞIMA ------------------------------ */
   niosh:{g:'Manual handling',n:'NIOSH lifting',short:'NIOSH',
-    intro:'Revised NIOSH lifting equation (1991). Calculates the recommended weight limit (RWL) and lifting index (LI) for smooth, balanced two-handed lifting/lowering. Take measurements at the start of the lift. If lifts mix different loads or heights, use the “NIOSH composite” form.',
+    intro:'Revised NIOSH lifting equation (1991). Calculates the recommended weight limit (RWL) and lifting index (LI) for smooth, balanced two-handed lifting/lowering. Take measurements at the start of the lift. If lifts mix different loads or heights, use the “NIOSH multi-task” form.',
     fields:[
       {sec:'Load'},
       {id:'kg',t:'num',l:'Load weight',u:'kg',def:12,h:'Weight of the object lifted.'},
@@ -1034,7 +1045,7 @@ const FORMS={
       {id:'H',t:'num',l:'H · Horizontal distance',u:'cm',def:30,h:'Horizontal distance from the midpoint between the ankles to the midpoint of the hands. Below 25 counts as 25; above 63 the RWL becomes zero.'},
       {id:'V',t:'num',l:'V · Hand height from floor',u:'cm',def:75,h:'Best value 75 cm (waist level). Above 175 the RWL becomes zero.'},
       {id:'D',t:'num',l:'D · Vertical travel distance',u:'cm',def:50,h:'Difference between hand heights at start and destination. Below 25 counts as 25.'},
-      {id:'A',t:'num',l:'A · Trunk asymmetry angle',u:'°',def:0,h:'How far to the side of the body’s front the load is taken. Above 135° the RWL becomes zero.'},
+      {id:'A',t:'num',l:'A · Trunk asymmetry angle',u:'°',def:0,h:'How far to the side of the body’s front the load is taken; twisting to the left or right counts the same, so enter the angle without a minus sign. Above 135° the RWL becomes zero.'},
       {sec:'Frequency and duration'},
       {id:'F',t:'sel',l:'Lifting frequency (lifts/minute)',def:'1',o:NF_KEYS.map(k=>[k,k==='16'?'more than 15':k==='0.2'?'0.2 or less (one every 5 minutes)':k.replace('.','.')]),h:'Average over a 15-minute observation.'},
       {id:'dur',t:'sel',l:'Total work duration',def:'1',o:DUR_OPTS}],
@@ -1042,7 +1053,7 @@ const FORMS={
       const kg=+d.kg, p=nioshParts(d), FM=(NF[d.F]||NF['1'])[(+d.dur)*2+(p.V>=75?1:0)];
       const RWL=p.base*FM, LI=RWL>0?kg/RWL:Infinity, lv=liLevel(kg,LI), tips=nioshTips(p,FM);
       if(kg&&LI>1&&!tips.length) tips.push(['Load weight','The multipliers are fine; the problem is the weight. Split the load or use a mechanical aid.']);
-      return {v:isFinite(LI)?LI:99,txt:fx(LI),lv,RWL,LI,nm:LI_NM[lv],ac:LI_AC[lv],tips,
+      return {v:isFinite(LI)?LI:99,txt:fx(LI),lv,RWL,LI,nm:LI_NM[lv],ac:LI_AC[lv],tips,warn:kgWarn(kg),
         bd:`HM ${f2(p.HM)} · VM ${f2(p.VM)} · DM ${f2(p.DM)} · AM ${f2(p.AM)} · FM ${f2(FM)} · CM ${f2(p.CM)}<br>RWL = 23 kg × multipliers = <b>${f2(RWL)} kg</b><br>LI = ${f2(kg)} ÷ ${f2(RWL)} = <b>${fx(LI)}</b>`+(RWL===0?'<br>One multiplier is zero: the measurements are outside the valid range of the equation.':'')};
     }},
   cli:{g:'Manual handling',n:'NIOSH multi-task',short:'NIOSH CLI',
@@ -1068,7 +1079,7 @@ const FORMS={
       }
       const lv=liLevel(1,cli), w=ts[0], tips=nioshTips(w.p,w.fm,'Task '+w.i+' · ');
       if(fmAt(cum,dur,75)<.6) tips.push(['Total frequency '+f2(cum)+'/min','Total lifting frequency is high: share the tasks out and reduce total repetition with rotation or mechanical aids.']);
-      return {v:isFinite(cli)?cli:99,txt:fx(cli),lv,nm:LI_NM[lv],ac:LI_AC[lv],tips,
+      return {v:isFinite(cli)?cli:99,txt:fx(cli),lv,nm:LI_NM[lv],ac:LI_AC[lv],tips,warn:kgWarn(Math.max(0,...(d.rows||[]).map(r=>+r.kg||0))),
         bd:parts.join('<br>')+`<br>CLI = <b>${fx(cli)}</b> · total frequency ${f2(cum)}/min`};
     }},
   kim:{g:'Manual handling',n:'KIM lifting-holding-carrying (2001)',short:'KIM-LHC',
@@ -1293,7 +1304,7 @@ const FORMS={
 
   /* -------------------------- ÇALIŞAN GERİ BİLDİRİMİ -------------------------- */
   nmq:{g:'Worker feedback',n:'Nordic musculoskeletal questionnaire',short:'Nordic',
-    intro:'Nordic Musculoskeletal Questionnaire (Kuorinka et al., 1987). Open a separate record for each worker; use a code instead of a name (e.g. W-07), because this is health information. Questionnaires saved under the same task name are summarised by body region on the Records page and show which analysis to prioritise.',
+    intro:'Nordic Musculoskeletal Questionnaire (Kuorinka et al., 1987). Open a separate record for each worker; use a code instead of a name (e.g. W-07), because this is health information. Questionnaires saved under the same task name are summarised by body region on the Workstations page and show which analysis to prioritise.',
     fields:[
       {sec:'Body regions'},
       {id:'g',t:'grid',l:'Complaints by region',def:{},rows:REG,cols:[['y12','Pain, ache or discomfort in the last 12 months'],['blk','Prevented normal work or daily activities'],['d7','In the last 7 days']]},
@@ -1306,7 +1317,7 @@ const FORMS={
       const both=REG.filter(([k])=>has(k,'d7')&&has(k,'blk'));
       const lv=!r12.length?1:(!r7.length&&!rb.length)?2:(r7.length>=3||both.length)?4:3;
       const tips=REG.filter(([k])=>has(k,'d7')||has(k,'blk')).map(([k,l])=>[l+(has(k,'d7')?' (last 7 days)':' (prevented work)'),REG_TIP[k]]);
-      return {v:r12.length,txt:r12.length+' regions',lv,tips,
+      return {v:r12.length,txt:cnt(r12.length,'regions'),lv,tips,
         nm:['','No complaints reported','Past complaints','Current complaints','Widespread / limiting complaints'][lv],
         ac:r12.length?`Last 7 days: ${r7.length} regions; preventing work: ${rb.length} regions.`:'No complaints in any region.',
         bd:(r12.length?'12 months: '+r12.map(x=>x[1]).join(', '):'No complaints in 12 months')+(r7.length?'<br>7 days: '+r7.map(x=>x[1]).join(', '):'')+(d.cr10!==''&&d.cr10!=null?`<br>Perceived exertion (CR-10): ${d.cr10}`:'')};
@@ -1376,7 +1387,7 @@ Object.assign(FORMS,{
       let worst=1;
       const add=(lbl,phase,L,unit)=>{const m=lmmMal(sex,task,phase,V,DH,F), c=capable(m,L); worst=Math.min(worst,c);
         const k=unit==='N'?g:1, u=unit==='N'?' N':' kg';
-        rows.push(`<b>${lbl}</b>: measured ${Math.round(L*k*10)/10}${u} · MAL 90% ${Math.round(malP(m,'90')*k)}${u} · %75 ${Math.round(malP(m,'75')*k)}${u} · %50 ${Math.round(m.m50*k)}${u} → found acceptable by: <b>${sx}, ${Math.round(c*100)}%</b><br><span style="opacity:.85">RL ${String(m.RL).replace('.','.')} × V ${f2(m.vs)} × D ${f2(m.ds)} × F ${f2(m.fs)}</span>`);
+        rows.push(`<b>${lbl}</b>: measured ${Math.round(L*k*10)/10}${u} · MAL 90% ${Math.round(malP(m,'90')*k)}${u} · ${pctS(75)} ${Math.round(malP(m,'75')*k)}${u} · ${pctS(50)} ${Math.round(m.m50*k)}${u} → found acceptable by: <b>${sx}, ${Math.round(c*100)}%</b><br><span style="opacity:.85">RL ${String(m.RL).replace('.','.')} × V ${f2(m.vs)} × D ${f2(m.ds)} × F ${f2(m.fs)}</span>`);
         return {m,c};};
       let res;
       if(task==='carry'){ if(!(+d.kg>0))return nul('No weight entered','Enter the weight carried.'); res=[add('Carrying','carry',+d.kg,'kg')]; }
@@ -1465,7 +1476,7 @@ Object.assign(FORMS,{
       {id:'fm',t:'sel',l:'Moderate force (Borg 3–4)',def:'0',o:[['0','None'],['2','About 1/3 of the time'],['4','About half the time'],['6','More than half the time'],['8','Almost all the time']]},
       {id:'fi',t:'sel',l:'Strong force (Borg 5–7)',def:'0',o:[['0','None'],['4','2 seconds every 10 minutes'],['8','1% of the time'],['16','5% of the time'],['24','More than 10% of the time']]},
       {id:'fx',t:'sel',l:'Near-maximal force (Borg 8–10)',def:'0',o:[['0','None'],['6','2 seconds every 10 minutes'],['12','1% of the time'],['24','5% of the time'],['32','More than 10% of the time']]},
-      {sec:'Duruş'},
+      {sec:'Posture'},
       {id:'sh',t:'sel',l:'Shoulder',def:'0',o:[['0','Arm down / supported'],['1','Arm slightly raised, more than half the time'],['2','Arm at shoulder level, about 10% of the time'],['6','Arm at shoulder level, about 1/3 of the time'],['12','Arm at shoulder level, more than half the time'],['24','Arm at shoulder level, almost all the time']]},
       {id:'ovh',t:'sel',l:'Hands above head level?',def:'0',o:[['0','No'],['1','Yes (shoulder score doubles)']]},
       {id:'elb',t:'sel',l:'Elbow (sudden flexion-extension, rotation)',def:'0',o:[['0','None or negligible'],['2','At least 1/3 of the time'],['4','More than half the time'],['8','Almost all the time']]},
@@ -1484,9 +1495,9 @@ Object.assign(FORMS,{
       const lv=s<=7.5?1:s<=11?2:s<=14?3:4, zone=s<=7.5?'Green · acceptable':s<=11?'Yellow · borderline / very low risk':s<=14?'Light red · low risk':s<=22.5?'Red · medium risk':'Purple · high risk';
       const parts=[['Recovery',rec,'Improve break distribution: at least 8–10 minutes of recovery every hour.'],['Frequency',freq,'Reduce technical actions: remove unnecessary movements, share between both hands, automate.'],['Force',force,'Lower the force requirement: tool maintenance, powered tools, lighter parts.'],['Duruş',post,'Correct shoulder, elbow and wrist postures through the layout of the work point; bring parts within arm’s reach.'],['Additional factors',add,'Review gloves, vibration and machine pace; add buffer stock.']];
       const tips=lv>1?parts.filter(p=>p[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(p=>[p[0]+' '+String(p[1]).replace('.','.'),p[2]]):[];
-      return {v:Math.round(s*100)/100,txt:s.toFixed(1).replace('.','.'),lv,tips,nm:zone,
+      return {v:Math.round(s*100)/100,txt:(Math.round(s*10+1e-9)/10).toFixed(1).replace('.','.'),lv,tips,nm:zone,
         ac:['','No further action needed.','Borderline risk; improvement recommended, should be monitored.','Improvement and health surveillance recommended.','The job must be reorganised; health surveillance needed.'][lv],
-        bd:`(Recovery ${String(rec).replace('.','.')} + Frequency ${String(freq).replace('.','.')} + Force ${force} + Posture ${String(post).replace('.','.')} + Additional ${add}) × duration multiplier ${String(mult).replace('.','.')}<br>= ${String(sum).replace('.','.')} × ${String(mult).replace('.','.')} = <b>${s.toFixed(1).replace('.','.')}</b>`+(m<60?'<br>⚠ Below 60 minutes is outside the table; 0.5 used.':'')+'<br>Bands: ≤7.5 green · ≤11 yellow · ≤14 light red · ≤22.5 red · above purple'};
+        bd:`(Recovery ${String(rec).replace('.','.')} + Frequency ${String(freq).replace('.','.')} + Force ${force} + Posture ${String(post).replace('.','.')} + Additional ${add}) × duration multiplier ${String(mult).replace('.','.')}<br>= ${String(sum).replace('.','.')} × ${String(mult).replace('.','.')} = <b>${(Math.round(s*10+1e-9)/10).toFixed(1).replace('.','.')}</b>`+(m<60?'<br>⚠ Below 60 minutes is outside the table; 0.5 used.':'')+'<br>Bands: ≤7.5 green · ≤11 yellow · ≤14 light red · ≤22.5 red · above purple'};
     }}
 });
 
@@ -1609,7 +1620,7 @@ Object.assign(FORMS,{
       if(n(d.kb)>1||d.kbDv||d.kbHi||d.kbOv||d.kbNa) tips.push(['Keyboard','Fold away the keyboard feet, set the height to the elbow; move frequently used items to where no reaching is needed.']);
       if(lv<3) tips.length=Math.min(tips.length,3);
       return {v:s,txt:String(s),lv,tips,
-        nm:['','Low','Should be monitored','Further assessment needed','High'][lv],
+        nm:['','Low','Medium · should be monitored','High · further assessment needed','Very high'][lv],
         ac:s>=5?'ROSA 5 or more: immediate change or detailed assessment needed.':'Below the action level of 5.',
         bd:`Chair: height+depth ${h+dp}, armrests+back ${a+bk} → table ${chT} + duration ${d.chD} = <b>${chair}</b><br>Monitor ${mon} · telephone ${ph} → <b>${B}</b> · Mouse ${ms} · keyboard ${kb} → <b>${C}</b> · peripherals = ${per}<br>ROSA = max(chair ${chair}, peripherals ${per}) = <b>${s}</b><br><span style="opacity:.85">The action level of 5 is a published value; the other colour bands are the app’s own.</span>`};
     }},
@@ -1620,7 +1631,7 @@ Object.assign(FORMS,{
       {id:'n',t:'num',l:'Daily number of lifts / holds / carries',u:'pcs',def:220,h:'Total number of this sub-activity per shift. Linear interpolation is used for intermediate values.'},
       {id:'kg',t:'num',l:'Effective load',u:'kg',def:12,step:.5,h:'When tipping, take about 50% of the load; in a two-person carry about 60% per person. If the load score is 25 or more, each different load should be a separate record.'},
       {id:'hd',t:'sel',l:'Load handling',def:'0',o:[['0','Both hands, symmetrical'],['2','Briefly one-handed and/or load unevenly distributed'],['4','Mainly one-handed or load centre of gravity unstable']]},
-      {sec:'Duruş'},
+      {sec:'Posture'},
       {id:'pw',t:'sel',l:'Posture weighting (pictogram row on the official form)',def:'3',o:[['0','Left block row 1 · 0'],['3','Left block row 2 · 3'],['5','Left block row 3 · 5'],['7','Left block row 4 · 7'],['9','Left block row 5 · 9'],['10','Right block row 1 · 10'],['13','Right block row 2 · 13'],['15','Right block row 3 · 15'],['18','Right block row 4 · 18'],['20','Right block row 5 · 20']],h:'Choose by the pictogram pair showing the start and end posture (BAuA KIM-LHC form). The left block covers upright and slightly bent postures, the right block deep bending and squatting.'},
       {id:'tw',t:'sel',l:'Trunk twisting or side bending',def:'0',o:[['0','None'],['1','Occasionally +1'],['3','Frequent / continuous +3']]},
       {id:'far',t:'sel',l:'Load or hands far from the body (more than 17 cm chest to hands)',def:'0',o:[['0','None'],['1','Occasionally +1'],['3','Frequent / continuous +3']]},
@@ -1711,7 +1722,7 @@ Object.assign(FORMS,{
       {sec:'Posture and organisation'},
       {id:'pos',t:'sel',l:'Typical body posture',def:'3',o:[['3','3 · Trunk upright or slightly bent forward, no twisting; handle height free; leg space unobstructed'],['5','5 · Trunk inclined in the direction of movement or slight twist when pulling one-sided; handle fixed at 0.9–1.2 m; pulling with body weight'],['8','8 · Constrained posture: handle below 0.9 m or above 1.2 m, one-sided lateral force, obstructed view; leg space markedly restricted; frequent trunk twisting or side bending']],h:'Choose the typical posture. Marked bending during starting, braking and manoeuvring is scored under working conditions.'},
       {id:'org',t:'sel',l:'Work organisation / distribution over time',def:'0',o:[['0','Good: frequent task variation, no consecutive high loads'],['2','Restricted: rare task variation, occasional consecutive high loads'],['4','Unfavourable: hardly any variation, frequent consecutive loads and load peaks']]},
-      {id:'sex',t:'sel',l:'Performed by',def:'m',o:[['m','Male'],['f','Woman (score × 1.3)']]},
+      {id:'sex',t:'sel',l:'Performed by',def:'m',o:[['m','Male'],['f','Female (score × 1.3)']]},
       ck('pair','Two-person pushing-pulling (score × 0.7)')],
     calc(d){
       const vi=Math.max(0,KPP_VEH.findIndex(v=>v[0]===d.veh)), kg=+d.kg;
@@ -1730,13 +1741,13 @@ Object.assign(FORMS,{
       if(way>=3) tips.push(['Floor','Level the floor, remove thresholds and potholes, use ramps or powered help on slopes.']);
       if(exe>=3) tips.push(['Working conditions','Simplify the route, reduce manoeuvres and stop-starts, add guides or stops for positioning.']);
       if(veh>=2) tips.push(['Vehicle properties','Add a suitable handle, choose wheels for the floor and maintain them, provide a brake on slopes.']);
-      if(P>=5) tips.push(['Duruş','Bring the handle to 0.9–1.2 m, prefer pushing to pulling, keep the view and leg space clear.']);
+      if(P>=5) tips.push(['Posture','Bring the handle to 0.9–1.2 m, prefer pushing to pulling, keep the view and leg space clear.']);
       if(T>=5) tips.push(['Time score '+f2(T),'Shorten the total daily distance: change the layout, reduce trips, use rotation.']);
       if(lv>=3) tips.push(['Health surveillance','From risk range 3 upwards design measures are needed; regular health surveillance is recommended.']);
       const bn=['','Low','Moderately increased','Substantially increased','High'];
       return {v:s,txt:String(s).replace('.','.'),lv,tips,nm:bn[lv]+' load',
         ac:grey?'This weight cannot be moved safely with this device (grey area on the form).':['','Physical overload unlikely.','Overload possible for less resilient people; design and preventive measures are useful.','Overload possible even with normal resilience; design and preventive measures should be considered.','Overload likely; design measures needed.'][lv],
-        bd:`Time score ${f2(T)} (${d.tm==='dur'?tv+' min':tv+' m'}/day)<br>Load ${String(L).replace('.','.')}${grey?' (grey area)':''} + floor ${way} + conditions ${exe} + vehicle ${veh} + posture ${P} + organisation ${O} = ${String(sum).replace('.','.')}<br>${f2(T)} × ${String(sum).replace('.','.')} = ${String(Math.round(base*10)/10).replace('.','.')}${fF!==1?' × 1.3 (woman)':''}${fP!==1?' × 0.7 (two people)':''} = <b>${String(s).replace('.','.')}</b><br>Bands: below 20 · 20–50 · 50–100 · 100+ (approximate limits)`};
+        bd:`Time score ${f2(T)} (${d.tm==='dur'?tv+' min':tv+' m'}/day)<br>Load ${String(L).replace('.','.')}${grey?' (grey area)':''} + floor ${way} + conditions ${exe} + vehicle ${veh} + posture ${P} + organisation ${O} = ${String(sum).replace('.','.')}<br>${f2(T)} × ${String(sum).replace('.','.')} = ${fF!==1||fP!==1?`${String(Math.round(base*10)/10).replace('.','.')}${fF!==1?' × 1.3 (woman)':''}${fP!==1?' × 0.7 (two people)':''} = `:''}<b>${String(s).replace('.','.')}</b><br>Bands: below 20 · 20–50 · 50–100 · 100+ (approximate limits)`};
     }}
 });
 
@@ -1768,7 +1779,7 @@ const LIB=[
   {k:'lifft',cat:'Manual handling',tag:'Measurement',n:'LiFFT',full:'Lifting Fatigue Failure Tool',what:'Probability of a high-risk job from the fatigue damage that all lifts during the day accumulate in the low back.',when:'Many lifts with different weights and distances; comparing the effect of improvements.',need:'Load, horizontal distance from spine to load, and daily count for each type of lift.',scale:[['<%25',1],['%25–50',2],['>%50',4]],lim:'Moments above 100 N·m should be interpreted with care; one published example probability (25%) cannot be reproduced with these coefficients.',go:['tasks','lifft']},
   {k:'duet',cat:'Repetitive work',tag:'Observation',n:'DUET',full:'Distal Upper Extremity Tool (DUET)',what:'Cumulative damage and probability of discomfort for hand-wrist-elbow from exertion difficulty (OMNI-RES) and daily repetitions.',when:'Repetitive hand work; several movements of different difficulty.',need:'0–10 difficulty rating and daily count for each type of movement.',scale:[['<%25',1],['%25–50',2],['>%50',4]],lim:'Later web versions of the tool may have updated the coefficients; the published article values are used.',go:['tasks','duet']},
   {k:'rsi',cat:'Repetitive work',tag:'Measurement / observation',n:'Revised Strain Index',full:'Revised Strain Index (2017)',what:'A continuous risk index from force (%MVC), frequency, duration per exertion, wrist angle and daily duration.',when:'Repetitive hand work; more precise than the original Strain Index when numerical measurements are available.',need:'%MVC (or Borg × 10), exertions per minute, seconds per exertion, wrist angle, daily hours.',scale:[['≤10',1],['>10',4]],lim:'For a single task; multi-task composite (COSI/CUSI) rules are not included.',go:['tasks','rsi']},
-  {k:'ocra',cat:'Repetitive work',tag:'Observation',n:'OCRA',full:'OCRA checklist (classic version)',what:'Combines recovery, frequency, force, posture and additional factor scores with a duration multiplier.',when:'Repetitive upper-limb work on assembly and packing lines; ISO 11228-3 approach.',need:'Break pattern, movement frequency, force durations, observation of shoulder-elbow-wrist-grip, net repetitive time.',scale:[['≤7,5',1],['≤11',2],['≤14',3],['>14',4]],lim:'The classic version is applied; the tables of the 2011 revised version could not be verified. No fully worked example exists in the sources.',go:['tasks','ocra']},
+  {k:'ocra',cat:'Repetitive work',tag:'Observation',n:'OCRA',full:'OCRA checklist (classic version)',what:'Combines recovery, frequency, force, posture and additional factor scores with a duration multiplier.',when:'Repetitive upper-limb work on assembly and packing lines; ISO 11228-3 approach.',need:'Break pattern, movement frequency, force durations, observation of shoulder-elbow-wrist-grip, net repetitive time.',scale:[['≤7,5',1],['≤11',2],['≤14',3],['>14',4]],lim:'The classic version is applied; the tables of the 2011 revised version could not be verified.',go:['tasks','ocra']},
   {k:'qec',cat:'Whole-body screening',tag:'Observation + worker',n:'QEC',full:'Quick Exposure Check',what:'Separate exposure levels for the back, shoulder-arm, wrist-hand and neck from observer and worker answers; driving, vibration, work pace and stress are also asked.',when:'Seeing quickly which body region a job strains; before-after comparison of measures; bringing the worker’s view into the assessment.',need:'Observing the job for a few cycles and asking the worker 8 short questions.',scale:[['Low',1],['Medium',2],['High',3],['Very high',4]],lim:'Regional scores are not added together; there is no single overall score. The lower bound of ‘very high’ for the static back is printed differently in some copies of the guide; 30 is used here.',go:['tasks','qec']},
   {k:'rosa',cat:'Workstation design',tag:'Observation',n:'ROSA',full:'Rapid Office Strain Assessment',what:'Office risk score of 1–10 from chair, monitor, telephone, mouse and keyboard.',when:'Computer work; a scored, comparable office assessment.',need:'A choice for each item while looking at the workstation, plus daily usage durations.',scale:[['1–2',1],['3–4',2],['5–7',3],['8–10',4]],lim:'Only the action level of 5 is published; the extra point for depth adjustment could not be verified.',go:['tasks','rosa']},
 ];
@@ -1786,6 +1797,9 @@ const LIBK=Object.fromEntries(LIB.map(x=>[x.k,x]));
 const LS='durus_v3';
 let S={records:[],fps:30,ptab:'reba',ftab:'niosh',chartM:{}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+// Sayı + ad: Türkçede ad sayıdan sonra tekil kalır. İngilizce derlemede PL1 doldurulur (build.mjs): 1 ise tekil ad yazılır.
+const PL1={actions:'action',tasks:'task',records:'record',regions:'region',respondents:'respondent',workers:'worker',workstations:'workstation','posture records':'posture record',people:'person',frames:'frame','risk rows':'risk row'};
+const cnt=(n,w)=>n+' '+(n===1&&PL1[w]||w);
 function migrateAdj(adj){
   adj=adj||{}; const j={...ADJ0,...adj};
   if(adj.loadKg===undefined&&adj.load!==undefined)j.loadKg=[0,5,11][+adj.load]||0;
@@ -1907,7 +1921,7 @@ function renderHome(){
 const META={
   reba:{lvl:'Detailed',time:'~5 min per frame',tools:'Side-on video or photo; scales for the load',not:'When the effect of total daily load or repetition must be measured (KIM, LiFFT, OCRA).',sim:['rula','owas'],vs:'RULA scores arm-wrist-neck in more detail; REBA captures legs and variable postures better. All three are calculated together from the same frame.',steps:['Record the cycle side-on, at right angles','Pick frames of the most demanding and most frequent postures','Mark the eight joint points; angles are calculated','Enter the load, coupling, leg and activity observations','Save the frames under the same task name; act on the worst score']},
   rula:{lvl:'Detailed',time:'~5 min per frame',tools:'Side-on video or photo',not:'In jobs where legs and trunk are decisive and the worker keeps moving around (REBA).',sim:['reba','ocra'],vs:'If the job is upper-limb dominated, use RULA as the basis; that is why it can differ from REBA.',steps:['Record the cycle side-on, pick the critical frames','Mark the joint points','Answer the two questions on the RULA tab (midline, wrist twist)','Enter the force and static/repetition observations','See which of the arm-wrist and neck-trunk scores is higher']},
-  owas:{lvl:'Screening',time:'~1 min per frame',tools:'Video',not:'When neck, wrist and elbow risk must be measured (RULA).',sim:['reba'],vs:'To see the distribution of postures over time rather than a single frame; codes are suggested automatically.',steps:['Take frames at regular intervals over the shift (e.g. every 30 s)','Check the back, arm and leg codes in each frame','Enter the load class','Look at the distribution of categories in the timeline on the Records page']},
+  owas:{lvl:'Screening',time:'~1 min per frame',tools:'Video',not:'When neck, wrist and elbow risk must be measured (RULA).',sim:['reba'],vs:'To see the distribution of postures over time rather than a single frame; codes are suggested automatically.',steps:['Take frames at regular intervals over the shift (e.g. every 30 s)','Check the back, arm and leg codes in each frame','Enter the load class','Look at the distribution of categories in the timeline on the Workstations page']},
   niosh:{lvl:'Detailed',time:'10–15 min',tools:'Tape measure, scales, stopwatch',not:'One-handed, seated or unstable-floor lifting; pushing-pulling or long carrying; when the load or height varies (CLI).',sim:['cli','lifft','kim19'],vs:'NIOSH gives the limit for mono-task lifting; CLI combines different lifts; LiFFT calculates the day’s cumulative damage; KIM is an estimate that needs no measurement.',steps:['Weigh the load','At the start of the lift measure the horizontal (H) and vertical (V) distances, note the destination height','Determine the asymmetry angle and coupling quality','Find the frequency by counting for 15 minutes and the duration from the shift plan','If LI is above 1, improve starting with the smallest multiplier']},
   cli:{lvl:'Detailed',time:'20–40 min',tools:'Tape measure, scales, stopwatch',not:'For mono-task lifting (NIOSH is enough); with more than 8 different subtasks.',sim:['niosh','lifft'],vs:'The multi-task form of NIOSH. You can also calculate the same job with LiFFT and compare improvement scenarios.',steps:['Define each different lift (load, shelf level) as a separate subtask','Enter the NIOSH measurements and lifts per minute for each','Choose the total duration category','Improve starting with the highest single-task index (STLI)']},
   lifft:{lvl:'Detailed',time:'~10 min',tools:'Tape measure, scales, daily count',not:'When the question is whether a single lift is acceptable (NIOSH).',sim:['niosh','cli'],vs:'Very good for comparing improvement scenarios: damage falls exponentially as the horizontal distance shortens.',steps:['Group the lifts into types by load and distance','For each type weigh the load and measure the horizontal distance from spine to load','Enter the daily counts','Improve the lift causing most of the damage, then recalculate']},
@@ -1928,7 +1942,7 @@ const META={
   vib:{lvl:'Measurement',time:'~10 min',tools:'Vibration meter or manufacturer’s declaration, stopwatch',not:'If the usage time is unknown.',sim:['noise'],vs:'Compares hand-arm and whole-body vibration with the regulatory values.',steps:['Measure the tool’s or vehicle’s acceleration or take it from the manufacturer’s declaration','Determine the actual daily use (trigger) time','If the action value is exceeded, plan tool, maintenance and time measures']},
   heat:{lvl:'Measurement',time:'~20 min',tools:'WBGT meter (natural wet-bulb + globe thermometer)',not:'For special clothing such as protective coveralls (correction needed).',sim:['light'],vs:'A quick screening method; a result near the limit needs a detailed assessment (ISO 7933).',steps:['Measure with natural wet-bulb and globe thermometers (plus dry-bulb outdoors)','Choose the workload class and acclimatisation','If close to or above the reference, plan a work-rest pattern and a detailed assessment']},
   light:{lvl:'Measurement',time:'~10 min',tools:'Lux meter',not:'For glare or colour problems (this method doesn’t measure them).',sim:['heat'],vs:'Compares the average and lowest values with the typical requirement of the task.',steps:['Measure with a lux meter at several points on the working plane','Enter the average and lowest values','Compare with the reference for the area type']},
-  nmq:{lvl:'Survey',time:'~5 min per worker',tools:'Interview',not:'For diagnosis; the questionnaire only shows where complaints are and how widespread.',sim:[],vs:'Shows which region has a problem; that region is then analysed with a suitable method.',steps:['Hold a 5-minute interview with each worker; use a code instead of a name','Mark the 12-month, prevented-work and 7-day questions for the 9 regions','Save under the same task name; look at the regional summary on the Records page','Analyse the region with the most complaints using a suitable method']}
+  nmq:{lvl:'Survey',time:'~5 min per worker',tools:'Interview',not:'For diagnosis; the questionnaire only shows where complaints are and how widespread.',sim:[],vs:'Shows which region has a problem; that region is then analysed with a suitable method.',steps:['Hold a 5-minute interview with each worker; use a code instead of a name','Mark the 12-month, prevented-work and 7-day questions for the 9 regions','Save under the same task name; look at the regional summary on the Workstations page','Analyse the region with the most complaints using a suitable method']}
 };
 LIB.forEach(L=>Object.assign(L,META[L.k]||{}));
 const LVL_C={'Screening':'#2563eb','Detailed':'#0f6b5f','Calculator':'#7c3aed','Measurement':'#0e7490','Survey':'#b45309','Old version':'#64748b'};
@@ -2002,7 +2016,7 @@ function planList(){
 function renderGuide(){
   $('#gAreas').innerHTML=AREAS.map(areaHTML).join('');
   const pl=planList(), answered=AREAS.filter(a=>a.multi?a.multi.some(([k])=>S.guide.ans['env_'+k]):S.guide.ans[a.k]).length;
-  $('#gPlan').innerHTML=pl.length?`<ol class="plan">${pl.map((p,i)=>`<li><div class="row" style="justify-content:space-between"><span><b>${LIBK[p.k].n}</b> <span class="muted">· ${p.area}</span> ${lvlBadge(LIBK[p.k].lvl)}</span><span class="row"><button class="small" data-card="${esc(p.k)}">Card</button><button class="primary small" data-start="${esc(p.k)}">Start</button></span></div></li>`).join('')}</ol><p class="muted" style="margin:8px 0 0">Save them all under the same task name; they appear together on the Records page and are gathered in a single Excel report.</p>`
+  $('#gPlan').innerHTML=pl.length?`<ol class="plan">${pl.map((p,i)=>`<li><div class="row" style="justify-content:space-between"><span><b>${LIBK[p.k].n}</b> <span class="muted">· ${p.area}</span> ${lvlBadge(LIBK[p.k].lvl)}</span><span class="row"><button class="small" data-card="${esc(p.k)}">Card</button><button class="primary small" data-start="${esc(p.k)}">Start</button></span></div></li>`).join('')}</ol><p class="muted" style="margin:8px 0 0">Save them all under the same task name; they appear together on the Workstations page and are gathered in a single Excel report.</p>`
     :`<div class="muted">${answered?'As you complete the questions for the areas you said yes to, the recommended methods are listed here.':'As you answer the key questions above, your assessment plan takes shape here.'}</div>`;
   $('#gTable').innerHTML=CATS.map(c=>{const ls=LIB.filter(L=>L.cat===c&&visM(L.k)).sort((x,y)=>(x.lvl==='Old version')-(y.lvl==='Old version')); if(!ls.length)return '';
     return `<h3 class="libcat">${c}</h3><div class="tblwrap"><table class="cmp"><thead><tr><th>Method</th><th>Level</th><th>When</th><th>Needs</th><th>Time</th></tr></thead><tbody>${ls.map(L=>`<tr class="${esc(L.lvl==='Old version'?'old':'')}"><td><button class="linkbtn" data-card="${esc(L.k)}"><b>${L.n}</b></button></td><td>${lvlBadge(L.lvl)}</td><td>${L.when}</td><td>${L.tools}</td><td style="white-space:nowrap">${L.time}</td></tr>`).join('')}</tbody></table></div>`;}).join('');
@@ -2036,20 +2050,29 @@ function openCard(k){
 }
 function closeCard(){$('#cardDlg').hidden=true;}
 $('#cardDlg').onclick=e=>{if(e.target.id==='cardDlg')closeCard();};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cardDlg').hidden)closeCard();});
-/* Alt sınırı olan sayı alanları: sınırın altındaki değer (ör. eksi yük) hesaba girmez.
-   Yakalama aşamasında durdurulur; alan kırmızı çerçeveyle işaretlenir, alandan çıkınca alt sınıra çekilir. */
-document.addEventListener('input',e=>{const el=e.target;
-  if(!(el instanceof HTMLInputElement)||el.type!=='number'||el.min==='')return;
-  const bad=el.value!==''&&+el.value<+el.min;
-  el.toggleAttribute('aria-invalid',bad); el.classList.toggle('bad',bad);
-  if(bad){e.stopImmediatePropagation(); toast('This value is below the allowed minimum; it was not used in the calculation.');}
-},true);
-document.addEventListener('change',e=>{const el=e.target;
-  if(!(el instanceof HTMLInputElement)||el.type!=='number'||el.min===''||el.value===''||+el.value>=+el.min)return;
-  el.value=el.min; el.removeAttribute('aria-invalid'); el.classList.remove('bad');
-  el.dispatchEvent(new Event('input',{bubbles:true}));
-},true);
+// Pencereler: Escape en üstteki açık pencereyi kapatır; pencere kapanınca odak onu açan düğmeye döner.
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+  if(!$('#editDlg').hidden){e.preventDefault(); $('#editDlg').hidden=true;}
+  else if(!$('#measDlg').hidden){e.preventDefault(); mzClose();}
+  else if(!$('#cardDlg').hidden){e.preventDefault(); closeCard();}});
+['#editDlg','#measDlg','#cardDlg'].forEach(id=>{const d=$(id); let opener=null;
+  new MutationObserver(()=>{if(!d.hidden){if(!opener)opener=document.activeElement;} else {const o=opener; opener=null; if(o&&o.isConnected&&o!==document.body)setTimeout(()=>{try{o.focus();}catch(_){}} ,0);}}).observe(d,{attributes:true,attributeFilter:['hidden']});});
+/* Sınırı olan sayı alanları (min / max): sınır dışındaki değer (ör. eksi yük, %150 azalma) hesaba girmez ve sessizce
+   değiştirilmez. Yakalama aşamasında durdurulur; alan kırmızı çerçeveyle işaretlenir ve altında kalıcı bir uyarı görünür.
+   Kaydetme düğmeleri işaretli alan varken kaydetmez (badField). */
+function rangeMsg(el){const v=+el.value, lo=el.min!==''?+el.min:null, hi=el.max!==''?+el.max:null;
+  if(el.value===''||isNaN(v)||((lo==null||v>=lo)&&(hi==null||v<=hi)))return '';
+  return (lo!=null&&hi!=null?`Allowed range: ${fmtN(lo)}–${fmtN(hi)}`:lo!=null?`Minimum: ${fmtN(lo)}`:`Maximum: ${fmtN(hi)}`)+'; this value was not used.';}
+function markRange(el,msg=rangeMsg(el)){const bad=!!msg; el.toggleAttribute('aria-invalid',bad); el.classList.toggle('bad',bad);
+  let n=el._ferr; if(n&&!n.isConnected)n=el._ferr=null;
+  if(bad){if(!n){n=el._ferr=document.createElement('div'); n.className='ferr'; n.id='ferr'+uid(); n.setAttribute('role','alert'); (el.closest('.fld')||el.closest('label')||el.parentElement).appendChild(n);} n.textContent=msg; el.setAttribute('aria-describedby',n.id);}
+  else if(n){n.remove(); el._ferr=null; el.removeAttribute('aria-describedby');}
+  return bad;}
+// Kaydetmeden önce: kapsayıcıda sınır dışı alan varsa ona odaklanır ve kaydetmeyi durdurur.
+function badField(root){const el=[...$$(root+' input[type=number].bad')].find(x=>x.offsetParent); if(!el)return false; el.focus(); toast('The value in the marked field is out of range; correct it and save again.'); return true;}
+const ranged=el=>el instanceof HTMLInputElement&&el.type==='number'&&(el.min!==''||el.max!=='');
+document.addEventListener('input',e=>{const el=e.target; if(!ranged(el))return; if(markRange(el))e.stopImmediatePropagation();},true);
+document.addEventListener('change',e=>{const el=e.target; if(!ranged(el))return; if(markRange(el))e.stopImmediatePropagation();},true);
 
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-card]'); if(c){e.preventDefault(); openCard(c.dataset.card); return;}
@@ -2099,7 +2122,7 @@ let scanStop=false;
 const seekTo=t=>new Promise(res=>{const f=()=>{vid.removeEventListener('seeked',f); res();}; vid.addEventListener('seeked',f); vid.currentTime=t;});
 async function scanVideo(){
   if(!vid.videoWidth||!vid.duration){toast('Load a video first.');return;}
-  const tk=ctxTask(); if(!tk)return;
+  const tk=ctxTask(scanVideo); if(!tk)return;
   const step=+$('#scanStep').value||2, side=$('#scanSide').value, kg=Math.max(0,+$('#scanKg').value||0), dur=vid.duration, times=[];
   for(let t=Math.min(.5,dur/2);t<dur;t+=step)times.push(+t.toFixed(2));
   const sc=Math.min(1,1280/vid.videoWidth), c=document.createElement('canvas'); c.width=Math.round(vid.videoWidth*sc); c.height=Math.round(vid.videoHeight*sc); const g=c.getContext('2d');
@@ -2304,9 +2327,10 @@ function buildAngTable(){
 }
 function resultHTML(m,miss){
   return '<div class="big"><span class="num">'+m.txt+'</span><div><div class="lvl">'+m.nm+'</div><div class="act">'+m.ac+'</div></div></div>'+
-    (m.bd?'<div class="bd">'+m.bd+'</div>':'')+(miss&&miss.length?'<div class="warn">Missing angle: '+miss.join(', ')+'. Treated as neutral; the score may come out lower than it should.</div>':'');
+    (m.bd?'<div class="bd">'+m.bd+'</div>':'')+(m.warn?'<div class="warn">'+esc(m.warn)+'</div>':'')+(miss&&miss.length?'<div class="warn">Missing angle: '+miss.join(', ')+'. Treated as neutral; the score may come out lower than it should.</div>':'');
 }
-function tipsHTML(t,empty,src){return t.length?'<b>What can be done?</b><ul>'+t.map(([h,x],i)=>'<li><b>'+esc(h)+':</b> '+esc(x)+(src?` <button class="small tipbtn" data-tipact="${esc(i)}" data-src="${esc(src)}">+ Action</button>`:'')+'</li>').join('')+'</ul>'+(src?'':'<div class="muted" style="font-size:12.5px">After saving, you can create an action from each suggestion.</div>'):'<b>What can be done?</b><div class="muted" style="margin-top:4px">'+empty+'</div>';}
+function tipsHTML(t,empty,src){return t.length?'<b>What can be done?</b><ul>'+t.map(([h,x],i)=>{const done=src&&S.actions.find(a=>a.rec===src&&a.tip===h);
+  return '<li><b>'+esc(h)+':</b> '+esc(x)+(done?` <button class="small tipbtn ok" data-tipopen="${esc(done.id)}" title="Open the action">Action added ✓</button>`:src?` <button class="small tipbtn" data-tipact="${esc(i)}" data-src="${esc(src)}">+ Action</button>`:'')+'</li>';}).join('')+'</ul>'+(src?'':'<div class="muted" style="font-size:12.5px">After saving, you can create an action from each suggestion.</div>'):'<b>What can be done?</b><div class="muted" style="margin-top:4px">'+empty+'</div>';}
 function updateScores(){
   if(!cur)return; const r=postureCompute(cur);
   ANG.forEach(d=>{const inp=$('[data-ang="'+d.k+'"]'), au=r.au[d.k]; inp.placeholder=au!=null?Math.round(au)+'°':'—'; inp.classList.toggle('ov',cur.ov[d.k]!=null);
@@ -2363,7 +2387,7 @@ function draw(){
 }
 function makeThumb(){if(!imgEl)return null; const t=document.createElement('canvas'), s=320/cv.width; t.width=320; t.height=Math.round(cv.height*s); t.getContext('2d').drawImage(buf,0,0,t.width,t.height); return t.toDataURL('image/jpeg',.7);}
 $('#saveBtn').onclick=()=>{
-  if(!cur)return; const tk=ctxTask(); if(!tk)return;
+  if(!cur)return; if(badField('#workCard'))return; const tk=ctxTask(()=>$('#saveBtn').click()); if(!tk)return;
   draw(); cur.thumb=makeThumb(); cur.taskId=tk.id; cur.task=tkLabel(tk.id); cur.note=$('#pNote').value.trim(); cur.side=$('#pSide').value;
   const r=postureCompute(cur);
   if(cur.id){const i=S.records.findIndex(x=>x.id===cur.id); if(i>=0)S.records[i]=JSON.parse(JSON.stringify(cur));}
@@ -2376,8 +2400,33 @@ $('#saveBtn').onclick=()=>{
 /* =====================================================================
    10) GÖREV FORMLARI
    ===================================================================== */
-const defaults=k=>JSON.parse(JSON.stringify(Object.fromEntries(FORMS[k].fields.filter(f=>f.id).map(f=>[f.id,f.def]))));
-const fdraft={}, fedit={};
+/* Formlar boş açılır (Aralık 2026, C24). Alan tanımındaki def değerleri örnektir; forma yalnız “Örnek değerleri doldur”
+   ile gelir. Zorunlu alan: örnek değeri olan sayı ve seçim alanları ile satırlı alanların hücreleri (seçimler “— seç —”
+   ile boş açılır). Zorunlu alan boşken yöntem hesaplanmaz (sonuç “Bilgi eksik”), kaydetme durur ve boş alanların altında
+   uyarı çıkar. Görünmeyen (koşula bağlı) alanlar hesaba eskisi gibi örnek değerle girer; ekranda ve raporda görünmezler. */
+const jclone=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
+const EXC={}, exRaw=k=>EXC[k]||(EXC[k]=Object.fromEntries(FORMS[k].fields.filter(f=>f.id).map(f=>[f.id,f.def])));
+const exampleOf=k=>jclone(exRaw(k));
+const reqF=f=>(f.t==='num'||f.t==='sel')&&f.def!==''&&f.def!=null;
+const emptyRow=f=>Object.fromEntries(f.cols.map(c=>[c.id,'']));
+const defaults=k=>Object.fromEntries(FORMS[k].fields.filter(f=>f.id).map(f=>[f.id,reqF(f)?'':f.t==='rows'?Array.from({length:f.min||1},()=>emptyRow(f)):jclone(f.def)]));
+const isBlank=v=>v==null||String(v).trim()==='';
+const hasExample=k=>FORMS[k].fields.some(f=>reqF(f)||f.t==='rows');
+const SEL0='<option value="" selected disabled>— select —</option>';
+function missingReq(k,d){const out=[]; d=d||{};
+  FORMS[k].fields.forEach(f=>{if(!f.id||(f.show&&!f.show(d)))return;
+    if(reqF(f)&&isBlank(d[f.id]))out.push({q:`[data-ff="${f.id}"]`,l:f.l.split(' · ')[0]});
+    if(f.t==='rows')(d[f.id]||[]).forEach((r,i)=>f.cols.forEach(c=>{if(isBlank(r[c.id]))out.push({q:`[data-rf="${f.id}.${i}.${c.id}"]`,l:(f.rl||'Row')+' '+(i+1)+': '+c.l});}));});
+  return out;}
+// Bütün hesaplar (ekran, senaryo, rapor) aynı denetimden geçer: eksik formdan uydurma puan çıkmaz.
+Object.keys(FORMS).forEach(k=>{const F=FORMS[k], c0=F.calc; F.calc=function(d){d=d||{}; const ms=missingReq(k,d);
+  if(ms.length)return nul('Information missing','Fill in the required fields to get a result ('+ms.length+' empty): '+ms.slice(0,4).map(x=>x.l).join(', ')+(ms.length>4?'…':'.'));
+  const o={...d}, ex=exRaw(k); F.fields.forEach(f=>{if(f.id&&reqF(f)&&isBlank(o[f.id]))o[f.id]=jclone(ex[f.id]);});
+  return c0.call(F,o);};});
+// FEX: “Örnek değerleri doldur” ile örnek değer alan alanlar · FMISS: boş zorunlu alanları hangi uyarıyla işaretleyeceğimiz
+const fdraft={}, fedit={}, FEX={}, FMISS={};
+function markMissing(k){const msg=FMISS[k]; if(!msg)return []; const ms=missingReq(k,fdraft[k]);
+  ms.forEach(x=>{const el=$('#fFields '+x.q); if(el)markRange(el,msg);}); return ms;}
 Object.keys(FORMS).forEach(k=>{fdraft[k]=defaults(k); fedit[k]=null;});
 function buildFtabs(){
   const chip=k=>{const F=FORMS[k], old=LIBK[k]&&LIBK[k].lvl==='Old version'; return `<button data-ftab="${esc(k)}" class="${esc(old?'old':'')}">${F.n.replace(/ \((2001)\)$/,'')}${old?'<small>old</small>':''}</button>`;};
@@ -2396,12 +2445,12 @@ function fieldHTML(f,d){
   if(f.show&&!f.show(d))return '';
   const help=f.h?`<div class="help">${f.h}</div>`:'';
   if(f.t==='num')return `<div class="fld"><label class="lab"><span>${f.l}</span><span><input type="number" min="${esc(f.min??0)}" step="${esc(f.step||'any')}" data-ff="${esc(f.id)}" value="${esc(d[f.id])}" inputmode="decimal"><span class="unit">${f.u||''}</span>${f.u==='cm'?`<button class="small mzf" data-fmz="${esc(f.id)}" title="Measure from image" aria-label="${esc(f.l)}: measure from image">📏</button>`:''}</span></label>${help}</div>`;
-  if(f.t==='sel')return `<div class="fld"><div class="lab">${f.l}</div><select data-ff="${esc(f.id)}">${f.o.map(([v,l])=>`<option value="${esc(v)}"${String(d[f.id])===v?' selected':''}>${l}</option>`).join('')}</select>${help}</div>`;
+  if(f.t==='sel')return `<div class="fld"><div class="lab">${f.l}</div><select data-ff="${esc(f.id)}">${isBlank(d[f.id])?SEL0:''}${f.o.map(([v,l])=>`<option value="${esc(v)}"${String(d[f.id])===v?' selected':''}>${l}</option>`).join('')}</select>${help}</div>`;
   if(f.t==='chk')return `<div class="fld"><label class="lab" style="justify-content:flex-start;gap:10px;font-weight:500;cursor:pointer"><input type="checkbox" data-fc="${esc(f.id)}" ${d[f.id]?'checked':''} style="width:18px;height:18px;accent-color:var(--acc);flex:none">${f.l}</label>${help}</div>`;
   if(f.t==='yn')return `<div class="fld"><div class="lab"><span style="font-weight:500">${f.l}</span><span class="yn" data-yn="${esc(f.id)}">${[['1','Yes'],['0','No'],['-','—']].map(([v,l])=>`<button data-v="${esc(v)}" class="${esc(d[f.id]===v?'on':'')}" title="${esc(v==='-'?'Not applicable':l)}">${l}</button>`).join('')}</span></div></div>`;
   if(f.t==='rows'){const rows=d[f.id]||[];
     return `<div class="fld"><div class="lab">${f.l}</div>${help}<div class="rows">${rows.map((r,i)=>`<div class="rowc"><div class="rowh"><b>${f.rl||'Row'} ${i+1}</b>${rows.length>(f.min||1)?`<button class="small ghost danger" data-rdel="${esc(f.id)}.${i}">Remove</button>`:''}</div><div class="rgrid">${f.cols.map(c=>c.t==='sel'
-      ?`<label>${c.l}<select data-rf="${esc(f.id)}.${i}.${c.id}">${c.o.map(([v,l])=>`<option value="${esc(v)}"${String(r[c.id])===v?' selected':''}>${l}</option>`).join('')}</select></label>`
+      ?`<label>${c.l}<select data-rf="${esc(f.id)}.${i}.${c.id}">${isBlank(r[c.id])?SEL0:''}${c.o.map(([v,l])=>`<option value="${esc(v)}"${String(r[c.id])===v?' selected':''}>${l}</option>`).join('')}</select></label>`
       :`<label><span>${c.l}${c.u?` <span class="unit">${c.u}</span>`:''}</span><input type="number" min="0" step="${esc(c.step||'any')}" inputmode="decimal" data-rf="${esc(f.id)}.${i}.${c.id}" value="${esc(r[c.id])}"></label>`).join('')}</div></div>`).join('')}</div>${rows.length<(f.max||8)?`<button class="small" data-radd="${esc(f.id)}" style="margin-top:8px">+ Add ${f.rl||'Row'}</button>`:''}</div>`;}
   if(f.t==='grid'){const g=d[f.id]||{};
     return `<div class="fld" style="overflow-x:auto"><table class="grid"><thead><tr><th></th>${f.cols.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${f.rows.map(([r,l])=>`<tr><td>${l}</td>${f.cols.map(([c])=>`<td><input type="checkbox" data-gf="${esc(f.id)}.${r}.${c}" ${g[r]&&g[r][c]?'checked':''} aria-label="${esc(l)}"></td>`).join('')}</tr>`).join('')}</tbody></table>${help}</div>`;}
@@ -2413,15 +2462,19 @@ function renderForm(){
   $('#fIntro').textContent=F.intro;
   { const L=LIBK[k]; $('#fMeta').innerHTML=(k==='niosh'||k==='cli'?`<div class="seg" style="margin-bottom:4px"><button data-mode="niosh" class="${esc(k==='niosh'?'on':'')}">Mono-task lifting</button><button data-mode="cli" class="${esc(k==='cli'?'on':'')}">Different loads / heights (multi-task)</button></div><div style="width:100%"></div>`:'')+(L?`${lvlBadge(L.lvl)} <span class="muted">${L.time} · ${L.tools}</span> <button class="small" data-card="${esc(k)}">Method card</button>`+(L.lvl==='Old version'?`<div class="gnote" style="width:100%">Old version: for new assessments ${L.sim.map(x=>LIBK[x].n).join(', ')} is recommended.</div>`:'')+(L.sim&&L.sim.length?`<div class="muted" style="width:100%">Similar: ${L.sim.map(x=>`<button class="linkbtn" data-card="${esc(x)}">${LIBK[x].n}</button>`).join(' · ')}</div>`:''):''); $$('#fMeta [data-mode]').forEach(b=>b.onclick=()=>setFtab(b.dataset.mode)); }
   $('#fFields').innerHTML=F.fields.map(f=>fieldHTML(f,d)).join('');
+  (FEX[k]||new Set()).forEach(id=>{const el=$(`#fFields [data-ff="${id}"]`), box=el&&el.closest('.fld'); if(!box)return; el.classList.add('exv');
+    box.insertAdjacentHTML('beforeend','<div class="exnote">Example value: enter your own measurement.</div>');
+    el.addEventListener('input',()=>{FEX[k].delete(id); el.classList.remove('exv'); const n=box.querySelector('.exnote'); if(n)n.remove();},{once:true});});
   $$('[data-ff]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
-    d[el.dataset.ff]=el.value; const f=F.fields.find(x=>x.id===el.dataset.ff); if(f.re)renderForm(); else updateForm();}));
+    d[el.dataset.ff]=el.value; if(el.tagName==='SELECT')markRange(el,''); const f=F.fields.find(x=>x.id===el.dataset.ff); if(f.re)renderForm(); else updateForm();}));
   $$('[data-yn] button').forEach(b=>b.onclick=()=>{const id=b.parentElement.dataset.yn; d[id]=d[id]===b.dataset.v?'':b.dataset.v; renderForm();});
-  $$('[data-rf]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{const [fid,i,c]=el.dataset.rf.split('.'); d[fid][+i][c]=el.value; updateForm();}));
-  $$('[data-radd]').forEach(b=>b.onclick=()=>{const f=F.fields.find(x=>x.id===b.dataset.radd); d[f.id].push(JSON.parse(JSON.stringify(f.newRow))); renderForm();});
+  $$('[data-rf]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{const [fid,i,c]=el.dataset.rf.split('.'); d[fid][+i][c]=el.value; if(el.tagName==='SELECT')markRange(el,''); if(FEX[k])FEX[k].delete(fid); updateForm();}));
+  $$('[data-radd]').forEach(b=>b.onclick=()=>{const f=F.fields.find(x=>x.id===b.dataset.radd); d[f.id].push(emptyRow(f)); renderForm();});
   $$('[data-rdel]').forEach(b=>b.onclick=()=>{const [fid,i]=b.dataset.rdel.split('.'); d[fid].splice(+i,1); renderForm();});
   $$('[data-fc]').forEach(el=>el.onchange=()=>{d[el.dataset.fc]=el.checked; updateForm();});
   $$('[data-fmz]').forEach(b=>b.onclick=e=>{e.preventDefault(); const f=F.fields.find(x=>x.id===b.dataset.fmz); openMeasure({target:{label:f.l,ax:axisOf(f),use:v=>{d[f.id]=String(v); renderForm();}}});});
   $$('[data-gf]').forEach(el=>el.onchange=()=>{const [fid,r,c]=el.dataset.gf.split('.'); d[fid]=d[fid]||{}; d[fid][r]=d[fid][r]||{}; d[fid][r][c]=el.checked; updateForm();});
+  $('#fExBar').hidden=!hasExample(k); markMissing(k);
   $('#fEditing').hidden=!fedit[k];
   $('#fSave').textContent=fedit[k]?'Save changes':'Save';
   updateForm();
@@ -2432,14 +2485,24 @@ function updateForm(){
   $('#fTips').innerHTML=tipsHTML(m.tips||[],m.v==null?'Suggestions appear here once there is a result.':'No clear improvement point is visible.',fedit[k]);
   renderScen('form');
 }
-$('#fNew').onclick=()=>{const k=S.ftab; delete SC['f:'+k]; fdraft[k]=defaults(k); fedit[k]=null; $('#fNote').value=''; renderForm();};
+$('#fExample').onclick=()=>{const k=S.ftab, d=fdraft[k], ex=exampleOf(k), set=FEX[k]||(FEX[k]=new Set()); let n=0;
+  // Yalnız boş alanlar doldurulur: kullanıcının ya da saha kaydının girdiği değerler ezilmez.
+  FORMS[k].fields.forEach(f=>{if(!f.id)return;
+    if(reqF(f)&&isBlank(d[f.id])){d[f.id]=String(ex[f.id]); set.add(f.id); n++;}
+    else if(f.t==='rows'&&(d[f.id]||[]).every(r=>f.cols.every(c=>isBlank(r[c.id])))){d[f.id]=ex[f.id]; set.add(f.id); n++;}});
+  delete FMISS[k]; renderForm();
+  toast(n?'Example values filled in (yellow fields). For a real assessment, replace them with your own measurements.':'No empty fields; no example values were added.');};
+$('#fNew').onclick=()=>{const k=S.ftab; delete FEX[k]; delete FMISS[k]; delete SC['f:'+k]; fdraft[k]=defaults(k); fedit[k]=null; $('#fNote').value=''; renderForm();};
 $('#fSave').onclick=()=>{
-  const k=S.ftab, tk=ctxTask(); if(!tk)return; const task=tkLabel(tk.id);
+  { const k=S.ftab; if(missingReq(k,fdraft[k]).length){FMISS[k]='Required field: enter a value.'; const ms=markMissing(k); const el=ms.length&&$('#fFields '+ms[0].q); if(el)el.focus();
+    toast('Empty required fields: '+ms.length+'. Fill in the marked fields and save again; to try it out, use “Fill example values”.'); return;} }
+  if(badField('#fFields'))return; const k=S.ftab, tk=ctxTask(()=>$('#fSave').click()); if(!tk)return; const task=tkLabel(tk.id);
   const m=FORMS[k].calc(fdraft[k]); if(m.v==null){toast('Fill in the form before saving.');return;}
   const rec={id:fedit[k]||uid(),type:k,task,taskId:tk.id,note:$('#fNote').value.trim(),created:new Date().toISOString(),data:{...fdraft[k]}};
   if(fedit[k]){const i=S.records.findIndex(x=>x.id===fedit[k]); if(i>=0){rec.created=S.records[i].created; S.records[i]=rec;}} else S.records.push(rec);
   linkPending(k,rec.id,rec); linkRemeasure(k,rec);
-  fedit[k]=rec.id; persist(); toast('Saved · '+FORMS[k].short+' '+m.txt+' ('+m.nm.toLowerCase()+'). You can create actions from the suggestions; for a new record, use “New / clear”.');
+  const exN=FEX[k]?FEX[k].size:0; delete FEX[k]; delete FMISS[k];
+  fedit[k]=rec.id; persist(); toast('Saved · '+FORMS[k].short+' '+m.txt+' ('+m.nm.toLowerCase()+').'+(exN?` Note: ${exN} field(s) were saved with an example value instead of a field measurement.`:' You can create actions from the suggestions; for a new record, use “New / clear”.'));
   renderForm();
 };
 
@@ -2453,7 +2516,7 @@ function openRecord(id){
     if(!cur.img&&cur.time!=null&&vid.videoWidth){vid.pause(); const f=()=>{vid.removeEventListener('seeked',f); cur.img=frameFrom(vid,vid.videoWidth,vid.videoHeight); openCur();}; vid.addEventListener('seeked',f); vid.currentTime=cur.time; return;}
     openCur();
   } else {
-    delete SC['f:'+r.type]; fdraft[r.type]={...defaults(r.type),...JSON.parse(JSON.stringify(r.data||{}))}; fedit[r.type]=r.id;
+    delete SC['f:'+r.type]; fdraft[r.type]={...defaults(r.type),...JSON.parse(JSON.stringify(r.data||{}))}; fedit[r.type]=r.id; delete FEX[r.type]; delete FMISS[r.type];
     setCtxFromRec(r); $('#fNote').value=r.note||''; go('tasks',r.type);
   }
 }
@@ -2461,7 +2524,7 @@ function nmqSummary(rs){
   const n=rs.filter(r=>r.type==='nmq'); if(!n.length)return '';
   const N=n.length, has=(r,k,c)=>r.data&&r.data.g&&r.data.g[k]&&r.data.g[k][c];
   const rows=REG.map(([k,l])=>({l,y:n.filter(r=>has(r,k,'y12')||has(r,k,'d7')||has(r,k,'blk')).length,s:n.filter(r=>has(r,k,'d7')).length})).filter(x=>x.y).sort((a,b)=>b.y-a.y);
-  return `<div class="nmqsum"><b>Nordic questionnaire summary</b> <span class="muted">· ${N} workers · reporting complaints in the last 12 months</span>${rows.length?rows.map(x=>`<div class="nbar"><span>${x.l}</span><div class="bar"><i style="width:${esc(x.y/N*100)}%"></i></div><span class="mono">${x.y}/${N}${x.s?` · 7 days: ${x.s}`:''}</span></div>`).join(''):'<div class="muted" style="margin-top:4px">No complaints reported.</div>'}</div>`;
+  return `<div class="nmqsum"><b>Nordic questionnaire summary</b> <span class="muted">· ${cnt(N,'respondents')} · reporting complaints in the last 12 months</span>${rows.length?rows.map(x=>`<div class="nbar"><span>${x.l}</span><div class="bar"><i style="width:${esc(x.y/N*100)}%"></i></div><span class="mono">${x.y}/${N}${x.s?` · 7 days: ${x.s}`:''}</span></div>`).join(''):'<div class="muted" style="margin-top:4px">No complaints reported.</div>'}</div>`;
 }
 function renderChart(el,recs,M){
   const pts=recs.map(r=>{const m=postureCompute(r)[M]; return {t:r.time,s:m.v,txt:m.txt,lv:m.lv,id:r.id};}).sort((a,b)=>a.t-b.t);
@@ -2489,28 +2552,32 @@ async function copyText(txt,label){
 }
 const n1=v=>v==null||!isFinite(v)?'':(Math.round(v*100)/100).toString().replace('.','.');
 const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+// Kayıtta taraf kod olarak tutulur (sag/sol); dışa aktarmada görünen ad yazılır.
+const sideN=x=>x==='sag'?'Right':x==='sol'?'Left':'';
 $('#csvBtn').onclick=()=>{
   if(!S.records.length){toast('No records to copy.');return;}
-  const hd=['gorev','kayit_id','tarih','tur','yontem','skor','seviye_0_4','degerlendirme','zaman_sn','taraf','not','govde_derece','boyun_derece','ust_kol_derece','on_kol_derece','bilek_derece','diz_derece','yuk_kg'];
+  // Sütun adları tek dizede: İngilizce sürümde sözlükten çevrilir.
+  const hd='task;record_id;date;type;method;score;level_0_4;assessment;time_s;side;note;trunk_deg;neck_deg;upper_arm_deg;forearm_deg;wrist_deg;knee_deg;load_kg';
   const rows=[];
   S.records.forEach(r=>{
     let ang=['','','','','',''], kg='';
     if(r.type==='posture'){const pc=postureCompute(r); ang=['trunk','neck','ua','la','wr','kn'].map(k=>n1(pc.a[k])); kg=n1(+r.adj.loadKg||0);}
     else if(r.data&&r.data.kg!=null)kg=n1(+r.data.kg);
-    results(r).forEach(([n,m])=>rows.push([q(r.task),r.id,r.created.slice(0,10),typeName(r.type),n,m.v==null?'':n1(m.v),m.lv,q(m.nm),r.time!=null?n1(r.time):'',r.side||'',q(r.note),...ang,kg].join(';')));
+    results(r).forEach(([n,m])=>rows.push([q(r.task),r.id,r.created.slice(0,10),typeName(r.type),n,m.v==null?'':n1(m.v),m.lv,q(m.nm),r.time!=null?n1(r.time):'',sideN(r.side),q(r.note),...ang,kg].join(';')));
   });
-  copyText([hd.join(';'),...rows].join('\n'),'CSV');
+  copyText([hd,...rows].join('\n'),'CSV');
 };
 function backupJSON(){return JSON.stringify({app:'durus',v:4,records:S.records,sites:S.sites,stations:S.stations,tasks:S.tasks,actions:S.actions,riskOv:S.riskOv,rot:S.rot,roi:S.roi,field:S.field.map(c=>({...c,photos:c.photos.map(p=>({id:p.id,th:p.th,t:p.t,vname:p.vname}))}))});}
 $('#jsonBtn').onclick=()=>{if(!S.records.length){toast('No records to copy.');return;} copyText(backupJSON(),'JSON');};
 async function downloadBackup(){
   if(!S.records.length&&!S.field.length&&!S.stations.length){toast('No records to back up.');return;}
-  const d=new Date(), name='durus-yedek-'+d.toISOString().slice(0,10)+'.json';
+  const d=new Date(), name='durus-backup-'+d.toISOString().slice(0,10)+'.json';
   try{await DL.save({filename:name,data:new Blob([backupJSON()],{type:'application/json'})}); S.lastBk=new Date().toISOString(); persist(); if(view==='home')renderHome(); toast('Backup downloaded: '+name+'. You can load it on another device with “Import”.');}
   catch(e){toast('Download failed; you can back up with “Copy JSON”.');}
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-backup]')){e.preventDefault(); downloadBackup();}});
-$('#jsonFile').onchange=async e=>{const f=e.target.files[0]; if(!f)return; $('#ioText').value=await f.text(); e.target.value=''; $('#ioLoad').click();};
+let ioFile=''; // içe aktarılan dosyanın adı (hata iletisi yapıştırma ile dosyayı ayırsın)
+$('#jsonFile').onchange=async e=>{const f=e.target.files[0]; if(!f)return; $('#ioText').value=await f.text(); e.target.value=''; ioFile=f.name; $('#ioLoad').click(); ioFile='';};
 $('#importBtn').onclick=()=>{$('#ioBox').hidden=false; $('#ioLoad').hidden=false; $('#ioLabel').innerHTML='Choose the backup file you downloaded <button class="small" id="ioFile">Choose file…</button> or paste the JSON you copied below. Records are added to the existing ones; the same record is never added twice.'; $('#ioFile').onclick=()=>$('#jsonFile').click(); $('#ioText').value=''; $('#ioText').focus();};
 $('#ioClose').onclick=()=>$('#ioBox').hidden=true;
 $('#ioLoad').onclick=()=>{
@@ -2522,7 +2589,7 @@ $('#ioLoad').onclick=()=>{
     else if(Array.isArray(d.items)) d.items.forEach(i=>{if(i&&i.points&&!ids.has(i.id)){S.records.push({id:i.id,type:'posture',task:'Imported',note:i.note||'',created:new Date().toISOString(),time:i.time,src:i.src,img:i.img,thumb:i.thumb,points:i.points,facing:i.facing||1,ov:i.ov||{},adj:migrateAdj(i.adj),side:''}); k++;}});
     else throw 0;
     ensureStructure(); persist(); refreshViews(); $('#ioBox').hidden=true; toast(k+' records imported.');}
-  catch(e){toast('Couldn’t read the JSON. Make sure you pasted text copied from Duruş.');}
+  catch(e){toast(ioFile?`“${ioFile}” is not a Duruş backup (.json) or is damaged. Choose a file saved with “Download backup (.json)”.`:'Couldn’t read the JSON. Make sure you pasted text copied from Duruş.');}
 };
 // Ortak cihaz için: bu tarayıcıdaki bütün Duruş verisi silinir (kayıtlar, saha kayıtları ve tam boy fotoğrafları,
 // önlemler ve önce-sonra fotoğrafları, işyeri/istasyon/görev tanımları). Geri alınamaz; önce yedek önerilir.
@@ -2563,7 +2630,7 @@ function shortWords(t,n){t=String(t);if(t.length<=n)return t;const k=t.slice(0,n
 function sheetName(wb,n){n=String(n).replace(/[\[\]:*?\/\\]/g,'-').slice(0,31); let s=n,i=2; while(wb.getWorksheet(s))s=n.slice(0,27)+' ('+(i++)+')'; return s;}
 const ADJ_LBL={trunkTwist:'Trunk twisted',trunkSide:'Trunk side-bent',neckTwist:'Neck twisted',neckSide:'Neck side-bent',uaAbd:'Arm abducted/rotated',uaRaised:'Shoulder raised',uaSupported:'Arm supported',wristDev:'Wrist deviated',shock:'Sudden/jerky force',actStatic:'Static posture over 1 min',actRepeat:'4+ repetitions per minute',actRapid:'Rapid change in posture',laMidline:'Forearm crosses the midline',wristTwistEnd:'Wrist twist near end of range'};
 const CPL=['Good','Medium','Poor','Unacceptable'];
-const LEGL={stand2:'Standing, both feet balanced',stand1:'Standing, one foot / unstable',sit:'Sitting',kneel:'Kneeling',walk:'Walking'};
+const LEGL={stand2:'Standing, weight evenly on both feet',stand1:'Standing, weight on one foot / unstable',sit:'Sitting',kneel:'Kneeling',walk:'Walking'};
 function methodTitle(rec){return rec.type==='posture'?'Posture analysis (REBA · RULA · OWAS)':(LIBK[rec.type]?LIBK[rec.type].full:FORMS[rec.type].n);}
 const optLabel=(o,v)=>(o.find(x=>x[0]===String(v))||[,v??'—'])[1];
 // Bir kaydın girdilerini [{sec}|{l,v}] listesi olarak verir (form ve tablo sayfaları ortak kullanır)
@@ -2646,7 +2713,7 @@ function addSummarySheet(wb,recs,title){
   const ws=wb.addWorksheet('Summary',{views:[{state:'frozen',ySplit:4}]});
   ws.columns=[{width:34},{width:22},{width:10},{width:14},{width:14},{width:34}];
   ws.mergeCells(1,1,1,6); ws.getCell(1,1).value=title; ws.getCell(1,1).font={bold:true,size:15};
-  ws.mergeCells(2,1,2,6); ws.getCell(2,1).value=`${recs.length} records · ${new Set(recs.map(r=>r.task)).size} tasks · created ${new Date().toLocaleDateString('en-GB')}`; ws.getCell(2,1).font={size:9,color:{argb:XC.muted}};
+  ws.mergeCells(2,1,2,6); ws.getCell(2,1).value=`${cnt(recs.length,'records')} · ${cnt(new Set(recs.map(r=>r.task)).size,'tasks')} · created ${new Date().toLocaleDateString('en-GB')}`; ws.getCell(2,1).font={size:9,color:{argb:XC.muted}};
   const hr=ws.getRow(4); hr.values=['Task / workstation','Method','Number of records','Worst score','Level','Assessment']; styleHeader(hr);
   const agg={};
   recs.forEach(rec=>results(rec).forEach(([n,m])=>{if(m.v==null)return; const k=(rec.task||'Untitled')+'\u0000'+n, a=agg[k]=agg[k]||{task:rec.task||'Untitled',n,cnt:0,w:null}; a.cnt++; if(!a.w||m.lv>a.w.lv||(m.lv===a.w.lv&&m.v>a.w.v))a.w=m;}));
@@ -2662,14 +2729,14 @@ function addResultsSheet(wb,recs){
   const cols=[['Task',30],['Record no',14],['Date',12],['Type',14],['Method',16],['Score',10],['Score (text)',14],['Level (0–4)',11],['Level',12],['Assessment',32],['Video time (s)',12],['Side',8],['Note',28]];
   ws.columns=cols.map(([h,w])=>({header:h,width:w})); styleHeader(ws.getRow(1));
   recs.forEach(rec=>results(rec).forEach(([n,m])=>{
-    const row=ws.addRow([rec.task,rec.id,rec.created?new Date(rec.created):null,typeName(rec.type),n,numOf(m),m.txt,m.lv,LVN[m.lv],m.nm,rec.time!=null?Math.round(rec.time*100)/100:null,rec.side||'',rec.note||'']);
+    const row=ws.addRow([rec.task,rec.id,rec.created?new Date(rec.created):null,typeName(rec.type),n,numOf(m),m.txt,m.lv,LVN[m.lv],m.nm,rec.time!=null?Math.round(rec.time*100)/100:null,sideN(rec.side),rec.note||'']);
     row.getCell(3).numFmt='dd/mm/yyyy'; const c=row.getCell(9); c.fill=lvFill(m.lv); c.font={color:{argb:XC.white},bold:true};}));
   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:cols.length}};
   return ws;
 }
 // Yöntem sayfası: her satır bir kayıt, girdiler sütun sütun
 function addTypeSheet(wb,type,recs){
-  const ws=wb.addWorksheet(sheetName(wb,type==='posture'?'Duruş':FORMS[type].short),{views:[{state:'frozen',ySplit:1,xSplit:1}]});
+  const ws=wb.addWorksheet(sheetName(wb,type==='posture'?typeName('posture'):FORMS[type].short),{views:[{state:'frozen',ySplit:1,xSplit:1}]});
   const labels=[]; recs.forEach(r=>recInputs(r).forEach(x=>{if(!x.sec&&!labels.includes(x.l))labels.push(x.l);}));
   const rn=results(recs[0]).map(([n])=>n), post=type==='posture';
   const head=['Task','Date','Note',...(post?['Video time','Side']:[]),...labels,...rn.flatMap(n=>[n+' score',n+' assessment']),'Calculation details','Suggestions'];
@@ -2677,7 +2744,7 @@ function addTypeSheet(wb,type,recs){
   styleHeader(ws.getRow(1));
   recs.forEach(rec=>{
     const inp=Object.fromEntries(recInputs(rec).filter(x=>!x.sec).map(x=>[x.l,x.v])), rs=results(rec);
-    const row=ws.addRow([rec.task,rec.created?new Date(rec.created):null,rec.note||'',...(post?[rec.time!=null?fmt(rec.time):'',rec.side||'']:[]),
+    const row=ws.addRow([rec.task,rec.created?new Date(rec.created):null,rec.note||'',...(post?[rec.time!=null?fmt(rec.time):'',sideN(rec.side)]:[]),
       ...labels.map(l=>inp[l]??''),...rs.flatMap(([,m])=>[m.txt,m.nm]),rs.map(([n,m])=>(rs.length>1?n+': ':'')+plain(m.bd)).join('\n'),recTips(rec).map(([h,t])=>'• '+h+': '+t).join('\n')]);
     row.getCell(2).numFmt='dd/mm/yyyy'; row.alignment={wrapText:true,vertical:'top'};
     const base=3+(post?2:0)+labels.length; rs.forEach(([,m],i)=>{const c=row.getCell(base+1+i*2); c.fill=lvFill(m.lv); c.font={bold:true,color:{argb:XC.white}};});
@@ -2728,7 +2795,7 @@ $('#pXl').onclick=()=>{const r=draftPostureRecord(); if(r)exportRecord(r);};
    S.tasks [{id,st,name,min,desc}] · kayıt.taskId → görev · S.actions [{id,st,tk,rec,before,title,detail,ctrl,owner,due,status,done,note,created}]
    ===================================================================== */
 const AREA_OF={reba:'pos',rula:'pos',owas:'pos',posture:'pos',qec:'pos',niosh:'mmh',cli:'mmh',kim19:'mmh',kim:'mmh',kimpp:'mmh',lmm:'mmh',lifft:'mmh',ocra:'rep',rsi:'rep',si:'rep',hal:'rep',duet:'rep',rosa:'off',office:'off',height:'off',noise:'noise',vib:'vib',heat:'heat',light:'light',nmq:'nmq'};
-const AREA_N={pos:'Duruş',mmh:'Manual handling',rep:'Repetitive work',off:'Office',noise:'Noise',vib:'Vibration',heat:'Heat',light:'Lighting',nmq:'Complaints'};
+const AREA_N={pos:'Posture',mmh:'Manual handling',rep:'Repetitive work',off:'Office',noise:'Noise',vib:'Vibration',heat:'Heat',light:'Lighting',nmq:'Complaints'};
 const LVT=['—','Low','Medium','High','Very high'];
 const CTRL=[['elim','Elimination / substitution'],['eng','Technical (engineering) measure'],['adm','Administrative / organisational measure'],['ppe','Personal protective equipment'],['trn','Training / information']];
 const ASTAT=[['plan','Planned'],['prog','In progress'],['done','Completed'],['cancel','Cancelled']];
@@ -2758,22 +2825,32 @@ function ensureStructure(){
 // Bir kaydın ana sonucu (önce-sonra ve özetler için): duruşta en kötü seviyeli yöntem
 function primary(rec){const rs=results(rec).filter(([,m])=>m.v!=null); if(!rs.length)return null; const [n,m]=rs.reduce((a,b)=>b[1].lv>a[1].lv?b:a); return {n,m,type:rec.type};}
 function snap(rec){const p=primary(rec); return p?{type:rec.type,n:p.n,txt:p.m.txt,lv:p.m.lv,v:p.m.v}:null;}
+// Bir kaydın belirli yöntemdeki sonucu: önce ve sonra aynı yöntemle karşılaştırılır (OWAS→OWAS, REBA→REBA).
+// Yöntem verilmezse ana sonuç; kayıtta o yöntem yoksa null (başka yöntemle karşılaştırma yapılmaz).
+function snapM(rec,n){if(!n)return snap(rec); const x=results(rec).find(([k,m])=>k===n&&m.v!=null); return x?{type:rec.type,n,txt:x[1].txt,lv:x[1].lv,v:x[1].v}:null;}
+const worstSnap=ss=>ss.filter(Boolean).reduce((x,y)=>!x||y.lv>x.lv||(y.lv===x.lv&&y.v>x.v)?y:x,null);
+// Duruş kaydında üç yöntemin sonucu yan yana (önlem kartında ve zincirde bilgi için)
+const allM=rec=>rec&&rec.type==='posture'?results(rec).filter(([,m])=>m.v!=null).map(([n,m])=>n+' '+m.txt).join(' · '):'';
 
 /* ---------- genel düzenleme penceresi ---------- */
 function formDlg({title,fields,onSave,onDelete,saveLabel,note}){
-  $('#editBody').innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><h2 style="margin:0">${title}</h2><button class="ghost" data-dx aria-label="Kapat">✕</button></div>${note?`<p class="about" style="margin:6px 0 0">${note}</p>`:''}<div class="dfields">${fields.map(f=>{
+  $('#editBody').innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><h2 style="margin:0" id="editTitle">${title}</h2><button class="ghost" data-dx aria-label="${esc('Close')}">✕</button></div>${note?`<p class="about" style="margin:6px 0 0">${note}</p>`:''}<div class="dfields">${fields.map(f=>{
     const v=f.v??'';
     if(f.t==='sel')return `<label class="${esc(f.full?'full':'')}">${f.l}<select data-df="${esc(f.id)}">${f.o.map(([a,b])=>`<option value="${esc(a)}"${String(v)===String(a)?' selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
     if(f.t==='area')return `<label class="full">${f.l}<textarea data-df="${esc(f.id)}" rows="3">${esc(v)}</textarea></label>`;
     if(f.t==='chk')return `<label class="chkl full"><input type="checkbox" data-df="${esc(f.id)}" ${v?'checked':''}> ${f.l}</label>`;
-    return `<label class="${esc(f.full?'full':'')}">${f.l}<input data-df="${esc(f.id)}" type="${esc(f.t==='num'?'number':f.t==='date'?'date':'text')}" value="${esc(v)}"${f.ph?` placeholder="${esc(f.ph)}"`:''}${f.t==='num'?' min="0" step="any" inputmode="decimal"':''}></label>`;}).join('')}</div>
+    return `<label class="${esc(f.full?'full':'')}">${f.l}<input data-df="${esc(f.id)}" type="${esc(f.t==='num'?'number':f.t==='date'?'date':'text')}" value="${esc(v)}"${f.ph?` placeholder="${esc(f.ph)}"`:''}${f.t==='num'?` min="${esc(f.min??0)}"${f.max!=null?` max="${esc(f.max)}"`:''} step="any" inputmode="decimal"`:''}></label>`;}).join('')}</div>
   <div class="row" style="justify-content:space-between;margin-top:16px">${onDelete?'<button class="ghost danger" data-ddel>Delete</button>':'<span></span>'}<div class="row"><button class="ghost" data-dx>Cancel</button><button class="primary" data-dsave>${saveLabel||'Save'}</button></div></div>`;
   $('#editDlg').hidden=false;
   const get=()=>Object.fromEntries($$('#editBody [data-df]').map(e=>[e.dataset.df,e.type==='checkbox'?e.checked:e.value]));
   $$('#editBody [data-dx]').forEach(b=>b.onclick=()=>{$('#editDlg').hidden=true;});
-  $('#editBody [data-dsave]').onclick=()=>{if(onSave(get())!==false)$('#editDlg').hidden=true;};
+  // err(alan, ileti): alanın altında kalıcı uyarı gösterir, alana odaklanır ve kaydı durdurur (yalnız alt bilgi yerine).
+  const err=(id,msg)=>{const el=$(`#editBody [data-df="${id}"]`); if(el){markRange(el,msg); el.focus();} else toast(msg); return false;};
+  $$('#editBody [data-df]').forEach(el=>el.addEventListener('input',()=>{if(!ranged(el))markRange(el,'');}));
+  $('#editBody [data-dsave]').onclick=()=>{if(badField('#editBody'))return; if(onSave(get(),err)!==false)$('#editDlg').hidden=true;};
   if(onDelete)$('#editBody [data-ddel]').onclick=e=>{const b=e.currentTarget; if(b.dataset.sure){if(onDelete()!==false)$('#editDlg').hidden=true;} else {b.dataset.sure=1; b.textContent='Delete? Press again';}};
-  setTimeout(()=>{const f=$('#editBody input[data-df],#editBody select[data-df]'); if(f)f.focus();},60);
+  // İlk alana odaklan; kullanıcı bu arada pencerede başka bir alana geçtiyse odağı geri alma (yazılan yanlış alana gitmesin).
+  setTimeout(()=>{const f=$('#editBody input[data-df],#editBody select[data-df]'); if(f&&!$('#editBody').contains(document.activeElement))f.focus();},60);
 }
 $('#editDlg').onclick=e=>{if(e.target.id==='editDlg')$('#editDlg').hidden=true;};
 function refreshViews(){renderAllCtx(); if(view==='stations')renderStations(); if(view==='actions')renderActions(); if(view==='home')renderHome();}
@@ -2784,7 +2861,7 @@ function openSiteDlg(id){
     {id:'name',l:'Site name',v:s?.name,full:true,ph:'e.g. Gebze distribution centre'},
     {id:'addr',l:'Address / unit',v:s?.addr,full:true},
     {id:'assessor',l:'Assessor (shown in reports)',v:s?.assessor,full:true,ph:'Name, title'}],
-   onSave:v=>{if(!v.name.trim()){toast('Enter the site name.');return false;}
+   onSave:(v,err)=>{if(!v.name.trim())return err('name','Enter the site name.');
      if(s)Object.assign(s,v,{name:v.name.trim()}); else {const n={id:uid(),...v,name:v.name.trim()}; S.sites.push(n); S.ctx={site:n.id};}
      persist(); refreshViews();},
    onDelete:s&&S.sites.length>1?()=>{if(S.stations.some(x=>x.site===s.id)){toast('This site has workstations; delete the workstations first.');return false;} S.sites=S.sites.filter(x=>x.id!==s.id); S.ctx={}; persist(); refreshViews();}:null});
@@ -2794,12 +2871,15 @@ function openStationDlg(id,cb){
   formDlg({title:s?'Edit workstation':'New workstation',note:s?'':'A workstation is a place where one or more tasks are done (e.g. packing line, dispatch dock). A “Main task” is also added when you create it.',fields:[
     {id:'name',l:'Workstation name',v:s?.name,full:true,ph:'e.g. Line 3 – packing'},
     {id:'dept',l:'Department',v:s?.dept,ph:'e.g. Warehouse'},
-    {id:'workers',l:'Number of workers at this workstation',t:'num',v:s?.workers},
-    {id:'shiftH',l:'Shift length (hours)',t:'num',v:s?.shiftH??8},
-    {id:'shifts',l:'Shifts per day',t:'num',v:s?.shifts??1},
+    {id:'workers',l:'Number of workers at this workstation',t:'num',v:s?.workers,min:1},
+    {id:'shiftH',l:'Shift length (hours)',t:'num',v:s?.shiftH??8,min:1,max:12},
+    {id:'shifts',l:'Shifts per day',t:'num',v:s?.shifts??1,min:1,max:3},
     {id:'women',l:'Women work at this workstation',t:'chk',v:s?.women},
     {id:'desc',l:'Description',t:'area',v:s?.desc}],
-   onSave:v=>{if(!v.name.trim()){toast('Enter the workstation name.');return false;}
+   onSave:(v,err)=>{if(!v.name.trim())return err('name','Enter the workstation name.');
+     const site=s?s.site:curSite(), nm=v.name.trim().toLocaleLowerCase('en');
+     if(S.stations.some(x=>x!==s&&x.site===site&&x.name.trim().toLocaleLowerCase('en')===nm))return err('name','This site already has a workstation with this name; enter a different name.');
+     if(+v.shiftH*(+v.shifts||1)>24)return err('shifts','Shift length × shifts per day cannot exceed 24 hours.');
      if(s)Object.assign(s,v,{name:v.name.trim()});
      else {const n={id:uid(),site:curSite(),...v,name:v.name.trim(),created:new Date().toISOString()}; S.stations.push(n); S.tasks.push({id:uid(),st:n.id,name:'Main task',min:'',desc:''}); id=n.id;}
      relabel(); persist(); cb&&cb(id); refreshViews();},
@@ -2810,9 +2890,10 @@ function openTaskDlg(id,stId,cb){
   const t=id?tkOf(id):null, st=stOf(t?t.st:stId);
   formDlg({title:t?'Edit task':'New task · '+esc(st?st.name:''),note:t?'':'A task is a separate job done at the workstation (e.g. lifting cartons, labelling). Its time per shift is used in the daily exposure calculation.',fields:[
     {id:'name',l:'Task name',v:t?.name,full:true,ph:'e.g. Taking cartons from the pallet'},
-    {id:'min',l:'Time spent on this task per shift (minutes)',t:'num',v:t?.min,full:true},
+    {id:'min',l:'Time spent on this task per shift (minutes)',t:'num',v:t?.min,full:true,max:720},
     {id:'desc',l:'Description',t:'area',v:t?.desc}],
-   onSave:v=>{if(!v.name.trim()){toast('Enter the task name.');return false;}
+   onSave:(v,err)=>{if(!v.name.trim())return err('name','Enter the task name.');
+     const shM=(+(st&&st.shiftH)||8)*60; if(+v.min>shM)return err('min',`The task time exceeds the shift length (${shM} min).`);
      if(t)Object.assign(t,v,{name:v.name.trim()}); else {const n={id:uid(),st:st.id,...v,name:v.name.trim()}; S.tasks.push(n); id=n.id;}
      relabel(); persist(); cb&&cb(id); refreshViews();},
    onDelete:t?()=>{const n=recsOfTask(t.id).length, nf=(S.field||[]).filter(c=>c.taskId===t.id).length; if(n||nf){toast(`This task has ${n} analysis records and ${nf} field records; delete them first.`);return false;}
@@ -2833,12 +2914,12 @@ function renderCtx(el){
     S.ctx.tk=v; persist();};
 }
 function renderAllCtx(){['#pCtx','#fCtx','#sCtx'].forEach(s=>{const e=$(s); if(e)renderCtx(e);});}
-function ctxTask(){let t=tkOf(S.ctx.tk); if(t)return t;
-  // İlk kullanım: hiç istasyon yoksa kaydı kaybettirmemek için örnek istasyon ve görev aç.
+function ctxTask(retry){let t=tkOf(S.ctx.tk); if(t)return t;
+  // İlk kullanım: hiç istasyon yoksa kayıt sessizce bir “İstasyon 1”e alınmaz; istasyon penceresi açılır,
+  // kaydedilince istasyon seçilir ve kayıt (retry) kaldığı yerden sürer. Vazgeçilirse ekrandaki veri kaybolmaz.
   if(!S.stations.some(x=>x.site===curSite())){
-    const st={id:uid(),site:curSite(),name:'Workstation 1',dept:'',workers:'',shiftH:8,shifts:1,women:false,desc:'',created:new Date().toISOString()}; S.stations.push(st);
-    t={id:uid(),st:st.id,name:'Main task',min:'',desc:''}; S.tasks.push(t); S.ctx.st=st.id; S.ctx.tk=t.id; persist(); renderAllCtx();
-    setTimeout(()=>toast('The record was filed under “Workstation 1 › Main task”. You can rename them on the Workstations page.'),1500); return t;}
+    openStationDlg(null,id=>{S.ctx.st=id; S.ctx.tk=(S.tasks.find(x=>x.st===id)||{}).id||''; persist(); renderAllCtx(); if(retry)setTimeout(retry,0);});
+    toast('Define the workstation first so the record can be filed under it.'); return null;}
   toast('To save, choose the workstation and task (create one with “New workstation” if needed).');
   $$('.ctxpick select').forEach(e=>{if(!e.value&&!e.disabled){e.classList.add('need'); setTimeout(()=>e.classList.remove('need'),2600);}});
   const vis=[...$$('.ctxpick')].find(e=>e.offsetParent); if(vis)vis.scrollIntoView({behavior:'smooth',block:'center'});
@@ -2853,8 +2934,8 @@ function beforeAfter(tkId){
     const rs=recs.filter(r=>r.type===ty).sort((a,b)=>a.created.localeCompare(b.created));
     if(ty==='posture'){
       const days=[...new Set(rs.map(r=>r.created.slice(0,10)))]; if(days.length<2)return;
-      const worst=d=>rs.filter(r=>r.created.slice(0,10)===d).map(snap).filter(Boolean).reduce((a,b)=>!a||b.lv>a.lv||(b.lv===a.lv&&b.v>a.v)?b:a,null);
-      const a=worst(days[0]), b=worst(days.at(-1)); if(a&&b)out.push({ty,a,b,da:days[0],db:days.at(-1)});
+      const worst=(d,n)=>worstSnap(rs.filter(r=>r.created.slice(0,10)===d).map(r=>snapM(r,n)));
+      const a=worst(days[0]), b=a&&worst(days.at(-1),a.n); if(a&&b)out.push({ty,a,b,da:days[0],db:days.at(-1)});
     } else if(rs.length>=2){const a=snap(rs[0]), b=snap(rs.at(-1)); if(a&&b)out.push({ty,a,b,da:rs[0].created.slice(0,10),db:rs.at(-1).created.slice(0,10)});}
   });
   return out;
@@ -2867,8 +2948,8 @@ function legacyAfter(a){
   if(!a.before||!a.tk)return null;
   const rs=recsOfTask(a.tk).filter(r=>r.type===a.before.type&&r.created>a.created&&r.id!==a.rec);
   if(!rs.length)return null;
-  if(a.before.type==='posture')return rs.map(snap).filter(Boolean).reduce((x,y)=>!x||y.lv>x.lv||(y.lv===x.lv&&y.v>x.v)?y:x,null);
-  return snap(rs.sort((x,y)=>x.created.localeCompare(y.created)).at(-1));
+  if(a.before.type==='posture')return worstSnap(rs.map(r=>snapM(r,a.before.n)));
+  return snapM(rs.sort((x,y)=>x.created.localeCompare(y.created)).at(-1),a.before.n);
 }
 
 /* ---------- önce–sonra bağı: önlem → sahada yeniden ölçüm ---------- */
@@ -2878,13 +2959,15 @@ function legacyAfter(a){
 const VCOND=[['worker','Same worker, or similar height and experience'],['load','Same load, product and equipment'],['pace','Same work pace and output'],['env','Same shift period and environment'],['view','Same camera angle and distance']];
 let REM=null; // “Yeniden ölç” ile açılan bekleyen bağ: {a: önlem, ty: yöntem, tk: görev}
 const vconds=ty=>VCOND.filter(c=>c[0]!=='view'||ty==='posture');
-// Aynı gün aynı görevde birden çok duruş karesi varsa en kötüsü alınır. Önlemin önceki ölçümü (skip) bu gruba girmez:
-// yeniden ölçüm önceki ölçümle aynı gün yapılsa bile sonucu önceki kare belirlemesin.
-function postureDay(tk,rec,skip){const d=rec.created.slice(0,10); return recsOfTask(tk).filter(r=>r.type==='posture'&&r.created.slice(0,10)===d&&(!skip||r.id!==skip||r.id===rec.id)).map(snap).filter(Boolean).reduce((x,y)=>!x||y.lv>x.lv||(y.lv===x.lv&&y.v>x.v)?y:x,null);}
+// Aynı gün aynı görevde birden çok duruş karesi varsa en kötüsü alınır. Önlemden önceki kareler (önlemin önceki ölçümü
+// dahil) bu gruba girmez: yeniden ölçüm önceki ölçümle aynı gün yapılsa bile sonucu önceki kareler belirlemesin.
+// Sonuç önlemin önceki ölçümüyle aynı yöntemdedir (a.before.n).
+function postureDay(tk,rec,a){const d=rec.created.slice(0,10), n=a&&a.before?a.before.n:null;
+  return worstSnap(recsOfTask(tk).filter(r=>r.type==='posture'&&r.created.slice(0,10)===d&&(!a||r.id===rec.id||(r.id!==a.rec&&r.created>a.created))).map(r=>snapM(r,n)));}
 function verOf(a){
   const v=a.ver||{}, rec=v.after?S.records.find(r=>r.id===v.after):null;
   if(rec&&a.before&&rec.type===a.before.type&&rec.taskId===a.tk){
-    const s=rec.type==='posture'?postureDay(a.tk,rec,a.rec):snap(rec);
+    const s=rec.type==='posture'?postureDay(a.tk,rec,a):snapM(rec,a.before.n);
     const miss=vconds(rec.type).filter(c=>!(v.cond||{})[c[0]]).map(c=>c[1]);
     if(!v.phB||!v.phA)miss.push('Before and after photo');
     if(!v.date)miss.push('Re-measurement date');
@@ -2905,9 +2988,9 @@ function measLabel(a){
 const fieldVerified=a=>{const m=verOf(a); return !!(m&&m.linked&&m.ok&&m.s&&a.before&&m.s.lv<a.before.lv);};
 function condText(a){const m=verOf(a), v=a.ver||{}; if(!m||!m.linked)return '';
   const ok=vconds(m.rec.type).filter(c=>(v.cond||{})[c[0]]).map(c=>c[1]);
-  return [ok.length?'Kept the same: '+ok.join('; '):'',m.miss.length?'Eksik: '+m.miss.join('; '):'',v.note?'Not: '+v.note:''].filter(Boolean).join(' · ');}
+  return [ok.length?'Kept the same: '+ok.join('; '):'',m.miss.length?'Missing: '+m.miss.join('; '):'',v.note?'Note: '+v.note:''].filter(Boolean).join(' · ');}
 function linkRemeasure(ty,rec){
-  if(!REM||REM.ty!==ty||rec.taskId!==REM.tk)return; const a=S.actions.find(x=>x.id===REM.a); REM=null;
+  if(!REM||REM.ty!==ty||rec.taskId!==REM.tk)return; const a=S.actions.find(x=>x.id===REM.a); REM=null; renderRem();
   if(!a||rec.id===a.rec)return;
   const b=S.records.find(r=>r.id===a.rec), v={...(a.ver||{})};
   v.after=rec.id; v.date=v.date||rec.created.slice(0,10);
@@ -2928,12 +3011,12 @@ function openVerDlg(aId){
   const b=S.records.find(r=>r.id===a.rec); if(!v.phB&&b&&b.thumb)v.phB=b.thumb;
   const thumbs=taskThumbs(a.tk);
   const draw=()=>{
-    const sel=S.records.find(r=>r.id===v.after), res=sel?(ty==='posture'?postureDay(a.tk,sel,a.rec):snap(sel)):null;
+    const sel=S.records.find(r=>r.id===v.after), res=sel?(ty==='posture'?postureDay(a.tk,sel,a):snapM(sel,a.before.n)):null;
     if(sel&&!v.date)v.date=sel.created.slice(0,10);
     const ph=(k,t)=>`<div class="vph"><b>${t}</b>${v[k]?`<img src="${esc(v[k])}" alt="${esc(t)}">`:'<div class="vnone">No photo selected</div>'}
       <div class="vpick">${thumbs.map((x,i)=>`<button type="button" class="vth${esc(v[k]===x.th?' on':'')}" data-vp="${esc(k)}.${i}" title="${esc(x.l)}" aria-label="${esc(t+': '+x.l)}"><img src="${esc(x.th)}" alt=""></button>`).join('')}</div>
       <label class="small vup">Upload photo<input type="file" accept="image/*" data-vu="${esc(k)}" hidden></label></div>`;
-    $('#editBody').innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><h2 style="margin:0">Before–after link</h2><button class="ghost" data-dx aria-label="Close">✕</button></div>
+    $('#editBody').innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><h2 style="margin:0" id="editTitle">Before–after link</h2><button class="ghost" data-dx aria-label="Close">✕</button></div>
     <p class="about" style="margin:6px 0 0">${esc(a.title)} · The re-measurement must use the same station, task and method as the measurement before the action. The conditions and photos back up the “improvement re-measured on site” in the report.</p>
     <div class="vgrid">
       <div class="vok">✓ Station › task: <b>${esc(tkLabel(a.tk))}</b></div>
@@ -2942,14 +3025,14 @@ function openVerDlg(aId){
       ${a.exp?`<div class="muted">${EST_L}: <span class="badge" style="background:${esc(LV[a.exp.lv])}">${esc(a.exp.n)} ${a.exp.txt}</span></div>`:''}
     </div>
     <div class="dfields">
-      <label class="full">On-site re-measurement record<select data-vf="after">${cands.length?cands.map(r=>{const s=ty==='posture'?postureDay(a.tk,r,a.rec):snap(r); return `<option value="${esc(r.id)}"${r.id===v.after?' selected':''}>${dateTR(r.created.slice(0,10))} · ${s?esc(s.n)+' '+s.txt:'—'}${ty==='posture'?' (worst frame of the day)':''}</option>`;}).join(''):'<option value="">No record after the action — use “Re-measure” first</option>'}</select></label>
+      <label class="full">On-site re-measurement record<select data-vf="after">${cands.length?cands.map(r=>{const s=ty==='posture'?postureDay(a.tk,r,a):snapM(r,a.before.n); return `<option value="${esc(r.id)}"${r.id===v.after?' selected':''}>${dateTR(r.created.slice(0,10))} · ${s?esc(s.n)+' '+s.txt:'—'}${ty==='posture'?' (worst frame of the day)':''}</option>`;}).join(''):'<option value="">No record after the action — use “Re-measure” first</option>'}</select></label>
       <label>Re-measurement date<input type="date" data-vf="date" value="${esc(v.date||'')}"></label>
-      <div>${res?`Sonra: <span class="badge" style="background:${esc(LV[res.lv])}">${esc(res.n)} ${res.txt}</span>`:''}</div>
+      <div>${res?`After: <span class="badge" style="background:${esc(LV[res.lv])}">${esc(res.n)} ${res.txt}</span>`:''}</div>
       <fieldset class="full vconds"><legend>Comparison conditions (tick what was kept the same as the earlier measurement)</legend>${vconds(ty).map(([k,l])=>`<label class="chkl"><input type="checkbox" data-vc="${esc(k)}" ${v.cond[k]?'checked':''}> ${l}</label>`).join('')}</fieldset>
       <label class="full">Changed conditions / note<textarea data-vf="note" rows="2" placeholder="e.g. same load, but a different worker">${esc(v.note||'')}</textarea></label>
     </div>
     <div class="vphs">${ph('phB','Before photo')}${ph('phA','After photo')}</div>
-    <div class="row" style="justify-content:space-between;margin-top:16px">${a.ver?'<button class="ghost danger" data-vdel>Remove link</button>':'<span></span>'}<div class="row"><button class="ghost" data-dx>Cancel</button><button class="primary" data-vsave${cands.length?'':' disabled'}>Kaydet</button></div></div>`;
+    <div class="row" style="justify-content:space-between;margin-top:16px">${a.ver?'<button class="ghost danger" data-vdel>Remove link</button>':'<span></span>'}<div class="row"><button class="ghost" data-dx>Cancel</button><button class="primary" data-vsave${cands.length?'':' disabled'}>Save</button></div></div>`;
     const R=$('#editBody'), keep=()=>{R.querySelectorAll('[data-vf]').forEach(e=>{v[e.dataset.vf]=e.value;}); R.querySelectorAll('[data-vc]').forEach(e=>{v.cond[e.dataset.vc]=e.checked;});};
     R.querySelectorAll('[data-dx]').forEach(x=>x.onclick=()=>{$('#editDlg').hidden=true;});
     R.querySelector('[data-vf="after"]').onchange=e=>{keep(); const r=S.records.find(x=>x.id===e.target.value); if(r){v.date=r.created.slice(0,10); if(r.thumb)v.phA=r.thumb;} draw();};
@@ -3003,7 +3086,7 @@ function scenStart(kind){const ad=AD[kind](); if(kind==='posture'&&!cur)return;
 function scenEnd(kind){const ad=AD[kind](), sc=SC[ad.key]; if(!sc)return; delete SC[ad.key]; ad.set(sc.base); renderScen(kind);}
 function resBadges(rs){return rs.map(([n,m])=>`<span class="badge" style="background:${esc(LV[m.lv])}">${esc(n)} ${m.txt}</span>`).join(' ');}
 function deltaTxt(rb,rs){ // yöntem bazında: düzey düştü mü
-  const parts=rs.map(([n,m],i)=>{const b=rb[i]&&rb[i][1]; if(!b||b.v==null||m.v==null)return null; const d=m.lv-b.lv; return d<0?`<b style="color:${esc(LV[1])}">${esc(n)} ↓ ${LVT[b.lv]} → ${LVT[m.lv]}</b>`:d>0?`<b style="color:${esc(LV[4])}">${esc(n)} ↑ ${LVT[b.lv]} → ${LVT[m.lv]}</b>`:(m.v<b.v?`<span style="color:${esc(LV[1])}">${esc(n)}: score down, same level</span>`:m.v>b.v?`<span style="color:${esc(LV[3])}">${esc(n)}: score up, same level</span>`:`<span class="muted">${esc(n)}: unchanged</span>`);}).filter(Boolean);
+  const parts=rs.map(([n,m],i)=>{const b=rb[i]&&rb[i][1]; if(!b||b.v==null||m.v==null)return null; const d=m.lv-b.lv; return d<0?`<b style="color:${esc(LV[1])}">${esc(n)} ↓ ${esc(b.nm||LVT[b.lv])} → ${esc(m.nm||LVT[m.lv])}</b>`:d>0?`<b style="color:${esc(LV[4])}">${esc(n)} ↑ ${esc(b.nm||LVT[b.lv])} → ${esc(m.nm||LVT[m.lv])}</b>`:(m.v<b.v?`<span style="color:${esc(LV[1])}">${esc(n)}: score down, same level</span>`:m.v>b.v?`<span style="color:${esc(LV[3])}">${esc(n)}: score up, same level</span>`:`<span class="muted">${esc(n)}: unchanged</span>`);}).filter(Boolean);
   return parts.join(' · ');}
 function scenJump(kind){const ad=AD[kind](); if(kind==='posture'&&!cur)return;
   // Telefonda formun altı uzak: senaryoyu başlatınca alanların başında kal, karşılaştırmaya alttaki çubukla git
@@ -3032,7 +3115,8 @@ function renderScen(kind){
   el.querySelectorAll('[data-scn]').forEach(i=>i.onchange=()=>{const x=sc.list[+i.dataset.scn]; if(i.value.trim()){x.name=i.value.trim(); x.auto=0;}});
   el.querySelectorAll('[data-scact]').forEach(b=>b.onclick=()=>{const i=b.dataset.scact, x=i==='now'?{name:'',state:now}:sc.list[+i], ch=ad.diff(sc.base,x.state);
     const recT=ad.recId()?S.records.find(r=>r.id===ad.recId()):null, tk=recT?tkOf(recT.taskId):ctxTask(); if(!tk)return;
-    openActionDlg(null,{rec:ad.recId(),before:snap(ad.rec(sc.base)),exp:snap(ad.rec(x.state)),sdata:ad.type==='posture'?null:clone(x.state),
+    const bs=snap(ad.rec(sc.base));
+    openActionDlg(null,{rec:ad.recId(),before:bs,exp:bs?snapM(ad.rec(x.state),bs.n):snap(ad.rec(x.state)),sdata:ad.type==='posture'?null:clone(x.state),
       title:short_(x.name&&!x.auto?x.name:ch[0],70),detail:'Scenario: '+ch.join('; '),tk:tk.id});});
 }
 
@@ -3050,17 +3134,17 @@ function openActionDlg(id,preset={}){
     {id:'due',l:'Due date',t:'date',v:b.due},
     {id:'cost',l:'Estimated cost',t:'num',v:b.cost,ph:'optional'},
     {id:'note',l:'Note',t:'area',v:b.note}],
-   onSave:v=>{if(!v.title.trim()){toast('Describe the action.');return false;} if(!v.tk){toast('Choose the workstation and task.');return false;}
+   onSave:(v,err)=>{if(!v.title.trim())return err('title','Describe the action.'); if(!v.tk)return err('tk','Choose the workstation and task.');
      const st=tkOf(v.tk).st;
      if(a){if(v.status==='done'&&a.status!=='done')a.done=todayISO(); Object.assign(a,v,{st,title:v.title.trim()});}
-     else S.actions.push({id:uid(),created:new Date().toISOString(),rec:b.rec||null,before:b.before||null,exp:b.exp||null,sdata:b.sdata||null,...v,st,title:v.title.trim(),done:v.status==='done'?todayISO():''});
-     persist(); refreshViews(); toast('Action saved.');},
+     else S.actions.push({id:uid(),created:new Date().toISOString(),rec:b.rec||null,before:b.before||null,exp:b.exp||null,sdata:b.sdata||null,...(b.tip?{tip:b.tip}:{}),...v,st,title:v.title.trim(),done:v.status==='done'?todayISO():''});
+     persist(); refreshViews(); if(view==='posture'&&cur)updateScores(); if(view==='tasks')updateForm(); toast('Action saved.');},
    onDelete:a?()=>{S.actions=S.actions.filter(x=>x.id!==a.id); persist(); refreshViews();}:null});
 }
 function actionFromTip(recId,i){
   const r=S.records.find(x=>x.id===recId); if(!r)return;
   const t=recTips(r)[i]; if(!t)return;
-  const fc=String(t[1]).split(/[:;.]/)[0].trim(); openActionDlg(null,{rec:r.id,before:snap(r),title:(fc.length>70?fc.slice(0,67)+'…':fc),detail:t[0]+': '+t[1],tk:r.taskId});
+  const fc=String(t[1]).split(/[:;.]/)[0].trim(); openActionDlg(null,{rec:r.id,before:(t[2]&&snapM(r,t[2]))||snap(r),tip:t[0],title:(fc.length>70?fc.slice(0,67)+'…':fc),detail:t[0]+': '+t[1],tk:r.taskId});
 }
 function remeasure(aId){
   const a=S.actions.find(x=>x.id===aId); if(!a)return;
@@ -3068,9 +3152,14 @@ function remeasure(aId){
   const src=S.records.find(r=>r.id===a.rec), ty=(a.before&&a.before.type)||(src&&src.type);
   if(!ty){go('guide');return;}
   REM={a:a.id,ty,tk:a.tk};
-  if(ty==='posture'){go('posture'); toast('Re-record the same task after the action; the selected task is ready.');}
-  else {delete SC['f:'+ty]; fdraft[ty]={...defaults(ty),...JSON.parse(JSON.stringify(a.sdata||(src?src.data:{})))}; fedit[ty]=null; go('tasks',ty); toast(a.sdata?'Opened with the scenario\'s values; check the actual values on site and save.':'Opened with the previous values; update what changed and save.');}
+  if(ty==='posture'){cur=null; $('#workCard').hidden=true; go('posture'); renderRem(); toast('Re-record the same task after the action; the selected task is ready.');}
+  else {delete SC['f:'+ty]; delete FEX[ty]; delete FMISS[ty]; fdraft[ty]={...defaults(ty),...JSON.parse(JSON.stringify(a.sdata||(src?src.data:{})))}; fedit[ty]=null; go('tasks',ty); toast(a.sdata?'Opened with the scenario\'s values; check the actual values on site and save.':'Opened with the previous values; update what changed and save.');}
 }
+// Yeniden ölçüm sürerken duruş sayfasında hangi önlem ve görevin ölçüldüğünü gösteren şerit
+function renderRem(){const el=$('#remBanner'); if(!el)return; const a=REM&&REM.ty==='posture'?S.actions.find(x=>x.id===REM.a):null;
+  if(!a){el.hidden=true; el.innerHTML=''; return;}
+  el.hidden=false; el.innerHTML=`<b>Re-measuring:</b> ${esc(tkLabel(a.tk))} · action “${esc(a.title)}”${a.before?` · before: ${esc(a.before.n)} ${a.before.txt}`:''}. Choose a new frame taken after the action and save it; the record will be linked to this action. <button class="small ghost" id="remX">Cancel</button>`;
+  $('#remX').onclick=()=>{REM=null; renderRem();};}
 const overdue=a=>a.due&&a.status!=='done'&&a.status!=='cancel'&&a.due<todayISO();
 function actionCard(a){
   const after=afterOf(a), ctl=(CTRL.find(c=>c[0]===a.ctrl)||[,''])[1], stt=(ASTAT.find(s=>s[0]===a.status)||[,''])[1];
@@ -3094,20 +3183,23 @@ function chainBlock(a){
   try{ if(rb&&ra) ch=rb.type==='posture'?postureDiff(rb,ra):FORMS[rb.type]?formDiff(rb.type,rb.data||{},ra.data||{}):[]; }catch(e){ ch=[]; chErr=true; }
   const badge=x=>x?`<span class="badge" style="background:${esc(LV[x.lv])}">${esc(x.n)} ${x.txt}</span>`:'';
   return `<details class="chain"${after?' open':''}><summary>Assessment chain</summary><ol class="chol">
-    <li><b>Observed</b><span>${badge(a.before)}${rb&&rb.created?' · '+dateTR(rb.created.slice(0,10)):''}</span></li>
+    <li><b>Observed</b><span>${badge(a.before)}${rb&&rb.created?' · '+dateTR(rb.created.slice(0,10)):''}</span>${rb&&rb.type==='posture'?`<div class="muted" style="font-size:12.5px">All three methods: ${esc(allM(rb))}</div>`:''}</li>
     <li><b>Why it scored this way</b>${why(pb)||'<span class="muted">The earlier record was not found.</span>'}</li>
     <li><b>Proposed work change</b><span>${esc(a.title||'')}${a.detail?` <span class="muted">· ${esc(a.detail)}</span>`:''}</span></li>
-    <li><b>Re-assessment</b>${after?`<span>${badge(after)} ${deltaHTML(a.before,after)}</span>${ra?(ch.length?`<div class="chdiff"><b>Inputs that changed the result</b><ul>${ch.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:(chErr?'<span class="muted">Input differences could not be calculated.</span>':'<span class="muted">No input differs between the two records.</span>'))+(pa?'<div class="chnew">New calculation</div>'+why(pa):''):'<span class="muted">This result is not linked to the action; use “Link measurement” to see the input differences.</span>'}`:'<span class="muted">Not re-measured yet. When you measure the same task with “Re-measure”, the inputs that changed the result are listed here.</span>'}</li>
+    <li><b>Re-assessment</b>${after?`<span>${deltaHTML(a.before,after)}</span>${ra&&ra.type==='posture'?`<div class="muted" style="font-size:12.5px">All three methods: ${esc(allM(ra))}</div>`:''}${ra?(ch.length?`<div class="chdiff"><b>Inputs that changed the result</b><ul>${ch.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:(chErr?'<span class="muted">Input differences could not be calculated.</span>':'<span class="muted">No input differs between the two records.</span>'))+(pa?'<div class="chnew">New calculation</div>'+why(pa):''):'<span class="muted">This result is not linked to the action; use “Link measurement” to see the input differences.</span>'}`:'<span class="muted">Not re-measured yet. When you measure the same task with “Re-measure”, the inputs that changed the result are listed here.</span>'}</li>
   </ol></details>`;
 }
 // Önlem kartında üç ayrı satır: önceki ölçüm, tahmini senaryo, sahadaki yeniden ölçüm
 function baBlock(a){
   const m=verOf(a), after=m&&m.s, lab=measLabel(a), good=fieldVerified(a);
   const b=`<span class="badge" style="background:${esc(LV[a.before.lv])}">${esc(a.before.n)} ${a.before.txt}</span>`;
+  const rb=a.rec?S.records.find(r=>r.id===a.rec):null, ra=m&&m.linked?m.rec:null;
+  const three=rb&&rb.type==='posture'?`<div class="muted" style="font-size:12.5px">Compared with the same method (${esc(a.before.n)}). All three methods · before: ${esc(allM(rb))}${ra?' · after: '+esc(allM(ra)):''}</div>`:'';
   return `<div class="ba2">
     <div><span class="bal">Before (measured)</span>${b}</div>
     ${a.exp?`<div><span class="bal est">${EST_L}</span><span class="badge" style="background:${esc(LV[a.exp.lv])}">${esc(a.exp.n)} ${a.exp.txt}</span></div>`:''}
-    <div><span class="bal${esc(good?' okm':'')}">${esc(lab)}${m&&m.date?' · '+dateTR(m.date):''}</span>${after?`${deltaHTML(a.before,after)}${a.exp&&m.linked?(after.lv<=a.exp.lv?' · <b style="color:'+LV[1]+'">estimate reached</b>':' · <b style="color:'+LV[3]+'">tahminin gerisinde</b>'):''}`:'<span class="muted">—</span>'}</div>
+    <div><span class="bal${esc(good?' okm':'')}">${esc(lab)}${m&&m.date?' · '+dateTR(m.date):''}</span>${after?`${deltaHTML(a.before,after)}${a.exp&&m.linked?(after.lv<=a.exp.lv?' · <b style="color:'+LV[1]+'">estimate reached</b>':' · <b style="color:'+LV[3]+'">behind the estimate</b>'):''}`:'<span class="muted">—</span>'}</div>
+    ${three}
     ${m&&m.linked&&m.miss.length?`<div class="vmiss">Missing: ${esc(m.miss.join('; '))}</div>`:''}
     ${m&&!m.linked?'<div class="vmiss">This result is not linked to the action; use “Link measurement” to confirm the same conditions and the photos.</div>':''}
     ${a.ver&&(a.ver.phB||a.ver.phA)?`<div class="vpair">${a.ver.phB?`<figure><img src="${esc(a.ver.phB)}" alt="Before photo"><figcaption>Before</figcaption></figure>`:''}${a.ver.phA?`<figure><img src="${esc(a.ver.phA)}" alt="After photo"><figcaption>After${m&&m.date?' · '+dateTR(m.date):''}</figcaption></figure>`:''}</div>`:''}
@@ -3135,11 +3227,22 @@ $('#acSt').onchange=renderActions; $('#acStatus').onchange=renderActions;
 $('#acAdd').onclick=()=>openActionDlg(null,{});
 
 /* ---------- istasyonlar sayfası ---------- */
-// Güncel durum: her görev × yöntem için son ölçüm (duruşta son günün kareleri); geçmiş önce-sonra bölümünde kalır
+// Güncel durum: her görev × yöntem için son ölçüm (duruşta son günün kareleri); geçmiş önce-sonra bölümünde kalır.
+// Son gün önleme bağlı bir yeniden ölçüm varsa o önlemden önceki kareler güncel durum sayılmaz: yeniden ölçüm yeni durumdur
+// (risk haritası, risk tablosu, vücut bölgeleri, maruziyet ve PDF aynı fonksiyonu kullanır).
 function currentRecs(recs){const g={}; recs.forEach(r=>{const k=r.taskId+'|'+r.type; (g[k]=g[k]||[]).push(r);});
-  return Object.values(g).flatMap(rs=>{rs.sort((a,b)=>a.created.localeCompare(b.created)); if(rs[0].type==='posture'){const d=rs.at(-1).created.slice(0,10); return rs.filter(r=>r.created.slice(0,10)===d);} return rs[0].type==='nmq'?rs:[rs.at(-1)];});}
+  return Object.values(g).flatMap(rs=>{rs.sort((a,b)=>a.created.localeCompare(b.created)); if(rs[0].type==='posture'){const d=rs.at(-1).created.slice(0,10); let day=rs.filter(r=>r.created.slice(0,10)===d);
+      const ids=new Set(day.map(r=>r.id)), cut=S.actions.filter(a=>a.tk===rs[0].taskId&&a.ver&&ids.has(a.ver.after)).map(a=>a.created).sort().at(-1);
+      if(cut){const after=day.filter(r=>r.created>cut); if(after.length)day=after;}
+      return day;} return rs[0].type==='nmq'?rs:[rs.at(-1)];});}
+// Görevin son günü önleme bağlı yeniden ölçüm içeriyorsa o önlem (hücrede “yeniden ölçüldü” notu için)
+const remeasuredBy=rec=>rec&&rec.type==='posture'?S.actions.find(a=>a.tk===rec.taskId&&a.ver&&a.ver.after&&currentRecs(recsOfTask(rec.taskId)).some(r=>r.id===a.ver.after)&&a.created<rec.created):null;
 function areaWorst(recs){recs=currentRecs(recs); const o={}; recs.forEach(r=>{if(r.type==='nmq')return; const ar=AREA_OF[r.type]; const p=primary(r); if(!p)return; if(!o[ar]||p.m.lv>o[ar].m.lv||(p.m.lv===o[ar].m.lv&&p.m.v>o[ar].m.v))o[ar]={...p,rec:r};}); return o;}
-function nmqRate(recs){const n=recs.filter(r=>r.type==='nmq'); if(!n.length)return null; const any=n.filter(r=>{const g=(r.data&&r.data.g)||{}; return Object.values(g).some(x=>x&&(x.y12||x.d7||x.blk));}).length; return {n:n.length,any,p:any/n.length};}
+// Şikâyet oranı yanıtlayanlar içindedir; çalışan sayısı biliniyorsa katılım da verilir. Az katılımda (5 kişiden az ve
+// çalışanların yarısından az) oran renklendirilmez: tek yanıt "%100" olarak öncelik belirlemesin.
+function nmqRate(recs,workers){const n=recs.filter(r=>r.type==='nmq'); if(!n.length)return null; const any=n.filter(r=>{const g=(r.data&&r.data.g)||{}; return Object.values(g).some(x=>x&&(x.y12||x.d7||x.blk));}).length;
+  const w=+workers>0?+workers:0, N=n.length; return {n:N,any,p:any/N,w,cov:w?Math.min(1,N/w):null,low:N<5&&(!w||N/w<.5)};}
+const nmqColor=(p,low)=>low?'var(--muted)':p>=.5?LV[3]:p>0?LV[2]:LV[1];
 const MAP_COLS=['pos','mmh','rep','off','noise','vib','heat','light'];
 function renderStations(){
   const site=curSite(), sts=S.stations.filter(s=>s.site===site).sort((a,b)=>a.name.localeCompare(b.name,'en'));
@@ -3148,9 +3251,9 @@ function renderStations(){
   $('#recStats').innerHTML=recs.length?statsHTML(recs):'';
   const cols=MAP_COLS.filter(c=>c in AREA_N&&(['pos','mmh','rep','off'].includes(c)||recs.some(r=>AREA_OF[r.type]===c)));
   $('#riskMap').innerHTML=sts.length?`<div class="tblwrap"><table class="rmap"><thead><tr><th>Workstation</th>${cols.map(c=>`<th>${AREA_N[c]}</th>`).join('')}<th>Complaints</th><th>Workers</th><th>Open actions</th></tr></thead><tbody>${sts.map(s=>{
-      const rs=recsOfStation(s.id), w=areaWorst(rs), nr=nmqRate(rs), ao=S.actions.filter(a=>a.st===s.id&&(a.status==='plan'||a.status==='prog')).length;
-      return `<tr><td><button class="linkbtn" data-goto="${esc(s.id)}">${esc(s.name)}</button>${s.dept?`<div class="muted" style="font-size:12px">${esc(s.dept)}</div>`:''}</td>${cols.map(c=>{const x=w[c]; return x?`<td style="background:${esc(LV[x.m.lv])};color:#fff"><b>${LVT[x.m.lv]}</b><div style="font-size:12.5px">${esc(x.n)} ${x.m.txt}</div></td>`:'<td class="muted">—</td>';}).join('')}
-        <td>${nr?`<b style="color:${esc(nr.p>=.5?LV[3]:nr.p>0?LV[2]:LV[1])}">${Math.round(nr.p*100)}%</b><div class="muted" style="font-size:12.5px">${nr.any}/${nr.n} people</div>`:'<span class="muted">—</span>'}</td><td>${s.workers||'—'}</td><td>${ao||'—'}</td></tr>`;}).join('')}</tbody></table></div><p class="muted" style="margin:6px 0 0">Each cell shows the current worst result in that area (the latest measurement of each method in each task; for posture, the frames of the latest day). Complaints: the share of workers reporting a complaint in at least one region in the last 12 months on the Nordic questionnaire.</p>`
+      const rs=recsOfStation(s.id), w=areaWorst(rs), nr=nmqRate(rs,s.workers), ao=S.actions.filter(a=>a.st===s.id&&(a.status==='plan'||a.status==='prog')).length;
+      return `<tr><td><button class="linkbtn" data-goto="${esc(s.id)}">${esc(s.name)}</button>${s.dept?`<div class="muted" style="font-size:12px">${esc(s.dept)}</div>`:''}</td>${cols.map(c=>{const x=w[c]; return x?`<td style="background:${esc(LV[x.m.lv])};color:#fff"><b>${LVT[x.m.lv]}</b><div style="font-size:12.5px">${esc(x.n)} ${x.m.txt}${remeasuredBy(x.rec)?' · re-measured':''}</div></td>`:'<td class="muted">—</td>';}).join('')}
+        <td>${nr?`<b style="color:${esc(nmqColor(nr.p,nr.low))}">${Math.round(nr.p*100)}%</b><div class="muted" style="font-size:12.5px">${nr.any}/${cnt(nr.n,'respondents')}</div>${nr.w?`<div class="muted" style="font-size:12px">participation ${nr.n}/${nr.w} workers (${Math.round(nr.cov*100)}%)</div>`:''}${nr.low?'<div class="muted" style="font-size:12px">low participation: the share is not representative</div>':''}`:'<span class="muted">—</span>'}</td><td>${s.workers||'—'}</td><td>${ao||'—'}</td></tr>`;}).join('')}</tbody></table></div><p class="muted" style="margin:6px 0 0">Each cell shows the current worst result in that area (the latest measurement of each method in each task; for posture, the frames of the latest day, or the frames after a re-measurement linked to an action). Complaints: the share of workers reporting a complaint in at least one region in the last 12 months on the Nordic questionnaire.</p>`
     :'<div class="empty">No workstations yet. Start with “+ Workstation” or create one while saving an analysis.</div>';
   $('#stList').innerHTML=sts.map(s=>stationCard(s)).join('');
   sts.forEach(s=>S.tasks.filter(t=>t.st===s.id).forEach(t=>{const pr=recsOfTask(t.id).filter(r=>r.type==='posture'&&r.time!=null); const el=$('#chart_'+t.id); if(el&&pr.length>=2)renderChart(el,pr,S.chartM[t.id]||'reba');}));
@@ -3189,7 +3292,7 @@ function exposureHTML(s){
       ${stackBar([0,1,2,3,4].map(l=>({w:P.tot[l],c:LV[l],l:pnames[M][1][l]})).filter(x=>x.l),1)}
       <div class="legend">${[0,1,2,3,4].filter(l=>pnames[M][1][l]&&P.tot[l]>0).map(l=>`<span><i style="background:${esc(LV[l])}"></i>${pnames[M][1][l]} ${Math.round(P.tot[l]*100)}%</span>`).join('')}</div>
       <div style="font-size:13.5px;margin-top:4px">${M==='owas'?'Share of AC3–AC4 (action as soon as possible / immediately)':'Share of time at high or very high risk'}: <b>${Math.round(hi*100)}%</b>${P.anMin?` · about <b>${Math.round(hi*P.anMin)} min/shift</b>`:''}</div>
-      <div class="muted" style="font-size:12.5px">${P.rows.map(x=>`${esc(x.t.name)}: ${x.ps.n} frames`).join(' · ')}. The frames should represent the task’s postures; taking frames at regular intervals (the OWAS sampling approach) strengthens the result.</div></div>`;}).join('');
+      <div class="muted" style="font-size:12.5px">${P.rows.map(x=>`${esc(x.t.name)}: ${cnt(x.ps.n,'frames')}`).join(' · ')}. The frames should represent the task’s postures; taking frames at regular intervals (the OWAS sampling approach) strengthens the result.</div></div>`;}).join('');
   const subH=E.subs.length?`<div class="exrow"><b>Sub-activities</b> <span class="muted">· manual handling, repetitive work and other forms</span><div class="tblwrap"><table class="cmp" style="min-width:520px"><thead><tr><th>Task</th><th>Method</th><th>Result</th><th>Task time</th></tr></thead><tbody>${E.subs.map(x=>`<tr><td>${esc(x.t.name)}</td><td>${esc(typeName(x.r.type))}</td><td><span class="badge" style="background:${esc(LV[x.p.m.lv])}">${x.p.m.txt}</span> ${esc(x.p.m.nm)}</td><td>${+x.t.min>0?`${x.t.min} min (${Math.round(x.t.min/E.shiftMin*100)}%)`:'—'}</td></tr>`).join('')}</tbody></table></div>
     ${E.subs.some(x=>['kim19','kimpp','kim'].includes(x.r.type))?'<div class="muted" style="font-size:12.5px">KIM scores are separate for each sub-activity; BAuA uses a separate combination algorithm (LMM-E) for the daily total, which this app does not perform. The highest-scoring sub-activity is the priority.</div>':''}</div>`:'';
   return `<h3>Daily exposure</h3><div class="expanel">${prof}${posH||'<div class="muted">Save posture analyses to the tasks to see posture exposure.</div>'}${subH}</div>`;
@@ -3234,12 +3337,12 @@ function bodySVG(lv){const c=k=>lv[k]?LV[lv[k]]:'#dfe3dd', t=k=>`<title>${BR_N[k
 function renderBody(){
   const el=$('#bodyMap'); if(!el)return;
   const tks=siteTasks().map(t=>({t,...taskRegions(t.id)})).filter(x=>Object.keys(x.lv).length);
-  const recs=S.stations.filter(s=>s.site===curSite()).flatMap(s=>recsOfStation(s.id)), nq=nmqRegions(recs);
+  const sts0=S.stations.filter(s=>s.site===curSite()), recs=sts0.flatMap(s=>recsOfStation(s.id)), nq=nmqRegions(recs), nqLow=nq&&nmqRate(recs,sts0.reduce((a,s)=>a+(+s.workers||0),0)).low;
   if(!tks.length&&!nq){el.innerHTML='<div class="empty">For a region profile, save a posture analysis or a form to the tasks.</div>'; $('#rotPlan').innerHTML=''; return;}
   const all={}; tks.forEach(x=>BR_K.forEach(k=>{if(x.lv[k]&&(!all[k]||x.lv[k]>all[k]))all[k]=x.lv[k];}));
   el.innerHTML=`<div class="bodyfig">${bodySVG(all)}<div class="tblwrap" style="flex:1;min-width:300px"><table class="cmp"><thead><tr><th>Task</th>${BR.map(b=>`<th>${b[1]}</th>`).join('')}</tr></thead><tbody>
     ${tks.map(x=>`<tr><td><b>${esc(tkLabel(x.t.id))}</b></td>${BR_K.map(k=>`<td title="${esc(x.src[k]?esc([...x.src[k]].join(', ')):'')}">${rcell(x.lv[k])}</td>`).join('')}</tr>`).join('')}
-    ${nq?`<tr><td><b>Reporting complaints</b><div class="muted" style="font-size:12px">Nordic questionnaire, ${nq.n} people</div></td>${BR_K.map(k=>{const n=nq.c[k]||0, p=n/nq.n; return `<td><div class="rcell${esc(n?'':' none')}" style="${n?`background:${p>=.5?LV[3]:LV[2]}`:''}">${n?Math.round(p*100)+'%':'—'}</div></td>`;}).join('')}</tr>`:''}
+    ${nq?`<tr><td><b>Reporting complaints</b><div class="muted" style="font-size:12px">Nordic questionnaire, ${cnt(nq.n,'respondents')}${nqLow?' · low participation, the share is not representative':''}</div></td>${BR_K.map(k=>{const n=nq.c[k]||0, p=n/nq.n; return `<td><div class="rcell${esc(n?'':' none')}" style="${n?`background:${nqLow?'#8a938d':p>=.5?LV[3]:LV[2]}`:''}">${n?Math.round(p*100)+'%':'—'}</div></td>`;}).join('')}</tr>`:''}
     </tbody></table></div></div>
     <div class="muted" style="font-size:12.5px;margin-top:6px">The figure shows the worst level of each region across all tasks at this site. In posture analysis the level comes from the REBA component score, in QEC from the region score; for other forms the method's result is written to the regions it covers. Hover over a cell to see the source.</div>`;
   renderRot(tks);
@@ -3288,32 +3391,47 @@ const ROI_F=[
   ['ind','Indirect cost multiplier','×','Replacement staff, overtime, lost productivity and quality, as a multiple of direct cost. Leave 0 if you don\'t know.'],
   ['red','Expected reduction from the actions','%','Expected percentage reduction in cases'],
   ['cost','Total cost of the actions','para','If left empty, the sum of costs entered on the actions is used']];
+// Girdi sınırları [en az, en çok]: sınır dışı değer kaydedilmez; eski ya da içe aktarılmış veride varsa hesap yapılmaz (bad).
+const ROI_LIM={cases:[0,100000],days:[0,365],dayCost:[0,null],direct:[0,null],ind:[0,20],red:[0,100],cost:[0,null]};
 function roiCalc(site){S.roi=S.roi||{}; const R=S.roi[site]=S.roi[site]||{cur:document.documentElement.lang==='tr'?'₺':'€'};
   const acts=S.actions.filter(a=>{const s=stOf(a.st); return s&&s.site===site&&a.status!=='cancel';}), sumA=acts.reduce((a,x)=>a+(+x.cost||0),0), nA=acts.filter(x=>+x.cost>0).length;
   const num=k=>+String(R[k]??'').replace(',','.')||0;
   const cost=R.cost!==''&&R.cost!=null?num('cost'):sumA, caseC=num('days')*num('dayCost')+num('direct'), annual=num('cases')*caseC*(1+num('ind')), save=annual*num('red')/100;
-  return {R,acts,sumA,nA,cost,caseC,annual,save,pay:save>0&&cost>0?cost/save*12:null,net3:save*3-cost,has:annual>0||cost>0};}
+  const bad=ROI_F.map(f=>f[0]).filter(k=>{const v=R[k]; if(v===''||v==null)return false; const x=num(k), [lo,hi]=ROI_LIM[k]; return isNaN(+String(v).replace(',','.'))||x<lo||(hi!=null&&x>hi);});
+  return {R,acts,sumA,nA,cost,caseC,annual,save,pay:save>0&&cost>0?cost/save*12:null,net3:save*3-cost,has:annual>0||cost>0,bad};}
 const roiFmt=(v,R)=>Math.round(v).toLocaleString('en-GB')+' '+(R.cur||'');
 const pctS=x=>x+'%';
-const payTxt=p=>p==null?'—':p<1?'under 1 month':Math.ceil(p)+' months';
+const payTxt=p=>p==null?'—':p<1?'under 1 month':String(Math.round(p*10)/10).replace('.','.')+' months';
+// Girdiler bir kez çizilir; değer değişince yalnız sonuç bölümü yenilenir (alanlar yeniden çizilip odak kaybolmasın).
 function renderRoi(){
-  const el=$('#roiBox'); if(!el)return; const site=curSite(), {R,acts,sumA,nA,cost,annual,save,pay}=roiCalc(site), cur=esc(R.cur||''), f=v=>roiFmt(v,R);
-  el.innerHTML=`<div class="roigrid">${ROI_F.map(([k,l,u,h])=>`<label>${l} <span class="muted" style="font-size:12px">${u==='para'?cur:u}</span><input type="number" min="0" step="any" inputmode="decimal" data-roi="${esc(k)}" value="${esc(R[k]??'')}"${k==='cost'&&sumA?` placeholder="${esc(Math.round(sumA))}"`:''} title="${esc(h)}"></label>`).join('')}
-    <label>Currency<input data-roi="cur" value="${esc(cur)}" maxlength="4"></label></div>
-    ${!R.cost&&R.cost!==0&&nA?`<div class="muted" style="font-size:12.5px;margin-top:6px">Cost of actions: sum of amounts entered on ${nA} actions (${f(sumA)}).</div>`:''}
+  const el=$('#roiBox'); if(!el)return; const site=curSite(), {R,sumA}=roiCalc(site), cur=esc(R.cur||'');
+  if(el.dataset.site!==site||!el.querySelector('.roigrid')){
+    el.dataset.site=site;
+    el.innerHTML=`<div class="roigrid">${ROI_F.map(([k,l,u,h])=>{const [lo,hi]=ROI_LIM[k]; return `<label>${l} <span class="muted" style="font-size:12px" data-roiu="${esc(u)}">${u==='para'?cur:u}</span><input type="number" min="${esc(lo)}"${hi!=null?` max="${esc(hi)}"`:''} step="any" inputmode="decimal" data-roi="${esc(k)}" value="${esc(R[k]??'')}" title="${esc(h)}"></label>`;}).join('')}
+    <label>Currency<input data-roi="cur" value="${esc(cur)}" maxlength="4"></label></div><div id="roiOut"></div>`;
+    el.querySelectorAll('[data-roi]').forEach(i=>i.onchange=()=>{const k=i.dataset.roi; R[k]=k==='cur'?i.value.trim():(i.value===''?'':+i.value); persist(); renderRoiOut();});
+    el.querySelectorAll('[data-roi]').forEach(i=>{if(i.type==='number')markRange(i);});
+  }
+  const c=el.querySelector('[data-roi="cost"]'); if(c){if(sumA)c.placeholder=Math.round(sumA); else c.removeAttribute('placeholder');}
+  renderRoiOut();
+}
+function renderRoiOut(){
+  const el=$('#roiOut'); if(!el)return; const site=curSite(), {R,nA,sumA,cost,annual,save,pay,bad}=roiCalc(site), f=v=>roiFmt(v,R), ok=!bad.length;
+  $$('#roiBox [data-roiu="para"]').forEach(x=>x.textContent=R.cur||'');
+  el.innerHTML=`${!R.cost&&R.cost!==0&&nA?`<div class="muted" style="font-size:12.5px;margin-top:6px">Cost of actions: sum of the amounts entered on actions (${cnt(nA,'actions')}, ${f(sumA)}).</div>`:''}
+    ${ok?'':`<div class="ferr" role="alert">Some values are out of range (${esc(bad.map(k=>ROI_F.find(x=>x[0]===k)[1]).join('; '))}); nothing is calculated until they are corrected.</div>`}
     <div class="stats" style="margin-top:12px">
-      <div class="stat"><b>${annual?f(annual):'—'}</b><span>estimated annual cost</span></div>
-      <div class="stat"><b>${save?f(save):'—'}</b><span>expected annual saving</span></div>
-      <div class="stat"><b>${payTxt(pay)}</b><span>payback period</span></div>
-      <div class="stat"><b style="color:${esc(save*3-cost<0?LV[4]:'inherit')}">${save||cost?f(save*3-cost):'—'}</b><span>3-year net gain</span></div></div>
+      <div class="stat"><b>${ok&&annual?f(annual):'—'}</b><span>estimated annual cost</span></div>
+      <div class="stat"><b>${ok&&save?f(save):'—'}</b><span>expected annual saving</span></div>
+      <div class="stat"><b>${ok?payTxt(pay):'—'}</b><span>payback period</span></div>
+      <div class="stat"><b style="color:${esc(ok&&annual&&save*3-cost<0?LV[4]:'inherit')}">${ok&&annual?f(save*3-cost):'—'}</b><span>3-year net gain</span></div></div>
     <div class="muted" style="font-size:12.5px;margin-top:6px">Calculation: case cost = lost days × daily cost + other direct cost; annual cost = number of cases × case cost × (1 + indirect multiplier); saving = annual cost × expected reduction. Running costs of the actions and productivity effects are not included.</div>`;
-  el.querySelectorAll('[data-roi]').forEach(i=>i.onchange=()=>{const k=i.dataset.roi; R[k]=k==='cur'?i.value.trim():(i.value===''?'':+i.value); persist(); renderRoi();});
 }
 
 function stationCard(s){
   const tks=S.tasks.filter(t=>t.st===s.id), rs=recsOfStation(s.id), acts=S.actions.filter(a=>a.st===s.id);
   const open=S.openSt&&S.openSt[s.id]!==undefined?S.openSt[s.id]:false;
-  return `<div class="group" id="st_${esc(s.id)}"><div class="ghead"><div><button class="linkbtn" data-stog="${esc(s.id)}" style="font-size:16px;text-decoration:none">${open?'▾':'▸'} ${esc(s.name)}</button> <span class="muted">· ${tks.length} tasks · ${rs.length} records${s.workers?` · ${s.workers} workers`:''}${s.shiftH?` · ${String(s.shiftH).replace('.','.')} h shift`:''}</span></div>
+  return `<div class="group" id="st_${esc(s.id)}"><div class="ghead"><div><button class="linkbtn" data-stog="${esc(s.id)}" style="font-size:16px;text-decoration:none">${open?'▾':'▸'} ${esc(s.name)}</button> <span class="muted">· ${cnt(tks.length,'tasks')} · ${cnt(rs.length,'records')}${s.workers?` · ${cnt(+s.workers,'workers')}`:''}${s.shiftH?` · ${String(s.shiftH).replace('.','.')} h shift`:''}</span></div>
     <div class="row" style="gap:6px"><button class="small" data-sted="${esc(s.id)}">Edit</button><button class="small" data-tkadd="${esc(s.id)}">+ Task</button><button class="small xl" data-xls="${esc(s.id)}">Export to Excel</button><button class="small xl" data-pdfst="${esc(s.id)}">Download PDF</button></div></div>
     ${open?`<div class="gbody">${s.desc?`<p class="about">${esc(s.desc)}</p>`:''}
       ${tks.map(t=>taskBlock(t)).join('')}
@@ -3348,7 +3466,7 @@ function bindStations(root){
 $('#siteSel').onchange=e=>{const v=e.target.value; if(v==='__new'){openSiteDlg(null);return;} S.ctx={site:v}; persist(); refreshViews();};
 $('#siteEdit').onclick=()=>openSiteDlg(curSite());
 $('#stAdd').onclick=()=>openStationDlg(null,id=>{S.openSt=S.openSt||{}; S.openSt[id]=true;});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-tipact]'); if(b){e.preventDefault(); actionFromTip(b.dataset.src,+b.dataset.tipact);}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tipact]'); if(b){e.preventDefault(); actionFromTip(b.dataset.src,+b.dataset.tipact);} const o=e.target.closest('[data-tipopen]'); if(o){e.preventDefault(); openActionDlg(o.dataset.tipopen);}});
 function exportStation(stId){
   const s=stOf(stId), recs=recsOfStation(stId).sort((a,b)=>a.created.localeCompare(b.created)); if(!recs.length){toast('No records at this workstation.');return;}
   withExcel(async wb=>{addSummarySheet(wb,recs,s.name+' · ergonomic assessment'); addResultsSheet(wb,recs); for(const r of recs)await addFormSheet(wb,r); addRiskSheet(wb,s.site,[s.id]); addBodySheet(wb,s.site,[s.id]); addActionsSheet(wb,s.site,[s.id]); await saveWorkbook(wb,`Durus_${slug(s.name)}_${today()}.xlsx`);});
@@ -3360,7 +3478,7 @@ function exportStation(stId){
    ===================================================================== */
 const FK_O=[[0.2,'0.2 · Practically impossible'],[0.5,'0.5 · Conceivable but very unlikely'],[1,'1 · Only remotely possible'],[3,'3 · Unusual but possible'],[6,'6 · Quite possible'],[10,'10 · Highly likely']];
 const FK_F=[[0.5,'0.5 · Very rare (once a year or less)'],[1,'1 · Quite rare (a few times a year)'],[2,'2 · Rare (once a month)'],[3,'3 · Occasional (once a week)'],[6,'6 · Frequent (once or several times a day)'],[10,'10 · Continuous (more than once an hour)']];
-const FK_S=[[1,'1 · Negligible (first aid, no lost work time)'],[3,'3 · Minor (first aid, no lost work day)'],[7,'7 · Significant (lost work days, outpatient treatment)'],[15,'15 · Serious (long treatment, occupational disease)'],[40,'40 · Very serious (death)'],[100,'100 · Disaster (multiple deaths)']];
+const FK_S=[[1,'1 · Negligible (no treatment needed)'],[3,'3 · Minor (minor injury; first aid, no lost work day)'],[7,'7 · Significant (lost work days, outpatient treatment)'],[15,'15 · Serious (long treatment, occupational disease)'],[40,'40 · Very serious (death)'],[100,'100 · Disaster (multiple deaths)']];
 const L5_O=[[1,'1 · Very low'],[2,'2 · Low'],[3,'3 · Moderate'],[4,'4 · High'],[5,'5 · Very high']];
 const L5_S=[[1,'1 · Very light'],[2,'2 · Light'],[3,'3 · Moderate (lost work days)'],[4,'4 · Serious (occupational disease, long treatment)'],[5,'5 · Very serious (death, permanent incapacity)']];
 const HAZ={
@@ -3376,17 +3494,53 @@ const SEV_FK={pos:7,mmh:7,rep:7,off:7,noise:15,vib:15,heat:15,light:3}, SEV_L5={
 const fkClass=R=>R<20?[1,'Negligible / acceptable','Action not a priority; existing controls are maintained.']:R<70?[2,'Possible (attention indicated)','Should be monitored; measures should be planned.']:R<200?[3,'Substantial','Planned measures should be taken.']:R<400?[4,'High','Measures should be taken soon.']:[4,'Intolerable','Act immediately; stop the work if necessary.'];
 const l5Class=R=>R<=1?[1,'Negligible','Action not a priority.']:R<=6?[1,'Low','Existing controls are maintained.']:R<=12?[2,'Medium','Planned measures should be taken.']:R<=16?[3,'High','Measures should be taken soon.']:[4,'Intolerable','Act immediately; stop the work if necessary.'];
 const fkO=lv=>[0.2,0.5,1,3,6][lv]??1, l5O=lv=>[1,1,2,4,5][lv]??1;
+// Fine-Kinney frekansı görev süresinden (dk/vardiya). Öneri, tablo notu ve Kılavuz bu tek tablodan okunur (C14).
+const FK_FREQ=[[120,10,'120 min or more per shift → F 10 (continuous)'],[0,6,'less than 120 min → F 6 (every shift; once or several times a day)']];
+const FK_FREQ_NONE='no duration entered → F 6 (the task is assumed to be done every shift)';
+const fkBand=m=>FK_FREQ.find(([lo])=>m>=lo), fkFreqTxt=()=>FK_FREQ.map(b=>b[2]).join('; ')+'; '+FK_FREQ_NONE;
+const FK_NOTE='The frequency and severity mappings are the app’s suggestion; the OHS specialist should confirm them.';
+// Yöntemin kendi süre alanı: k = dakikaya çarpan, c = seçimin alt sınırı (dk), rows = satırlardaki süre toplamı.
+const DUR_SRC={ocra:{id:'min',k:1},rsi:{id:'H',k:60},kim:{id:'holdMin',k:1,on:d=>d.mode==='hold'},kimpp:{id:'dur',k:1,on:d=>d.tm==='dur'},
+  niosh:{id:'dur',c:{0:1,1:60,2:120}},cli:{id:'dur',c:{0:1,1:60,2:120}},si:{id:'dd',c:{'0.25':1,'0.5':60,'0.75':120,'1':240,'1.5':480}},qec:{id:'J',c:{1:1,2:120,3:240}},
+  noise:{id:'rows',col:'T',k:60},vib:{id:'rows',col:'T',k:60}};
+function recDur(rec){
+  const D=DUR_SRC[rec.type], F=FORMS[rec.type], d=rec.data||{}; if(!D||!F||(D.on&&!D.on(d)))return null;
+  const f=F.fields.find(x=>x.id===D.id); if(!f)return null; const v=d[D.id];
+  if(D.c){const m=D.c[String(v)], o=(f.o||[]).find(x=>x[0]===String(v)); return m?{m,txt:`${F.short} · ${f.l}: ${o?o[1]:v}`}:null;}
+  if(D.col){const h=(Array.isArray(v)?v:[]).reduce((a,r)=>a+(+r[D.col]>0?+r[D.col]:0),0); return h>0?{m:h*D.k,txt:`${F.short} · ${f.l}: total ${fmtN(h)} hours`}:null;}
+  return +v>0?{m:+v*D.k,txt:`${F.short} · ${f.l}: ${fmtN(+v)} ${f.u||''}`}:null;
+}
+// Süre sırası: yöntemin kendi alanı → kaydın geldiği saha kaydı → görev süresi.
+function fkDur(rec,t){
+  const r=recDur(rec); if(r)return r;
+  const c=rec.fieldId&&(S.field||[]).find(x=>x.id===rec.fieldId); if(c&&+c.min>0)return {m:+c.min,txt:`Field record · task time: ${fmtN(+c.min)} min`};
+  return t&&+t.min>0?{m:+t.min,txt:`Task time: ${fmtN(+t.min)} min`}:null;
+}
+function fkFreq(rec,t){const d=fkDur(rec,t); if(!d)return {F:6,why:FK_FREQ_NONE}; const b=fkBand(d.m); return {F:b[1],why:`${d.txt} · ${b[2]}`};}
+// Kas-iskelet tehlikelerinde şiddet: varsayılan 7 (5×5'te 3); kayıt yöntemin kendi en üst risk bandındaysa 15 (5×5'te 4) (C15).
+const SEV_HI={reba:'REBA 11 or more (very high risk)',rula:'RULA 7 (change required now)',owas:'OWAS AC4 (action now)',qec:'QEC very high exposure',
+  niosh:'lifting index LI above 3',cli:'composite lifting index CLI above 3',kim:'KIM score 50 or more',kim19:'KIM score 100 or more',kimpp:'KIM score 100 or more',
+  lmm:'fewer than a quarter of workers can do this task',lifft:'fatigue damage probability at least one in two',duet:'fatigue damage probability at least one in two',
+  ocra:'OCRA above 14 (red / purple zone)',si:'Strain Index above 7 (hazardous)',rsi:'RSI above 10 (hazardous)',hal:'peak force more than 1.5 times the TLV'};
+const MSD_AR=['pos','mmh','rep','off'];
+function sevSug(ar,x,fk){
+  const base=fk?SEV_FK[ar]:SEV_L5[ar]; if(!MSD_AR.includes(ar))return {S:base,why:'',hi:false};
+  const mk=x.type==='posture'?String(x.n).toLowerCase():x.type, hi=SEV_HI[mk];
+  if(!hi)return {S:base,why:`${x.n}: 15 is not suggested for this method (no high chronic exposure band is defined); the lost-work-day level is suggested`,hi:false};
+  if(x.m.lv===4)return {S:fk?15:4,why:`${x.n} ${x.m.txt} is in the method’s top risk band (${hi}); long-term high exposure can lead to occupational disease or permanent damage`,hi:true};
+  return {S:base,why:`${x.n} ${x.m.txt} is not in the method’s top risk band (${hi} would raise it); the lost-work-day level is suggested`,hi:false};
+}
 const fmtN=v=>String(v).replace('.','.');
 function riskRows(siteId,stIds){
   const sts=S.stations.filter(s=>s.site===siteId&&(!stIds||stIds.includes(s.id))).sort((a,b)=>a.name.localeCompare(b.name,'en')), rows=[], fk=(S.rm||'fk')==='fk';
   sts.forEach(s=>{const w=areaWorst(recsOfStation(s.id));
     Object.entries(w).forEach(([ar,x])=>{ if(!HAZ[ar])return;
-      const key=s.id+'|'+ar, ov=S.riskOv[key]||{}, t=tkOf(x.rec.taskId), long=t&&+t.min>=120;
-      const auto=fk?{O:fkO(x.m.lv),F:t&&+t.min>0?(long?10:6):6,S:SEV_FK[ar]}:{O:l5O(x.m.lv),S:SEV_L5[ar]};
+      const key=s.id+'|'+ar, ov=S.riskOv[key]||{}, t=tkOf(x.rec.taskId), fq=fkFreq(x.rec,t), sv=sevSug(ar,x,fk);
+      const auto=fk?{O:fkO(x.m.lv),F:fq.F,S:sv.S}:{O:l5O(x.m.lv),S:sv.S}, why={F:fk?fq.why:'',S:sv.why,hi:sv.hi};
       const O=+(fk?ov.O:ov.O5)||auto.O, F=fk?(+ov.F||auto.F):1, Sv=+(fk?ov.S:ov.S5)||auto.S, R=Math.round(O*F*Sv*10)/10;
       const cls=fk?fkClass(R):l5Class(R);
       const acts=S.actions.filter(a=>a.st===s.id&&a.status!=='cancel'&&(a.before?AREA_OF[a.before.type]===ar:(!a.tk||recsOfTask(a.tk).some(r=>AREA_OF[r.type]===ar))));
-      rows.push({key,s,ar,x,t,hazard:ov.hazard||HAZ[ar][0],harm:ov.harm||HAZ[ar][1],O,F,S:Sv,R,cls,auto,edited:!!(ov.O||ov.F||ov.S||ov.O5||ov.S5||ov.hazard||ov.harm),acts,fk});});});
+      rows.push({key,s,ar,x,t,hazard:ov.hazard||HAZ[ar][0],harm:ov.harm||HAZ[ar][1],O,F,S:Sv,R,cls,auto,why,edited:!!(ov.O||ov.F||ov.S||ov.O5||ov.S5||ov.hazard||ov.harm),acts,fk});});});
   return rows.sort((a,b)=>b.R-a.R);
 }
 function renderRiskTable(){
@@ -3396,18 +3550,19 @@ function renderRiskTable(){
   el.innerHTML=rows.length?`<div class="tblwrap"><table class="cmp rtbl"><thead><tr><th>#</th><th>Workstation</th><th>Hazard</th><th>Possible harm</th><th>Current status</th><th>Exposed</th>${fk?'<th>P</th><th>F</th><th>S</th>':'<th>P</th><th>S</th>'}<th>Risk</th><th>Actions</th><th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr>
     <td>${i+1}</td><td><b>${esc(r.s.name)}</b><div class="muted" style="font-size:12px">${esc(r.t?r.t.name:'')}</div></td><td>${esc(r.hazard)}</td><td style="font-size:12.5px">${esc(r.harm)}</td>
     <td><span class="badge" style="background:${esc(LV[r.x.m.lv])}">${esc(r.x.n)} ${r.x.m.txt}</span></td><td>${r.s.workers||'—'}</td>
-    <td>${fmtN(r.O)}</td>${fk?`<td>${fmtN(r.F)}</td>`:''}<td>${fmtN(r.S)}</td>
+    <td>${fmtN(r.O)}</td>${fk?`<td>${fmtN(r.F)}</td>`:''}<td>${fmtN(r.S)}${r.why.hi&&r.S===r.auto.S?`<div class="muted" style="font-size:11px">${esc(r.x.n)} top band</div>`:''}</td>
     <td><b style="font-size:15px">${fmtN(r.R)}</b><div><span class="badge" style="background:${esc(LV[r.cls[0]])}">${r.cls[1]}</span></div></td>
     <td style="font-size:12.5px">${r.acts.length?r.acts.map(a=>`${esc(a.title)} <span class="muted">(${(ASTAT.find(x=>x[0]===a.status)||[,''])[1]})</span>`).join('<br>'):'<span class="muted">No actions</span>'}</td>
     <td><button class="small" data-redit="${esc(r.key)}">Edit</button>${r.edited?'<div class="muted" style="font-size:12px">corrected by hand</div>':''}</td></tr>`).join('')}</tbody></table></div>
-    <p class="muted" style="margin:6px 0 0">${fk?'Fine-Kinney: Risk = Probability × Frequency × Severity. Probability is suggested from the method’s risk level, frequency from the task duration (≥120 min/shift → continuous), severity from the type of hazard.':'5×5 matrix: Risk = Probability × Severity. Probability is suggested from the method’s risk level, severity from the type of hazard.'} These are starting values; a specialist should adjust each row to the site’s conditions.</p>`
+    <p class="muted" style="margin:6px 0 0">${fk?'Fine-Kinney: Risk = Probability × Frequency × Severity. Probability is suggested from the method’s risk level, frequency from the task duration ('+fkFreqTxt()+'), severity from the type of hazard and the method’s risk band.':'5×5 matrix: Risk = Probability × Severity. Probability is suggested from the method’s risk level, severity from the type of hazard and the method’s risk band.'} These are starting values; a specialist should adjust each row to the site’s conditions.</p>
+    <p class="muted" style="margin:4px 0 0"><b>${FK_NOTE}</b></p>`
     :'<div class="muted">Risk rows are built from the analyses saved to the workstations.</div>';
   el.querySelectorAll('[data-redit]').forEach(b=>b.onclick=()=>openRiskDlg(b.dataset.redit));
 }
 function openRiskDlg(key){
   const r=riskRows(curSite()).find(x=>x.key===key); if(!r)return; const fk=r.fk, ov=S.riskOv[key]||{};
   const opt=(arr,v)=>arr.map(([a,b])=>[String(a),b]);
-  formDlg({title:'Risk row · '+esc(r.s.name)+' · '+AREA_N[r.ar],note:`Current status: ${esc(r.x.n)} ${r.x.m.txt} (${LVT[r.x.m.lv]}). Suggested: ${fk?`P ${fmtN(r.auto.O)} × F ${fmtN(r.auto.F)} × S ${r.auto.S}`:`P ${r.auto.O} × S ${r.auto.S}`}.`,fields:[
+  formDlg({title:'Risk row · '+esc(r.s.name)+' · '+AREA_N[r.ar],note:`Current status: ${esc(r.x.n)} ${r.x.m.txt} (${LVT[r.x.m.lv]}). Suggested: ${fk?`P ${fmtN(r.auto.O)} × F ${fmtN(r.auto.F)} × S ${r.auto.S}`:`P ${r.auto.O} × S ${r.auto.S}`}.<span class="rwhy">${fk?`<br>F ${fmtN(r.auto.F)}: ${esc(r.why.F)}.`:''}${r.why.S?`<br>S ${r.auto.S}: ${esc(r.why.S)}.`:''}</span><br><i>${FK_NOTE}</i>`,fields:[
     {id:'hazard',l:'Hazard',v:r.hazard,full:true},{id:'harm',l:'Possible harm',t:'area',v:r.harm},
     ...(fk?[{id:'O',l:'Probability',t:'sel',v:String(r.O),o:opt(FK_O)},{id:'F',l:'Frequency',t:'sel',v:String(r.F),o:opt(FK_F)},{id:'S',l:'Severity',t:'sel',v:String(r.S),o:opt(FK_S),full:true}]
          :[{id:'O5',l:'Probability',t:'sel',v:String(r.O),o:opt(L5_O)},{id:'S5',l:'Severity',t:'sel',v:String(r.S),o:opt(L5_S)}])],
@@ -3423,9 +3578,9 @@ function openRiskDlg(key){
 function addRiskSheet(wb,siteId,stIds){
   const rows=riskRows(siteId,stIds), fk=(S.rm||'fk')==='fk'; if(!rows.length)return;
   const ws=wb.addWorksheet('Risk table',{views:[{state:'frozen',ySplit:1}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
-  const cols=[['No',5],['Workstation',22],['Task',18],['Hazard',28],['Possible harm',36],['Current situation',18],['Exposed workers',10],...(fk?[['Probability',9],['Frequency',9],['Severity',9]]:[['Probability',9],['Severity',9]]),['Risk',9],['Risk class',22],['Required action',34],['Actions',40]];
+  const cols=[['No',5],['Workstation',22],['Task',18],['Hazard',28],['Possible harm',36],['Current situation',18],['Exposed workers',10],...(fk?[['Probability',9],['Frequency',9],['Severity',9]]:[['Probability',9],['Severity',9]]),['Risk',9],['Risk class',22],['Required action',34],['Actions',40],['Reason for the suggested values',48]];
   ws.columns=cols.map(([h,w])=>({header:h,width:w})); styleHeader(ws.getRow(1));
-  rows.forEach((r,i)=>{const row=ws.addRow([i+1,r.s.name,r.t?r.t.name:'',r.hazard,r.harm,`${r.x.n} ${r.x.m.txt} (${LVT[r.x.m.lv]})`,+r.s.workers||'',r.O,...(fk?[r.F]:[]),r.S,r.R,r.cls[1],r.cls[2],r.acts.map(a=>`${a.title} (${(ASTAT.find(x=>x[0]===a.status)||[,''])[1]}${a.owner?', '+a.owner:''}${a.due?', '+dateTR(a.due):''})`).join('\n')]);
+  rows.forEach((r,i)=>{const row=ws.addRow([i+1,r.s.name,r.t?r.t.name:'',r.hazard,r.harm,`${r.x.n} ${r.x.m.txt} (${LVT[r.x.m.lv]})`,+r.s.workers||'',r.O,...(fk?[r.F]:[]),r.S,r.R,r.cls[1],r.cls[2],r.acts.map(a=>`${a.title} (${(ASTAT.find(x=>x[0]===a.status)||[,''])[1]}${a.owner?', '+a.owner:''}${a.due?', '+dateTR(a.due):''})`).join('\n'),[fk?`F ${fmtN(r.auto.F)}: ${r.why.F}`:'',r.why.S?`S ${r.auto.S}: ${r.why.S}`:'',FK_NOTE].filter(Boolean).join('\n')]);
     row.alignment={wrapText:true,vertical:'top'}; const c=row.getCell(fk?12:11); c.fill=lvFill(r.cls[0]); c.font={bold:true,color:{argb:XC.white}};});
   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:cols.length}};
 }
@@ -3437,7 +3592,7 @@ function addBodySheet(wb,siteId,stIds){
   ws.columns=[{header:'Workstation › task',width:34},...BR.map(b=>({header:b[1],width:16})),{header:'Source methods',width:30}]; styleHeader(ws.getRow(1));
   tks.forEach(x=>{const row=ws.addRow([tkLabel(x.t.id),...BR_K.map(k=>x.lv[k]?LVT[x.lv[k]]:''),[...new Set(Object.values(x.src).flatMap(z=>[...z]))].join(', ')]);
     BR_K.forEach((k,i)=>{if(x.lv[k]){const c=row.getCell(i+2); c.fill=lvFill(x.lv[k]); c.font={bold:true,color:{argb:XC.white}};}});});
-  if(nq){const row=ws.addRow(['Reporting complaints (Nordic questionnaire, '+nq.n+' people)',...BR_K.map(k=>nq.c[k]?Math.round(nq.c[k]/nq.n*100)/100:''),'']); BR_K.forEach((k,i)=>{if(nq.c[k])row.getCell(i+2).numFmt='0%';}); row.font={italic:true};}
+  if(nq){const row=ws.addRow(['Reporting complaints (Nordic questionnaire, '+cnt(nq.n,'respondents')+')',...BR_K.map(k=>nq.c[k]?Math.round(nq.c[k]/nq.n*100)/100:''),'']); BR_K.forEach((k,i)=>{if(nq.c[k])row.getCell(i+2).numFmt='0%';}); row.font={italic:true};}
   const sel=((S.rot&&S.rot.sel)||[]).filter(id=>tks.some(x=>x.t.id===id));
   if(sel.length>=2){const P=rotPlan(tks,sel); ws.addRow([]); const h=ws.addRow(['Job rotation plan (the order is cyclic)']); h.font={bold:true};
     const hr=ws.addRow(['Order · task','Regions under strain','','','','','','Change to next task']); styleHeader(hr);
@@ -3445,11 +3600,11 @@ function addBodySheet(wb,siteId,stIds){
     P.warn.forEach(w=>{const r=ws.addRow([stripT(w)]); ws.mergeCells(r.number,1,r.number,8); r.font={color:{argb:'FF9A3412'}}; r.alignment={wrapText:true};});}
 }
 function addRoiSheet(wb,siteId){
-  const C=roiCalc(siteId); if(!C.has)return;
+  const C=roiCalc(siteId); if(!C.has||C.bad.length)return;
   const ws=wb.addWorksheet('Cost and payback'); ws.columns=[{header:'Item',width:58},{header:'Value',width:22},{header:'Description',width:60}]; styleHeader(ws.getRow(1));
   ROI_F.forEach(([k,l,u,h])=>{const raw=C.R[k], val=k==='cost'&&(raw===''||raw==null)?C.cost:(raw===''||raw==null?'':+raw); ws.addRow([l+(u==='para'?' ('+(C.R.cur||'')+')':u?' ('+u+')':''),val,k==='cost'&&(raw===''||raw==null)?'Sum of costs entered on the actions':h]);});
   ws.addRow([]);
-  [['Cost per case',C.caseC],['Estimated annual cost',C.annual],['Expected annual saving',C.save],['3-year net gain',C.net3]].forEach(([l,v])=>{const r=ws.addRow([l+' ('+(C.R.cur||'')+')',Math.round(v)]); r.font={bold:true}; r.getCell(2).numFmt='#,##0';});
+  [['Cost per case',C.caseC],['Estimated annual cost',C.annual],['Expected annual saving',C.save],['3-year net gain',C.net3]].forEach(([l,v])=>{const r=ws.addRow([l+' ('+(C.R.cur||'')+')',C.annual?Math.round(v):'']); r.font={bold:true}; r.getCell(2).numFmt='#,##0';});
   const r=ws.addRow(['Payback period (months)',C.pay==null?'':Math.round(C.pay*10)/10]); r.font={bold:true};
   ws.addRow([]); ws.addRow(['The figures are the assessor\'s estimates; running costs of the actions and productivity effects are not included.']);
 }
@@ -3474,7 +3629,7 @@ const hexOf=lv=>LV[lv];
 function pdfReport(stIds){
   const site=S.sites.find(x=>x.id===curSite()), sts=S.stations.filter(s=>s.site===site.id&&(!stIds||stIds.includes(s.id))).sort((a,b)=>a.name.localeCompare(b.name,'en'));
   const recs=sts.flatMap(s=>recsOfStation(s.id)); if(!recs.length){toast('No records to report.');return;}
-  toast('Preparing PDF…');
+  toast(site.assessor?'Preparing PDF…':'Preparing the PDF… The assessor name is empty; you can add it under Workstations › “Edit site”.');
   loadPdf().then(async pm=>{
     const fk=(S.rm||'fk')==='fk', rows=riskRows(site.id,stIds), acts=S.actions.filter(a=>sts.some(s=>s.id===a.st));
     const types=[...new Set(recs.map(r=>r.type))], cur=currentRecs(recs);
@@ -3487,11 +3642,11 @@ function pdfReport(stIds){
     const content=[]; let secN=0; const N=()=>(++secN)+'. ';
     content.push({text:'Ergonomic Risk Assessment Report',style:'title'},{text:site.name+(site.addr?' · '+site.addr:''),style:'sub'},
       {columns:[{text:[{text:'Date: ',bold:true},new Date().toLocaleDateString('en-GB')]},{text:[{text:'Assessor: ',bold:true},site.assessor||'—']}],margin:[0,6,0,0],fontSize:10},
-      {text:[{text:'Scope: ',bold:true},`${sts.length} workstations, ${sts.reduce((a,s)=>a+S.tasks.filter(t=>t.st===s.id).length,0)} tasks, ${recs.length} records. Methods: ${types.map(typeName).join(', ')}.`],fontSize:10,margin:[0,4,0,0]});
+      {text:[{text:'Scope: ',bold:true},`${cnt(sts.length,'workstations')}, ${cnt(sts.reduce((a,s)=>a+S.tasks.filter(t=>t.st===s.id).length,0),'tasks')}, ${cnt(recs.length,'records')}. Methods: ${types.map(typeName).join(', ')}.`],fontSize:10,margin:[0,4,0,0]});
     content.push(H(N()+'Executive summary'),
       {ul:[...(rows.length?[`${rows.length} risk rows assessed: ${clsN.map(([n,l])=>`${n} ${l}`).join(', ')}.`]:[]),
-        `${acts.length} actions: ${open.length} open${late.length?` (${late.length} overdue)`:''}, ${acts.filter(a=>a.status==='done').length} completed; ${ver.length} actions have an improvement re-measured on site.${est.length?` ${est.length} actions only have an estimated scenario; not counted as measured.`:''}`,
-        ...(()=>{const n=sts.flatMap(s=>recsOfStation(s.id)).filter(r=>r.type==='nmq'); if(!n.length)return []; const any=n.filter(r=>Object.values((r.data&&r.data.g)||{}).some(x=>x&&(x.y12||x.d7||x.blk))).length; return [`Nordic questionnaire: ${n.length} workers, of whom ${any} reported a complaint in at least one region in the last 12 months.`];})()],fontSize:10});
+        `${cnt(acts.length,'actions')}: ${open.length} open${late.length?` (${late.length} overdue)`:''}, ${acts.filter(a=>a.status==='done').length} completed; improvement re-measured on site: ${cnt(ver.length,'actions')}.${est.length?` Expectation based only on an estimated scenario (not counted as measured): ${cnt(est.length,'actions')}.`:''}`,
+        ...(()=>{const n=sts.flatMap(s=>recsOfStation(s.id)).filter(r=>r.type==='nmq'); if(!n.length)return []; const any=n.filter(r=>Object.values((r.data&&r.data.g)||{}).some(x=>x&&(x.y12||x.d7||x.blk))).length; return [`Nordic questionnaire: ${cnt(n.length,'respondents')}; of these, ${cnt(any,'people')} reported a complaint in at least one region in the last 12 months.`];})()],fontSize:10});
     if(rows.length)content.push({text:'Highest risks',bold:true,margin:[0,8,0,2],fontSize:10},tbl([16,'*','*',70,40,70],['#','Workstation','Hazard','Current situation','Risk','Class'],rows.slice(0,5).map((r,i)=>[cell(i+1),cell(r.s.name),cell(r.hazard),lvCell(r.x.m.lv,`${r.x.n} ${r.x.m.txt}`),cell(fmtN(r.R),{bold:true}),lvCell(r.cls[0],r.cls[1])])));
     // risk haritası
     const cols=MAP_COLS.filter(c=>['pos','mmh','rep','off'].includes(c)||recs.some(r=>AREA_OF[r.type]===c));
@@ -3501,7 +3656,7 @@ function pdfReport(stIds){
     if(rows.length){content.push({text:'',pageBreak:'before',pageOrientation:'landscape'},H(`${N()}Risk assessment table (${fk?'Fine-Kinney':'5×5 matrix'})`),
       tbl([14,70,80,'*',62,36,...(fk?[24,24,24]:[24,24]),34,62,'*'],['#','Workstation / task','Hazard','Possible harm','Current situation','Exposed','O',...(fk?['F']:[]),'S','Risk','Class','Actions'],
         rows.map((r,i)=>[cell(i+1),cell(r.s.name+(r.t?'\n'+r.t.name:'')),cell(r.hazard),cell(r.harm),lvCell(r.x.m.lv,`${r.x.n} ${r.x.m.txt}`),cell(r.s.workers||'—'),cell(fmtN(r.O)),...(fk?[cell(fmtN(r.F))]:[]),cell(fmtN(r.S)),cell(fmtN(r.R),{bold:true}),lvCell(r.cls[0],r.cls[1]),cell(r.acts.length?r.acts.map(a=>`• ${a.title} (${(ASTAT.find(x=>x[0]===a.status)||[,''])[1]}${a.owner?', '+a.owner:''}${a.due?', '+dateTR(a.due):''})`).join('\n'):'No actions')])),
-      {text:fk?'Risk = Probability × Frequency × Severity. Classes: below 20 negligible · 20–70 possible · 70–200 substantial · 200–400 high · 400 and above intolerable. Starting values were suggested from the method result, task duration and hazard type and reviewed by the assessor.':'Risk = Probability × Severity. Classes: 1 negligible · 2–6 low · 8–12 medium · 15–16 high · 20–25 intolerable.',fontSize:8,color:'#67706b'},
+      {text:(fk?'Risk = Probability × Frequency × Severity. Classes: below 20 negligible · 20–70 possible · 70–200 substantial · 200–400 high · 400 and above intolerable. Starting values were suggested from the method result, task duration ('+fkFreqTxt().replace(/ → /g,': ')+') and hazard type. For musculoskeletal hazards severity 7 is suggested, or 15 when the method is in its top risk band.':'Risk = Probability × Severity. Classes: 1 negligible · 2–6 low · 8–12 medium · 15–16 high · 20–25 intolerable. Starting values were suggested from the method result and hazard type. For musculoskeletal hazards severity 3 is suggested, or 4 when the method is in its top risk band.')+' '+FK_NOTE+' '+(rows.some(r=>r.edited)?`Rows corrected by the assessor: ${rows.filter(r=>r.edited).length}/${rows.length}; the others are suggested values.`:'No row was corrected by hand: the values are the suggested starting values and have not been reviewed by the assessor.'),fontSize:8,color:'#67706b'},
       {text:'',pageBreak:'after',pageOrientation:'portrait'});}
     // istasyon ayrıntıları
     content.push(H(N()+'Workstation details'));
@@ -3510,10 +3665,10 @@ function pdfReport(stIds){
       content.push(H(s.name,2),{text:[s.dept?`Department: ${s.dept} · `:'',`Workers: ${s.workers||'—'} · Shift: ${fmtN(+s.shiftH||8)} hours`,s.women?' · Women work here':''].join(''),fontSize:9,color:'#67706b'});
       if(s.desc)content.push({text:s.desc,fontSize:9,margin:[0,2,0,2]});
       const body=tks.flatMap(t=>{const tr=rs.filter(r=>r.taskId===t.id); const g={}; tr.forEach(r=>{const p=primary(r); if(!p)return; const k=r.type; if(!g[k]||p.m.lv>g[k].m.lv||(p.m.lv===g[k].m.lv&&p.m.v>g[k].m.v))g[k]={...p,r};});
-        const v=Object.values(g); return v.length?v.map((x,i)=>[cell(i?'':t.name+(t.min?`\n${t.min} min/shift`:'')),cell(typeName(x.type)+(x.type==='posture'?` (${tr.filter(r=>r.type==='posture').length} frames, worst)`:'')),lvCell(x.m.lv,`${x.n} ${x.m.txt}`),cell(x.m.nm)]):[[cell(t.name),cell('No records',{color:'#999'}),cell(''),cell('')]];});
+        const v=Object.values(g); return v.length?v.map((x,i)=>[cell(i?'':t.name+(t.min?`\n${t.min} min/shift`:'')),cell(typeName(x.type)+(x.type==='posture'?` (${cnt(tr.filter(r=>r.type==='posture').length,'frames')}, worst)`:'')),lvCell(x.m.lv,`${x.n} ${x.m.txt}`),cell(x.m.nm)]):[[cell(t.name),cell('No records',{color:'#999'}),cell(''),cell('')]];});
       content.push(tbl([110,'*',70,'*'],['Task','Method','Result','Assessment'],body));
       Object.entries(E.pos).forEach(([M,P])=>{const hi=P.tot[3]+P.tot[4]; content.push({text:`Posture exposure (${M.toUpperCase()}, ${P.useMin?'time-weighted':'equally weighted'}): ${M==='owas'?'AC3–AC4':'high/very high'} share ${Math.round(hi*100)}%${P.anMin&&hi>0?`, about ${Math.round(hi*P.anMin)} min/shift`:''}.`,fontSize:9});});
-      const nr=nmqRate(recsOfStation(s.id)); if(nr)content.push({text:`Nordic questionnaire: ${nr.n} workers, of whom ${nr.any} people reported complaints (${Math.round(nr.p*100)}%).`,fontSize:9});
+      const nr=nmqRate(recsOfStation(s.id),s.workers); if(nr)content.push({text:`Nordic questionnaire: ${cnt(nr.n,'respondents')}${nr.w?` (${cnt(nr.w,'workers')}, participation ${Math.round(nr.cov*100)}%)`:''}; reporting complaints: ${cnt(nr.any,'people')} (${Math.round(nr.p*100)}%).${nr.low?' Participation is low; the share may not represent the workstation.':''}`,fontSize:9});
       const worstPost=rs.filter(r=>r.type==='posture'&&(r.thumb||r.img)).map(r=>({r,p:primary(r)})).sort((a,b)=>b.p.m.lv-a.p.m.lv||b.p.m.v-a.p.m.v)[0];
       const tips=[...new Map(rs.flatMap(r=>(primary(r)&&primary(r).m.lv>=2)?recTips(r):[]).map(t=>[t[0],t])).values()].slice(0,6);
       const left=tips.length?[{text:'Suggestions',bold:true,fontSize:9,margin:[0,4,0,2]},{ul:tips.map(([h,x])=>({text:[{text:h+': ',bold:true},x],fontSize:8.5}))}]:[];
@@ -3525,7 +3680,7 @@ function pdfReport(stIds){
       if(tks.length||nq){
         content.push(H(N()+'Body regions'),{text:'How much each task loads the body regions: from REBA component scores in posture analysis, from region scores in QEC, and from the method\'s result in other methods.',fontSize:9,color:'#67706b',margin:[0,0,0,4]},
           tbl(['*',...BR.map(()=>52)],['Task',...BR.map(b=>b[1])],[...tks.map(x=>[cell(tkLabel(x.t.id),{bold:true}),...BR_K.map(k=>x.lv[k]?lvCell(x.lv[k],LVT[x.lv[k]]):cell('—',{color:'#9aa19c'}))]),
-            ...(nq?[[cell('Reporting complaints (Nordic questionnaire, '+nq.n+' people)',{bold:true}),...BR_K.map(k=>{const n=nq.c[k]||0; return n?cell(Math.round(n/nq.n*100)+'%',{fillColor:n/nq.n>=.5?hexOf(3):hexOf(2),color:'#ffffff',bold:true}):cell('—',{color:'#9aa19c'});})]]:[])]));
+            ...(nq?[[cell('Reporting complaints (Nordic questionnaire, '+cnt(nq.n,'respondents')+')',{bold:true}),...BR_K.map(k=>{const n=nq.c[k]||0; return n?cell(Math.round(n/nq.n*100)+'%',{fillColor:n/nq.n>=.5?hexOf(3):hexOf(2),color:'#ffffff',bold:true}):cell('—',{color:'#9aa19c'});})]]:[])]));
         const sel=((S.rot&&S.rot.sel)||[]).filter(id=>tks.some(x=>x.t.id===id));
         if(sel.length>=2){const P=rotPlan(tks,sel), n=P.xs.length;
           content.push({text:'Job rotation plan',bold:true,fontSize:10.5,margin:[0,10,0,3]},
@@ -3543,17 +3698,18 @@ function pdfReport(stIds){
         pairs.forEach(a=>{const vm=verOf(a); content.push({text:`${a.title} · ${tkLabel(a.tk)} · ${measLabel(a)}${vm&&vm.date?' · '+dateTR(vm.date):''}`,fontSize:9,bold:true,margin:[0,6,0,2]},
           {columns:[a.ver.phB?{width:170,stack:[{image:a.ver.phB,width:160},{text:'Before: '+a.before.n+' '+a.before.txt,fontSize:8}]}:{width:170,text:''},a.ver.phA?{width:170,stack:[{image:a.ver.phA,width:160},{text:'After'+(vm&&vm.s?': '+vm.s.n+' '+vm.s.txt:''),fontSize:8}]}:{width:170,text:''},{width:'*',text:condText(a),fontSize:8,color:'#57534e'}],columnGap:10,unbreakable:true});});}}
     // maliyet ve geri ödeme
-    { const C=roiCalc(site.id); if(C.has){const f=v=>roiFmt(v,C.R), v=k=>C.R[k]===''||C.R[k]==null?'—':String(C.R[k]);
+    { const C=roiCalc(site.id); if(C.has&&C.bad.length)content.push(H(N()+'Cost and payback'),{text:'Some cost inputs are out of range; the calculation was left out of the report. Correct them on the Actions page.',fontSize:9,color:'#b42318'});
+      else if(C.has){const f=v=>roiFmt(v,C.R), v=k=>C.R[k]===''||C.R[k]==null?'—':String(C.R[k]);
       content.push(H(N()+'Cost and payback'),
         tbl(['*',110],['Assumption','Value'],ROI_F.map(([k,l,u])=>[cell(l),cell(k==='cost'&&(C.R.cost===''||C.R.cost==null)?f(C.cost)+' (sum of action costs)':(u==='%'&&v(k)!=='—'?pctS(v(k)):v(k))+(u==='para'?' '+(C.R.cur||''):u==='%'?'':u==='×'?' ×':' '+u))])),
-        {columns:[{text:[{text:'Estimated annual cost: ',bold:true},f(C.annual)]},{text:[{text:'Expected annual saving: ',bold:true},f(C.save)]}],fontSize:9.5,margin:[0,6,0,0]},
-        {columns:[{text:[{text:'Payback period: ',bold:true},payTxt(C.pay)]},{text:[{text:'3-year net gain: ',bold:true},f(C.net3)]}],fontSize:9.5,margin:[0,2,0,0]},
+        {columns:[{text:[{text:'Estimated annual cost: ',bold:true},C.annual?f(C.annual):'—']},{text:[{text:'Expected annual saving: ',bold:true},C.annual?f(C.save):'—']}],fontSize:9.5,margin:[0,6,0,0]},
+        {columns:[{text:[{text:'Payback period: ',bold:true},payTxt(C.pay)]},{text:[{text:'3-year net gain: ',bold:true},C.annual?f(C.net3):'—']}],fontSize:9.5,margin:[0,2,0,0]},
         {text:'The figures are the assessor\'s estimates; running costs of the actions and productivity effects are not included.',fontSize:8.5,color:'#67706b',margin:[0,4,0,0]});} }
     // yöntemler ve onay
     // Denetim GH-007: her yöntemin sınırı raporda; otomatik bulunup elle dokunulmamış duruş noktaları ayrıca belirtilir.
     const otoKontrolsuz=recs.filter(r=>r.type==='posture'&&r.auto&&!r.pointsEdited).length;
     content.push(H(N()+'Methods and approval'),{ul:types.flatMap(t=>t==='posture'?['reba','rula','owas']:[t]).filter((v,i,a)=>a.indexOf(v)===i).map(k=>LIBK[k]?{text:[{text:`${LIBK[k].n} — ${LIBK[k].full}`},...(LIBK[k].lim?[{text:'\nLimitation: '+LIBK[k].lim,color:'#67706b'}]:[])]}:typeName(k)),fontSize:9},
-      ...(otoKontrolsuz?[{text:[{text:'Automatic points: ',bold:true},`${otoKontrolsuz} posture records had their joint points found by an AI model (MediaPipe Pose) and were not corrected by hand. The model can drift at the hand, wrist and ear; these scores should not be treated as final until the assessor has checked them.`],fontSize:9,color:'#9a3412',margin:[0,6,0,0]}]:[]),
+      ...(otoKontrolsuz?[{text:[{text:'Automatic points: ',bold:true},`Joint points found by an AI model (MediaPipe Pose) and not corrected by hand: ${cnt(otoKontrolsuz,'posture records')}. The model can drift at the hand, wrist and ear; these scores should not be treated as final until the assessor has checked them.`],fontSize:9,color:'#9a3412',margin:[0,6,0,0]}]:[]),
       {text:'This report is for the preliminary assessment and prioritisation of ergonomic risks; it does not replace the professional judgement of the specialist carrying out the assessment. Method results are based on the observations and measurements at the date of recording.',fontSize:8.5,color:'#67706b',margin:[0,8,0,14]},
       {columns:[{stack:[{text:'Assessor',bold:true,fontSize:9},{text:site.assessor||' ',fontSize:9},{text:'\n\nSignature: ____________________',fontSize:9}]},{stack:[{text:'Employer / representative',bold:true,fontSize:9},{text:' ',fontSize:9},{text:'\n\nSignature: ____________________',fontSize:9}]}]});
     const doc={pageSize:'A4',pageBreakBefore:(n,next)=>n.headlineLevel===1&&next.length<2,pageMargins:[36,44,36,44],info:{title:'Ergonomic risk assessment report',author:site.assessor||'Duruş'},
@@ -3721,7 +3877,7 @@ function renderFieldList(){
       ${c.photos.length?`<div class="fths">${c.photos.map((p,i)=>`<div class="fth"><img src="${esc(p.th)}" alt="">${p.t!=null?`<small>t = ${fmt(p.t)}</small>`:''}<div class="row" style="gap:4px;margin-top:4px"><button class="small" data-sfpos="${esc(c.id)}.${i}">Posture</button><button class="small" data-sfmz="${esc(c.id)}.${i}" aria-label="Measure distance">📏</button></div></div>`).join('')}</div>`:''}
       <div class="fmeta">${c.tags.map(t=>`<span class="pill">${TAGK[t]?TAGK[t][1]:t}</span>`).join(' ')}${c.kg?` <span>Load <b>${n1(+c.kg)} kg</b></span>`:''}${c.n?` <span><b>${c.n}</b> times/shift</span>`:''}${c.min?` <span><b>${c.min}</b> min/shift</span>`:''}</div>
       ${c.note?`<div style="font-size:13.5px;margin-top:4px;white-space:pre-wrap">${esc(c.note)}</div>`:''}
-      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><span class="muted" style="font-size:12.5px">Analyse:</span>${ms.map(k=>`<button class="small" data-sfm="${esc(c.id)}.${k}">${k==='posture'?'Posture (REBA/RULA/OWAS)':FORMS[k].short}</button>`).join('')}<button class="small ghost" data-sfm="${esc(c.id)}.__other">Başka yöntem…</button></div>
+      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><span class="muted" style="font-size:12.5px">Analyse:</span>${ms.map(k=>`<button class="small" data-sfm="${esc(c.id)}.${k}">${k==='posture'?'Posture analysis (REBA · RULA · OWAS)':FORMS[k].n}</button>`).join('')}<button class="small ghost" data-sfm="${esc(c.id+'.__other')}">Other method…</button></div>
       ${recs.length?`<div class="fmeta" style="margin-top:6px">Linked analyses: ${recs.map(r=>{const p=primary(r); return `<button class="linkbtn" data-open="${esc(r.id)}">${esc(typeName(r.type))}${p?` ${p.m.txt}`:''}</button>`;}).join(' · ')}</div>`:''}</div>`;}).join('')
     :`<div class="empty">${mode==='wait'?'No field records awaiting analysis.':'No field records.'}</div>`;
   const R=$('#sList'), cap=id=>S.field.find(c=>c.id===id);
@@ -3754,9 +3910,15 @@ async function startFromCapture(c,k,i){
   const d={...defaults(k)}, F=FORMS[k], has=id=>F.fields.some(f=>f.id===id);
   if(c.kg&&has('kg'))d.kg=String(c.kg);
   if(c.n&&has('n'))d.n=String(c.n);
-  if(k==='niosh'&&c.n&&c.min){const f=c.n/c.min; d.F=NF_KEYS.reduce((a,b)=>Math.abs(+b-f)<Math.abs(+a-f)?b:a,'1'); d.dur=c.min<=60?'0':c.min<=120?'1':'2';}
+  let fq='';
+  // Sıklık tablonun bir üst satırına yuvarlanır (ör. 0,67/dk → 1/dk): alt satır daha az koruyucu olurdu.
+  if(k==='niosh'&&c.n&&c.min){const f=c.n/c.min; d.F=NF_KEYS.find(b=>+b>=f-1e-9)||'16'; d.dur=c.min<=60?'0':c.min<=120?'1':'2';
+    fq=` Lifting frequency ${c.n} ÷ ${c.min} min = ${String(Math.round(f*100)/100).replace('.','.')}/min; the next table row up (${String(d.F).replace('.','.')}/min) was selected.`;}
+  // Saha kaydından gelmeyen zorunlu alanlar boş kalır (örnek değer karışmaz) ve işaretlenir; ölçüp girince işaret kalkar.
+  delete FEX[k]; delete SC['f:'+k]; FMISS[k]='Not in the field record; measure and enter it.';
   fdraft[k]=d; fedit[k]=null; $('#fNote').value=c.note?c.note.split('\n')[0].slice(0,120):''; go('tasks',k);
-  toast('The field record’s information was copied to the form; complete the remaining fields.');
+  const ex=missingReq(k,d).map(x=>x.l);
+  toast('The field record’s information was copied to the form.'+fq+(ex.length?` Fields not in the field record were left empty and marked (${ex.join(', ')}); enter the measurement from the field.`:''));
 }
 function linkPending(k,id,rec){ if(!PEND||PEND.k!==k)return; const c=S.field.find(x=>x.id===PEND.cap); if(!c)return; if(!c.recs.includes(id))c.recs.push(id); if(rec)rec.fieldId=c.id; }
 function editCapture(c){
@@ -3781,6 +3943,9 @@ $('#sCancelEd').onclick=resetFieldForm;
 $('#sSave').onclick=()=>{
   const tk=S.ctx.tk&&tkOf(S.ctx.tk)?S.ctx.tk:'';
   const v={kg:$('#sKg').value,n:$('#sN').value,min:$('#sMin').value,note:$('#sNote').value.trim()};
+  if(badField('[data-view="field"]'))return;
+  { const st=tk?stOf(tkOf(tk).st):null, shM=(+(st&&st.shiftH)||8)*60;
+    if(+v.min>shM){const el=$('#sMin'); markRange(el,`The task time exceeds the shift length (${shM} min); check the value or the workstation’s shift length.`); el.focus(); return;} }
   if(!SF.photos.length&&!SF.tags.length&&!v.note){toast('To save, add at least one photo, hazard or note.');return;}
   const vname=(SF.photos.find(p=>p.vname)||{}).vname||'';
   if(SF.editing){const c=S.field.find(x=>x.id===SF.editing); const gone=c.photos.filter(p=>!SF.photos.some(q=>q.id===p.id)); gone.forEach(p=>MDB.del(p.id).catch(()=>{}));
@@ -3891,8 +4056,11 @@ const HELP=[
   <li>The figures are your estimates, so the result is not exact; state the assumptions when presenting to management. Improvements verified by re-measurement are a good basis for the expected reduction.</li>
 </ul>`},
  {id:'risk',t:'Risk assessment table (Fine-Kinney / 5×5)',b:`<p>The table on the Workstations page makes each risk area of each workstation a row. Choose Fine-Kinney or the 5×5 matrix with the button at the top.</p><ul>
-  <li><b>Suggested values:</b> probability comes from the method’s risk level, frequency from the task duration (120 min or more per shift is “continuous”), severity from the type of hazard.</li>
-  <li><b>Adjust:</b> with “Edit”, change the hazard, possible harm, probability, frequency and severity to suit the site. A changed row is marked “manually corrected”; undo with “Back to suggested values”.</li>
+  <li><b>Probability</b> is suggested from the method’s risk level.</li>
+  <li><b>Frequency</b> from the task duration: ${fkFreqTxt()}. The duration is taken first from the method’s own field (OCRA net repetitive time, RSI daily duration, KIM holding or push-pull time, NIOSH total work duration, QEC and Strain Index daily duration, noise and vibration durations), otherwise from the field record, otherwise from the task time.</li>
+  <li><b>Severity:</b> for musculoskeletal hazards (posture, manual handling, repetitive work, office) 7 “lost work days” is suggested. When the record is in the method’s own top risk band, 15 “occupational disease / permanent damage” is suggested: REBA 11 or more, RULA 7, OWAS AC4, QEC very high, NIOSH LI or CLI above 3, KIM 2001 50 or more, KIM 2019 100 or more, OCRA above 14, Strain Index above 7, RSI above 10, LiFFT/DUET probability one in two or more. 15 is not suggested for office methods. The Edit dialog gives the reason for each suggestion. In the 5×5 matrix the same rule applies with 3 and 4.</li>
+  <li><b>${FK_NOTE}</b></li>
+  <li><b>Adjust:</b> with “Edit”, change the hazard, possible harm, probability, frequency and severity to suit the site. A changed row is marked “corrected by hand”; undo with “Back to suggested values”.</li>
   <li>The scale values are taken from common practice; compare them with your own organisation’s table.</li></ul>`},
  {id:'exposure',t:'Daily exposure',b:`<p>When you enter the tasks’ durations per shift (min), the workstation card shows the shift profile: each task’s share of the shift, the time-weighted share of high-risk postures (REBA and OWAS) and a sub-activity table for the other methods. Tasks without a duration are weighted equally, and the screen says so.</p>`},
  {id:'limits',t:'Reading the results correctly: limits and points to watch',b:`<ul>
@@ -3956,7 +4124,13 @@ load(); ensureStructure(); persist(); S.guide=S.guide||{ans:{},path:{}}; S.adv=!
   const setH=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeight+'px');
   setH(); try{new ResizeObserver(setH).observe(hdr);}catch(e){addEventListener('resize',setH);}
   addEventListener('scroll',()=>hdr.classList.toggle('scrolled',scrollY>4),{passive:true});
-  document.addEventListener('click',e=>{if(e.target.closest('[data-demo]')){e.preventDefault(); go('posture'); setTimeout(()=>{const b=$('#sampleBtn'); if(b)b.click();},60);}});
+  // “1 dakikada örnekle dene”: örnek kare noktaları yerleşmiş ve puanlanmış olarak açılır (boş kare ve “Kulak noktasına dokun” yerine).
+  document.addEventListener('click',async e=>{if(!e.target.closest('[data-demo]'))return; e.preventDefault(); go('posture');
+    let im; try{im=await ornekKare(false);}catch(_){toast('The sample frame could not be loaded.'); return;}
+    startAnalysis(im,null,'sample'); cur.sample=true;
+    for(let i=0;i<50&&!(imgEl&&imgEl.complete&&imgEl.naturalWidth);i++)await new Promise(r=>setTimeout(r,40));
+    await autoPoints();
+    toast('The example is ready: the points are placed and REBA, RULA and OWAS are calculated. Drag a point to see how the score changes; for your own footage use “Choose a video or photo”.');});
   const fr=$('#fResult'); if(fr){
     try{new MutationObserver(()=>updMini()).observe(fr,{childList:true,subtree:true,characterData:true});}catch(e){}
     try{new IntersectionObserver(es=>{fResVisible=es[0].isIntersecting; updMini();}).observe(fr);}catch(e){}
