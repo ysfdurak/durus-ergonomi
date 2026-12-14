@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-L9MtiOnywsez/U2EWMMu0fItstyW3jFoNtVnzpxF+AY=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-IrcMQ5YRvalqmAz3X6FRZ1LSq54j2O0J3m83ryv7x4Q=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -260,6 +260,8 @@ body:not(.dl-on) .xl{display:none!important}
 .grec{margin-top:10px;border:2px solid var(--acc);border-radius:12px;padding:12px;background:#fbfdfc}
 .gnote{margin-top:8px;background:#fff8e6;border:1px solid #f3e1b0;border-radius:10px;padding:8px 10px;font-size:13.5px}
 .galt{margin-top:8px;font-size:13.5px;display:flex;flex-direction:column;gap:4px}
+.hbody a.fbtn{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;margin:4px 8px 4px 0;border:1px solid var(--acc);border-radius:8px;text-decoration:none;font-weight:600}
+.hbody a.fbtn.primary{background:var(--acc);color:#fff}
 .linkbtn{border:0;background:none;padding:0;min-height:0;color:var(--acc);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-size:inherit}
 .envq{border-top:1px solid var(--line);padding:9px 0}
 .envq:first-of-type{border-top:0}
@@ -784,7 +786,7 @@ input.bad,select.bad{border-color:#c0392b!important;outline:2px solid rgba(192,5
   </div>
 </section>
 </main>
-<footer class="disc">Duruş is a decision-support tool: its results are an input to risk assessment and do not replace the judgement of an occupational safety specialist or occupational physician. <button class="linkbtn" data-help="law">Legislation and responsibility</button> · <button class="linkbtn" data-help="limits">Limits of the results</button></footer>
+<footer class="disc">Duruş is a decision-support tool: its results are an input to risk assessment and do not replace the judgement of an occupational safety specialist or occupational physician. <button class="linkbtn" data-help="law">Legislation and responsibility</button> · <button class="linkbtn" data-help="limits">Limits of the results</button> · <button class="linkbtn" data-help="feedback">Give feedback</button></footer>
 <datalist id="taskList"></datalist>
 <div class="dlg" id="editDlg" hidden><div class="dlgin" id="editBody" role="dialog" aria-modal="true" aria-labelledby="editTitle" style="max-width:580px"></div></div>
 <div class="dlg" id="measDlg" hidden><div class="dlgin" id="measBody" role="dialog" aria-modal="true" aria-label="Measure distance" style="max-width:960px;width:100%"></div></div>
@@ -4091,6 +4093,15 @@ const HELP=[
   <li>Full-size field photos are not included in the backup, only thumbnails.</li>
   <li>If storage fills up, the app keeps thumbnails instead of full frames and warns you. You can clean up old records after exporting them to Excel.</li>
   <li>If several people need to work with the same data or a central backup is needed, the app has to run on a server.</li></ul>`},
+ {id:'feedback',t:'Give feedback',b:`<p>Duruş is in open beta. If you see an error in a method, a missing step or a choice that does not match your practice in the field, I would like to know; the views of ergonomics and occupational safety specialists are especially valuable.</p>
+<p><b>Your records are not sent.</b> The app sends no data to any server; only the message you write leaves, from your own email program or GitHub account.</p>
+<ul>
+  <li>Did you see an error in a score, a threshold or a table? Which method, with which values?</li>
+  <li>Does the method the Guide suggests match your choice in the field?</li>
+  <li>Would you use it in an assessment or in training? If not, why not?</li>
+</ul>
+<p><a class="fbtn primary" href="mailto:contact@ysfdurak.com?subject=Duru%C5%9F%20feedback">Send by email</a><a class="fbtn" href="https://github.com/ysfdurak/durus-ergonomi/issues/new" target="_blank" rel="noopener">Open an issue on GitHub</a></p>
+<p>If your email program does not open, the address is: <b>contact@ysfdurak.com</b></p>`},
  {id:'faq',t:'Frequently asked questions and problems',b:`<dl>
   <dt>The video won’t open.</dt><dd>The browser can’t open some formats (e.g. HEVC/H.265, some iPhone videos). Export as MP4 (H.264) or choose the “Most compatible” camera setting on the phone.</dd>
   <dt>The score is lower than I expected.</dt><dd>A missing angle is treated as neutral and a warning appears. Place all the points and tick the observation boxes (load, twisting, repetition).</dd>

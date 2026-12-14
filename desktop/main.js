@@ -133,8 +133,8 @@ async function baslat() {
     if (d !== ayarOku().dil) { ayarYaz({ dil: d }); menuKur(win, d); }
   });
   // Dış bağlantılar varsayılan tarayıcıda açılsın; uygulama penceresi başka siteye gitmesin
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://durus/')) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); } });
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?|mailto):/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://durus/')) { e.preventDefault(); if (/^(https?|mailto):/.test(url)) shell.openExternal(url); } });
   // İzinler: Electron varsayılan olarak sayfanın istediği her izni (kamera, mikrofon, konum, bildirim) sorgusuz verir.
   // Uygulama yalnız panoya kopyalama ve tam ekran kullanır (fotoğraf dosya seçiciyle gelir, kamera izni gerekmez).
   const IZINLI = new Set(['clipboard-sanitized-write', 'fullscreen']);

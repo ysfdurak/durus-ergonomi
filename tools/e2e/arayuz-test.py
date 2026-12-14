@@ -4,6 +4,7 @@
 # odak kaybı (C7), Escape ve pencere adı (C37, C38), dil geçişinde aynı sayfa (C48), formların boş açılması ve
 # “Örnek değerleri doldur” (C24), saha kaydından forma geçişte örnek değer karışmaması (C25), Fine-Kinney frekansının
 # kaydın süresinden, şiddetin yöntemin en üst risk bandından önerilmesi ve şiddet 1/3 tanımlarının ayrışması (C14–C16).
+# Geri bildirim bölümü: iki dilde doğru adres, GitHub bağlantısı, açılırken dış istek yok (uzman geri bildirimi, 14 Aralık 2026).
 #
 # Çalıştırma (depo kökünde):
 #   pip install playwright pypdf openpyxl && python -m playwright install chromium
@@ -319,10 +320,29 @@ def test_fine_kinney(b, base):
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
     pg.context.close()
 
+def test_geri_bildirim(b, base):
+    print('Geri bildirim: kayıt göndermeden e-posta/GitHub yolu, iki dilde')
+    for yol, adres, ad in (('?lang=tr', 'mailto:iletisim@ysfdurak.com', 'Geri bildirim ver'), ('en/', 'mailto:contact@ysfdurak.com', 'Give feedback')):
+        pg = yeni_sayfa(b, base + yol)
+        disari = []
+        pg.on('request', lambda r: disari.append(r.url) if not r.url.startswith(base) else None)
+        pg.click(f'footer [data-help="feedback"]')
+        pg.wait_for_selector('#help_feedback[open]')
+        denetle(pg.is_visible('#help_feedback a.fbtn.primary'), f'{"en" if yol == "en/" else "tr"}: alttaki “{ad}” geri bildirim bölümünü açtı')
+        href = pg.get_attribute('#help_feedback a.fbtn.primary', 'href') or ''
+        denetle(href.startswith(adres + '?subject='), f'{"en" if yol == "en/" else "tr"}: e-posta bağlantısı {adres}')
+        gh = pg.get_attribute('#help_feedback a.fbtn:not(.primary)', 'href') or ''
+        denetle(gh == 'https://github.com/ysfdurak/durus-ergonomi/issues/new', f'{"en" if yol == "en/" else "tr"}: GitHub konu bağlantısı')
+        denetle(not disari, f'{"en" if yol == "en/" else "tr"}: bölümü açmak hiçbir dış adrese istek göndermedi {disari[:2]}')
+        if yol == 'en/':
+            kalan = tr_kalan(pg.inner_text('#help_feedback'))
+            denetle(not kalan, f'en: geri bildirim bölümünde Türkçe kalmadı {kalan}')
+        pg.context.close()
+
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()
-        for t in (test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney):
+        for t in (test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney, test_geri_bildirim):
             try: t(b, base)
             except Exception as e:
                 hatalar.append(f'{t.__name__}: {e}'); print('  ✗', t.__name__, e)
