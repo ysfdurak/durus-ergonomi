@@ -96,7 +96,11 @@ Excel “Önlem planı” sayfasında yeni sütunlar: Önce (ölçüm), Tahmini 
 
 Önlem kartında açılır “Değerlendirme zinciri”: **gözlenen** (önceki ölçüm ve tarihi) → **değerlendirme gerekçesi** (puanın hesabı, `primary(rec).m.bd`) → **önerilen iş düzenlemesi** (önlem başlığı ve ayrıntısı) → **yeniden değerlendirme** (bağlı sonraki ölçüm, iyileşme ve yeni hesap). Bağlı ölçüm varsa iki kayıt arasındaki girdi farkları “Sonucu değiştiren girdiler” başlığıyla listelenir: duruşta `postureDiff`, formlarda `formDiff` (Senaryo dene'deki fonksiyonların aynısı). Kod: `chainBlock(a)`. Fark hesaplanamazsa “Girdi farkları hesaplanamadı” yazar; “fark yok” demez.
 
-**Aynı gün yeniden ölçüm:** Duruşta bir günün sonucu o gün o görevdeki karelerin en kötüsüdür (`postureDay`). Önlemin önceki ölçümü bu gruptan çıkarılır (`postureDay(tk, rec, a.rec)`); böylece önlem aynı gün uygulanıp yeniden ölçülürse sonucu önceki kare belirlemez. Kasım 2026'dan önce bu durumda iyileşme “aynı seviye” görünüyordu.
+**Aynı gün yeniden ölçüm:** Duruşta bir günün sonucu o gün o görevdeki karelerin en kötüsüdür (`postureDay`). Önlemden önceki kareler (önlemin önceki ölçümü dahil) bu gruptan çıkarılır (`postureDay(tk, rec, a)`); böylece önlem aynı gün uygulanıp yeniden ölçülürse sonucu önceki kareler belirlemez. Kasım 2026'dan önce bu durumda iyileşme “aynı seviye” görünüyordu.
+
+**Aynı yöntemle karşılaştırma (Aralık 2026):** Önce ve sonra her zaman aynı yöntemle karşılaştırılır: `snapM(rec, a.before.n)` kayıttaki o yöntemin sonucunu verir (duruş kaydında REBA, RULA ve OWAS ayrı). Önceden “sonra” kaydın en kötü yöntemi alınıyordu ve kart “OWAS AC3 → RULA 2 iyileşti” gibi iki farklı yöntemi karşılaştırabiliyordu. Duruş önerileri (`postureTips`) üçüncü öğe olarak öneriyi doğuran yöntemi taşır (bileşen skorları REBA'dan); öneriden açılan önlemin “önce” sonucu o yöntemdendir. Senaryodan açılan önlemde beklenen sonuç da aynı yöntemle yazılır. Kart ve zincir duruş kaydı için üç yöntemi bilgi olarak ayrıca gösterir.
+
+**Yeniden ölçüm güncel durumdur:** `currentRecs` (risk haritası, risk tablosu, Fine-Kinney, vücut bölgeleri, maruziyet ve PDF'in ortak kaynağı) son gün önleme bağlı bir yeniden ölçüm bulursa o önlemden önceki kareleri güncel durum saymaz; haritadaki hücreye “yeniden ölçüldü” yazar. “Yeniden ölç” duruş sayfasını boş açar (eski kayıt açık kalıp üzerine yazılmasın) ve sayfanın üstünde hangi görev, önlem ve önceki sonucun ölçüldüğünü gösterir (`renderRem`).
 
 ### Silme ve ortak cihaz (19 Kasım 2026)
 
@@ -110,6 +114,22 @@ Ortak cihazda bir çalışmanın fotoğrafları ve kayıtları birlikte silinmel
 | “Tümünü sil” | Yalnız analiz kayıtlarını siliyordu | `wipeAll`: localStorage (`durus_v3`, `durus_v1`), IndexedDB `durus_media`, önlemler, saha kayıtları ve tanımlar. MDB bağlantısı `onversionchange` ile kapanır; yoksa silme sayfa kapanana kadar bekliyordu |
 
 Sentetik kayıtla tarayıcıda denendi (kayıt, saha fotoğrafı, önlem fotoğrafı, tümünü sil). Kılavuz › Veriler bölümüne ortak cihaz notu eklendi.
+
+### Girdi denetimi ve pencereler (Aralık 2026)
+
+Kullanıcı gözüyle incelemede doğrulanan bulgular üzerine:
+
+| Ne | Kod |
+|---|---|
+| Sınırı olan sayı alanı (min/max) sınır dışında sessizce değiştirilmez; alan kırmızı çerçeve alır, altında kalıcı uyarı çıkar, değer hesaba girmez, kaydetme durur | `rangeMsg`, `markRange`, `badField` |
+| Pencerelerde zorunlu alan, aynı adlı istasyon, vardiya × sayı > 24 saat, görev süresi > vardiya: alanın altında uyarı ve odak | `formDlg` → `onSave(v, err)` |
+| Maliyet ve geri ödeme: girdiler bir kez çizilir, değer değişince yalnız sonuç yenilenir (odak kaybolmaz); sınırlar `ROI_LIM`; sınır dışı değer varsa ekran, Excel ve PDF hesap göstermez; yıllık maliyet yokken net kazanç “—”; geri ödeme bir ondalık | `renderRoi`, `renderRoiOut`, `roiCalc().bad` |
+| Escape en üstteki pencereyi kapatır, odak açan düğmeye döner; düzenleme penceresinin adı başlıktan (`aria-labelledby="editTitle"`) | `keydown` dinleyicisi, `MutationObserver` |
+| İlk kayıtta istasyon yoksa kayıt sessizce “İstasyon 1”e alınmaz; istasyon penceresi açılır, kaydedilince kayıt sürer | `ctxTask(retry)` |
+| Saha kaydından forma geçişte saha kaydından gelmeyen sayı alanları “örnek değer” diye işaretlenir; NIOSH sıklığı tablonun bir üst satırına yuvarlanır | `FEX`, `startFromCapture` |
+| Nordik oranı yanıtlayanlar içindedir; çalışan sayısına göre katılım yazılır, az katılımda renklendirilmez | `nmqRate(recs, workers)` |
+
+Testi: `python3 tools/e2e/arayuz-test.py` (CI'da gerçek Chromium ile).
 
 ## 3. İki dil nasıl çalışıyor?
 
@@ -137,6 +157,10 @@ node i18n/build.mjs              # index.html ve en/index.html üretilir
 ```
 
 `build.mjs` sonunda “çevrilmemiş Türkçe metin” listesi verir; 0 olmalı. Marka adı gibi aynen kalacak metinler (`&L&8Duruş · `) sözlüğe kendisiyle aynı değerle yazılır.
+
+- **Kod sanılıp atlanan Türkçe:** `segments.mjs`, kod gibi görünüp atlanan ama Türkçe harf içeren dizeleri de toplar; `build.mjs` bunları çevrilmemiş sayar (`.__other">Başka yöntem…` seçici gibi başladığı için İngilizce sayfada Türkçe kalmıştı). Türkçe harfsiz Türkçe sözcükler (`Eksik: `, `Not: `) bu sayaçta görünmez; `tools/e2e/arayuz-test.py` İngilizce ekranda, Excel'de ve PDF'te bunları da arar.
+- **Sayı + ad:** `cnt(n, 'önlem')` Türkçede “1 önlem”, İngilizcede “1 action / 2 actions” yazar. Sözlükte ad çoğul çevrilir; `build.mjs` İngilizce sürümde `PL1` tablosunu tekil karşılıklarla doldurur. Yeni bir ad eklenirse `PL1` satırına tekili eklenir.
+- **Kod düzeyinde çeviri:** Sözlüğe girmeyen kod biçimli metinler `build.mjs`'te değiştirilir (yedek dosya adı `durus-yedek-` → `durus-backup-`). Dışa aktarmada kayıttaki kodlar görünen ada çevrilir (taraf `sag/sol` → `sideN`).
 
 ## 4. Web yayını
 
