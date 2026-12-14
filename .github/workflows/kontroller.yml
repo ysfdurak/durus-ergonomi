@@ -11,7 +11,7 @@ permissions:
 jobs:
   kontrol:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -30,5 +30,13 @@ jobs:
         run: node tools/e2e/puan-karsilastir.mjs
       - name: 3B açılar bilinen duruşlarla tutuyor mu
         run: node tools/e2e/aci3b-kontrol.mjs
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Arayüz testleri (önce–sonra, İngilizce, aralık denetimi, pencereler)
+        run: |
+          pip install --quiet playwright pypdf
+          python -m playwright install --with-deps chromium
+          python3 tools/e2e/arayuz-test.py
       - name: Önbellek adı (sw.js) güncel mi
         run: node tools/sw-kontrol.mjs "${{ github.event.before || github.event.pull_request.base.sha }}"
