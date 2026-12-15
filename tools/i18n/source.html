@@ -168,6 +168,8 @@ table.angles input.ov{border-color:var(--warn);background:#fff7ed}
 .result .lvl{font-size:17px;font-weight:600}
 .result .act{font-size:14px;opacity:.95;margin-top:2px}
 .result .bd{margin-top:10px;font-size:13px;background:rgba(0,0,0,.16);border-radius:10px;padding:8px 10px;line-height:1.65}
+.result .gdlink{margin-top:10px;font-size:13.5px}
+.result .gdlink a{color:#fff;font-weight:600;text-decoration:underline;display:inline-block;padding:3px 0}
 .result .warn{margin-top:8px;font-size:13px;background:rgba(0,0,0,.18);border-radius:8px;padding:6px 10px}
 .about{font-size:13.5px;color:var(--muted);margin:0 0 8px}
 .tips{margin-top:12px;border:1px solid #cfe5df;background:#f3faf8;border-radius:14px;padding:10px 14px}
@@ -2337,6 +2339,13 @@ function buildAngTable(){
   $$('[data-ang]').forEach(inp=>{const k=inp.dataset.ang; inp.value=cur.ov[k]??'';
     inp.oninput=()=>{if(inp.value===''||isNaN(+inp.value))delete cur.ov[k]; else cur.ov[k]=+inp.value; updateScores(); draw();};});
 }
+// Sonucun altında yöntemin portföy sitesindeki rehberi: tablolar, elle hesap ve örnek. İngilizcesi olmayan rehber İngilizce sürümde gösterilmez.
+const GUIDE_URL='https://ysfdurak.com/';
+const GUIDES={reba:['reba-nasil-hesaplanir','reba-assessment'],rula:['rula-nedir-reba-farki'],owas:['owas-nedir'],niosh:['niosh-kaldirma-denklemi','niosh-lifting-equation'],cli:['niosh-kaldirma-denklemi','niosh-lifting-equation'],rosa:['ofis-ergonomisi-rosa'],noise:['gurultu-maruziyeti-hesaplama'],heat:['isi-stresi-wbgt','wbgt-heat-stress']};
+function guideHTML(k){
+  const g=GUIDES[k]||[], en=document.documentElement.lang==='en', slug=g[en?1:0]; if(!slug)return '';
+  return `<div class="gdlink"><a href="${GUIDE_URL}${en?'en/guides/':'tr/rehber/'}${slug}/?utm_source=durus" target="_blank" rel="noopener">Nasıl hesaplanır? ↗</a></div>`;
+}
 function resultHTML(m,miss){
   return '<div class="big"><span class="num">'+m.txt+'</span><div><div class="lvl">'+m.nm+'</div><div class="act">'+m.ac+'</div></div></div>'+
     (m.bd?'<div class="bd">'+m.bd+'</div>':'')+(m.warn?'<div class="warn">'+esc(m.warn)+'</div>':'')+(miss&&miss.length?'<div class="warn">Eksik açı: '+miss.join(', ')+'. Nötr sayıldı; skor olduğundan düşük çıkabilir.</div>':'');
@@ -2362,7 +2371,7 @@ function updateScores(){
   if(none)['reba','rula','owas'].forEach(k=>{r[k]={...r[k],...NONE,bd:''};});
   $('#strip').innerHTML=['reba','rula','owas'].map(k=>{const m=r[k]; return '<button class="tile'+(S.ptab===k?' on':'')+'" data-m="'+k+'" style="background:'+LV[m.lv]+'"><small>'+k.toUpperCase()+'</small><b>'+m.txt+'</b><span>'+m.nm+'</span></button>';}).join('');
   $$('.tile').forEach(t=>t.onclick=()=>setPtab(t.dataset.m));
-  ['reba','rula','owas'].forEach(k=>{const el=$('#res_'+k); el.style.background=LV[r[k].lv]; el.innerHTML=resultHTML(r[k],none?[]:r.miss);});
+  ['reba','rula','owas'].forEach(k=>{const el=$('#res_'+k); el.style.background=LV[r[k].lv]; el.innerHTML=resultHTML(r[k],none?[]:r.miss)+guideHTML(k);});
   const c=r.owas.codes;
   [['owBack',c.aB,OW_BACK],['owArms',c.aA,OW_ARMS],['owLegs',c.aL,OW_LEGS]].forEach(([k,v,n])=>{$('[data-adj="'+k+'"] option[value="auto"]').textContent='Otomatik ('+v+' · '+n[v-1]+')';});
   $('#pTips').innerHTML=tipsHTML(r.miss.length>=4?[]:r.tips,r.miss.length>=4?'Öneriler için önce noktaları işaretle veya açıları gir.':'Belirgin bir risk kaynağı görünmüyor.',cur.id);
@@ -2507,7 +2516,7 @@ function renderForm(){
 }
 function updateForm(){
   const k=S.ftab, m=FORMS[k].calc(fdraft[k]);
-  $('#fResult').style.background=LV[m.lv]; $('#fResult').innerHTML=resultHTML(m);
+  $('#fResult').style.background=LV[m.lv]; $('#fResult').innerHTML=resultHTML(m)+guideHTML(S.ftab);
   $('#fTips').innerHTML=tipsHTML(m.tips||[],m.v==null?'Sonuç oluşunca öneriler burada görünür.':'Belirgin bir iyileştirme noktası görünmüyor.',fedit[k]);
   renderScen('form');
 }

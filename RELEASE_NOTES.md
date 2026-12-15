@@ -2,6 +2,11 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-15 · Sonuçtan rehbere bağlantı (web)
+
+- REBA, RULA, OWAS, NIOSH, ROSA, gürültü ve WBGT sonucunun altında **Nasıl hesaplanır?** bağlantısı: yöntemin tabloları ve örneğiyle rehberi yeni sekmede açar. İngilizce sürümde yalnız İngilizcesi olan rehberler (REBA, NIOSH, WBGT) görünür.
+- Sayfa rehberden hiçbir şey yüklemez; ölçüm ve görüntüler yine cihazda kalır.
+
 # 2026-12-15 (masaüstü 1.5.0) · Aralık düzeltmeleri Windows paketinde
 
 - 1.4.6'dan bu yana web sürümünde yayımlanan bütün değişiklikler (aşağıdaki 14 Aralık başlıkları ve **Geri bildirim ver**) Windows paketine girer.
