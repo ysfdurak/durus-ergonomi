@@ -14,10 +14,10 @@
     "dist": "node hazirla.mjs && electron-builder --win --publish never"
   },
   "devDependencies": {
-    "@fontsource/ibm-plex-mono": "^5.1.0",
-    "@fontsource/ibm-plex-sans": "^5.1.0",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
     "@mediapipe/pose": "0.5.1675469404",
-    "electron": "^45.6.1",
+    "electron": "^45.7.0",
     "electron-builder": "^26.18.1",
     "exceljs": "4.4.0",
     "pdfmake": "0.3.16"
