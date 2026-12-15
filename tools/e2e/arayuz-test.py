@@ -9,6 +9,7 @@
 # Kullanıcı kararları (14 Aralık 2026): OCRA “Bu bölümde sorun yok (tümü 0)” ve “toplu seçildi” işareti (kayıt, CSV, PDF),
 # KIM-LHC “Piktogramı resmî BAuA formunda gör” (yalnız BAuA adresine yeni sekme; dil, sayfa, gömme ve kaynak yükleme yok),
 # “İşyeri kuralları” (Nordik az katılım ve Fine-Kinney F 10 eşiği; varsayılan etiketi, “İşyeri kuralı” metni, yedekle taşınma).
+# Geri bildirim bölümü: iki dilde doğru adres, GitHub bağlantısı, açılırken dış istek yok (uzman geri bildirimi, 14 Aralık 2026).
 #
 # Çalıştırma (depo kökünde):
 #   pip install playwright pypdf openpyxl && python -m playwright install chromium
@@ -504,10 +505,39 @@ def test_isyeri_kurallari(b, base):
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
     pg.context.close()
 
+def test_geri_bildirim(b, base):
+    print('Geri bildirim: ortak pencere (kayıt göndermez), iki dilde, kurum adresi')
+    PEN = "document.querySelector('[data-geri-bildirim]').shadowRoot"
+    for yol, adres, ad in (('?lang=tr', 'mailto:iletisim@ysfdurak.com', 'Geri bildirim ver'), ('en/', 'mailto:contact@ysfdurak.com', 'Give feedback')):
+        d = "en" if yol == "en/" else "tr"
+        pg = yeni_sayfa(b, base + yol)
+        disari = []
+        pg.on('request', lambda r: disari.append(r.url) if not r.url.startswith(base) else None)
+        denetle(pg.inner_text('footer [data-gb-ac]') == ad, f'{d}: altta “{ad}” bağlantısı')
+        pg.click('footer [data-gb-ac]')
+        pg.wait_for_function(PEN + ".querySelector('.perde:not([hidden])') !== null")
+        href = pg.evaluate(PEN + ".querySelector('[data-yol=eposta]').href")
+        denetle(href.startswith(adres + '?subject=Duru%C5%9F'), f'{d}: e-posta {adres}')
+        gh = pg.evaluate(PEN + ".querySelector('[data-yol=github]').href")
+        denetle(gh.startswith('https://github.com/ysfdurak/durus-ergonomi/issues/new'), f'{d}: GitHub konu bağlantısı')
+        denetle(pg.evaluate(PEN + ".querySelector('.dugme')") is None, f'{d}: köşe düğmesi yok (alttaki bağlantı kullanılıyor)')
+        pg.keyboard.press('Escape')
+        denetle(not disari, f'{d}: hiçbir dış adrese istek gitmedi {disari[:2]}')
+        if d == 'en':
+            kalan = tr_kalan(pg.evaluate(PEN + ".querySelector('.perde').innerText"))
+            denetle(not kalan, f'en: pencerede Türkçe kalmadı {kalan}')
+        pg.context.close()
+    pg = yeni_sayfa(b, base + '?lang=tr')
+    pg.evaluate("window.geriBildirim.ayarla({adres: 'isg@kurum.example'}); window.geriBildirim.ac()")
+    href = pg.evaluate(PEN + ".querySelector('[data-yol=eposta]').href")
+    denetle(href.startswith('mailto:isg@kurum.example?') and pg.evaluate(PEN + ".querySelector('[data-yol=github]')") is None,
+            'kurum adresi (masaüstü geri-bildirim.json → ayarla) uygulanıyor, GitHub gizli')
+    pg.context.close()
+
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()
-        for t in (test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney, test_tarih_kaynak_yuvarlama, test_ocra_toplu_sifir, test_baua_baglanti, test_isyeri_kurallari):
+        for t in (test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney, test_tarih_kaynak_yuvarlama, test_ocra_toplu_sifir, test_baua_baglanti, test_isyeri_kurallari, test_geri_bildirim):
             try: t(b, base)
             except Exception as e:
                 hatalar.append(f'{t.__name__}: {e}'); print('  ✗', t.__name__, e)

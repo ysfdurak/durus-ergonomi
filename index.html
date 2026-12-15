@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-HTrR5NL3mbiJFEL+iT3ltDb1Bzgf7WRxp6ypNiQBs/M=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-71pQrueTAxyRvzHeBhMhr8DGdpyzQiLKN2UhvlPkMLA=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -792,7 +792,7 @@ a.btnlink:hover{border-color:#c9cec8}
   </div>
 </section>
 </main>
-<footer class="disc">Duruş bir karar destek aracıdır: sonuçlar risk değerlendirmesine girdi sağlar, iş güvenliği uzmanının ve işyeri hekiminin değerlendirmesinin yerine geçmez. <button class="linkbtn" data-help="law">Mevzuat ve sorumluluk</button> · <button class="linkbtn" data-help="limits">Sonuçların sınırları</button></footer>
+<footer class="disc">Duruş bir karar destek aracıdır: sonuçlar risk değerlendirmesine girdi sağlar, iş güvenliği uzmanının ve işyeri hekiminin değerlendirmesinin yerine geçmez. <button class="linkbtn" data-help="law">Mevzuat ve sorumluluk</button> · <button class="linkbtn" data-help="limits">Sonuçların sınırları</button> · <button class="linkbtn" data-gb-ac>Geri bildirim ver</button></footer>
 <datalist id="taskList"></datalist>
 <div class="dlg" id="editDlg" hidden><div class="dlgin" id="editBody" role="dialog" aria-modal="true" aria-labelledby="editTitle" style="max-width:580px"></div></div>
 <div class="dlg" id="measDlg" hidden><div class="dlgin" id="measBody" role="dialog" aria-modal="true" aria-label="Mesafe ölç" style="max-width:960px;width:100%"></div></div>
@@ -4169,6 +4169,15 @@ const HELP=[
   <li>Saha fotoğraflarının tam boyları yedeğe girmez, yalnız küçük resimleri girer.</li>
   <li>Bellek dolarsa uygulama tam kareleri bırakıp küçük resimleri saklar ve uyarır. Eski kayıtları Excel’e aldıktan sonra temizleyebilirsin.</li>
   <li>Birden fazla kişinin aynı verilerle çalışması veya merkezî yedek gerekiyorsa uygulamanın bir sunucuda çalışması gerekir.</li></ul>`},
+ {id:'feedback',t:'Geri bildirim ver',b:`<p>Duruş açık beta aşamasında. Bir yöntemde hata, eksik bir adım ya da sahadaki pratiğinle uyuşmayan bir tercih görürsen bilmek isterim; ergonomi ve iş güvenliği uzmanlarının görüşü özellikle değerli.</p>
+<p><b>Kayıtların gönderilmez.</b> Uygulama hiçbir veriyi sunucuya yollamaz; yalnız senin yazdığın mesaj, kendi e-posta programından ya da GitHub hesabından gider.</p>
+<ul>
+  <li>Bir skorda, eşikte ya da tabloda hata gördün mü? Hangi yöntem ve hangi değerlerle?</li>
+  <li>Rehberin önerdiği yöntem sahadaki seçiminle uyuşuyor mu?</li>
+  <li>Bir değerlendirmede ya da eğitimde kullanır mıydın, kullanmazsan neden?</li>
+</ul>
+<p><button class="primary" data-gb-ac>Geri bildirim penceresini aç</button></p>
+<p>Pencerede e-postayla gönderme, GitHub’da konu açma ve adresi kopyalama seçenekleri var.</p>`},
  {id:'faq',t:'Sık sorulan sorular ve sorunlar',b:`<dl>
   <dt>Video açılmıyor.</dt><dd>Tarayıcı bazı biçimleri (ör. HEVC/H.265, bazı iPhone videoları) açamaz. MP4 (H.264) olarak dışa aktar veya telefonda “En uyumlu” kamera ayarını seç.</dd>
   <dt>Skor beklediğimden düşük çıktı.</dt><dd>Eksik açı varsa nötr sayılır ve uyarı çıkar. Tüm noktaları koy, gözlem kutularını (yük, dönme, tekrar) işaretle.</dd>
@@ -4187,6 +4196,7 @@ function renderHelp(){
 function openHelp(id){S.helpOpen=id; if(view!=='help')go('help'); else renderHelp(); const d=$('#help_'+id); if(d){d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'});}}
 $('#hSearch').oninput=renderHelp;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-help]'); if(b){e.preventDefault(); openHelp(b.dataset.help);}});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-gb-ac]'))return; e.preventDefault(); if(window.geriBildirim)window.geriBildirim.ac();});
 
 /* ---------- başlat ---------- */
 $('#mzBtn').onclick=()=>{if(!cur||!cur.img){toast('Mesafe ölçmek için görüntülü bir kare gerekir.');return;} openMeasure({img:cur.img,cal:cur.cal,onCal:c=>{cur.cal=c;},pts:cur.points,kg:cur.adj.loadKg});};
@@ -4221,6 +4231,7 @@ go(location.hash.slice(1)||'home');
 })();
 
 </script>
+<script src="/geri-bildirim.js" defer data-proje="Duruş" data-depo="ysfdurak/durus-ergonomi" data-dugme="yok"></script>
 <script>/* Çevrimdışı çalışma: yalnız web sürümünde (masaüstü app:// adresinde çalışır, gerek yok) */if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));</script>
 </body>
 </html>

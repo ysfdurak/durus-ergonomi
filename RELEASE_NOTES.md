@@ -2,6 +2,11 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-15 (masaüstü 1.5.0) · Aralık düzeltmeleri Windows paketinde
+
+- 1.4.6'dan bu yana web sürümünde yayımlanan bütün değişiklikler (aşağıdaki 14 Aralık başlıkları ve **Geri bildirim ver**) Windows paketine girer.
+- Electron 45.7: önceki pakete göre güvenlik yamaları. Kayıtların yeri ve biçimi değişmedi.
+
 # 2026-12-14 (web) · Kullanıcı kararları: OCRA toplu 0, BAuA formu, işyeri kuralları
 
 - **OCRA “Bu bölümde sorun yok (tümü 0)”:** Kuvvet, Vücut duruşu ve Ek faktörler bölümlerinin başında tek tıkla o bölümün boş alanlarını 0 yapan düğme. Bu alanlar “toplu seçildi” diye işaretlenir; işaret kayıtta saklanır ve hesap ayrıntısında, Excel formunda, CSV'nin yeni `toplu_secilen` sütununda ve PDF'in istasyon ayrıntısında görünür. Önceden seçilen değerler ezilmez; tek tek değiştirilen alanın işareti kalkar. Süre, kol ve sıklık toplu doldurulmaz; form yine boş açılır.

@@ -37,6 +37,7 @@ Durus-<sürüm>-kurulum.exe /S /D=C:\Uygulamalar\Durus   # klasör seçerek (/D 
 |---|---|
 | Veri nerede? | `%APPDATA%\Durus` (kayıtlar, fotoğraflar; uygulama içi yedekleme ile dışa alınır) |
 | Dışarıya ne gider? | Kullanım ölçümü ya da sayaç yok. Açılıştan 8 sn sonra `api.github.com`'dan son sürüm numarasını **okur** (veri göndermez), yenisi varsa kullanıcıya indirme sayfasını önerir. Kurumda kapatmak için sistem ortam değişkeni: `DURUS_GUNCELLEME=kapali` (Intune/GPO ile). Elle denetim (Yardım → Güncellemeleri denetle) açık kalır. |
+| Geri bildirim nereye gider? | Alttaki ve Yardım menüsündeki “Geri bildirim ver” yalnız e-posta/GitHub bağlantısı açar, veri göndermez; varsayılan alıcı geliştiricidir (iletisim@ysfdurak.com). Kurum kendi adresine yönlendirmek ya da kapatmak isterse: masaüstünde `Duruş.exe`'nin yanına veya kullanıcı veri klasörüne `geri-bildirim.json` → `{"adres": "isg@kurum.example"}` ya da `{"kapali": true}`; web kurulumunda `index.html` ve `en/index.html` içindeki `geri-bildirim.js` etiketine `data-adres="…"` ya da `data-kapali`. Kurum adresi yazılınca GitHub düğmesi gizlenir. |
 | Güncelleme? | Kendiliğinden güncellenmez. Yeni sürüm aynı yolla dağıtılır; kullanıcı verisi korunur. |
 | Yönetici hakkı? | Gerekmez (kullanıcı başına kurulum). Bilgisayar geneli için /D ile Program Files seçilir ve yönetici gerekir. |
 
@@ -57,5 +58,5 @@ izne bağlıdır (`LICENSE.md`).
 Duruş is a Windows desktop app; no server, database or internet connection needed, data stays on the PC
 (`%APPDATA%\Duruş`). Download from [Releases](https://github.com/ysfdurak/durus-ergonomi/releases), verify the SHA256,
 then deploy with the silent command above (Intune Win32 app, SCCM or GPO). The app is not code-signed: allow it by
-file hash (AppLocker/WDAC). It sends no analytics; on start it reads the latest version number from api.github.com (nothing is sent). Set the system environment variable `DURUS_GUNCELLEME=kapali` to turn that off. Licence: PolyForm Shield 1.0.0 (free for
+file hash (AppLocker/WDAC). It sends no analytics; on start it reads the latest version number from api.github.com (nothing is sent). Set the system environment variable `DURUS_GUNCELLEME=kapali` to turn that off. Feedback (“Give feedback”) only opens an email/GitHub link and sends nothing; to route it to your own address put `geri-bildirim.json` with `{"adres": "…"}` (or `{"kapali": true}`) next to the exe or in the user data folder; on a web install add `data-adres` to the `geri-bildirim.js` tag. Licence: PolyForm Shield 1.0.0 (free for
 personal, school and internal use).
