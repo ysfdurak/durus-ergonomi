@@ -534,10 +534,26 @@ def test_geri_bildirim(b, base):
             'kurum adresi (masaüstü geri-bildirim.json → ayarla) uygulanıyor, GitHub gizli')
     pg.context.close()
 
+def test_rehber_baglantisi(b, base):
+    print('Sonuç kutusu: “Nasıl hesaplanır?” dile göre rehbere gider; İngilizcesi olmayan rehber İngilizcede görünmez')
+    for url, dil, kok, formlar, durus, metin in [
+        (base + '#tasks', 'tr-TR', 'https://ysfdurak.com/tr/rehber/', {'niosh': 'niosh-kaldirma-denklemi', 'heat': 'isi-stresi-wbgt', 'noise': 'gurultu-maruziyeti-hesaplama', 'rosa': 'ofis-ergonomisi-rosa', 'kim19': None}, {'reba': 'reba-nasil-hesaplanir', 'rula': 'rula-nedir-reba-farki', 'owas': 'owas-nedir'}, 'Nasıl hesaplanır?'),
+        (base + 'en/#tasks', 'en-GB', 'https://ysfdurak.com/en/guides/', {'niosh': 'niosh-lifting-equation', 'heat': 'wbgt-heat-stress', 'noise': None, 'kim19': None}, {'reba': 'reba-assessment', 'rula': None, 'owas': None}, 'How is it calculated?')]:
+        pg = yeni_sayfa(b, url, dil=dil); pg.click('#advT')   # ısı, gürültü ve ROSA ileri düzey yöntemlerde
+        for k, slug in formlar.items():
+            pg.click(f'#ftabs [data-ftab="{k}"]'); pg.wait_for_timeout(60)
+            a = pg.evaluate("(()=>{const a=document.querySelector('#fResult .gdlink a'); return a&&{h:a.href,t:a.target,r:a.rel,m:a.innerText};})()")
+            denetle(a is None if slug is None else bool(a) and a['h'] == f'{kok}{slug}/?utm_source=durus' and a['t'] == '_blank' and 'noopener' in a['r'] and metin in a['m'], f'{dil} {k}: {slug or "bağlantı yok"}')
+        pg.click('[data-go="posture"]'); pg.click('#noImgBtn'); pg.wait_for_timeout(200)   # görüntüsüz analiz: sonuç kutuları sayfada
+        h = pg.evaluate("['reba','rula','owas'].map(k=>{const a=document.querySelector('#res_'+k+' .gdlink a'); return a?a.href:'';})")
+        for (k, slug), x in zip(durus.items(), h): denetle(x == ('' if slug is None else f'{kok}{slug}/?utm_source=durus'), f'{dil} {k}: {slug or "bağlantı yok"}')
+        denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
+        pg.context.close()
+
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()
-        for t in (test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney, test_tarih_kaynak_yuvarlama, test_ocra_toplu_sifir, test_baua_baglanti, test_isyeri_kurallari, test_geri_bildirim):
+        for t in (test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney, test_tarih_kaynak_yuvarlama, test_ocra_toplu_sifir, test_baua_baglanti, test_isyeri_kurallari, test_geri_bildirim, test_rehber_baglantisi):
             try: t(b, base)
             except Exception as e:
                 hatalar.append(f'{t.__name__}: {e}'); print('  ✗', t.__name__, e)
