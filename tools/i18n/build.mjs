@@ -81,7 +81,10 @@ js = js
   .replace(/'tr-TR'/g, "'en-GB'")
   .replace(/localeCompare\(([^()]*(?:\([^()]*\))?[^()]*),'tr'\)/g, "localeCompare($1,'en')")
   .replace(/toLocaleLowerCase\('tr'\)/g, "toLocaleLowerCase('en')")
-  .replace(/'dd\.mm\.yyyy'/g, "'dd/mm/yyyy'")
+  // Tarih: "1 Dec 2026" (gün/ay sırası ABD ve Avrupa okurunda karışmasın); Excel hücreleri de aynı biçimde.
+  .replace('const DTF={};', "const DTF={dateStyle:'medium'};")
+  .replace("{dateStyle:'short',timeStyle:'short'}", "{dateStyle:'medium',timeStyle:'short'}")
+  .replace(/'dd\.mm\.yyyy'/g, "'d mmm yyyy'")
   .replace(/txt:'%'\+pct,/g, "txt:pct+'%',")
   .replace("const pct=P=>'%'+Math.round(P*100);", "const pct=P=>Math.round(P*100)+'%';")
   .replace("txt:'%'+Math.round(worst*100),", "txt:Math.round(worst*100)+'%',")
@@ -99,6 +102,10 @@ head = head
   .replace('<!--HREFLANG-->', HREFLANG)
   .replace('<!--DILYON-->', yon('en', 'tr', '../', false))
   .replace('<!--DIL-->', `<a class="langsw" href="../" hreflang="tr" lang="tr" title="Türkçe sürüm"${secim('tr')}>Türkçe</a>`);
+// Yerel ayar değişimleri sessizce boşa düşmesin (kaynakta satır değişirse derleme durur).
+for (const z of ["const DTF={dateStyle:'medium'};", "{dateStyle:'medium',timeStyle:'short'}", "'d mmm yyyy'"])
+  if (!js.includes(z)) err.push(`İngilizce yerel ayar uygulanamadı: ${z}`);
+if (/'tr-TR'/.test(js)) err.push("İngilizce betikte 'tr-TR' kaldı");
 const en = head + js + tail;
 
 if (err.length) { console.error('HATA:\n' + err.join('\n')); process.exit(1); }

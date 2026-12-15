@@ -3,7 +3,12 @@
 # dışa aktarmalarda Türkçe kalmaması (C3–C6, C31), aralık dışı değerde görünür uyarı (C8, C11, C19, C21, C22, C39),
 # odak kaybı (C7), Escape ve pencere adı (C37, C38), dil geçişinde aynı sayfa (C48), formların boş açılması ve
 # “Örnek değerleri doldur” (C24), saha kaydından forma geçişte örnek değer karışmaması (C25), Fine-Kinney frekansının
-# kaydın süresinden, şiddetin yöntemin en üst risk bandından önerilmesi ve şiddet 1/3 tanımlarının ayrışması (C14–C16).
+# kaydın süresinden, şiddetin yöntemin en üst risk bandından önerilmesi ve şiddet 1/3 tanımlarının ayrışması (C14–C16),
+# İngilizcede tarih biçimi (C46), raporda iç geliştirme notu kalmaması (C18), KIM-LHC duruş satırlarında yazılı kaynağın
+# olmadığının ekranda yazması (C28), OCRA puanının ekranda ve CSV'de aynı yuvarlanması (C36).
+# Kullanıcı kararları (14 Aralık 2026): OCRA “Bu bölümde sorun yok (tümü 0)” ve “toplu seçildi” işareti (kayıt, CSV, PDF),
+# KIM-LHC “Piktogramı resmî BAuA formunda gör” (yalnız BAuA adresine yeni sekme; dil, sayfa, gömme ve kaynak yükleme yok),
+# “İşyeri kuralları” (Nordik az katılım ve Fine-Kinney F 10 eşiği; varsayılan etiketi, “İşyeri kuralı” metni, yedekle taşınma).
 # Geri bildirim bölümü: iki dilde doğru adres, GitHub bağlantısı, açılırken dış istek yok (uzman geri bildirimi, 14 Aralık 2026).
 #
 # Çalıştırma (depo kökünde):
@@ -45,8 +50,8 @@ def acilar(pg, d):
     for k, v in d.items():
         pg.fill(f'[data-ang="{k}"]', str(v))
 
-def yeni_sayfa(b, url, w=1366, h=900):
-    ctx = b.new_context(viewport={'width': w, 'height': h}, accept_downloads=True, locale='en-GB', bypass_csp=True)
+def yeni_sayfa(b, url, w=1366, h=900, dil='en-GB'):
+    ctx = b.new_context(viewport={'width': w, 'height': h}, accept_downloads=True, locale=dil, bypass_csp=True)
     pg = ctx.new_page(); pg._hatalar = []
     pg.on('pageerror', lambda e: pg._hatalar.append(str(e)))
     pg.goto(url); pg.wait_for_function('window.__durus&&window.__durus.S'); return pg
@@ -320,6 +325,186 @@ def test_fine_kinney(b, base):
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
     pg.context.close()
 
+def test_tarih_kaynak_yuvarlama(b, base):
+    print('Tarih biçimi, yöntem sınırlılıkları, KIM-LHC duruş kaynağı, OCRA yuvarlaması (C18, C28, C36, C46)')
+    GGAA = re.compile(r'\b\d{2}/\d{2}/\d{4}\b')   # 01/12/2026: ABD okuru 12 Ocak anlar
+    pg = yeni_sayfa(b, base + 'en/#tasks')
+    pg.click('#advT')   # ileri düzey yöntemler (LiFFT) de görünsün
+    # C36: OCRA puanı ekranda, bantta ve CSV'de aynı sayı (6,65 → 6,7)
+    pg.click('#ftabs [data-ftab="ocra"]'); pg.click('#fExample'); pg.wait_for_timeout(60)
+    ekran = pg.inner_text('#fResult .num')
+    pg.click('#fSave'); pg.wait_for_selector('#editDlg:not([hidden])')
+    pg.fill('#editBody [data-df="name"]', 'Dock'); pg.fill('#editBody [data-df="workers"]', '6'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
+    # C28: KIM-LHC duruş satırları için yazılı kaynak olmadığı ekranda; sağ blokta KIM-ABP notu
+    pg.click('#ftabs [data-ftab="kim19"]'); pg.wait_for_timeout(60)
+    alanlar = pg.inner_text('#fFields')
+    denetle('No written source' in alanlar and 'does not show the pictograms' in alanlar, 'KIM-LHC duruş seçiminde yazılı kaynağın olmadığı ve piktogramların gösterilmediği yazıyor (C28)')
+    pg.click('#fExample'); pg.select_option('[data-ff="pw"]', '13'); pg.wait_for_timeout(60)
+    denetle('KIM-ABP' in pg.inner_text('#fTips'), 'sağ blok duruşta BAuA notu: ayrıca KIM-ABP ile değerlendir')
+    pg.select_option('[data-ff="pw"]', '3'); pg.wait_for_timeout(60)
+    denetle('KIM-ABP' not in pg.inner_text('#fTips'), 'sol blok duruşta KIM-ABP notu yok')
+    pg.click('#fSave'); pg.wait_for_timeout(150)
+    for k in ['rosa', 'lifft']:
+        pg.click(f'#ftabs [data-ftab="{k}"]'); pg.click('#fExample'); pg.click('#fSave'); pg.wait_for_timeout(150)
+    pg.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+    pg.click('[data-go="stations"]'); pg.click('#csvBtn'); pg.wait_for_timeout(200)
+    csv = [l for l in pg.evaluate("navigator.clipboard.readText()").splitlines() if ';OCRA;' in l]
+    denetle(csv and csv[0].split(';')[5] == ekran, f'OCRA CSV puanı ekrandakiyle aynı ({ekran}) (C36): {csv[0].split(";")[5] if csv else "-"}')
+    # C46: termin tarihi İngilizcede "1 Dec 2026"
+    pg.click('[data-go="actions"]'); pg.click('#acAdd'); pg.fill('#editBody [data-df="title"]', 'Lift table')
+    pg.select_option('#editBody [data-df="tk"]', index=1); pg.fill('#editBody [data-df="due"]', '2026-12-01'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(150)
+    ac = pg.inner_text('main')
+    denetle('Due: 1 Dec 2026' in ac and not GGAA.search(ac), 'İngilizcede termin "1 Dec 2026", gg/aa/yyyy yok (C46): ' + ','.join(re.findall(r'Due: [^·\n]*', ac)))
+    pg.click('[data-go="stations"]'); pg.wait_for_timeout(150)
+    denetle(not GGAA.search(pg.inner_text('main')), 'İstasyonlar sayfasında gg/aa/yyyy yok')
+    with pg.expect_download() as d: pg.click('#xlSite')
+    z = zipfile.ZipFile(d.value.path()); stil = z.read('xl/styles.xml').decode('utf8')
+    denetle('d mmm yyyy' in stil and 'dd/mm/yyyy' not in stil and 'dd.mm.yyyy' not in stil, 'Excel tarih hücreleri "d mmm yyyy"')
+    try:
+        import pypdf
+        with pg.expect_download(timeout=30000) as d: pg.click('#pdfSite')
+        pdf = ' '.join(p.extract_text() for p in pypdf.PdfReader(d.value.path()).pages)
+        denetle(not GGAA.search(pdf) and re.search(r'Date: \d{1,2} [A-Z][a-z]{2,3} \d{4}', pdf), 'PDF tarihi "14 Dec 2026" biçiminde, gg/aa/yyyy yok')
+        ic = re.findall(r'could not be verified|extrapolated|No fully worked example', pdf)
+        denetle(not ic, 'PDF "Yöntemler ve onay" iç geliştirme notu içermiyor (C18) ' + ','.join(ic))
+        denetle('ISO TR 12295) is not included' in re.sub(r'\s+', ' ', pdf), 'PDF OCRA sınırlılığı kullanıcıya dönük yazılmış')
+    except ImportError:
+        print('  - pypdf yok, PDF denetimi atlandı')
+    pg.context.close()
+    # Türkçe sürüm gg.aa.yyyy kalır
+    pg = yeni_sayfa(b, base + '#posture', dil='tr-TR')   # İngilizce tarayıcı kök sayfadan en/ sürümüne yönlenir
+    duruş_kaydı(pg, {'trunk': 70, 'neck': 25, 'ua': 60, 'la': 50, 'wr': 20, 'kn': 40}, istasyon='Rampa')
+    pg.click('[data-go="actions"]'); pg.click('#acAdd'); pg.fill('#editBody [data-df="title"]', 'Kaldırma masası'); pg.select_option('#editBody [data-df="tk"]', index=1)
+    pg.fill('#editBody [data-df="due"]', '2026-12-01'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(150)
+    tr = pg.inner_text('main')
+    denetle('Termin: 01.12.2026' in tr, 'Türkçede termin "01.12.2026": ' + ','.join(re.findall(r'Termin[^·\n]*', tr)))
+    pg.context.close()
+    # İngilizce sayfanın tamamında iç geliştirme notu kalmadı (yardım ve form metinleri dahil)
+    en = open(os.path.join(KOK, 'en', 'index.html'), encoding='utf8').read()
+    denetle(not re.search(r'could not be verified|extrapolated as 100', en), 'en/index.html içinde "could not be verified" / "extrapolated" yok (C18)')
+
+BAUA_EN = 'https://www.baua.de/EN/Topics/Work-design/Risk-assessment/Key-indicator-method/pdf/KIM-LHC-Lifting-Holding-Carrying.pdf?__blob=publicationFile&v=1#page=2'
+BAUA_DE = 'https://www.baua.de/DE/Themen/Arbeitsgestaltung/Gefaehrdungsbeurteilung/Leitmerkmalmethode/pdf/LMM-Heben-Halten-Tragen.pdf?__blob=publicationFile&v=1#page=2'
+
+def test_ocra_toplu_sifir(b, base):
+    print('OCRA: “Bu bölümde sorun yok (tümü 0)”, toplu seçildi işareti kayıtta, CSV ve PDF’te; form yine boş açılır (karar 1)')
+    pg = yeni_sayfa(b, base + 'en/#tasks')
+    pg.click('#ftabs [data-ftab="ocra"]'); pg.wait_for_timeout(60)
+    bos = pg.evaluate("[...document.querySelectorAll('#fFields select,#fFields input[type=number]')].filter(e=>e.value==='').length")
+    denetle(bos == 16, f'OCRA yine boş açılıyor (16 boş alan): {bos}')
+    dug = pg.evaluate("[...document.querySelectorAll('#fFields [data-fzero]')].map(b=>b.closest('.fsec').innerText)")
+    denetle(len(dug) == 3 and all('No issue in this section (all 0)' in x for x in dug) and [x.split('\n')[0] for x in dug] == ['FORCE (BORG CR-10)', 'POSTURE', 'ADDITIONAL FACTORS'],
+            f'yalnız Kuvvet, Duruş ve Ek faktörler bölümlerinde düğme var (süre, kol, sıklıkta yok): {[x.split(chr(10))[0] for x in dug]}')
+    pg.select_option('[data-ff="sh"]', '2')   # önce seçilen değer toplu işlemde ezilmemeli
+    for i in range(3): pg.locator('#fFields [data-fzero]').nth(i).click(); pg.wait_for_timeout(40)
+    toast = pg.inner_text('#toast')
+    v = pg.evaluate("Object.fromEntries(['fm','fi','fx','sh','ovh','elb','wri','grp','ste','phy','org','hand','min','rec','dyn','sta'].map(k=>[k,document.querySelector('[data-ff='+k+']').value]))")
+    denetle(all(v[k] == '0' for k in ['fm','fi','fx','ovh','elb','wri','grp','ste','phy','org']) and v['sh'] == '2', f'bölüm alanları 0, önceden seçilen omuz (2) korunuyor: {v}')
+    denetle(all(v[k] == '' for k in ['hand','min','rec','dyn','sta']), 'süre, kol, toparlanma ve sıklık toplu doldurulmadı, boş kaldı')
+    denetle(pg.locator('#fFields .bulkv').count() == 10 and pg.locator('#fFields .bulknote').count() == 10, f'10 alan “Set in bulk” işaretli ({pg.locator("#fFields .bulkv").count()})')
+    denetle('Information missing' in pg.inner_text('#fResult'), 'süre ve sıklık boşken yine puan yok')
+    pg.select_option('[data-ff="hand"]', 'r'); pg.fill('[data-ff="min"]', '300'); pg.select_option('[data-ff="rec"]', '4'); pg.select_option('[data-ff="dyn"]', '3'); pg.select_option('[data-ff="sta"]', '0')
+    pg.select_option('[data-ff="elb"]', '2'); pg.wait_for_timeout(60)
+    denetle(pg.locator('#fFields .bulkv').count() == 9 and not pg.evaluate("document.querySelector('[data-ff=elb]').classList.contains('bulkv')"), 'tek tek değiştirilen alanın (dirsek) işareti kalktı')
+    sonuc = pg.inner_text('#fResult')
+    denetle('Set in bulk (“No issue in this section”, all 0): Force (Borg CR-10), Posture, Additional factors' in sonuc, 'hesap ayrıntısında toplu seçilen bölümler yazıyor')
+    pg.click('#fSave'); pg.wait_for_selector('#editDlg:not([hidden])')
+    pg.fill('#editBody [data-df="name"]', 'Packing'); pg.fill('#editBody [data-df="workers"]', '6'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
+    b0 = pg.evaluate("window.__durus.S.records[0].data.bulk0")
+    denetle(sorted(b0) == sorted(['fm','fi','fx','ovh','wri','grp','ste','phy','org']), f'işaret kayıtta saklandı (data.bulk0, dirsek ve omuz yok): {b0}')
+    # Kayıt yeniden açılınca işaret görünür
+    pg.click('#fNew'); denetle(pg.locator('#fFields .bulkv').count() == 0, '“New / clear” sonrası işaret yok, form boş')
+    pg.click('[data-go="stations"]')
+    pg.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+    pg.click('#csvBtn'); pg.wait_for_timeout(200)
+    csv = pg.evaluate("navigator.clipboard.readText()").splitlines()
+    denetle(csv[0].endswith(';set_in_bulk') and csv[1].endswith(';"Force (Borg CR-10), Posture, Additional factors"'), f'CSV’de set_in_bulk sütunu: {csv[1][-70:]}')
+    try:
+        import pypdf
+        with pg.expect_download(timeout=30000) as d: pg.click('#pdfSite')
+        pdf = re.sub(r'\s+', ' ', ' '.join(p.extract_text() for p in pypdf.PdfReader(d.value.path()).pages))
+        denetle('Set in bulk (“No issue in this section”, all 0): Force (Borg CR-10), Posture, Additional factors' in pdf, 'PDF istasyon ayrıntısında toplu seçilen bölümler yazıyor')
+    except ImportError:
+        print('  - pypdf yok, PDF denetimi atlandı')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
+    pg.context.close()
+
+def test_baua_baglanti(b, base):
+    print('KIM-LHC: “Piktogramı resmî BAuA formunda gör” yalnız BAuA adresine, dile göre, duruş sayfasında, yeni sekmede (karar 2)')
+    for url, dil, beklenen, ad in [(base + 'en/#tasks', 'en-GB', BAUA_EN, 'İngilizce'), (base + '#tasks', 'tr-TR', BAUA_DE, 'Türkçe')]:
+        istekler = []
+        pg = yeni_sayfa(b, url, dil=dil); pg.on('request', lambda r: istekler.append(r.url))
+        pg.click('#ftabs [data-ftab="kim19"]'); pg.wait_for_timeout(80)
+        a = pg.evaluate("(()=>{const a=document.querySelector('a[data-ext=pw]'); return a&&{href:a.getAttribute('href'),t:a.target,rel:a.rel,txt:a.innerText,fld:a.closest('.fld').querySelector('select').dataset.ff};})()")
+        denetle(a and a['href'] == beklenen and a['t'] == '_blank' and 'noopener' in a['rel'] and a['fld'] == 'pw', f'{ad} arayüz: düğme duruş ağırlığı alanında, {beklenen.split("/pdf/")[1]} (yeni sekme, noopener)')
+        if dil == 'en-GB': denetle(a and 'See the pictogram on the official BAuA form' in a['txt'], 'İngilizce düğme metni')
+        else: denetle(a and 'Piktogramı resmî BAuA formunda gör' in a['txt'], 'Türkçe düğme metni')
+        denetle(pg.locator('iframe, embed, object').count() == 0 and not any('baua' in u for u in istekler), 'sayfa BAuA’dan hiçbir şey yüklemiyor, gömme yok')
+        denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
+        pg.context.close()
+    depo = [os.path.join(r, f) for r, _, fs in os.walk(KOK) if '.git' not in r and 'node_modules' not in r for f in fs]
+    denetle(not any(re.search(r'(baua|kim-lhc|lmm-h)', os.path.basename(f), re.I) and f.lower().endswith(('.pdf', '.png', '.jpg', '.svg', '.webp')) for f in depo), 'depoda BAuA PDF’i ya da piktogram dosyası yok')
+    for f in ['index.html', 'en/index.html']:
+        csp = re.search(r'Content-Security-Policy" content="([^"]*)"', open(os.path.join(KOK, f), encoding='utf8').read()).group(1)
+        denetle('baua' not in csp and 'navigate-to' not in csp and "frame-src" not in csp, f'{f}: CSP’de BAuA kaynağı yok, gezinmeyi engelleyen kural yok')
+
+def test_isyeri_kurallari(b, base):
+    print('İşyeri kuralları: Nordik az katılım ve Fine-Kinney F 10 eşiği; varsayılan etiketi, “Site rule” metni, rapor ve yedek (karar 3)')
+    pg = yeni_sayfa(b, base + 'en/#tasks')
+    pg.click('#ftabs [data-ftab="ocra"]'); pg.click('#fExample'); pg.fill('[data-ff="min"]', '300'); pg.wait_for_timeout(60)
+    pg.click('#fSave'); pg.wait_for_selector('#editDlg:not([hidden])')
+    pg.fill('#editBody [data-df="name"]', 'Packing'); pg.fill('#editBody [data-df="workers"]', '6'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
+    # Tek kişilik Nordik anketi (şikâyetli), 6 çalışan: varsayılan kuralla az katılım
+    pg.evaluate("""(()=>{const S=window.__durus.S, r=S.records[0]; S.records.push({id:'nq1',type:'nmq',task:r.task,taskId:r.taskId,note:'',created:new Date().toISOString(),data:{g:{low:{y12:true}}}});})()""")
+    pg.click('[data-go="stations"]'); pg.wait_for_timeout(200)
+    def satir(): return pg.evaluate("[...document.querySelectorAll('#riskTbl tbody tr:first-child td')].map(td=>td.innerText.trim())")
+    tablo = pg.inner_text('#riskTbl'); ana = pg.inner_text('main')
+    denetle(satir()[7] == '10' and 'Fine-Kinney F 10 threshold 120 min per shift · app rule (not from the method)' in tablo and 'Site rule:' not in tablo,
+            'varsayılan: 300 dk → F 10, tabloda “app rule (not from the method)”, “Site rule” yok')
+    denetle('low participation: the share is not representative' in ana and 'low participation: respondents < 5 and participation < 50% · app rule (not from the method)' in ana,
+            'varsayılan: 1/6 yanıt az katılım, haritada kural “app rule” etiketli')
+    # Pencere: Ş 15 gerekçesi görünür, geçersiz değer reddedilir
+    pg.click('#siteRules'); pg.wait_for_selector('#editDlg:not([hidden])')
+    not_ = pg.inner_text('#editBody p.about')
+    denetle('severity 15 (information, not a setting)' in not_ and 'occupational disease or permanent damage' in not_ and 'OHS specialist should confirm' in not_, 'pencerede Ş 15 eşlemesi gerekçesiyle yazıyor')
+    denetle([pg.input_value(f'#editBody [data-df="{k}"]') for k in ['nmqN', 'nmqPct', 'fkMin']] == ['5', '50', '120'], 'pencere varsayılanlarla açılıyor (5, %50, 120 dk)')
+    pg.fill('#editBody [data-df="nmqPct"]', '150'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(100)
+    denetle(pg.is_visible('#editDlg') and pg.evaluate("!window.__durus.S.sites[0].rules"), '%150 kaydedilmedi, pencere açık')
+    pg.fill('#editBody [data-df="nmqPct"]', '50'); pg.fill('#editBody [data-df="nmqN"]', '1'); pg.fill('#editBody [data-df="fkMin"]', '400')
+    pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
+    denetle(pg.evaluate("JSON.stringify(window.__durus.S.sites[0].rules)") == '{"nmqN":1,"fkMin":400}', 'yalnız varsayılandan farklı değerler işyeri kaydına yazıldı')
+    tablo = pg.inner_text('#riskTbl'); ana = pg.inner_text('main')
+    denetle(satir()[7] == '6' and 'Site rule: Fine-Kinney F 10 threshold 400 min per shift (default 120 min)' in tablo, f'400 dk kuralıyla 300 dk → F 6, tabloda “Site rule: …”: F = {satir()[7]}')
+    denetle('low participation: the share' not in ana and 'Site rule: low participation: respondents < 1 and participation < 50% (default 5 and 50%)' in ana, 'yanıtlayan eşiği 1: oran artık renkli, haritada “Site rule: …”')
+    pg.click('#riskTbl [data-redit]'); pg.wait_for_timeout(120)
+    denetle('Site rule: less than 400 min → F 6' in pg.inner_text('#editBody p.about'), 'satır penceresinde F gerekçesi “Site rule: less than 400 min → F 6”')
+    pg.keyboard.press('Escape')
+    with pg.expect_download() as d: pg.click('#xlSite')
+    z = zipfile.ZipFile(d.value.path()); paylasilan = z.read('xl/sharedStrings.xml').decode('utf8')
+    denetle('Site rule: Fine-Kinney F 10 threshold 400 min per shift (default 120 min)' in paylasilan, 'Excel risk sayfasında “Site rule: …”')
+    try:
+        import pypdf
+        with pg.expect_download(timeout=30000) as d: pg.click('#pdfSite')
+        pdf = re.sub(r'\s+', ' ', ' '.join(p.extract_text() for p in pypdf.PdfReader(d.value.path()).pages))
+        denetle('Site rule: Fine-Kinney F 10 threshold 400 min per shift (default 120 min)' in pdf and 'Site rule: low participation: respondents < 1' in pdf, 'PDF’te “Site rule: …” (iki kural)')
+        denetle('Site rule: 400 min or more per shift: F 10' in pdf, 'PDF risk tablosu notunda frekans bantları işyeri kuralıyla')
+    except ImportError:
+        print('  - pypdf yok, PDF denetimi atlandı')
+    # Yedekte taşınır: başka tarayıcıya içe aktar
+    pg.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+    pg.click('#jsonBtn'); pg.wait_for_timeout(150); yedek = pg.evaluate("navigator.clipboard.readText()")
+    denetle('"rules":{"nmqN":1,"fkMin":400}' in yedek, 'JSON yedeğinde işyeri kuralları var')
+    pg.context.close()
+    pg = yeni_sayfa(b, base + 'en/#stations')
+    pg.click('[data-go="stations"]'); pg.click('#importBtn'); pg.fill('#ioText', yedek); pg.click('#ioLoad'); pg.wait_for_timeout(250)
+    denetle(pg.evaluate("JSON.stringify(window.__durus.S.sites.map(s=>s.rules||null))") == '[{"nmqN":1,"fkMin":400}]', 'içe aktarılan yedekle kurallar geldi')
+    denetle('Site rule: Fine-Kinney F 10 threshold 400 min' in pg.inner_text('#riskTbl'), 'içe aktarma sonrası risk tablosu işyeri kuralını kullanıyor')
+    # Varsayılanlara dön
+    pg.click('#siteRules'); pg.wait_for_selector('#editDlg:not([hidden])'); pg.click('#editBody [data-ddel]'); pg.click('#editBody [data-ddel]'); pg.wait_for_timeout(150)
+    denetle(pg.evaluate("!window.__durus.S.sites[0].rules") and 'Site rule:' not in pg.inner_text('#riskTbl'), '“Back to defaults” kuralları kaldırdı')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
+    pg.context.close()
+
 def test_geri_bildirim(b, base):
     print('Geri bildirim: ortak pencere (kayıt göndermez), iki dilde, kurum adresi')
     PEN = "document.querySelector('[data-geri-bildirim]').shadowRoot"
@@ -352,7 +537,7 @@ def test_geri_bildirim(b, base):
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()
-        for t in (test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney, test_geri_bildirim):
+        for t in (test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney, test_tarih_kaynak_yuvarlama, test_ocra_toplu_sifir, test_baua_baglanti, test_isyeri_kurallari, test_geri_bildirim):
             try: t(b, base)
             except Exception as e:
                 hatalar.append(f'{t.__name__}: {e}'); print('  ✗', t.__name__, e)
