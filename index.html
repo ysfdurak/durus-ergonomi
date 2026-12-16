@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-ZCcnWVbMCTtidKHJpkoHuTzubdkrEmNc17ASB4ZHolg=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-m6rYp4tVfNjjE1XQJmblJvy5HdpxxrIU+PnFbSepxRU=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -149,6 +149,8 @@ canvas#cv{width:100%;border-radius:12px;background:#222;touch-action:none;displa
 .tile b{font-size:22px;line-height:1.1}
 .tile span{font-size:12.5px;line-height:1.2}
 .tile.on{outline:3px solid var(--ink);outline-offset:2px}
+/* görüntüsüz analizde nokta araçları ve boş kare gösterilmez */
+.nogor #cv,.nogor #facingSeg,.nogor #autoBtn,.nogor #undoBtn,.nogor #clearBtn,.nogor #mzBtn,.nogor #nextHint{display:none}
 table.angles{width:100%;border-collapse:collapse;font-size:14px}
 table.angles td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
 table.angles td:last-child{text-align:right}
@@ -657,6 +659,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
         <div data-ps="3 4"><div class="strip" id="strip"></div></div>
         <div data-ps="3 5"><div class="pwarn" id="pWarn"></div></div>
         <div data-ps="3"><h3>Açılar</h3>
+        <p class="muted" id="acKil" hidden>Göz kararı için çizimde bölgeye dokun; açıyı biliyorsan yaz.</p>
         <table class="angles" id="angTable"></table>
         </div>
         <div data-ps="4">
@@ -2424,10 +2427,50 @@ function updateAll(){
   $$('#chips .chip').forEach(b=>b.onclick=()=>{activeKey=activeKey===b.dataset.k?null:b.dataset.k; updateAll();});
   draw(); updateScores();
 }
+/* Açı kılavuzu: özgün, kodla çizilen yandan figür. Renkli yelpaze yöntemin puan bölgeleridir, kalın çizgi ölçülen açıdır;
+   yani şekil hem açının nereden ölçüleceğini hem de hangi puana düştüğünü gösterir. Açı sıfırı ve yönü ACI_G'de: yön, ekranda
+   yukarıdan saat yönüne derece. Bölgeler REBA/RULA/OWAS hesabındaki sınırlarla aynıdır (test bunu hesapla karşılaştırır). */
+const ACI_G={
+  trunk:{c:[50,72],R:50,L:22,y:v=>v,d:'M50 72V101H57',bas:1},
+  neck:{c:[50,72],R:50,L:15,y:v=>v,d:'M50 72V104M50 76L58 92',bas:1},
+  ua:{c:[46,44],L:25,y:v=>180-v,d:'M46 44V84',kafa:[47,32]},
+  la:{c:[40,58],L:25,y:v=>180-v,d:'M40 58V24',kafa:[40,12]},
+  wr:{c:[46,55],R:52,L:24,y:v=>90+v,d:'M2 55H46'},
+  kn:{c:[66,44],L:27,y:v=>180+v,d:'M66 44V8'}};
+function aciBolge(M,k){
+  if(M==='owas')return {trunk:[[-40,-20,'2',1],[-20,20,'1',0],[20,110,'2',1]],ua:[[-40,90,'1',0],[90,150,'2',2]],kn:[[0,30,'düz',0],[30,120,'bükük',2]]}[k]||[];
+  const R=M==='rula';
+  return {trunk:R?[[-40,-5,'2',1],[-5,5,'1',0],[5,20,'2',1],[20,60,'3',2],[60,110,'4',3]]:[[-40,-20,'3',2],[-20,-5,'2',1],[-5,5,'1',0],[5,20,'2',1],[20,60,'3',2],[60,110,'4',3]],
+    neck:R?[[-40,-5,'4',3],[-5,10,'1',0],[10,20,'2',1],[20,60,'3',2]]:[[-40,-5,'2',2],[-5,20,'1',0],[20,60,'2',2]],
+    ua:[[-55,-20,'2',1],[-20,20,'1',0],[20,45,'2',1],[45,90,'3',2],[90,150,'4',3]],
+    la:[[0,60,'2',2],[60,100,'1',0],[100,150,'2',2]],
+    wr:R?[[-50,-15,'3',2],[-15,-5,'2',1],[-5,5,'1',0],[5,15,'2',1],[15,50,'3',2]]:[[-50,-15,'2',2],[-15,15,'1',0],[15,50,'2',2]],
+    kn:[[0,30,'+0',0],[30,60,'+1',1],[60,120,'+2',3]]}[k]||[];
+}
+const ACI_R=['#a9dcb8','#fbe08a','#f7b877','#ee9484'];
+function aciSvg(k,v,M,sec){
+  const G=ACI_G[k], Z=aciBolge(M,k), [cx,cy]=G.c, R=G.R||42, f=x=>Math.round(x*10)/10, pt=(r,a)=>{const t=G.y(a)*Math.PI/180; return [f(cx+r*Math.sin(t)),f(cy-r*Math.cos(t))];};
+  if(!Z.length)return '';
+  const lo=Z[0][0], hi=Z[Z.length-1][1], var_=v!=null&&!isNaN(v), q=var_?clamp(v,lo,hi):0, sw=G.y(1)>G.y(0)?1:0;
+  // Üst sınır bölgeye dahildir (20° hâlâ “0–20”); eksi tarafta alt sınır dahildir (−20° hâlâ “−20…”); alt kolda 60 ve 100 nötre, dizde 60 “30–60”a girer.
+  const ic=([a,b])=>var_&&(k==='la'?(a===60?q>=60&&q<=100:a===0?q<60:q>100):k==='kn'?(a===30?q>=30&&q<=60||M==='owas'&&q>30:a===0?q<30||M==='owas'&&q<=30:q>60):k==='ua'&&M==='owas'?(a===90?q>=90:q<90):a<0&&b<=0?(q>=a&&q<b):a<0?(q>=a&&q<=b):(q>a&&q<=b));
+  const tx=(x,y,t,z,b)=>`<text x="${x}" y="${f(y+z*.36)}" font-size="${z}" text-anchor="middle" font-family="Roboto, Arial, sans-serif"${b?' font-weight="bold"':''} fill="#1b1f1d">${t}</text>`;
+  let o='';
+  Z.forEach((z,i)=>{const [a,b,t,r]=z, p=pt(R,a), e=pt(R,b), on=ic(z), m=a===lo&&a<0?b-12:b===hi?a+15:(a+b)/2;
+    o+=`<path d="M${cx} ${cy}L${p[0]} ${p[1]}A${R} ${R} 0 0 ${sw} ${e[0]} ${e[1]}Z" fill="${ACI_R[r]}" fill-opacity="${!var_||on?1:.4}" stroke="${on?'#1b1f1d':'#ffffff'}" stroke-width="${on?1.6:.8}"${sec?` data-az="${k}|${Math.round(a<=0&&b>=0&&i?0:m)}" style="cursor:pointer"`:''}/>`;});
+  // Dar bölgede rakam küçülür ve dışa yaklaşır; komşu sınıra çok yakın derece yazılmaz (bölge rengi yeter).
+  let son=-99; Z.forEach(([a,b,t])=>{const dar=b-a<16, l=pt(R-(dar?5.5:7),(a+b)/2); o+=tx(l[0],l[1],t,t.length>2?8:dar?8.5:10,1); if(b<hi&&Math.abs(b)>5&&Math.abs(b-son)>=12){const d=pt(R+8,b); o+=tx(d[0],d[1],Math.abs(b)+'°',8); son=b;}});
+  const u=pt(G.L,q), h=pt(G.L+5,q);
+  o+=`<path d="${G.d}" fill="none" stroke="#3c4642" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`+(G.kafa?`<circle cx="${G.kafa[0]}" cy="${G.kafa[1]}" r="7" fill="#3c4642"/>`:'')+
+    `<path d="M${cx} ${cy}L${u[0]} ${u[1]}" fill="none" stroke="${var_?'#0f5f8a':'#7d8783'}" stroke-width="6" stroke-linecap="round"/>`+(G.bas?`<circle cx="${h[0]}" cy="${h[1]}" r="6" fill="${var_?'#0f5f8a':'#7d8783'}"/>`:'')+`<circle cx="${cx}" cy="${cy}" r="2.6" fill="#ffffff"/>`;
+  return `<svg width="132" height="112" viewBox="-6 0 126 108" aria-hidden="true">${o}</svg>`;
+}
 function buildAngTable(){
-  $('#angTable').innerHTML=ANG.map(d=>'<tr><td><b>'+d.n+'</b><div class="sub">'+d.h+'</div></td><td><input type="number" step="1" data-ang="'+d.k+'" inputmode="decimal"></td></tr>').join('');
+  $('#angTable').innerHTML=ANG.map(d=>'<tr><td><b>'+d.n+'</b><div class="sub">'+d.h+'</div></td><td class="acz" data-acz="'+d.k+'"></td><td><input type="number" step="1" data-ang="'+d.k+'" inputmode="decimal"></td></tr>').join('');
   $$('[data-ang]').forEach(inp=>{const k=inp.dataset.ang; inp.value=cur.ov[k]??'';
     inp.oninput=()=>{if(inp.value===''||isNaN(+inp.value))delete cur.ov[k]; else cur.ov[k]=+inp.value; updateScores(); draw();};});
+  // Görüntü yoksa çizimdeki bölgeye dokunmak o bölgenin ortasını açı olarak girer; görüntülü ölçümde çizim yalnız gösterir.
+  $('#angTable').onclick=e=>{const z=e.target.closest('[data-az]'); if(!z)return; const [k,v]=z.dataset.az.split('|'), inp=$('[data-ang="'+k+'"]'); inp.value=v; inp.oninput();};
 }
 // Sonucun altında yöntemin portföy sitesindeki rehberi: tablolar, elle hesap ve örnek. İngilizcesi olmayan rehber İngilizce sürümde gösterilmez.
 const GUIDE_URL='https://ysfdurak.com/';
@@ -2446,6 +2489,7 @@ function tipsHTML(t,empty,src){return t.length?'<b>Ne yapılabilir?</b><ul>'+t.m
   return '<li><b>'+esc(h)+':</b> '+esc(x)+(done?` <button class="small tipbtn ok" data-tipopen="${esc(done.id)}" title="Önlemi aç">Önlem eklendi ✓</button>`:src?` <button class="small tipbtn" data-tipact="${esc(i)}" data-src="${esc(src)}">+ Önlem</button>`:'')+'</li>';}).join('')+'</ul>'+(src?'':'<div class="muted" style="font-size:12.5px">Kaydettikten sonra her öneriden önlem oluşturabilirsin.</div>'):'<b>Ne yapılabilir?</b><div class="muted" style="margin-top:4px">'+empty+'</div>';}
 function updateScores(){
   if(!cur)return; const r=postureCompute(cur);
+  $$('#angTable [data-acz]').forEach(c=>{const k=c.dataset.acz, h=usesAng(r.m,k)?aciSvg(k,r.a[k],r.m||'reba',!imgEl):''; if(c._h!==h){c._h=h; c.innerHTML=h;}}); $('#acKil').hidden=!!imgEl; $('#workCard').classList.toggle('nogor',!imgEl);
   ANG.forEach(d=>{const inp=$('[data-ang="'+d.k+'"]'), au=r.au[d.k]; inp.placeholder=au!=null?Math.round(au)+'°':'—'; inp.classList.toggle('ov',cur.ov[d.k]!=null);
     const near=cur.ov[d.k]==null?nearEdge(d.k,r.a[d.k]):null;
     const cell=inp.closest('tr').firstElementChild; let tag=cell.querySelector('.edge');
@@ -3023,9 +3067,11 @@ function durusModel(rec,mt){
   const USTKOL=[['20° ekstansiyon – 20° fleksiyon',1],['20–45° fleksiyon, 20°’den fazla ekstansiyon',2],['45–90° fleksiyon',3],['90°’den fazla fleksiyon',4]], UEK=[[j.uaAbd,'Kolda abdüksiyon veya rotasyon','+1'],[j.uaRaised,'Omuz yükselmiş','+1'],[j.uaSupported,'Kol destekli veya yerçekimi yardımcı','-1']];
   const form=(x,r)=>{sag.push([{t:x,s:n2,f:'nav',h:'c'}]); sag.push([{t:mt.toUpperCase()+' RİSK SKORU',s:n2-2,b:1},{t:r,s:2,h:'c',b:1,f:'lv'+m.lv}]);};
   const derece=(L,q)=>{bas(sag,'RİSK DERECELENDİRMESİ'); L.forEach(([x,y],i)=>sag.push([{t:isr(i===q,x),s:mt==='reba'?1:mt==='rula'?3:2,f:i===q?'on':'',b:i===q,h:'c'},{t:y,s:n2-(mt==='reba'?1:mt==='rula'?3:2),f:i===q?'on':'',b:i===q}]));};
+  // Açı kılavuzları bir satırda yan yana: [açı, kapladığı birim]
+  const cizim=(A,L)=>A.push(Object.assign(L.map(([k,n])=>({g:[aciSvg(k,a[k],mt)],key:'aci'+mt+k+a[k],s:n,H:58})),{u:6}));
   const foto=(A,u)=>{const src=rec.thumb||rec.img; bas(A,'ÇALIŞMA DURUŞU'); A.push(Object.assign([{t:'',img:src||null,s:A===sol?n1:n2}],{u}));};
   if(mt==='reba'){
-    bas(sol,'A GRUBU','ga'); bas(sag,'B GRUBU','gb');
+    bas(sol,'A GRUBU','ga'); bas(sag,'B GRUBU','gb'); cizim(sol,[['trunk',5],['neck',4],['kn',4]]); cizim(sag,[['ua',1],['la',3],['wr',3]]);
     bol(sol,'Gövde','trunk'); sira(sol,0,[['Dik',1],['0–20° fleksiyon veya ekstansiyon',2],['20–60° fleksiyon, 20°’den fazla ekstansiyon',3],['60°’den fazla fleksiyon',4]],gv(v('trunk')),[[j.trunkTwist||j.trunkSide,'Yana eğilme veya dönme varsa','+1']]); top(sol,'Gövde skoru',p.trunk);
     bol(sol,'Boyun','neck'); sira(sol,0,[['0–20° fleksiyon',1],['20°’den fazla fleksiyon veya ekstansiyon',2]],v('neck')>=-5&&v('neck')<=20?0:1,[[j.neckTwist||j.neckSide,'Yana eğilme veya dönme varsa','+1']]); top(sol,'Boyun skoru',p.neck);
     const ot=sitting(j), kn=v('kn'); bol(sol,'Bacaklar','kn'); sira(sol,0,[['İki taraflı ağırlık taşıma, yürüme veya oturma',1],['Tek taraflı ağırlık taşıma veya sabit olmayan duruş',2]],tekB?1:0,[[!ot&&kn>=30&&kn<=60,'Diz 30–60° bükülü','+1'],[!ot&&kn>60,'Diz 60°’den fazla bükülü (oturma hariç)','+2']]); top(sol,'Bacak skoru',p.legs);
@@ -3045,7 +3091,7 @@ function durusModel(rec,mt){
     derece([['1','Derece 0 · İhmal edilebilir · önlem gerekli değil'],['2–3','Derece 1 · Düşük · önlem gerekli olabilir'],['4–7','Derece 2 · Orta · önlem gerekli'],['8–10','Derece 3 · Yüksek · kısa zaman içerisinde gerekli'],['11–15','Derece 4 · Çok yüksek · hemen gerekli']],m.lv); foto(sag,9);
   }else if(mt==='rula'){
     const tb=v('trunk'), nb=v('neck'), sr=j.actStatic||j.actRepeat, kg=+j.loadKg||0;
-    bas(sol,'A GRUBU · kol ve bilek','ga'); bas(sag,'B GRUBU · boyun, gövde ve bacak','gb');
+    bas(sol,'A GRUBU · kol ve bilek','ga'); bas(sag,'B GRUBU · boyun, gövde ve bacak','gb'); cizim(sol,[['ua',4],['la',3],['wr',3]]); cizim(sag,[['neck',7],['trunk',6]]);
     bol(sol,'Üst kollar','ua'); sira(sol,0,USTKOL,uq,UEK); top(sol,'Üst kol skoru',p.ua);
     bol(sol,'Alt kollar','la'); sira(sol,0,[['60–100° fleksiyon',1],['60°’den az veya 100°’den fazla fleksiyon',2]],a.la==null||a.la>=60&&a.la<=100?0:1,[[j.laMidline,'Kol orta hattı geçiyor veya yana açılıyor','+1']]); top(sol,'Alt kol skoru',p.la);
     bol(sol,'Bilekler','wr'); sira(sol,0,[['Nötr',1],['0–15° fleksiyon veya ekstansiyon',2],['15°’den fazla fleksiyon veya ekstansiyon',3]],a.wr==null||a.wr<=5?0:a.wr<=15?1:2,[[j.wristDev,'Yana sapma varsa','+1']]); top(sol,'Bilek skoru',p.wr);
@@ -3065,7 +3111,7 @@ function durusModel(rec,mt){
     form('RULA = Tablo C (kol-bilek, boyun-gövde)',m.txt);
     derece([['1–2','Düzey 1 · Uzun süre tekrarlanmıyorsa kabul edilebilir'],['3–4','Düzey 2 · İleri inceleme gerekli, değişiklik gerekebilir'],['5–6','Düzey 3 · İnceleme ve kısa sürede değişiklik gerekli'],['7','Düzey 4 · Hemen inceleme ve değişiklik gerekli']],m.lv-1);
   }else{
-    const c=m.codes, L=(A,x,O,q)=>{bas(A,x); O.forEach((t,i)=>row(A,i+1===q,t,i+1));};
+    const c=m.codes, L=(A,x,O,q)=>{bas(A,x); O.forEach((t,i)=>row(A,i+1===q,t,i+1));}; cizim(sol,[['trunk',2],['ua',2],['kn',2]]);
     L(sol,'SIRT DURUŞU',OW_BACK,c.B); L(sol,'KOL DURUŞU',OW_ARMS,c.A); L(sol,'BACAK DURUŞU',OW_LEGS,c.L); L(sol,'YÜK · '+fmtN(+j.loadKg||0)+' kg',['10 kg altı','10–20 kg','20 kg üzeri'],c.ld);
     form('DURUŞ KODU '+m.code.split('').join('-'),m.txt);
     derece([['1','Önlem gerekmiyor'],['2','Yakın gelecekte düzeltici önlem gerekli'],['3','En kısa sürede düzeltici önlem gerekli'],['4','Hemen düzeltici önlem gerekli']],m.lv-1); foto(sag,11);
@@ -3153,10 +3199,10 @@ function formModel(rec){
   return {k,m,sol,sag,ad:k==='kim19'?'BAUA FORMU · KALDIRMA, TUTMA, TAŞIMA':'İTME-ÇEKME (LMM-ZS) FORMU',tam:LIBK[k].full,kisa:F.short,yon:'landscape',LW:[9.5,...Array(13).fill(7.6)],RW:[58,11,11],PL:Array(14).fill(28.6),PR:[233,33,33],...formUst(rec)};
 }
 const svgDis=(x,w,h)=>x.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/width="\d+" height="\d+"/,`width="${w}" height="${h||w}"`).replace(/currentColor/g,'#1b1f1d').replace(' aria-hidden="true"','');
-const svgOran=x=>{const m=x.match(/viewBox="0 0 (\d+) (\d+)"/); return m?m[1]/m[2]:1;};
+const svgOran=x=>{const m=x.match(/viewBox="-?\d+ 0 (\d+) (\d+)"/); return m?m[1]/m[2]:1;};
 // Çizimi PNG'ye çevirir (Excel SVG göstermez); aynı çizim bir kez çevrilir.
 const FPNG={};
-async function figPng(key,list){ if(FPNG[key])return FPNG[key]; const H=120, ws=list.map(x=>Math.round(H*svgOran(x))), c=document.createElement('canvas'); c.width=ws.reduce((a,b)=>a+b,0); c.height=H; const g=c.getContext('2d'); let x=0;
+async function figPng(key,list,H){ if(FPNG[key])return FPNG[key]; const ws=list.map(x=>Math.round(H*svgOran(x))), c=document.createElement('canvas'); c.width=ws.reduce((a,b)=>a+b,0); c.height=H; const g=c.getContext('2d'); let x=0;
   for(let i=0;i<list.length;i++){const im=new Image(); await new Promise((ok,no)=>{im.onload=ok; im.onerror=no; im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgDis(list[i],ws[i],H));}); g.drawImage(im,x,0,ws[i],H); x+=ws[i];}
   return FPNG[key]={src:c.toDataURL('image/png'),o:c.width/H};}
 const DOLGU={blk:'#1b1f1d',nav:'#0b2a5b',gr:'#eceeea',on:'#cfe9e2',koyu:'#b9bfba',ga:'#0b5f8a',gb:'#4a6f1c',gc:'#9a4310',sk:'#fff3b8',sec:'#ffd84d'}, dolgu=f=>!f?null:f.startsWith('lv')?LV[+f.slice(2)]:DOLGU[f], acik=f=>['blk','nav','ga','gb','gc'].includes(f)||(f||'').startsWith('lv');
@@ -3170,7 +3216,7 @@ async function addModelSheet(wb,rec,M){
     for(let y=r1;y<=r2;y++)for(let x=c1;x<=c2;x++){const z=ws.getCell(y,x); z.border=box; if(c.f)z.fill=xfill(A(dolgu(c.f)));}
     if(c.img){const [iw,ih]=await imgSize(c.img), gw=[...Array(c2-c1+1)].reduce((a,_,i)=>a+px(ws.getColumn(c1+i).width),0), gh=(r2-r1+1)*BH*4/3, o=Math.min((gw-6)/iw,(gh-6)/ih), w=iw*o, h=ih*o; let off=(gw-w)/2, cc=c1; while(off>px(ws.getColumn(cc).width)&&cc<c2){off-=px(ws.getColumn(cc).width); cc++;}
       ws.addImage(wb.addImage({base64:c.img,extension:'jpeg'}),{tl:{nativeCol:cc-1,nativeColOff:Math.round(off*9525),nativeRow:r1-1,nativeRowOff:Math.round((gh-h)/2*9525)},ext:{width:w,height:h},editAs:'oneCell'});}
-    if(c.g){const p=await figPng(c.key,c.g), id=wb.addImage({base64:p.src,extension:'png'}), /* her yere ayrı eklenir: ExcelJS aynı resim numarasını tekrar kullanınca yanlış resme bağlıyor */ cw=[...Array(c2-c1+1)].reduce((a,_,i)=>a+px(ws.getColumn(c1+i).width),0), ch=(r2-r1+1)*BH*4/3; let h=ch-5, w=h*p.o; if(w>cw-4){w=cw-4; h=w/p.o;}
+    if(c.g){const p=await figPng(c.key,c.g,c.H?330:120), id=wb.addImage({base64:p.src,extension:'png'}), /* her yere ayrı eklenir: ExcelJS aynı resim numarasını tekrar kullanınca yanlış resme bağlıyor */ cw=[...Array(c2-c1+1)].reduce((a,_,i)=>a+px(ws.getColumn(c1+i).width),0), ch=(r2-r1+1)*BH*4/3; let h=ch-5, w=h*p.o; if(w>cw-4){w=cw-4; h=w/p.o;}
       let off=(cw-w)/2, cc=c1; while(off>px(ws.getColumn(cc).width)&&cc<c2){off-=px(ws.getColumn(cc).width); cc++;}
       ws.addImage(id,{tl:{nativeCol:cc-1,nativeColOff:Math.round(off*9525),nativeRow:r1-1,nativeRowOff:Math.round((ch-h)/2*9525)},ext:{width:w,height:h},editAs:'oneCell'});}};
   const nL=SW.length, TC=nL+1+RW.length, kac=(W,en)=>{let q=0,i=0; while(i<W.length-1&&q<en){q+=W[i]; i++;} return Math.max(1,i);}, a1=kac(SW,24), a2=RC+kac(RW,dik?30:34)-1, orta=a1+Math.max(1,Math.ceil((nL-a1)*.42));
@@ -3187,7 +3233,7 @@ function modelPdfDoc(rec,Ms){
   const hc=(c,w,u)=>{const o={colSpan:c.s>1?c.s:undefined,fillColor:dolgu(c.f)||undefined,alignment:c.h==='c'?'center':'left'};
     if(c.img)return {image:c.img,fit:[w-6,(u||1)*11.5],...o,alignment:'center'};
     if('img' in c)return {text:' ',...o,margin:[0,0,0,(u||1)*10]};
-    if(c.g){const H=22, tot=c.g.reduce((a,x)=>a+H*svgOran(x),0), q=Math.min(1,(w-6)/tot); return {columns:[{text:'',width:'*'},...c.g.map(x=>({svg:svgDis(x,H*svgOran(x)*q,H*q),width:H*svgOran(x)*q})),{text:'',width:'*'}],columnGap:0,...o};}
+    if(c.g){const H=c.H||22, tot=c.g.reduce((a,x)=>a+H*svgOran(x),0), q=Math.min(1,(w-6)/tot); return {columns:[{text:'',width:'*'},...c.g.map(x=>({svg:svgDis(x,H*svgOran(x)*q,H*q),width:H*svgOran(x)*q})),{text:'',width:'*'}],columnGap:0,...o};}
     return {text:c.t||' ',bold:!!c.b||acik(c.f),color:acik(c.f)?'#ffffff':undefined,fontSize:c.k?5.8:c.f&&c.f.startsWith('lv')?11:dik?6.7:7.3,margin:u>1&&c.s===1&&!c.k?[0,6,0,0]:undefined,...o};};
   const tb=(rows,W)=>({table:{widths:W,dontBreakRows:true,body:rows.map(row=>{let i=0; return row.flatMap(c=>{let w=0; for(let q=0;q<c.s;q++)w+=W[i+q]+5.5; i+=c.s; return [hc(c,w,row.u),...Array(c.s-1).fill({})];});})},layout:L});
   const e=(t,x={})=>({text:t||' ',...x}), g=t=>({text:t,bold:true,fillColor:DOLGU.gr});
@@ -4623,7 +4669,7 @@ load(); ensureStructure(); persist(); S.guide=S.guide||{ans:{},path:{}}; S.adv=!
   $('#fMini').onclick=()=>{const m=$('#fMini'); (m.dataset.sc?$('#fScen'):$('#fResult')).scrollIntoView({behavior:'smooth',block:m.dataset.sc?'start':'center'});};
   addEventListener('resize',()=>updMini());
 })();
-window.__durus={postureCompute,FORMS,ADJ0,migrateAdj,S};
+window.__durus={aciSvg,aciBolge,postureCompute,FORMS,ADJ0,migrateAdj,S};
 go(location.hash.slice(1)||'home');
 })();
 
