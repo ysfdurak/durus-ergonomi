@@ -136,6 +136,10 @@ def test_kartli_kim(b, base):
     yontem(pg, 'kim19'); pg.click('#fFwd')
     denetle(pg.locator('#fFields .ferr').count() == 3 and pg.is_visible('[data-ff="kg"]'), 'boş adımda ilerlenmiyor, 3 alan işaretli')
     pg.fill('[data-ff="n"]', '220'); pg.fill('[data-ff="kg"]', '12'); pg.click('[data-kv="hd"][data-v="0"]'); pg.click('#fFwd')
+    # Varsayılan görünüm resmî form düzeni: sol blok 0–9, sağ blok 10–20, aynı sıra
+    denetle(pg.evaluate("[...document.querySelectorAll('.pwb')].map(b=>[...b.querySelectorAll('[data-v]')].map(x=>x.dataset.v).join()).join('|')") == '0,3,5,7,9|10,13,15,18,20', 'duruş tablosu resmî formun blok ve satır sırasında')
+    pg.click('.pwb [data-v="13"]'); denetle(pg.input_value('[data-ff="pw"]') == '13' and pg.get_attribute('.pwb [data-v="13"]', 'aria-pressed') == 'true', 'satıra dokununca puan seçiliyor')
+    pg.click('[data-pwv="iki"]'); denetle(pg.locator('[data-kp][aria-pressed=true]').count() == 2, 'iki soruluk görünüm aynı seçimi gösteriyor')
     # Resmî form V12.5 duruş tablosu: 0 dik, 1 hafif eğik/kollar yukarıda, 2 derin eğilme, 3 çömelme; yön fark etmez
     tablo = {(0,0):0,(0,1):3,(1,1):5,(0,2):7,(0,3):9,(1,2):10,(1,3):13,(2,2):15,(2,3):18,(3,3):20}; yanlis = []
     for (x, y), p in tablo.items():
@@ -451,9 +455,9 @@ def test_tarih_kaynak_yuvarlama(b, base):
     yontem(pg, 'kim19'); pg.click('#fExample'); pg.click('#fSteps [data-fgo="1"]'); pg.wait_for_timeout(60)
     alanlar = pg.inner_text('#fFields')
     denetle('No written source' in alanlar and 'pictograms are not copied' in alanlar, 'KIM-LHC duruş seçiminde yazılı kaynağın olmadığı ve piktogramların kopyalanmadığı yazıyor (C28)')
-    pg.click('[data-kp="a.1"]'); pg.click('[data-kp="b.3"]'); pg.click('#fSteps [data-fgo="3"]')
+    pg.click('.pwb [data-v="13"]'); pg.click('#fSteps [data-fgo="3"]')
     denetle('KIM-ABP' in pg.inner_text('#fTips'), 'sağ blok duruşta BAuA notu: ayrıca KIM-ABP ile değerlendir')
-    pg.click('#fSteps [data-fgo="1"]'); pg.click('[data-kp="b.0"]'); pg.click('#fSteps [data-fgo="3"]')
+    pg.click('#fSteps [data-fgo="1"]'); pg.click('.pwb [data-v="3"]'); pg.click('#fSteps [data-fgo="3"]')
     denetle('KIM-ABP' not in pg.inner_text('#fTips'), 'sol blok duruşta KIM-ABP notu yok')
     pg.click('#fSave'); pg.wait_for_timeout(150)
     for k in ['rosa', 'lifft']:
