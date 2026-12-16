@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-tqpGjSPwX5FcBXc1U2m5reTdeAkeK54kVH2INBEPQ58=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-w6E+lPY1sOZFY31AclcD347Hafqz12g6HWbaC1xafsE=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -627,6 +627,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
       </div>
       <button class="primary wide" id="grabBtn">Bu kareyi analiz et</button>
       <details class="scanbox"><summary><b>Videoyu otomatik tara</b></summary>
+        <div class="ctxpick" id="vCtx" style="margin:8px 0 10px"></div>
         <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
           <label>Aralık<select id="scanStep"><option value="1">1 saniye</option><option value="2" selected>2 saniye</option><option value="5">5 saniye</option><option value="10">10 saniye</option></select></label>
           <label>Taraf<select id="scanSide"><option value="">Otomatik</option><option value="sag">Sağ</option><option value="sol">Sol</option></select></label>
@@ -3382,7 +3383,7 @@ function renderCtx(el){
   el.querySelector('[data-yer]').oninput=e=>{const v=e.target.value, x=v.trim()?yerCoz(v):null; if(x)sec(x); else {yerYeni=v.trim()?v:''; S.ctx.st=''; S.ctx.tk=''; persist();} e.target.classList.remove('need');};
   el.querySelectorAll('[data-yerc]').forEach(b=>b.onclick=()=>{sec(tkOf(b.dataset.yerc)); renderAllCtx();});
 }
-function renderAllCtx(){['#pCtx','#fCtx','#sCtx'].forEach(s=>{const e=$(s); if(e)renderCtx(e);}); if(view==='tasks'&&kartOn(S.ftab))kartSync(); if(cur&&pstep===5){const r=postureCompute(cur); renderPRisk(r,r.none);}}
+function renderAllCtx(){['#pCtx','#fCtx','#sCtx','#vCtx'].forEach(s=>{const e=$(s); if(e)renderCtx(e);}); if(view==='tasks'&&kartOn(S.ftab))kartSync(); if(cur&&pstep===5){const r=postureCompute(cur); renderPRisk(r,r.none);}}
 function ctxTask(){let t=tkOf(S.ctx.tk); if(t)return t;
   if(yerYeni.trim()){t=yerCoz(yerYeni)||yerKur(yerYeni); if(t){yerYeni=''; S.ctx.st=t.st; S.ctx.tk=t.id; relabel(); persist(); if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); renderAllCtx(); return t;}}
   // Yer yazılmadan kayıt sessizce “İstasyon 1”e alınmaz.

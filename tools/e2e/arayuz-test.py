@@ -163,6 +163,17 @@ def test_uzun_yer_adi(b, base):
         denetle(len(yerler) == 6 and all(abs(p - q) > 30 for i, p in enumerate(yerler) for q in yerler[:i]), f'altı açı çizimi yan yana, üst üste binmiyor {yerler}')
         denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_video_tarama(b, base):
+    print('Videoyu tara: ilk kez gelen kullanıcı yer adını aynı yerde yazıp taramayı bitirebiliyor (gerçek video, gerçek model)')
+    pg = yeni_sayfa(b, base + '#posture', 390, 844, 'tr-TR'); pg.click('[data-work="lift"]')
+    pg.set_input_files('#fileIn', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kisa-video.webm')); pg.wait_for_selector('#player:not([hidden])')
+    pg.wait_for_function("document.querySelector('#vid').videoWidth>0"); pg.click('details.scanbox summary'); pg.select_option('#scanStep', '1')
+    pg.click('#scanBtn'); denetle(pg.locator('[data-yer].need:visible').count() == 1, 'yer yazılmadan taranınca görünen bir yer alanı işaretleniyor')
+    pg.fill('[data-yer]:visible', 'Rampa'); pg.click('#scanBtn'); pg.wait_for_selector('#scanGo', timeout=180000)
+    n = pg.evaluate("window.__durus.S.records.filter(r=>r.scan).length"); denetle(n >= 2, f'{n} kare kaydedildi')
+    pg.click('#scanGo'); pg.wait_for_timeout(200); denetle('Rampa' in pg.inner_text('#stList'), 'sonuçlar Rampa istasyonunda')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_yontem_uyusmazligi(b, base):
     print('Yeniden ölçüm farklı yöntemle yapılırsa önleme bağlanmaz')
     pg = yeni_sayfa(b, base + '#posture', dil='tr-TR')
