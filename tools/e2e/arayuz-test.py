@@ -193,6 +193,34 @@ def test_kartli_kim(b, base):
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
     pg.context.close()
 
+def test_formlar_basili(b, base):
+    print('Bütün yöntemlerin çıktısı aynı basılı form düzeninde, tek sayfa')
+    from pypdf import PdfReader
+    def pdf(pg, dugme):
+        with pg.expect_download(timeout=30000) as d: pg.click(dugme)
+        r = PdfReader(d.value.path()); return len(r.pages), r.pages[0].extract_text()
+    def excel(pg, dugme):
+        with pg.expect_download(timeout=30000) as d: pg.click(dugme)
+        return zipfile.ZipFile(d.value.path()).read('xl/sharedStrings.xml').decode('utf8')
+    pg = yeni_sayfa(b, base + '#posture', dil='tr-TR')
+    elle_ac(pg, {'trunk': 42, 'neck': 25, 'ua': 60, 'la': 40, 'wr': 20, 'kn': 35}, 'lift')
+    n, t = pdf(pg, '#pPdf'); x = excel(pg, '#pXl')
+    denetle(n == 1 and all(w in t for w in ('REBA DEĞERLENDİRME FORMU', 'A GRUBU', 'TABLO C', 'ÇALIŞMA DURUŞU')), f'REBA PDF tek sayfa, basılı formun bölümleriyle ({n})')
+    # gövde 3, boyun 2, bacak 2 → A 5; üst kol 3, alt kol 2, bilek 2 → B 5; C 6
+    denetle(all(w in x for w in ('● 20–60° fleksiyon', 'A SKORU = Tablo A 5 + yük 0', 'B SKORU = Tablo B 5 + kavrama 0', 'REBA = Tablo C 6 + aktivite 0', '● 4–7')) and x.count('● 5<') == 1 and '● 6<' in x, 'REBA Excel: seçilen satırlar ve tablo hücreleri işaretli, puanlar tutuyor')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+    for dil, yol in (('tr-TR', ''), ('en-GB', 'en/')):
+        pg = yeni_sayfa(b, base + yol + '#tasks', dil=dil); pg.click('#advT'); kotu = []; turkce = []
+        for k in ['niosh', 'ocra', 'qec', 'rosa', 'lmm', 'kim', 'si', 'rsi', 'noise', 'nmq']:
+            yontem(pg, k); pg.click('#fExample') if pg.is_visible('#fExample') else None
+            n, t = pdf(pg, '#fPdf')
+            if n != 1: kotu.append(f'{k}:{n}')
+            if '→' in t or '\ufffd' in t: kotu.append(k + ': çizilmeyen işaret')
+            if yol: turkce += [f'{k}:{w}' for w in re.findall(r'[A-Za-zçğıöşüÇĞİÖŞÜ]*[çğıöşÇĞİŞ][a-zçğıöşü]*|\bYok\b|\bHesap\b|HESAP|SONUC', t) if w != 'Duruş']
+        denetle(not kotu, f'{yol or "tr"}: 10 yöntemin PDF formu tek sayfa ' + ', '.join(kotu))
+        if yol: denetle(not turkce, 'İngilizce formda Türkçe kalmadı ' + ', '.join(turkce[:8]))
+        denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_once_sonra(b, base):
     print('Önce–sonra aynı yöntem ve yeniden ölçüm (C1, C2, C44, C45, C49, C50, C51)')
     pg = yeni_sayfa(b, base + 'en/#posture')
@@ -682,7 +710,7 @@ def test_rehber_baglantisi(b, base):
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()
-        for t in (test_is_turu, test_yontem_uyusmazligi, test_kartli_kim, test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney, test_tarih_kaynak_yuvarlama, test_ocra_toplu_sifir, test_baua_baglanti, test_isyeri_kurallari, test_geri_bildirim, test_rehber_baglantisi):
+        for t in (test_is_turu, test_yontem_uyusmazligi, test_kartli_kim, test_formlar_basili, test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney, test_tarih_kaynak_yuvarlama, test_ocra_toplu_sifir, test_baua_baglanti, test_isyeri_kurallari, test_geri_bildirim, test_rehber_baglantisi):
             try: t(b, base)
             except Exception as e:
                 hatalar.append(f'{t.__name__}: {e}'); print('  ✗', t.__name__, e)

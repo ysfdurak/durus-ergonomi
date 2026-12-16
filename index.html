@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-/Cs3Clnf5cC6HEzVn5WceaLjekPOwEjRKE49OpLZplg=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-ZCcnWVbMCTtidKHJpkoHuTzubdkrEmNc17ASB4ZHolg=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -710,7 +710,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
           <div class="full ctxpick" id="pCtx"></div>
           <label>Değerlendirilen taraf<select id="pSide"><option value="">Belirtilmedi</option><option value="sag">Sağ</option><option value="sol">Sol</option></select></label>
           <label>Not<input id="pNote" placeholder="ör. alt raftan alım"></label>
-          <div class="row full"><button class="primary" id="saveBtn">Analizi kaydet</button><button class="xl" id="pXl">Excel formu</button><button id="pNext">Aynı işten yeni kare</button><button class="ghost" id="cancelBtn">Kapat</button></div>
+          <div class="row full"><button class="primary" id="saveBtn">Analizi kaydet</button><button class="xl" id="pXl">Excel formu</button><button class="xl" id="pPdf">PDF formu</button><button id="pNext">Aynı işten yeni kare</button><button class="ghost" id="cancelBtn">Kapat</button></div>
         </div>
         </div>
       </div>
@@ -741,7 +741,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
         <div class="savebox">
           <div class="full ctxpick" id="fCtx"></div>
           <label class="full">Not<input id="fNote" placeholder="isteğe bağlı"></label>
-          <div class="row full"><button class="primary" id="fSave">Kaydet</button><button class="xl" id="fXl">Excel formu</button><button class="xl" id="fPdf" hidden>PDF formu</button><button class="ghost" id="fNew">Yeni / temizle</button><span class="pill" id="fEditing" hidden>Kayıt düzenleniyor</span></div>
+          <div class="row full"><button class="primary" id="fSave">Kaydet</button><button class="xl" id="fXl">Excel formu</button><button class="xl" id="fPdf">PDF formu</button><button class="ghost" id="fNew">Yeni / temizle</button><span class="pill" id="fEditing" hidden>Kayıt düzenleniyor</span></div>
         </div>
       </div>
     </div>
@@ -2723,9 +2723,9 @@ function kartSync(){
   sec.classList.toggle('fkart',on); sec.classList.toggle('all',all);
   $('#fHead').hidden=!on; $('#fSteps').hidden=!on; $('#fNav').hidden=!on||all; $('#ftabs').hidden=on&&!fTabsOpen; $('#fIntro').hidden=on; $('#fScenTop').hidden=on; $('#fTabsT').setAttribute('aria-expanded',fTabsOpen);
   const L=$('.fwrap',sec)||document.querySelector('[data-view="tasks"] .fwrap'), left=L.children[0], right=L.children[1];
-  if(!on){left.hidden=right.hidden=false; $('#fPdf').hidden=true; $('#fMeta').hidden=false; $('#fRisk').innerHTML=''; return;}
+  if(!on){left.hidden=right.hidden=false; $('#fMeta').hidden=false; $('#fRisk').innerHTML=''; return;}
   const N=KART[k].length, st=Math.min(fstep[k]||0,N), m=FORMS[k].calc(d), ms=missingReq(k,d);
-  $('#fTitle').textContent=FORMS[k].n; $('#fPdf').hidden=false; left.hidden=st===N&&!all; right.hidden=st!==N&&!all; $('#fMeta').hidden=true;
+  $('#fTitle').textContent=FORMS[k].n; left.hidden=st===N&&!all; right.hidden=st!==N&&!all; $('#fMeta').hidden=true;
   if(st!==0)$('#fExBar').hidden=true; else $('#fExBar').hidden=!hasExample(k);
   $$('#fFields [data-ks]').forEach(e=>e.hidden=!all&&+e.dataset.ks!==st);
   $$('#fFields [data-kv]').forEach(b=>{const x=String(d[b.dataset.kv])===b.dataset.v; b.classList.toggle('on',x); b.setAttribute('aria-pressed',x);});
@@ -2922,45 +2922,8 @@ function estLines(v,w){return String(v??'').split('\n').reduce((a,s)=>a+Math.max
 
 async function imgSize(src){return new Promise(r=>{const i=new Image(); i.onload=()=>r([i.naturalWidth,i.naturalHeight]); i.onerror=()=>r([4,3]); i.src=src;});}
 
-// Tek kayıt: yazdırılabilir değerlendirme formu
-async function addFormSheet(wb,rec){
-  if(KART[rec.type]&&FORMS[rec.type].calc(rec.data||{}).prt)return addKimSheet(wb,rec);
-  const tn=typeName(rec.type),ws=wb.addWorksheet(sheetName(wb,shortWords(rec.task||'Kayıt',Math.max(8,28-tn.length))+' · '+tn),
-    {pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.5,right:.5,top:.6,bottom:.6,header:.3,footer:.3}}});
-  ws.columns=[{width:34},{width:64}];
-  let r=1;
-  const merge=()=>ws.mergeCells(r,1,r,2);
-  const head=t=>{merge(); const c=ws.getCell(r,1); c.value=t; c.font={bold:true,color:{argb:XC.white}}; c.fill=xfill(XC.hd); ws.getRow(r).height=20; r++;};
-  const sub=t=>{merge(); const c=ws.getCell(r,1); c.value=t; c.font={bold:true,color:{argb:'FF0F6B5F'}}; c.fill=xfill(XC.sec); r++;};
-  const kv=(k,v,o={})=>{const a=ws.getCell(r,1),b=ws.getCell(r,2); a.value=k; b.value=v??'';
-    a.font={color:{argb:XC.muted}}; a.alignment=b.alignment={wrapText:true,vertical:'top'};
-    [a,b].forEach(c=>c.border={bottom:{style:'thin',color:{argb:XC.line}}});
-    if(o.fill){b.fill=o.fill; b.font={bold:true,size:13,color:{argb:XC.white}};} else if(o.bold)b.font={bold:true};
-    ws.getRow(r).height=Math.max(18,15*Math.max(estLines(k,34),estLines(v,64))); r++;};
-  merge(); ws.getCell(r,1).value='Ergonomi Değerlendirme Formu'; ws.getCell(r,1).font={bold:true,size:16}; ws.getRow(r).height=26; r++;
-  merge(); ws.getCell(r,1).value='Duruş · Ergonomi analiz merkezi · '+new Date().toLocaleDateString('tr-TR',DTF); ws.getCell(r,1).font={size:9,color:{argb:XC.muted}}; r+=2;
-  head('Genel bilgiler');
-  kv('Yöntem',methodTitle(rec)); kv('Görev / iş istasyonu',rec.task||'—');
-  kv('Değerlendirme tarihi',new Date(rec.created||Date.now()).toLocaleDateString('tr-TR',DTF));
-  if(rec.type==='posture'){ if(rec.time!=null)kv('Video zamanı',fmt(rec.time)+(rec.src?' · '+rec.src:'')); kv('Değerlendirilen taraf',rec.side==='sag'?'Sağ':rec.side==='sol'?'Sol':'Belirtilmedi'); }
-  kv('Not',rec.note||'—');
-  const src=rec.type==='posture'&&(rec.thumb||rec.img);
-  if(src){const [w,h]=await imgSize(src), W=380, H=Math.round(W*h/w); r++; merge(); ws.getRow(r).height=H*.75+6;
-    ws.addImage(wb.addImage({base64:src,extension:'jpeg'}),{tl:{col:0.05,row:r-1+0.05},ext:{width:W,height:H}}); r++;}
-  r++;
-  head('Girdiler'); recInputs(rec).forEach(x=>x.sec?sub(x.sec):kv(x.l,x.v)); r++;
-  head('Sonuç');
-  const rs=results(rec);
-  rs.forEach(([n,m])=>{ if(rs.length>1)sub(n); kv('Skor',m.txt,{fill:lvFill(m.lv)}); kv('Değerlendirme',m.nm,{bold:true}); kv('Önerilen eylem',m.ac); if(m.bd)kv('Hesap ayrıntısı',plain(m.bd)); });
-  r++;
-  head('Ne yapılabilir?');
-  const tips=recTips(rec); if(tips.length)tips.forEach(([h,t])=>kv('• '+h,t)); else kv('—','Belirgin bir iyileştirme noktası görünmüyor.');
-  r++;
-  head('Önlem ve onay');
-  ['Alınacak önlemler','Sorumlu / termin','Değerlendiren','İmza','Kontrol (yeniden ölçüm) tarihi'].forEach(k=>kv(k,''));
-  ws.headerFooter.oddFooter='&L&8Duruş · '+(rec.task||'')+'&R&8Sayfa &P / &N';
-  return ws;
-}
+// Tek kayıt: yazdırılabilir değerlendirme formu. İş türü seçilmemiş eski duruş kaydında her yöntem ayrı sayfadır.
+async function addFormSheet(wb,rec){let ws; for(const M of formModels(rec))ws=await addModelSheet(wb,rec,M); return ws;}
 // Görev × yöntem en kötü sonuç özeti
 function addSummarySheet(wb,recs,title){
   const ws=wb.addWorksheet('Özet',{views:[{state:'frozen',ySplit:4}]});
@@ -3040,10 +3003,114 @@ function exportTask(task){
    elle yazılır (KVKK). Sol sütun 14, sağ sütun 3 birimlik ızgaradır; hücre {t:metin, s:birim, h:hizalama, f:dolgu, b:kalın, g:çizimler}. */
 const KIM_BANT=[['< 20','Düşük yük: fiziksel aşırı yüklenme olası değil.'],['20 – < 50','Hafif-orta artmış yük: dayanıklılığı düşük kişiler için aşırı yüklenme olası; iş düzenlemesi yararlı.'],['50 – < 100','Belirgin artmış yük: normal dayanıklılıkta da aşırı yüklenme olası; iş düzenlemesi değerlendirilmeli.'],['≥ 100','Yüksek yük: aşırı yüklenme muhtemel; iş düzenlemesi gerekli.']];
 const VEH_K={wb:'El arabası',ht:'Çuval arabası',bin:'Çöp konteyneri',sw:'Kafes araba',cont:'Büyük konteyner',fx4:'Sabit + döner teker',fx6:'6 tekerlekli',drw:'Transpalet, çeki kollu',rail:'Monoray',crane:'Askılı vinç'};
+function formUst(rec){
+  const t=tkOf(rec.taskId), st=t&&stOf(t.st), site=S.sites.find(x=>x.id===(st?st.site:curSite()))||{};
+  const kare=rec.type==='posture'?[rec.time!=null?fmt(rec.time)+(rec.src?' '+rec.src:''):'',rec.side==='sag'?'sağ taraf':rec.side==='sol'?'sol taraf':'']:[];
+  return {bas:[['Çalışanın Adı/Sicili','','Değerlendirmeyi Yapanın Adı/Sicili',site.assessor||''],['Çalışanın Bölümü',st&&st.dept||'','Değerlendirmeyi Yapanın Bölümü',''],['Çalışanın Görevi','','Değerlendirmeyi Yapanın Görevi',''],
+    ['Yapılan İşin Tanımı',[t?t.name:rec.task,...kare,rec.note].filter(Boolean).join(' · '),'Tarih',new Date(rec.created||Date.now()).toLocaleDateString('tr-TR',DTF)]],lok:[site.name,st&&st.name].filter(Boolean).join(' · ')};
+}
+const isr=(on,x)=>(on?'● ':'')+x;
+// Duruş analizi: REBA sahadaki basılı formun düzeninde (A grubu, B grubu, Tablo A/B/C, aktivite, derecelendirme, çalışma duruşu); RULA ve OWAS aynı kalıpta.
+const AKT=[['actStatic','Bir veya daha fazla vücut bölgesi sabit (ör. 1 dakikadan uzun tutma)'],['actRepeat','Kısa aralıklarla tekrar eden iş (ör. dakikada 4’ten fazla, yürüme hariç)'],['actRapid','Duruşta hızlı ve büyük değişiklik veya sabit olmayan zemin']];
+function durusModel(rec,mt){
+  const R=postureCompute(rec), m=R[mt], a=R.a, j=rec.adj, p=m.p||{}, sol=[], sag=[], n1=mt==='reba'?13:mt==='rula'?10:6, n2=mt==='reba'?7:mt==='rula'?13:6, sk=mt==='rula'?2:1;
+  const bas=(A,x,f='blk')=>A.push([{t:x,s:A===sol?n1:n2,f}]), w=A=>A===sol?2:sk;
+  const row=(A,on,x,q,o={})=>{const N=A===sol?n1:n2, f=on?'on':o.f||''; A.push([{t:isr(on,x),s:N-w(A),f,b:on},{t:String(q),s:w(A),h:'c',b:1,f}]);};
+  const olc=k=>a[k]==null?'':' · ölçülen '+Math.round(a[k])+'°', bol=(A,x,k)=>A.push([{t:x+(k?olc(k):''),s:(A===sol?n1:n2)-w(A),f:'gr',b:1},{t:'Skor',s:w(A),f:'gr',b:1,h:'c'}]);
+  const top=(A,x,v,f='sk')=>A.push([{t:x,s:(A===sol?n1:n2)-w(A),f,b:1},{t:num2(v),s:w(A),h:'c',b:1,f}]), num2=v=>String(v);
+  const sira=(A,k,L,q,ek)=>{L.forEach(([x,v],i)=>row(A,i===q,x,v)); (ek||[]).forEach(([on,x,v])=>row(A,!!on,x,v));};
+  const v=k=>a[k]??0, uq=uaBase(a.ua)-1, gv=x=>Math.abs(x)<=5?0:x>0?(x<=20?1:x<=60?2:3):x>=-20?1:2, tekB=j.legMode==='stand1'||j.legMode==='kneel';
+  const USTKOL=[['20° ekstansiyon – 20° fleksiyon',1],['20–45° fleksiyon, 20°’den fazla ekstansiyon',2],['45–90° fleksiyon',3],['90°’den fazla fleksiyon',4]], UEK=[[j.uaAbd,'Kolda abdüksiyon veya rotasyon','+1'],[j.uaRaised,'Omuz yükselmiş','+1'],[j.uaSupported,'Kol destekli veya yerçekimi yardımcı','-1']];
+  const form=(x,r)=>{sag.push([{t:x,s:n2,f:'nav',h:'c'}]); sag.push([{t:mt.toUpperCase()+' RİSK SKORU',s:n2-2,b:1},{t:r,s:2,h:'c',b:1,f:'lv'+m.lv}]);};
+  const derece=(L,q)=>{bas(sag,'RİSK DERECELENDİRMESİ'); L.forEach(([x,y],i)=>sag.push([{t:isr(i===q,x),s:mt==='reba'?1:mt==='rula'?3:2,f:i===q?'on':'',b:i===q,h:'c'},{t:y,s:n2-(mt==='reba'?1:mt==='rula'?3:2),f:i===q?'on':'',b:i===q}]));};
+  const foto=(A,u)=>{const src=rec.thumb||rec.img; bas(A,'ÇALIŞMA DURUŞU'); A.push(Object.assign([{t:'',img:src||null,s:A===sol?n1:n2}],{u}));};
+  if(mt==='reba'){
+    bas(sol,'A GRUBU','ga'); bas(sag,'B GRUBU','gb');
+    bol(sol,'Gövde','trunk'); sira(sol,0,[['Dik',1],['0–20° fleksiyon veya ekstansiyon',2],['20–60° fleksiyon, 20°’den fazla ekstansiyon',3],['60°’den fazla fleksiyon',4]],gv(v('trunk')),[[j.trunkTwist||j.trunkSide,'Yana eğilme veya dönme varsa','+1']]); top(sol,'Gövde skoru',p.trunk);
+    bol(sol,'Boyun','neck'); sira(sol,0,[['0–20° fleksiyon',1],['20°’den fazla fleksiyon veya ekstansiyon',2]],v('neck')>=-5&&v('neck')<=20?0:1,[[j.neckTwist||j.neckSide,'Yana eğilme veya dönme varsa','+1']]); top(sol,'Boyun skoru',p.neck);
+    const ot=sitting(j), kn=v('kn'); bol(sol,'Bacaklar','kn'); sira(sol,0,[['İki taraflı ağırlık taşıma, yürüme veya oturma',1],['Tek taraflı ağırlık taşıma veya sabit olmayan duruş',2]],tekB?1:0,[[!ot&&kn>=30&&kn<=60,'Diz 30–60° bükülü','+1'],[!ot&&kn>60,'Diz 60°’den fazla bükülü (oturma hariç)','+2']]); top(sol,'Bacak skoru',p.legs);
+    bas(sol,'TABLO A','ga'); sol.push([{t:'Boyun',s:1,f:'gr',b:1,k:1},...[1,2,3].map(x=>({t:String(x),s:4,h:'c',b:1,f:x===p.neck?'on':'gr'}))]); sol.push([{t:'Bacaklar',s:1,f:'gr',b:1,k:1},...[0,1,2].flatMap(x=>[1,2,3,4].map(y=>({t:String(y),s:1,h:'c',b:1,f:x+1===p.neck&&y===p.legs?'on':'gr'})))]);
+    for(let t=1;t<=5;t++)sol.push([{t:'Gövde '+t,s:1,b:1,k:1,f:t===p.trunk?'on':'gr'},...[0,1,2].flatMap(n=>[0,1,2,3].map(l=>{const on=t===p.trunk&&n+1===p.neck&&l+1===p.legs; return {t:isr(on,String(REBA_A[n][t-1][l])),s:1,h:'c',b:on,f:on?'sec':''};}))]);
+    const kg=+j.loadKg||0; bol(sol,'Yük / kuvvet · '+fmtN(kg)+' kg'); sira(sol,0,[['5 kg’dan az',0],['5–10 kg',1],['10 kg’dan fazla',2]],kg<5?0:kg<=10?1:2,[[j.shock,'Ani veya hızlı kuvvet artışı','+1']]); top(sol,`A SKORU = Tablo A ${REBA_A[p.neck-1][p.trunk-1][p.legs-1]} + yük ${p.load}`,p.A);
+    bol(sag,'Üst kollar','ua'); sira(sag,0,USTKOL,uq,UEK); top(sag,'Üst kol skoru',p.ua);
+    bol(sag,'Alt kollar','la'); sira(sag,0,[['60–100° fleksiyon',1],['60°’den az veya 100°’den fazla fleksiyon',2]],p.la-1); top(sag,'Alt kol skoru',p.la);
+    bol(sag,'Bilekler','wr'); sira(sag,0,[['0–15° fleksiyon veya ekstansiyon',1],['15°’den fazla fleksiyon veya ekstansiyon',2]],a.wr!=null&&a.wr>15?1:0,[[j.wristDev,'Yana sapma veya dönme varsa','+1']]); top(sag,'Bilek skoru',p.wr);
+    bas(sag,'TABLO B','gb'); sag.push([{t:'Alt kollar',s:1,f:'gr',b:1},...[1,2].map(x=>({t:String(x),s:3,h:'c',b:1,f:x===p.la?'on':'gr'}))]); sag.push([{t:'Bilek',s:1,f:'gr',b:1},...[0,1].flatMap(x=>[1,2,3].map(y=>({t:String(y),s:1,h:'c',b:1,f:x+1===p.la&&y===p.wr?'on':'gr'})))]);
+    for(let u=1;u<=6;u++)sag.push([{t:'Üst kol '+u,s:1,b:1,f:u===p.ua?'on':'gr'},...[0,1].flatMap(l=>[0,1,2].map(w=>{const on=u===p.ua&&l+1===p.la&&w+1===p.wr; return {t:isr(on,String(REBA_B[l][u-1][w])),s:1,h:'c',b:on,f:on?'sec':''};}))]);
+    bol(sag,'Kavrama'); sira(sag,0,[['İyi: iyi bir tutma kolu ve orta şiddette kavrama gücü',0],['Uygun: tutuş ideal değil ya da vücudun başka bölgesiyle kavrama',1],['Kötü: tutuş uygun değil ama mümkün',2],['Uygun değil: zor, güvenli olmayan tutuş, tutma kolu yok',3]],p.cp); top(sag,`B SKORU = Tablo B ${REBA_B[p.la-1][p.ua-1][p.wr-1]} + kavrama ${p.cp}`,p.B);
+    bas(sol,'TABLO C','gc'); sol.push([{t:'A \\ B',s:1,f:'gr',b:1,k:1,h:'c'},...REBA_C[0].map((_,i)=>({t:String(i+1),s:1,h:'c',b:1,f:i+1===p.B?'on':'gr'}))]);
+    REBA_C.forEach((r,i)=>sol.push([{t:'A '+(i+1),s:1,b:1,k:1,h:'c',f:i+1===p.A?'on':'gr'},...r.map((x,q)=>{const on=i+1===p.A&&q+1===p.B; return {t:isr(on,String(x)),s:1,h:'c',b:on,f:on?'sec':''};})]));
+    bas(sag,'AKTİVİTE SKORU','gc'); AKT.forEach(([k,x])=>row(sag,!!j[k],x,'+1')); top(sag,'Aktivite skoru',p.act);
+    form(`REBA = Tablo C ${p.C} + aktivite ${p.act}`,m.txt);
+    derece([['1','Derece 0 · İhmal edilebilir · önlem gerekli değil'],['2–3','Derece 1 · Düşük · önlem gerekli olabilir'],['4–7','Derece 2 · Orta · önlem gerekli'],['8–10','Derece 3 · Yüksek · kısa zaman içerisinde gerekli'],['11–15','Derece 4 · Çok yüksek · hemen gerekli']],m.lv); foto(sag,9);
+  }else if(mt==='rula'){
+    const tb=v('trunk'), nb=v('neck'), sr=j.actStatic||j.actRepeat, kg=+j.loadKg||0;
+    bas(sol,'A GRUBU · kol ve bilek','ga'); bas(sag,'B GRUBU · boyun, gövde ve bacak','gb');
+    bol(sol,'Üst kollar','ua'); sira(sol,0,USTKOL,uq,UEK); top(sol,'Üst kol skoru',p.ua);
+    bol(sol,'Alt kollar','la'); sira(sol,0,[['60–100° fleksiyon',1],['60°’den az veya 100°’den fazla fleksiyon',2]],a.la==null||a.la>=60&&a.la<=100?0:1,[[j.laMidline,'Kol orta hattı geçiyor veya yana açılıyor','+1']]); top(sol,'Alt kol skoru',p.la);
+    bol(sol,'Bilekler','wr'); sira(sol,0,[['Nötr',1],['0–15° fleksiyon veya ekstansiyon',2],['15°’den fazla fleksiyon veya ekstansiyon',3]],a.wr==null||a.wr<=5?0:a.wr<=15?1:2,[[j.wristDev,'Yana sapma varsa','+1']]); top(sol,'Bilek skoru',p.wr);
+    bol(sol,'Bilek dönüşü'); sira(sol,0,[['Orta aralıkta',1],['Dönüş sınırında veya yakınında',2]],p.wt-1);
+    bas(sol,'TABLO A','ga'); sol.push([{t:'Bilek',s:2,f:'gr',b:1},...[1,2,3,4].map(x=>({t:String(x),s:2,h:'c',b:1,f:x===p.wr?'on':'gr'}))]); sol.push([{t:'Üst kol',s:1,f:'gr',b:1,k:1},{t:'Alt kol',s:1,f:'gr',b:1,k:1},...[1,2,3,4].flatMap(x=>[1,2].map(y=>({t:'Dön. '+y,s:1,h:'c',k:1,f:x===p.wr&&y===p.wt?'on':'gr'})))]);
+    RULA_A.forEach((U,u)=>U.forEach((L,l)=>{const r=u+1===p.ua&&l+1===p.la; sol.push([{t:String(u+1),s:1,h:'c',b:1,f:r?'on':'gr'},{t:String(l+1),s:1,h:'c',b:1,f:r?'on':'gr'},...L.flatMap((W,w)=>W.map((x,t)=>{const on=r&&w+1===p.wr&&t+1===p.wt; return {t:isr(on,String(x)),s:1,h:'c',b:on,f:on?'sec':''};}))]);}));
+    top(sol,`KOL-BİLEK SKORU = Tablo A ${p.D-p.mu-p.fo} + kas ${p.mu} + kuvvet ${p.fo}`,p.D); foto(sol,9);
+    bol(sag,'Boyun','neck'); sira(sag,0,[['0–10° fleksiyon',1],['10–20° fleksiyon',2],['20°’den fazla fleksiyon',3],['Ekstansiyon',4]],nb<-5?3:nb<=10?0:nb<=20?1:2,[[j.neckTwist,'Boyun dönmüş','+1'],[j.neckSide,'Boyun yana eğik','+1']]); top(sag,'Boyun skoru',p.neck);
+    bol(sag,'Gövde','trunk'); sira(sag,0,[['Dik veya iyi desteklenmiş oturma',1],['0–20° fleksiyon veya ekstansiyon',2],['20–60° fleksiyon',3],['60°’den fazla fleksiyon',4]],tb<-5?1:gv(tb),[[j.trunkTwist,'Gövde dönmüş','+1'],[j.trunkSide,'Gövde yana eğik','+1']]); top(sag,'Gövde skoru',p.trunk);
+    bol(sag,'Bacaklar'); sira(sag,0,[['Bacak ve ayaklar destekli, dengeli',1],['Destekli veya dengeli değil',2]],p.legs-1);
+    bas(sag,'TABLO B','gb'); sag.push([{t:'Gövde',s:1,f:'gr',b:1,k:1},...[1,2,3,4,5,6].map(x=>({t:String(x),s:2,h:'c',b:1,f:x===p.trunk?'on':'gr'}))]); sag.push([{t:'Bacak',s:1,f:'gr',b:1,k:1},...[1,2,3,4,5,6].flatMap(x=>[1,2].map(y=>({t:String(y),s:1,h:'c',k:1,f:x===p.trunk&&y===p.legs?'on':'gr'})))]);
+    RULA_B.forEach((r,n)=>sag.push([{t:'Boyun '+(n+1),s:1,b:1,k:1,f:n+1===p.neck?'on':'gr'},...r.flatMap((y,t)=>y.map((x,l)=>{const on=n+1===p.neck&&t+1===p.trunk&&l+1===p.legs; return {t:isr(on,String(x)),s:1,h:'c',b:on,f:on?'sec':''};}))]));
+    bol(sag,'Kas kullanımı'); row(sag,sr,'Duruş sabit (1 dk’dan uzun) veya dakikada 4’ten fazla tekrar','+1');
+    bol(sag,'Yük / kuvvet · '+fmtN(kg)+' kg'); sira(sag,0,[['2 kg’dan az, aralıklı',0],['2–10 kg, aralıklı',1],['2–10 kg statik veya tekrarlı; 10 kg’dan fazla aralıklı',2],['10 kg’dan fazla statik veya tekrarlı; ani kuvvet',3]],p.fo); top(sag,`BOYUN-GÖVDE SKORU = Tablo B ${p.E-p.mu-p.fo} + kas ${p.mu} + kuvvet ${p.fo}`,p.E);
+    const cD=clamp(p.D,1,8), cE=clamp(p.E,1,7); bas(sag,'TABLO C','gc'); sag.push([{t:'Kol-bilek \\ Boyun-gövde',s:6,f:'gr',b:1,k:1},...RULA_C[0].map((_,i)=>({t:i===6?'7+':String(i+1),s:1,h:'c',b:1,f:i+1===cE?'on':'gr'}))]);
+    RULA_C.forEach((r,i)=>sag.push([{t:i===7?'8+':String(i+1),s:6,h:'c',b:1,f:i+1===cD?'on':'gr'},...r.map((x,q)=>{const on=i+1===cD&&q+1===cE; return {t:isr(on,String(x)),s:1,h:'c',b:on,f:on?'sec':''};})]));
+    form('RULA = Tablo C (kol-bilek, boyun-gövde)',m.txt);
+    derece([['1–2','Düzey 1 · Uzun süre tekrarlanmıyorsa kabul edilebilir'],['3–4','Düzey 2 · İleri inceleme gerekli, değişiklik gerekebilir'],['5–6','Düzey 3 · İnceleme ve kısa sürede değişiklik gerekli'],['7','Düzey 4 · Hemen inceleme ve değişiklik gerekli']],m.lv-1);
+  }else{
+    const c=m.codes, L=(A,x,O,q)=>{bas(A,x); O.forEach((t,i)=>row(A,i+1===q,t,i+1));};
+    L(sol,'SIRT DURUŞU',OW_BACK,c.B); L(sol,'KOL DURUŞU',OW_ARMS,c.A); L(sol,'BACAK DURUŞU',OW_LEGS,c.L); L(sol,'YÜK · '+fmtN(+j.loadKg||0)+' kg',['10 kg altı','10–20 kg','20 kg üzeri'],c.ld);
+    form('DURUŞ KODU '+m.code.split('').join('-'),m.txt);
+    derece([['1','Önlem gerekmiyor'],['2','Yakın gelecekte düzeltici önlem gerekli'],['3','En kısa sürede düzeltici önlem gerekli'],['4','Hemen düzeltici önlem gerekli']],m.lv-1); foto(sag,11);
+  }
+  const G={reba:{LW:[11,...Array(12).fill(6.2)],RW:[34,...Array(6).fill(8.6)],PL:[34,...Array(12).fill(14.2)],PR:[114,...Array(6).fill(20)]},rula:{LW:[9,9,...Array(8).fill(8.4)],RW:[11,...Array(12).fill(6.2)],PL:[24,24,...Array(8).fill(20.3)],PR:[34,...Array(12).fill(14.8)]},owas:{LW:Array(6).fill(14),RW:Array(6).fill(14),PL:Array(6).fill(40.2),PR:Array(6).fill(40.2)}}[mt];
+  return {k:mt,m,sol,sag,yon:'portrait',ad:mt.toUpperCase()+' DEĞERLENDİRME FORMU',kisa:mt.toUpperCase(),tam:LIBK[mt].full,...G,...formUst(rec)};
+}
+/* Özel düzeni olmayan yöntemler: alan tanımından aynı kalıp. Bölüm adı siyah başlık, seçenekler puanıyla, seçilen ●.
+   Sığmayan form dikey sayfaya geçer; o da yetmezse yalnız seçilen seçenek yazılır ki form tek sayfada kalsın. */
+function genelModel(rec){
+  const k=rec.type, F=FORMS[k], d=rec.data||{}, m=F.calc(d), N=10, bl=[];
+  // OCRA seçeneklerinin değeri puanın kendisidir; metinde yazmadığı için sütuna buradan konur.
+  const met=(f,o,l)=>k==='ocra'&&f.id!=='hand'&&f.id!=='ovh'?[l,fmtN(+o)]:(y=>y?[y[2],y[1]]:kartMetin(f,o,l))(l.match(/^([−+][\d,]+) · (.*)$/));
+  const kur=kisa=>{bl.length=0; let b=null; const yeni=x=>{b=[[{t:x.toLocaleUpperCase(document.documentElement.lang==='en'?'en':'tr'),s:N,f:'blk'}]]; bl.push(b);};
+    F.fields.forEach(f=>{ if(f.sec){yeni(f.sec);return;} if(f.show&&!f.show(d))return; if(!b)yeni('Genel'); const v=d[f.id], dg=x=>b.push([{t:f.l||f.id,s:6},{t:x,s:4,h:'c',b:1,f:'on'}]);
+      if(f.t==='num')dg(v===''||v==null?'—':fmtN(+v)+(f.u?' '+f.u:''));
+      else if(f.t==='yn')dg({'1':'Evet','0':'Hayır','-':'Uygulanmaz'}[v]||'—');
+      else if(f.t==='chk'){const [x,q]=kartMetin(f,'',f.l), f2=v?'on':''; b.push([{t:isr(v,x),s:9,f:f2,b:!!v},{t:q,s:1,h:'c',b:1,f:f2}]);}
+      else if(f.t==='sel'){const uzun=f.o.length>8;
+        if(kisa||uzun){const [x,q]=met(f,v,optLabel(f.o,v)||'—'); b.push([{t:f.l,s:4},{t:x,s:q?5:6,b:1,f:'on'},...(q?[{t:q,s:1,h:'c',b:1,f:'on'}]:[])]);}
+        else{const M=f.o.filter(([o])=>o!=='').map(([o,l])=>[o,...met(f,o,l)]), pu=M.some(x=>x[2]); b.push([{t:f.l,s:N,f:'gr',b:1}]); M.forEach(([o,x,q])=>{const on=String(v)===o, f2=on?'on':''; b.push([{t:isr(on,x),s:pu?9:N,f:f2,b:on},...(pu?[{t:q,s:1,h:'c',b:1,f:f2}]:[])]);});}}
+      else if(f.t==='rows'){const C=f.cols, g=C.length<=3?3:1, ilk=N-g*C.length; b.push([{t:f.rl||'Satır',s:ilk,f:'gr',b:1,k:1},...C.map(c=>({t:c.l+(c.u?' ('+c.u+')':''),s:g,h:'c',f:'gr',b:1,k:1}))]);
+        (v||[]).forEach((r,i)=>b.push([{t:String(i+1),s:ilk},...C.map(c=>({t:c.t==='sel'?optLabel(c.o,r[c.id]):r[c.id]===''||r[c.id]==null?'—':isNaN(+r[c.id])?String(r[c.id]):fmtN(+r[c.id]),s:g,h:'c',k:g===1&&c.t==='sel'?1:0}))]));}
+      else if(f.t==='grid'){b.push([{t:'Bölge',s:4,f:'gr',b:1},...f.cols.map(c=>({t:c[1],s:2,h:'c',f:'gr',b:1,k:1}))]); f.rows.forEach(([r,l])=>{const x=(v||{})[r]||{}; b.push([{t:l,s:4},...f.cols.map(([c])=>({t:x[c]?'●':'',s:2,h:'c',b:1,f:x[c]?'on':''}))]);});}});
+    return bl.reduce((a,x)=>a+x.length,0);};
+  const son=[];
+  if(k==='niosh'){const p=nioshParts(d), FM=(NF[d.F]||NF['1'])[(+d.dur)*2+(p.V>=75?1:0)]; son.push([{t:'ÇARPANLAR',s:N,f:'blk'}],[{t:'Çarpan',s:6,f:'gr',b:1},{t:'Ölçülen',s:2,f:'gr',b:1,h:'c'},{t:'Değer',s:2,f:'gr',b:1,h:'c'}],
+    ...[['HM · Yatay mesafe',fmtN(+d.H)+' cm',p.HM],['VM · Yükseklik',fmtN(+d.V)+' cm',p.VM],['DM · Dikey taşıma',fmtN(+d.D)+' cm',p.DM],['AM · Gövde dönmesi',fmtN(+d.A)+'°',p.AM],['FM · Sıklık',optLabel(F.fields.find(f=>f.id==='F').o,d.F)+' /dk',FM],['CM · Kavrama',optLabel(CP_OPTS,d.cp).split(/[ :(]/)[0],p.CM]].map(([x,y,z])=>[{t:x,s:6},{t:y,s:2,h:'c',k:y.length>9?1:0},{t:f2(z),s:2,h:'c',b:1}]));}
+  son.push([{t:'SONUÇ',s:N,f:'nav',h:'c'}],[{t:F.short,s:6,b:1},{t:m.txt,s:4,h:'c',b:1,f:'lv'+m.lv}],[{t:'Risk düzeyi',s:3,f:'gr',b:1},{t:m.nm,s:7,b:1}],[{t:'Eylem',s:3,f:'gr',b:1},{t:m.ac||'—',s:7}]);
+  if(m.warn)son.push([{t:'Uyarı',s:3,f:'gr',b:1},{t:m.warn,s:7}]);
+  if(m.bd&&k!=='nmq'){son.push([{t:'HESAP DÖKÜMÜ',s:N,f:'blk'}]); plain(m.bd).replace(/ → /g,': ').replace(/⚠ ?/g,'').split('\n').filter(x=>x.trim()).forEach(x=>son.push([{t:x,s:N}]));}
+  let n=kur(false), dik=n+son.length>72; if(n+son.length>112){n=kur(true); dik=n+son.length>72;}
+  const sol=[], sag=[], yari=Math.ceil((n+son.length)/2);
+  let sagda=false; bl.forEach(b=>{if(!sagda&&sol.length&&sol.length+b.length/2>yari)sagda=true; (sagda?sag:sol).push(...b);}); sag.push(...son);
+  const W=Array(10).fill(dik?8.4:10), Q=Array(10).fill(dik?21.9:34.2);
+  return {k,m,sol,sag,yon:dik?'portrait':'landscape',LW:W,RW:W,PL:Q,PR:Q,ad:F.n.toLocaleUpperCase(document.documentElement.lang==='en'?'en':'tr')+' DEĞERLENDİRME FORMU',kisa:F.short,tam:(LIBK[k]||{}).full||F.n,...formUst(rec)};
+}
+function formModels(rec){
+  if(rec.type==='posture')return results(rec).map(([n])=>durusModel(rec,n.toLowerCase()));
+  return [FORMS[rec.type].calc(rec.data||{}).prt?formModel(rec):genelModel(rec)];
+}
 function formModel(rec){
-  const k=rec.type, F=FORMS[k], d=rec.data||{}, m=F.calc(d), P=m.prt, t=tkOf(rec.taskId), st=t&&stOf(t.st), site=S.sites.find(x=>x.id===(st?st.site:curSite()))||{};
+  const k=rec.type, F=FORMS[k], d=rec.data||{}, m=F.calc(d), P=m.prt;
   const sol=[], sag=[], fld=id=>F.fields.find(f=>f.id===id), num=v=>typeof v==='number'?fmtN(Math.round(v*100)/100):v;
-  const isr=(on,x)=>(on?'● ':'')+x, bas=(a,n,x)=>a.push([{t:x,s:n,f:'blk'}]);
+  const bas=(a,n,x)=>a.push([{t:x,s:n,f:'blk'}]);
   // Zaman çizelgesi: bandın üst sınırı; girilen değer hangi banda düşüyorsa işaretli (ara değerde puan orantılıdır).
   const zaman=(ad,tab,v)=>{const i=v==null?-1:tab.findIndex(x=>v<=x[0]), q=i<0&&v!=null?tab.length-1:i; sol.push([{t:ad,s:1,f:'gr',b:1,k:1},...tab.map((x,n)=>({t:isr(n===q,String(x[0])),s:1,h:'c',k:1,f:n===q?'on':'',b:n===q}))]);};
   const zpuan=tab=>sol.push([{t:'Ağırlık',s:1,f:'gr',b:1,k:1},...tab.map(x=>({t:num(x[1]),s:1,h:'c',b:1}))]);
@@ -3083,9 +3150,7 @@ function formModel(rec){
   if(iki)sol.push(hs('',P.cols,{f:'gr',b:1}));
   sol.push(hs('Ağırlıklar toplamı: '+P.rows.map(x=>x[0].replace(/ \(.*/,'')+' '+(x[1]===x[2]||!iki?num(x[1]):num(x[1])+'/'+num(x[2]))).join(' + '),P.cols.map((_,q)=>top(q))),hs('× Zaman ağırlığı'+P.fac.map(x=>' × '+x[0]+' '+num(x[1])).join(''),P.cols.map(()=>P.T)),...(P.kat?[hs('× Cinsiyet katsayısı',P.kat)]:[]),hs('RİSK SKORU',P.res,{b:1,lv:1}));
   bas(sag,3,'RİSK BÖLGESİ'); KIM_BANT.forEach(([a,x],i)=>{const kim=P.cols.filter((_,q)=>P.lv[q]===i+1), on=kim.length>0, f=on?'on':''; sag.push([{t:isr(on,(i+1)+' · '+a+' · '+x),s:2,f,b:on},{t:kim.join(' / '),s:1,h:'c',f,b:1,k:1}]);});
-  return {k,m,sol,sag,ad:k==='kim19'?'BAUA FORMU · KALDIRMA, TUTMA, TAŞIMA':'İTME-ÇEKME (LMM-ZS) FORMU',tam:LIBK[k].full,
-    bas:[['Çalışanın Adı/Sicili','','Değerlendirmeyi Yapanın Adı/Sicili',site.assessor||''],['Çalışanın Bölümü',st&&st.dept||'','Değerlendirmeyi Yapanın Bölümü',''],['Çalışanın Görevi','','Değerlendirmeyi Yapanın Görevi',''],
-      ['Yapılan İşin Tanımı',[t?t.name:'',rec.note].filter(Boolean).join(' · '),'Tarih',new Date(rec.created||Date.now()).toLocaleDateString('tr-TR',DTF)]],lok:[site.name,st&&st.name].filter(Boolean).join(' · ')};
+  return {k,m,sol,sag,ad:k==='kim19'?'BAUA FORMU · KALDIRMA, TUTMA, TAŞIMA':'İTME-ÇEKME (LMM-ZS) FORMU',tam:LIBK[k].full,kisa:F.short,yon:'landscape',LW:[9.5,...Array(13).fill(7.6)],RW:[58,11,11],PL:Array(14).fill(28.6),PR:[233,33,33],...formUst(rec)};
 }
 const svgDis=(x,w,h)=>x.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/width="\d+" height="\d+"/,`width="${w}" height="${h||w}"`).replace(/currentColor/g,'#1b1f1d').replace(' aria-hidden="true"','');
 const svgOran=x=>{const m=x.match(/viewBox="0 0 (\d+) (\d+)"/); return m?m[1]/m[2]:1;};
@@ -3094,42 +3159,48 @@ const FPNG={};
 async function figPng(key,list){ if(FPNG[key])return FPNG[key]; const H=120, ws=list.map(x=>Math.round(H*svgOran(x))), c=document.createElement('canvas'); c.width=ws.reduce((a,b)=>a+b,0); c.height=H; const g=c.getContext('2d'); let x=0;
   for(let i=0;i<list.length;i++){const im=new Image(); await new Promise((ok,no)=>{im.onload=ok; im.onerror=no; im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgDis(list[i],ws[i],H));}); g.drawImage(im,x,0,ws[i],H); x+=ws[i];}
   return FPNG[key]={src:c.toDataURL('image/png'),o:c.width/H};}
-const DOLGU={blk:'#1b1f1d',nav:'#0b2a5b',gr:'#eceeea',on:'#cfe9e2',koyu:'#b9bfba'}, dolgu=f=>!f?null:f.startsWith('lv')?LV[+f.slice(2)]:DOLGU[f], acik=f=>f==='blk'||f==='nav'||(f||'').startsWith('lv');
-async function addKimSheet(wb,rec){
-  const M=formModel(rec), tn=typeName(rec.type), ws=wb.addWorksheet(sheetName(wb,shortWords(rec.task||'Kayıt',Math.max(8,28-tn.length))+' · '+tn),
-    {views:[{showGridLines:false}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1,horizontalCentered:true,margins:{left:.3,right:.3,top:.3,bottom:.35,header:.1,footer:.15}}});
-  const SW=[9.5,...Array(13).fill(7.6)], RW=[58,11,11], SC=1, RC=16, BH=16; ws.columns=[...SW,1.5,...RW].map(width=>({width}));
+const DOLGU={blk:'#1b1f1d',nav:'#0b2a5b',gr:'#eceeea',on:'#cfe9e2',koyu:'#b9bfba',ga:'#0b5f8a',gb:'#4a6f1c',gc:'#9a4310',sk:'#fff3b8',sec:'#ffd84d'}, dolgu=f=>!f?null:f.startsWith('lv')?LV[+f.slice(2)]:DOLGU[f], acik=f=>['blk','nav','ga','gb','gc'].includes(f)||(f||'').startsWith('lv');
+async function addModelSheet(wb,rec,M){
+  const tn=M.kisa, dik=M.yon==='portrait', ws=wb.addWorksheet(sheetName(wb,shortWords(rec.task||'Kayıt',Math.max(8,28-tn.length))+' · '+tn),
+    {views:[{showGridLines:false}],pageSetup:{paperSize:9,orientation:M.yon,fitToPage:true,fitToWidth:1,fitToHeight:1,horizontalCentered:true,margins:{left:.3,right:.3,top:.3,bottom:.35,header:.1,footer:.15}}});
+  const SW=M.LW, RW=M.RW, SC=1, RC=SW.length+2, BH=16; ws.columns=[...SW,1.5,...RW].map(width=>({width}));
   const ln={style:'thin',color:{argb:'FF8A928C'}}, box={top:ln,left:ln,bottom:ln,right:ln}, A=h=>'FF'+h.slice(1).toUpperCase(), px=w=>w*7+5;
   const hucre=async(r1,c1,r2,c2,c)=>{ if(r2>r1||c2>c1)ws.mergeCells(r1,c1,r2,c2); const q=ws.getCell(r1,c1), n=/^-?\d+(,\d+)?$/.test(c.t||'')&&c.h==='c'; q.value=n?+c.t.replace(',','.'):(c.t??''); 
     q.font={name:'Calibri',size:c.z||(c.k?8:10),bold:!!c.b||acik(c.f),color:{argb:acik(c.f)?'FFFFFFFF':'FF1B1F1D'}}; q.alignment={wrapText:true,vertical:'middle',horizontal:c.h==='c'?'center':'left'};
     for(let y=r1;y<=r2;y++)for(let x=c1;x<=c2;x++){const z=ws.getCell(y,x); z.border=box; if(c.f)z.fill=xfill(A(dolgu(c.f)));}
+    if(c.img){const [iw,ih]=await imgSize(c.img), gw=[...Array(c2-c1+1)].reduce((a,_,i)=>a+px(ws.getColumn(c1+i).width),0), gh=(r2-r1+1)*BH*4/3, o=Math.min((gw-6)/iw,(gh-6)/ih), w=iw*o, h=ih*o; let off=(gw-w)/2, cc=c1; while(off>px(ws.getColumn(cc).width)&&cc<c2){off-=px(ws.getColumn(cc).width); cc++;}
+      ws.addImage(wb.addImage({base64:c.img,extension:'jpeg'}),{tl:{nativeCol:cc-1,nativeColOff:Math.round(off*9525),nativeRow:r1-1,nativeRowOff:Math.round((gh-h)/2*9525)},ext:{width:w,height:h},editAs:'oneCell'});}
     if(c.g){const p=await figPng(c.key,c.g), id=wb.addImage({base64:p.src,extension:'png'}), /* her yere ayrı eklenir: ExcelJS aynı resim numarasını tekrar kullanınca yanlış resme bağlıyor */ cw=[...Array(c2-c1+1)].reduce((a,_,i)=>a+px(ws.getColumn(c1+i).width),0), ch=(r2-r1+1)*BH*4/3; let h=ch-5, w=h*p.o; if(w>cw-4){w=cw-4; h=w/p.o;}
       let off=(cw-w)/2, cc=c1; while(off>px(ws.getColumn(cc).width)&&cc<c2){off-=px(ws.getColumn(cc).width); cc++;}
       ws.addImage(id,{tl:{nativeCol:cc-1,nativeColOff:Math.round(off*9525),nativeRow:r1-1,nativeRowOff:Math.round((ch-h)/2*9525)},ext:{width:w,height:h},editAs:'oneCell'});}};
-  const TC=18; await hucre(1,1,1,TC,{t:M.ad,h:'c',b:1,z:18}); ws.getRow(1).height=28; let r=2;
-  for(const [a,b,x,e] of M.bas){await hucre(r,1,r,3,{t:a,f:'gr',b:1}); await hucre(r,4,r,15,{t:b}); await hucre(r,16,r,16,{t:x,f:'gr',b:1}); await hucre(r,17,r,18,{t:e}); ws.getRow(r).height=17; r++;}
-  await hucre(r,1,r,3,{t:'İmzası',f:'gr',b:1}); await hucre(r,4,r,8,{t:''}); await hucre(r,9,r,15,{t:'Lokasyon: '+M.lok}); await hucre(r,16,r,16,{t:'İmzası',f:'gr',b:1}); await hucre(r,17,r,18,{t:''}); ws.getRow(r).height=28; r++;
+  const nL=SW.length, TC=nL+1+RW.length, kac=(W,en)=>{let q=0,i=0; while(i<W.length-1&&q<en){q+=W[i]; i++;} return Math.max(1,i);}, a1=kac(SW,24), a2=RC+kac(RW,dik?30:34)-1, orta=a1+Math.max(1,Math.ceil((nL-a1)*.42));
+  await hucre(1,1,1,TC,{t:M.ad,h:'c',b:1,z:18}); ws.getRow(1).height=28; let r=2;
+  for(const [a,b,x,e] of M.bas){await hucre(r,1,r,a1,{t:a,f:'gr',b:1}); await hucre(r,a1+1,r,nL+1,{t:b}); await hucre(r,RC,r,a2,{t:x,f:'gr',b:1}); await hucre(r,a2+1,r,TC,{t:e}); ws.getRow(r).height=estLines(b,SW.slice(a1).reduce((p,q)=>p+q,0))>1?30:17; r++;}
+  await hucre(r,1,r,a1,{t:'İmzası',f:'gr',b:1}); await hucre(r,a1+1,r,orta,{t:''}); await hucre(r,orta+1,r,nL+1,{t:'Lokasyon: '+M.lok}); await hucre(r,RC,r,a2,{t:'İmzası',f:'gr',b:1}); await hucre(r,a2+1,r,TC,{t:''}); ws.getRow(r).height=28; r++;
   ws.getRow(r).height=6; r++; const R0=r;
   const bas=async(rows,c0,W)=>{let y=R0; for(const row of rows){let c=c0, u=row.u||1; row.forEach(h=>{let w=0; for(let i=0;i<h.s;i++)w+=W[c-c0+i]; c+=h.s; if(h.t&&!h.g)u=Math.max(u,Math.min(3,estLines(h.t,w*(h.k?1.2:1.06)*(h.b?.95:1))));}); c=c0; for(const h of row){await hucre(y,c,y+u-1,c+h.s-1,h); c+=h.s;} y+=u;} return y;};
   const y=Math.max(await bas(M.sol,SC,SW),await bas(M.sag,RC,RW)); for(let q=R0;q<y;q++)ws.getRow(q).height=BH;
   ws.headerFooter.oddFooter='&L&7'+M.tam+'&R&7Duruş · '+(rec.task||''); return ws;
 }
-function kimPdfDoc(rec){
-  const M=formModel(rec), L={hLineWidth:()=>.5,vLineWidth:()=>.5,hLineColor:()=>'#8a928c',vLineColor:()=>'#8a928c',paddingTop:()=>1.3,paddingBottom:()=>1.1,paddingLeft:()=>2.5,paddingRight:()=>2.5};
-  const U=28.6, hc=(c,w,u)=>{const o={colSpan:c.s>1?c.s:undefined,fillColor:dolgu(c.f)||undefined,alignment:c.h==='c'?'center':'left'};
+function modelPdfDoc(rec,Ms){
+  const dik=Ms[0].yon==='portrait', L={hLineWidth:()=>.5,vLineWidth:()=>.5,hLineColor:()=>'#8a928c',vLineColor:()=>'#8a928c',paddingTop:()=>1.3,paddingBottom:()=>1.1,paddingLeft:()=>2.5,paddingRight:()=>2.5};
+  const hc=(c,w,u)=>{const o={colSpan:c.s>1?c.s:undefined,fillColor:dolgu(c.f)||undefined,alignment:c.h==='c'?'center':'left'};
+    if(c.img)return {image:c.img,fit:[w-6,(u||1)*11.5],...o,alignment:'center'};
+    if('img' in c)return {text:' ',...o,margin:[0,0,0,(u||1)*10]};
     if(c.g){const H=22, tot=c.g.reduce((a,x)=>a+H*svgOran(x),0), q=Math.min(1,(w-6)/tot); return {columns:[{text:'',width:'*'},...c.g.map(x=>({svg:svgDis(x,H*svgOran(x)*q,H*q),width:H*svgOran(x)*q})),{text:'',width:'*'}],columnGap:0,...o};}
-    return {text:c.t||' ',bold:!!c.b||acik(c.f),color:acik(c.f)?'#ffffff':undefined,fontSize:c.k?5.8:c.f&&c.f.startsWith('lv')?11:7.3,margin:u>1&&c.s===1&&!c.k?[0,6,0,0]:undefined,...o};};
+    return {text:c.t||' ',bold:!!c.b||acik(c.f),color:acik(c.f)?'#ffffff':undefined,fontSize:c.k?5.8:c.f&&c.f.startsWith('lv')?11:dik?6.7:7.3,margin:u>1&&c.s===1&&!c.k?[0,6,0,0]:undefined,...o};};
   const tb=(rows,W)=>({table:{widths:W,dontBreakRows:true,body:rows.map(row=>{let i=0; return row.flatMap(c=>{let w=0; for(let q=0;q<c.s;q++)w+=W[i+q]+5.5; i+=c.s; return [hc(c,w,row.u),...Array(c.s-1).fill({})];});})},layout:L});
   const e=(t,x={})=>({text:t||' ',...x}), g=t=>({text:t,bold:true,fillColor:DOLGU.gr});
-  return {pageSize:'A4',pageOrientation:'landscape',pageMargins:[20,14,20,16],info:{title:M.ad},defaultStyle:{font:'Roboto',fontSize:7.3,lineHeight:1},
-    footer:()=>({columns:[{text:M.tam,fontSize:6,color:'#67706b'},{text:'Duruş · '+(rec.task||''),alignment:'right',fontSize:6,color:'#67706b'}],margin:[20,3,20,0]}),
-    content:[{text:M.ad,fontSize:14,bold:true,alignment:'center',margin:[0,0,0,3]},
-      {table:{widths:[92,'*',70,132,170],body:[...M.bas.map(([a,b,x,y])=>[g(a),e(b,{colSpan:2}),{},g(x),e(y)]),[{...g('İmzası'),margin:[0,4,0,4]},e(''),e('Lokasyon: '+M.lok,{margin:[0,4,0,4]}),{...g('İmzası'),margin:[0,4,0,4]},e('')]]},layout:L,margin:[0,0,0,4]},
-      {columns:[{width:'auto',...tb(M.sol,Array(14).fill(U))},{width:'auto',...tb(M.sag,[233,33,33])}],columnGap:8}]};
+  const sayfa=(M,i)=>[{text:M.ad,fontSize:14,bold:true,alignment:'center',margin:[0,0,0,3],pageBreak:i?'before':undefined},
+      {table:{widths:dik?[74,'*',60,106,98]:[92,'*',70,132,170],body:[...M.bas.map(([a,b,x,y])=>[g(a),e(b,{colSpan:2}),{},g(x),e(y)]),[{...g('İmzası'),margin:[0,4,0,4]},e(''),e('Lokasyon: '+M.lok,{margin:[0,4,0,4]}),{...g('İmzası'),margin:[0,4,0,4]},e('')]]},layout:L,margin:[0,0,0,4]},
+      {columns:[{width:'auto',...tb(M.sol,M.PL)},{width:'auto',...tb(M.sag,M.PR)}],columnGap:dik?6:8}];
+  return {pageSize:'A4',pageOrientation:Ms[0].yon,pageMargins:[20,14,20,16],info:{title:Ms[0].ad},defaultStyle:{font:'Roboto',fontSize:dik?6.7:7.3,lineHeight:1},
+    footer:n=>({columns:[{text:(Ms[n-1]||Ms[Ms.length-1]).tam,fontSize:6,color:'#67706b'},{text:'Duruş · '+(rec.task||''),alignment:'right',fontSize:6,color:'#67706b'}],margin:[20,3,20,0]}),
+    content:Ms.flatMap(sayfa)};
 }
 function exportFormPdf(rec){
   toast('PDF hazırlanıyor…');
-  loadPdf().then(async pm=>{const buf=await new Promise((res,rej)=>{const r=pm.createPdf(kimPdfDoc(rec)).getBuffer(b=>res(b)); if(r&&typeof r.then==='function')r.then(res,rej);});
+  loadPdf().then(async pm=>{const buf=await new Promise((res,rej)=>{const r=pm.createPdf(modelPdfDoc(rec,formModels(rec))).getBuffer(b=>res(b)); if(r&&typeof r.then==='function')r.then(res,rej);});
     if(!DL){toast('Bu görünümde dosya indirme kullanılamıyor.');return;} const name=`Durus_${slug(rec.task)}_${slug(typeName(rec.type))}_${today()}.pdf`;
     await DL.save({filename:name,data:new Blob([buf])}); toast('PDF formu hazır: '+name);}).catch(e=>{console.error(e); toast('PDF oluşturulamadı: '+(e.message||e));});
 }
@@ -3140,8 +3211,9 @@ function draftFormRecord(){const k=S.ftab; return {id:'taslak',type:k,task:S.ctx
 function draftPostureRecord(){ if(!cur)return null; draw(); return {...JSON.parse(JSON.stringify(cur)),task:S.ctx.tk?tkLabel(S.ctx.tk):'',taskId:S.ctx.tk,note:$('#pNote').value.trim(),side:$('#pSide').value,created:new Date().toISOString(),thumb:makeThumb()}; }
 $('#xlAll').onclick=exportAll;
 $('#fXl').onclick=()=>{const r=draftFormRecord(); if(FORMS[r.type].calc(r.data).v==null){toast('Önce formu doldur.');return;} exportRecord(r);};
-$('#fPdf').onclick=()=>{const r=draftFormRecord(); if(!FORMS[r.type].calc(r.data).prt){toast('Önce formu doldur.');return;} exportFormPdf(r);};
+$('#fPdf').onclick=()=>{const r=draftFormRecord(); if(FORMS[r.type].calc(r.data).v==null){toast('Önce formu doldur.');return;} exportFormPdf(r);};
 $('#pXl').onclick=()=>{const r=draftPostureRecord(); if(r)exportRecord(r);};
+$('#pPdf').onclick=()=>{const r=draftPostureRecord(); if(r)exportFormPdf(r);};
 
 /* =====================================================================
    14) İŞYERİ → İSTASYON → GÖREV YAPISI, ÖNLEM TAKİBİ
