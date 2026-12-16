@@ -2,6 +2,12 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# Yayımlanmadı · Sade menü
+
+- **İki bölüm:** Menüde yalnız Analiz ve Kayıtlar var; yardım ve dil sağ üstte. Yöntemler, rehber ve fotoğraf toplama başlangıç ekranından açılır.
+- **Bekleyen işler:** Başlangıçta analiz bekleyen saha kaydı ve geciken önlem, Kayıtlar'ın üstünde açık önlem sayısı yalnız varsa görünür.
+- **Kaldırıldı:** İş rotasyonu planı ile maliyet ve geri ödeme hesabı (ekran, Excel, PDF). Eski yedekler sorunsuz açılır; bu iki bölümün verisi alınmaz.
+
 # 2026-12-15 · Sonuçtan rehbere bağlantı (web)
 
 - REBA, RULA, OWAS, NIOSH, ROSA, gürültü ve WBGT sonucunun altında **Nasıl hesaplanır?** bağlantısı: yöntemin tabloları ve örneğiyle rehberi yeni sekmede açar. İngilizce sürümde yalnız İngilizcesi olan rehberler (REBA, NIOSH, WBGT) görünür.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-8BgFiv9gKaBvE73lx4rkmjdngrX3wXSY0nlmaiqg/QY=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-AJ/C2+R2PXvhNEzOk9Pe/PnwPU5fN3GQxQl2yehe1Jg=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -293,7 +293,6 @@ button.mzf{min-height:30px;padding:2px 8px;margin-left:6px}
 .fths{display:flex;gap:8px;flex-wrap:wrap}.fth{position:relative;width:120px}.fth img{width:120px;height:90px;object-fit:cover;border-radius:8px;display:block}.fth small{font-size:12px;color:var(--muted)}.fth>button.danger{position:absolute;top:4px;right:4px;min-height:24px;padding:0 6px;background:#fff}
 .fcap{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}.fcap.done{opacity:.7}.fcap .fths{margin-top:8px}
 .fmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;margin-top:6px}
-.nbadge{background:#dc2626;color:#fff;border-radius:99px;font-size:12px;padding:0 6px;margin-left:3px}
 .hl{font-size:13px;font-weight:500;margin-left:6px}
 .hsec{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px}.hsec summary{cursor:pointer;padding:14px 16px;font-weight:600;font-size:15.5px}.hbody{padding:0 16px 14px;font-size:14.5px;line-height:1.55}.hbody li{margin-bottom:6px}.hbody dt{font-weight:600;margin-top:8px}.hbody dd{margin:2px 0 0 0}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;padding:14px;z-index:20}
@@ -398,16 +397,7 @@ footer.disc{max-width:1280px;margin:0 auto;padding:0 18px 90px;color:var(--muted
 .bodyfig svg{flex:none}
 .rcell{font-size:12px;font-weight:600;color:#fff;text-align:center;border-radius:6px;padding:4px 2px;min-width:64px}
 .rcell.none{background:#eef0ec;color:var(--muted);font-weight:400}
-.rotlist{list-style:none;padding:0;margin:8px 0 0}
-.rotlist li.task{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
-.rotlist li.link{font-size:12.5px;padding:3px 0 3px 18px}
-.rchips{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
-.rchips span{font-size:12.5px;color:#fff;border-radius:999px;padding:1px 8px}
-.rotpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 14px;margin:6px 0 8px}
-.rotpick label{display:flex;gap:8px;align-items:center;font-size:13.5px}
-.roigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 14px}
-.roigrid input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);min-height:38px}
-.roigrid label{display:flex;flex-direction:column;font-size:13px;gap:4px}
+
 .scentop{margin:-2px 0 10px}
 .scentop.on,#pScenTop.on{background:#fffbea;border-color:#ecd98a}
 .datanote.warn{border-color:#ecd98a;background:#fffbea}
@@ -431,9 +421,10 @@ select.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
 .telis button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;min-height:56px;border-radius:12px;padding:10px 14px}
 .telis button span{font-weight:400;font-size:13px;color:var(--muted)}.telis button.primary span{color:#fff}
 /* Telefon görünümü (16 Aralık 2026): sahada kare çek, açıyı seç, puanı gör, kaydet. .tel yalnız telefonda, .pc yalnız geniş ekranda
-   görünür; hiçbir bölüm silinmez, telefonda Rehber, Saha, Önlemler, Risk ve maliyet “Diğer” altındadır. */
+   görünür; hiçbir bölüm silinmez, telefonda Risk tablosu, yedek ve silme Kayıtlar'ın altındaki bağlantıdadır. */
 .mnav{display:flex;gap:4px;flex:1;margin-left:18px}.mnav button{border:0;background:transparent;border-radius:10px;color:var(--muted);font-weight:600;font-size:16px;padding:8px 14px;white-space:nowrap}.mnav button.on{background:var(--ink);color:#fff}.mnav .tel{display:none}
-@media (min-width:601px){#nav button:not(.alt),#nav.bos{display:none}#nav button.on{background:var(--acc2);color:var(--acc)}}
+#nav.bos{display:none}#nav button.on{background:var(--acc2);color:var(--acc)}
+.uyari{display:grid;gap:8px}.uyari:empty{display:none}.uyari button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;text-align:left;border-radius:12px;background:#fff7ed;border-color:#f0c48a;font-weight:600}.uyari button.gec{background:#fef2f2;border-color:#f3b4b4}.uyari button.sade{background:#fff;border-color:var(--line)}
 .tel{display:none}
 .mOnly{display:none}
 @media (max-width:900px){.mOnly{display:inline-flex}}
@@ -450,13 +441,10 @@ select.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
   .mnav{gap:2px;flex:1;margin:0 8px;padding:0;justify-content:center}
   .mnav button{border:0;background:transparent;border-radius:10px;color:var(--muted);font-weight:600;font-size:14px;padding:0 9px;min-height:44px;white-space:nowrap}
   .mnav button.on{background:var(--ink);color:#fff}
-  #nav{display:none}
-  header:not(.ac) .langsw{display:none}
-  header.ac .langsw{padding:5px 8px}header.ac .brand{display:none}
-  header.ac #nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;-webkit-mask-image:none;mask-image:none}
-  header.ac #nav button{border:1px solid var(--line);background:#fff;min-height:44px;font-size:14px}
-  header.ac #nav button.on{background:var(--ink);color:#fff}
-  header.ac #nav [data-go="home"],header.ac #nav [data-go="stations"]{display:none}
+  #nav{margin-top:6px}#nav button{min-height:44px;font-size:14px}
+  /* dil düğmesi telefonda yalnız yardım sayfasında */
+  header:not(.yd) .langsw{display:none}
+  #yardimB{width:40px;height:40px;min-height:40px;border:1px solid var(--line);border-radius:50%;background:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:0;display:grid;place-items:center}#yardimB.on{background:var(--ink);color:#fff}
   #pickBtn{background:#fff;color:var(--ink);border-color:var(--line)}
 }
 @media (pointer:coarse){button.small,.linkbtn{min-height:40px}.linkbtn{padding:0 4px}}
@@ -570,26 +558,21 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
       <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="13" cy="4" r="2"/><path d="M12 7l-3 7 3 2v5M9 14l-3 4M12 9l5 2"/></svg></div>
       <div><h1>Duruş</h1><p>Ergonomics analysis centre</p></div>
     </div>
-    <div class="mnav" id="mnav" role="navigation" aria-label="Main menu"><button data-mgo="home">Analysis</button><button data-mgo="stations">Records</button><button class="tel" id="mDiger" aria-expanded="false" aria-controls="nav">More ▾</button></div>
-    <button class="linkbtn pc" data-mgo="help">How it works</button>
+    <div class="mnav" id="mnav" role="navigation" aria-label="Main menu"><button data-mgo="home">Analysis</button><button data-mgo="stations">Records</button></div>
+    <button class="linkbtn" id="yardimB" data-mgo="help" aria-label="How it works"><span class="pc">How it works</span><span class="tel" aria-hidden="true">?</span></button>
     <a class="langsw" href="../" hreflang="tr" lang="tr" title="Türkçe sürüm" data-dil="tr">Türkçe</a>
   </div>
   <nav id="nav">
-    <button data-go="home">Start</button>
-    <button data-go="guide">Guide</button>
-    <button data-go="posture">Posture analysis</button>
-    <button data-go="tasks">Forms</button>
-    <button data-go="field">Field</button>
     <button data-go="stations">Workstations</button>
     <button data-go="actions">Actions</button>
-    <button data-go="report">Risk and cost</button>
-    <button data-go="help">How it works</button>
+    <button data-go="report" class="pc">Risk table</button>
   </nav>
 </header>
 
 <main>
 <!-- ============ BAŞLANGIÇ ============ -->
 <section class="view" data-view="home">
+  <div class="uyari" id="anaUyari"></div>
   <div class="card" id="telAna">
     <h2>What are you assessing?</h2>
     <div class="telis">
@@ -826,6 +809,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
   <div id="hBody"></div>
 </section>
 <section class="view" data-view="stations" hidden>
+  <div class="uyari" id="onlemOzet"></div>
   <div class="card">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Workstations <button class="linkbtn hl" data-help="start">How?</button></h2><div class="row"><select id="siteSel" class="sitesel"></select><button class="small" id="siteEdit">Edit site</button><button class="small" id="siteRules">Site rules</button><button id="stAdd">+ Workstation</button><button class="primary xl" id="siteRap">Create report</button></div></div>
     <div class="tel" style="margin-top:10px"><button class="primary wide" id="aktarBtn">Transfer to computer</button><p class="muted" style="margin:6px 0 0">Packs the records and photos into one file. Send the file to yourself and open it on your computer with “Import from phone” on the Workstations page.</p></div>
@@ -835,6 +819,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
     <h3 class="pc">Risk map</h3><div id="riskMap" class="pc"></div>
   </div>
   <div id="stList" class="view"></div>
+  <div class="tel"><button class="linkbtn" data-mgo="report">Risk table, backup and delete</button></div>
 </section>
 
 <!-- ============ ÖNLEMLER ============ -->
@@ -856,15 +841,9 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
     <div id="riskTbl"></div>
   </div>
   <div class="card">
-    <h2 style="margin:0">Body regions and job rotation <button class="linkbtn hl" data-help="rot">How?</button></h2>
-    <details class="ack"><summary>Description</summary><p class="about">How much each task loads each body region is derived from the saved analyses. Select tasks for rotation: the app suggests an order in which two consecutive tasks do not load the same region at a high level.</p></details>
+    <h2 style="margin:0">Body regions <button class="linkbtn hl" data-help="rot">How?</button></h2>
+    <details class="ack"><summary>Description</summary><p class="about">How much each task loads each body region is derived from the saved analyses.</p></details>
     <div id="bodyMap"></div>
-    <h3>Job rotation plan</h3><div id="rotPlan"></div>
-  </div>
-  <div class="card">
-    <h2 style="margin:0">Cost and payback <button class="linkbtn hl" data-help="roi">How?</button></h2>
-    <details class="ack"><summary>Description</summary><p class="about">Compare the budget for actions with the annual cost of musculoskeletal disorders. The figures are your estimates; the result is a rough management calculation.</p></details>
-    <div id="roiBox"></div>
   </div>
   <div class="card">
     <h2>Export / import</h2>
@@ -1921,7 +1900,7 @@ const LS='durus_v3';
 let S={records:[],fps:30,ptab:'reba',ftab:'niosh',chartM:{}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // Sayı + ad: Türkçede ad sayıdan sonra tekil kalır. İngilizce derlemede PL1 doldurulur (build.mjs): 1 ise tekil ad yazılır.
-const PL1={actions:'action',tasks:'task',records:'record',regions:'region',respondents:'respondent',workers:'worker',workstations:'workstation','posture records':'posture record',people:'person',frames:'frame','risk rows':'risk row'};
+const PL1={actions:'action','field records':'field record',tasks:'task',records:'record',regions:'region',respondents:'respondent',workers:'worker',workstations:'workstation','posture records':'posture record',people:'person',frames:'frame','risk rows':'risk row'};
 // Tarih biçimi: Türkçede gg.aa.yyyy; İngilizce derlemede "1 Dec 2026" (01/12/2026 ABD'de 12 Ocak okunur).
 const DTF={dateStyle:'medium'};
 const cnt=(n,w)=>n+' '+(n===1&&PL1[w]||w);
@@ -1968,16 +1947,13 @@ function updMini(){const m=document.getElementById('fMini'), fr=document.getElem
   if(sc){const b=results({type:S.ftab,data:sc.base})[0][1]; m.innerHTML='<span><span class="n">'+(n?n.textContent:'')+'</span>'+(l?l.textContent:'')+' <span style="opacity:.85;font-size:12.5px">· current '+b.txt+'</span></span><span>Scenario ↓</span>'; return;}
   m.innerHTML='<span><span class="n">'+(n?n.textContent:'')+'</span>'+(l?l.textContent:'')+'</span><span>Result ↑</span>';}
 const VIEWS=['home','guide','posture','tasks','field','stations','actions','report','help'];
-// Ana menü iki bölüm (Analiz, Kayıtlar); #nav o bölümün alt sekmeleridir (telefonda “Diğer” açılır ızgarası).
-const GRP={home:'a',posture:'a',tasks:'a',guide:'a',stations:'k',field:'k',actions:'k',report:'k',help:'h'};
+// Ana menü iki bölüm (Analiz, Kayıtlar); #nav yalnız Kayıtlar'ın alt sekmeleridir. Analiz yolları başlangıç ekranındadır.
+const GRP={home:'a',posture:'a',tasks:'a',guide:'a',stations:'k',field:'a',actions:'k',report:'k',help:'h'};
 let view='home';
 // Sekme çubuğu taşıyorsa hangi kenarda devamı olduğunu soluklaştırarak göster.
 function navKenar(){const n=document.getElementById('nav'); if(!n)return; n.classList.toggle('sol',n.scrollLeft>2); n.classList.toggle('sag',n.scrollLeft+n.clientWidth<n.scrollWidth-2);}
 addEventListener('load',()=>{const n=document.getElementById('nav'); if(n){n.addEventListener('scroll',navKenar,{passive:true}); navKenar();} addEventListener('resize',navKenar);});
-function telNav(ac=false){$('header').classList.toggle('ac',ac); const g=GRP[view], dar=matchMedia('(max-width:600px)').matches, m=$$('#mnav button');
-  m[0].classList.toggle('on',g==='a'); m[1].classList.toggle('on',dar?view==='stations':g==='k'); m[2].classList.toggle('on',view!=='stations'&&g!=='a'); m[2].setAttribute('aria-expanded',ac);
-  $$('#nav button').forEach(b=>b.classList.toggle('alt',GRP[b.dataset.go]===g)); $('#nav').classList.toggle('bos',g==='h');}
-$('#mDiger').onclick=()=>telNav(!$('header').classList.contains('ac')); addEventListener('resize',()=>telNav($('header').classList.contains('ac')));
+function telNav(){const g=GRP[view], m=$$('#mnav button'); m[0].classList.toggle('on',g==='a'); m[1].classList.toggle('on',g==='k'); $('#yardimB').classList.toggle('on',g==='h'); $('#nav').classList.toggle('bos',g!=='k'); $('header').classList.toggle('yd',g==='h');}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mf],[data-mgo]'); if(b)b.dataset.mf?go('tasks',b.dataset.mf):go(b.dataset.mgo);});
 function go(v,opt){
   if(v==='wizard'||v==='library')v='guide'; if(v==='records')v='stations'; if(!VIEWS.includes(v))v='home'; view=v;
@@ -2026,7 +2002,13 @@ function statsHTML(recs){
   const hi=recs.filter(r=>results(r).some(([,m])=>m.lv>=3)).length;
   return `<div class="stats"><div class="stat"><b>${recs.length}</b><span>records</span></div><div class="stat"><b>${new Set(recs.map(r=>r.task)).size}</b><span>tasks / workstations</span></div><div class="stat"><b style="color:${esc(hi?LV[3]:LV[1])}">${hi}</b><span>records needing action</span></div><div class="stat"><b>${new Set(recs.map(r=>r.type)).size}</b><span>method types used</span></div></div>`;
 }
+// Bekleyen iş: yalnız varsa görünür. Başlangıçta analiz bekleyen saha kaydı ve geciken önlem; Kayıtlar'ın üstünde önlem özeti.
+function renderUyari(){const site=curSite(), w=S.field.filter(c=>!c.done&&(!c.taskId||siteOfTask(c.taskId)===site)).length, A=S.actions.filter(a=>{const x=stOf(a.st); return x&&x.site===site;}), acik=A.filter(a=>a.status==='plan'||a.status==='prog').length, gec=A.filter(overdue).length;
+  const b=(v,c,t)=>`<button type="button" class="${esc(c)}" data-mgo="${esc(v)}"><span>${t}</span><span aria-hidden="true">›</span></button>`;
+  $('#anaUyari').innerHTML=(w?b('field','',`${cnt(w,'field records')} waiting for analysis`):'')+(gec?b('actions','gec',`${cnt(gec,'actions')} overdue`):'');
+  $('#onlemOzet').innerHTML=acik||gec?b('actions',gec?'gec':'sade',`${acik} open actions${gec?` · ${gec} overdue`:''}`):'';}
 function renderHome(){
+  renderUyari();
   const recs=[...S.records].sort((a,b)=>b.created.localeCompare(a.created));
   $('#homeStats').innerHTML=recs.length?statsHTML(recs):'';
   $('#homeRecent').innerHTML=recs.length?recs.slice(0,4).map(r=>itemCard(r,false)).join(''):'<div class="empty" style="grid-column:1/-1">No records yet. Start with one of the options above.</div>';
@@ -2034,16 +2016,16 @@ function renderHome(){
   const desk=location.protocol==='app:', bk=S.lastBk?Math.floor((Date.now()-new Date(S.lastBk))/864e5):null, need=recs.length>=3&&(bk==null||bk>=14);
   const dn=$('#dataNote'); dn.classList.toggle('warn',need);
   dn.innerHTML=`<span>🔒 <b>${desk?'Your records are stored only on this computer':'Your records are stored only in this browser'}</b>; nothing is sent to a server. ${desk?'They are lost if you change computers or the app data is deleted':'They are lost if the browser data is cleared'}, so take a backup now and then.${recs.length?` <b>${bk==null?'No backup taken yet.':bk===0?'Last backup taken today.':'Last backup taken '+bk+' days ago.'}</b>`:''}</span><button class="small${esc(need?' primary':'')}" data-backup>Download backup</button>`;
-  const NX=[['bodyMap','Which body region is under strain?','See the region profile of the tasks and plan a job rotation that does not load the same region twice in a row.','Risk and cost → Body regions'],
+  const NX=[['bodyMap','Which body region is under strain?','See each task’s body region profile and start with the most loaded region.','Risk table → Body regions'],
     ['scen','Will this action work?','Use “Try a scenario” in a form or in posture analysis to change the values and compare the result with the current state.','Go to forms'],
     ['scan','Scanning the whole video','In posture analysis, “Scan video” takes frames at a set interval and finds the points automatically; it gives the share of risky time in the shift.','Go to posture analysis'],
-    ['roi','What do I present to management?','Prepare the action plan, the cost and payback calculation and the PDF report.','Go to risk and cost']];
+    ['rapor','What do I present to management?','In Records, use “Create report” to get the risk table and action plan as PDF or Excel.','Go to records']];
   $('#homeNext').innerHTML=recs.length?`<div class="card"><h2>After the assessment</h2><div class="actions nextgrid">${NX.map(([k,t,d,go])=>`<button class="action" data-next="${esc(k)}"><b>${t}</b><span>${d}</span><em>${go} →</em></button>`).join('')}</div></div>`:'';
   $$('#homeNext [data-next]').forEach(b=>b.onclick=()=>{const k=b.dataset.next;
     if(k==='bodyMap'){go('report'); setTimeout(()=>$('#bodyMap').scrollIntoView({behavior:'smooth',block:'start'}),60);}
     else if(k==='scen'){go('tasks',S.ftab); setTimeout(()=>{const x=$('#fScen'); if(x)x.scrollIntoView({behavior:'smooth',block:'center'});},60);}
     else if(k==='scan'){go('posture'); setTimeout(()=>{const x=$('#scanBtn'); if(x)x.scrollIntoView({behavior:'smooth',block:'center'});},60);}
-    else {go('report'); setTimeout(()=>$('#roiBox').scrollIntoView({behavior:'smooth',block:'start'}),60);}});
+    else go('stations');});
 }
 
 /* =====================================================================
@@ -2962,7 +2944,7 @@ $('#csvBtn').onclick=()=>{
   });
   copyText([hd,...rows].join('\n'),'CSV');
 };
-function backupJSON(){return JSON.stringify({app:'durus',v:4,records:S.records,sites:S.sites,stations:S.stations,tasks:S.tasks,actions:S.actions,riskOv:S.riskOv,rot:S.rot,roi:S.roi,field:S.field.map(c=>({...c,photos:c.photos.map(p=>({id:p.id,th:p.th,t:p.t,vname:p.vname}))}))});}
+function backupJSON(){return JSON.stringify({app:'durus',v:4,records:S.records,sites:S.sites,stations:S.stations,tasks:S.tasks,actions:S.actions,riskOv:S.riskOv,field:S.field.map(c=>({...c,photos:c.photos.map(p=>({id:p.id,th:p.th,t:p.t,vname:p.vname}))}))});}
 $('#jsonBtn').onclick=()=>{if(!S.records.length){toast('No records to copy.');return;} copyText(backupJSON(),'JSON');};
 async function downloadBackup(){
   if(!S.records.length&&!S.field.length&&!S.stations.length){toast('No records to back up.');return;}
@@ -2997,7 +2979,7 @@ $('#ioLoad').onclick=()=>{
     if(d.foto)Object.entries(d.foto).forEach(([id,v])=>{if(typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v))MDB.put(id,v).catch(()=>{});});
     ['sites','stations','tasks','actions','field'].forEach(key=>{if(Array.isArray(d[key])){const have=new Set(S[key].map(x=>x.id)); d[key].forEach(x=>{if(x&&x.id&&!have.has(x.id))S[key].push(x);});}});
     // İşyeri kuralları işyeri kaydıyla gelir; aynı işyeri zaten varsa ve kendi kuralı yoksa yedektekiler alınır (var olan ezilmez).
-    if(Array.isArray(d.sites))d.sites.forEach(x=>{const h=x&&x.rules&&S.sites.find(s=>s.id===x.id); if(h&&!h.rules)h.rules={...x.rules};}); if(d.roi)S.roi={...d.roi,...(S.roi||{})}; if(d.riskOv)S.riskOv={...d.riskOv,...S.riskOv};
+    if(Array.isArray(d.sites))d.sites.forEach(x=>{const h=x&&x.rules&&S.sites.find(s=>s.id===x.id); if(h&&!h.rules)h.rules={...x.rules};}); if(d.riskOv)S.riskOv={...d.riskOv,...S.riskOv};
     if(Array.isArray(d.records)) d.records.forEach(r=>{if(r&&r.type&&!ids.has(r.id)){if(r.type==='posture')r.adj=migrateAdj(r.adj); S.records.push(r); k++;}});
     else if(Array.isArray(d.items)) d.items.forEach(i=>{if(i&&i.points&&!ids.has(i.id)){S.records.push({id:i.id,type:'posture',task:'Imported',note:i.note||'',created:new Date().toISOString(),time:i.time,src:i.src,img:i.img,thumb:i.thumb,points:i.points,facing:i.facing||1,ov:i.ov||{},adj:migrateAdj(i.adj),side:''}); k++;}});
     else throw 0;
@@ -3144,7 +3126,7 @@ function exportAll(){
   if(!S.records.length){toast('No records to export.');return;}
   withExcel(async wb=>{
     const recs=[...S.records].sort((a,b)=>(a.task||'').localeCompare(b.task||'','en')||a.created.localeCompare(b.created));
-    addSummarySheet(wb,recs,'Ergonomic assessment report'); addRiskSheet(wb,curSite(),null); addActionsSheet(wb,curSite(),null); addBodySheet(wb,curSite(),null); addRoiSheet(wb,curSite()); addResultsSheet(wb,recs);
+    addSummarySheet(wb,recs,'Ergonomic assessment report'); addRiskSheet(wb,curSite(),null); addActionsSheet(wb,curSite(),null); addBodySheet(wb,curSite(),null); addResultsSheet(wb,recs);
     const types=[...new Set(recs.map(r=>r.type))]; types.forEach(t=>addTypeSheet(wb,t,recs.filter(r=>r.type===t)));
     await saveWorkbook(wb,`Durus_ergonomics_report_${today()}.xlsx`);
   });
@@ -3839,7 +3821,7 @@ function renderActions(){
   const rows=all.filter(a=>(!fs||a.st===fs)&&(!ft||(ft==='open'?(a.status==='plan'||a.status==='prog'):ft==='late'?overdue(a):a.status===ft)))
     .sort((x,y)=>(overdue(y)-overdue(x))||((x.status==='done')-(y.status==='done'))||(x.due||'9').localeCompare(y.due||'9'));
   $('#acList').innerHTML=rows.length?rows.map(actionCard).join(''):`<div class="card empty">${all.length?'No actions match the filter.':'No actions yet. Add one with the “+ Action” button in an analysis’s “What can be done?” list, or from here.'}</div>`;
-  bindActions($('#acList')); renderRoi();
+  bindActions($('#acList'));
 }
 $('#acSt').onchange=renderActions; $('#acStatus').onchange=renderActions;
 $('#acAdd').onclick=()=>openActionDlg(null,{});
@@ -3875,6 +3857,7 @@ function nmqRate(recs,workers,siteId){const n=recs.filter(r=>r.type==='nmq'); if
 const nmqColor=(p,low)=>low?'var(--muted)':p>=.5?LV[3]:p>0?LV[2]:LV[1];
 const MAP_COLS=['pos','mmh','rep','off','noise','vib','heat','light'];
 function renderStations(){
+  renderUyari();
   const site=curSite(), sts=S.stations.filter(s=>s.site===site).sort((a,b)=>a.name.localeCompare(b.name,'en'));
   $('#siteSel').innerHTML=S.sites.map(s=>`<option value="${esc(s.id)}"${s.id===site?' selected':''}>${esc(s.name)}</option>`).join('')+'<option value="__new">＋ New site…</option>';
   const recs=sts.flatMap(s=>recsOfStation(s.id));
@@ -3930,7 +3913,7 @@ function exposureHTML(s){
   return `<h3>Daily exposure</h3><div class="expanel">${prof}${posH||'<div class="muted">Save posture analyses to the tasks to see posture exposure.</div>'}${subH}</div>`;
 }
 
-/* ---------- vücut bölgeleri ve iş rotasyonu ---------- */
+/* ---------- vücut bölgeleri ---------- */
 // Bir kaydın hangi vücut bölgesini hangi düzeyde zorladığı (1 düşük … 4 çok yüksek).
 // Duruş analizinde REBA bileşen skorları, QEC'te bölge puanları, diğer yöntemlerde yöntemin ilgilendiği bölgeler kullanılır.
 const BR=[['neck','Neck'],['back','Back / lower back'],['sh','Shoulder / upper arm'],['elb','Elbow / forearm'],['wr','Hand / wrist'],['leg','Leg / knee']];
@@ -3970,96 +3953,15 @@ function renderBody(){
   const el=$('#bodyMap'); if(!el)return;
   const tks=siteTasks().map(t=>({t,...taskRegions(t.id)})).filter(x=>Object.keys(x.lv).length);
   const sts0=S.stations.filter(s=>s.site===curSite()), recs=sts0.flatMap(s=>recsOfStation(s.id)), nq=nmqRegions(recs), nqLow=nq&&nmqRate(recs,sts0.reduce((a,s)=>a+(+s.workers||0),0),curSite()).low;
-  if(!tks.length&&!nq){el.innerHTML='<div class="empty">For a region profile, save a posture analysis or a form to the tasks.</div>'; $('#rotPlan').innerHTML=''; return;}
+  if(!tks.length&&!nq){el.innerHTML='<div class="empty">For a region profile, save a posture analysis or a form to the tasks.</div>'; return;}
   const all={}; tks.forEach(x=>BR_K.forEach(k=>{if(x.lv[k]&&(!all[k]||x.lv[k]>all[k]))all[k]=x.lv[k];}));
   el.innerHTML=`<div class="bodyfig">${bodySVG(all)}<div class="tblwrap" style="flex:1;min-width:300px"><table class="cmp"><thead><tr><th>Task</th>${BR.map(b=>`<th>${b[1]}</th>`).join('')}</tr></thead><tbody>
     ${tks.map(x=>`<tr><td><b>${esc(tkLabel(x.t.id))}</b></td>${BR_K.map(k=>`<td title="${esc(x.src[k]?esc([...x.src[k]].join(', ')):'')}">${rcell(x.lv[k])}</td>`).join('')}</tr>`).join('')}
     ${nq?`<tr><td><b>Reporting complaints</b><div class="muted" style="font-size:12px">Nordic questionnaire, ${cnt(nq.n,'respondents')}${nqLow?' · low participation, the share is not representative':''}</div></td>${BR_K.map(k=>{const n=nq.c[k]||0, p=n/nq.n; return `<td><div class="rcell${esc(n?'':' none')}" style="${n?`background:${nqLow?'#8a938d':p>=.5?LV[3]:LV[2]}`:''}">${n?Math.round(p*100)+'%':'—'}</div></td>`;}).join('')}</tr>`:''}
     </tbody></table></div></div>
     <div class="muted" style="font-size:12.5px;margin-top:6px">The figure shows the worst level of each region across all tasks at this site. In posture analysis the level comes from the REBA component score, in QEC from the region score; for other forms the method's result is written to the regions it covers. Hover over a cell to see the source.</div>`;
-  renderRot(tks);
 }
-// Rotasyon sırası: art arda iki görevde aynı bölge yüksek (3+) ise ceza; döngüsel (son görevden ilkine dönülür)
-function rotCost(a,b){let c=0; BR_K.forEach(k=>{const x=a.lv[k]||0,y=b.lv[k]||0; if(x>=3&&y>=3)c+=10*(x+y); c+=Math.min(x,y)*.1;}); return c;}
-function bestOrder(xs){
-  const n=xs.length, cost=o=>o.reduce((s,_,i)=>s+(n>2||i<n-1?rotCost(xs[o[i]],xs[o[(i+1)%n]]):0),0);
-  let best=[...Array(n).keys()], bc=cost(best);
-  if(n<=8){const perm=(a,l)=>{if(l===n){const c=cost(a); if(c<bc){bc=c; best=[...a];} return;} for(let i=l;i<n;i++){[a[l],a[i]]=[a[i],a[l]]; perm(a,l+1); [a[l],a[i]]=[a[i],a[l]];}}; perm([...Array(n).keys()],1);}
-  else {const used=new Set([0]), o=[0]; while(o.length<n){let bi=-1,bv=1e9; for(let i=0;i<n;i++)if(!used.has(i)){const v=rotCost(xs[o.at(-1)],xs[i]); if(v<bv){bv=v;bi=i;}} o.push(bi); used.add(bi);} best=o; bc=cost(o);}
-  return best.map(i=>xs[i]);
-}
-// Rotasyon planı: seçili görevlerden sıra, geçişler ve uyarılar (ekran ve raporlar ortak kullanır)
-function rotPlan(tks,sel){
-  const xs=bestOrder(sel.map(id=>tks.find(x=>x.t.id===id)).filter(Boolean)), n=xs.length, warn=[];
-  BR_K.forEach(k=>{if(xs.every(x=>(x.lv[k]||0)>=3))warn.push(`<b>${BR_N[k]}</b> is high in every selected task: rotation does not rest this region. Improve the tasks first, or add a task that does not load this region.`);});
-  xs.filter(x=>BR_K.some(k=>x.lv[k]===4)).forEach(x=>warn.push(`<b>${esc(tkLabel(x.t.id))}</b> is very high in one region (${BR_K.filter(k=>x.lv[k]===4).map(k=>BR_N[k]).join(', ')}): rotation only spreads the risk to more people; fix this task first.`));
-  const links=xs.map((x,i)=>{const y=i<n-1?xs[i+1]:(n>2?xs[0]:null); return y?BR_K.filter(k=>(x.lv[k]||0)>=3&&(y.lv[k]||0)>=3):null;});
-  return {xs,warn,links};
-}
-function renderRot(tks){
-  const el=$('#rotPlan'); if(!el)return; S.rot=S.rot||{sel:[]};
-  const sel=S.rot.sel.filter(id=>tks.some(x=>x.t.id===id));
-  const pick=`<div class="rotpick">${tks.map(x=>`<label><input type="checkbox" data-rot="${esc(x.t.id)}"${sel.includes(x.t.id)?' checked':''}> ${esc(tkLabel(x.t.id))}</label>`).join('')}</div>`;
-  const chips=x=>`<div class="rchips">${BR_K.filter(k=>x.lv[k]>=2).map(k=>`<span style="background:${esc(LV[x.lv[k]])}">${BR_N[k]} · ${LVT[x.lv[k]]}</span>`).join('')||'<span style="background:'+LV[1]+'">No marked strain</span>'}</div>`;
-  let out='';
-  if(sel.length<2)out='<div class="muted">Select at least two tasks for the rotation.</div>';
-  else {
-    const {xs,warn,links}=rotPlan(tks,sel), n=xs.length;
-    const link=(both,last)=>both==null?'':(both.length?`<li class="link" style="color:${esc(LV[4])}">⚠ ${both.map(k=>BR_N[k]).join(', ')} high in both tasks${last?' (from the last task back to the first)':''}</li>`:`<li class="link" style="color:${esc(LV[1])}">✓ Different regions are used${last?' (from the last task back to the first)':''}</li>`);
-    out=`<ol class="rotlist">${xs.map((x,i)=>`<li class="task"><b>${i+1}. ${esc(tkLabel(x.t.id))}</b>${x.t.min?` <span class="muted">· ${x.t.min} min/shift</span>`:''}${chips(x)}</li>${link(links[i],i===n-1)}`).join('')}</ol>
-      ${warn.length?`<div class="pwarn" style="margin-top:8px">${warn.map(w=>'<div>'+w+'</div>').join('')}</div>`:''}
-      <div class="muted" style="font-size:12.5px;margin-top:6px">The order is cyclic: after the last task, go back to the first. Set the change interval according to the intensity of the work; workers must be trained for every task in the rotation. Rotation is an administrative measure; it does not replace an engineering control.</div>`;
-  }
-  el.innerHTML=pick+out;
-  el.querySelectorAll('[data-rot]').forEach(c=>c.onchange=()=>{const id=c.dataset.rot; S.rot.sel=c.checked?[...S.rot.sel.filter(x=>x!==id),id]:S.rot.sel.filter(x=>x!==id); persist(); renderRot(tks);});
-}
-
-/* ---------- maliyet ve geri ödeme ---------- */
-const ROI_F=[
-  ['cases','Lost-time musculoskeletal cases per year','pcs','From past records; for this site or the selected workstations'],
-  ['days','Lost work days per case','days','Including sick leave and transfer to light duty'],
-  ['dayCost','Cost of one work day to the employer','para','Wages, benefits and employer contributions'],
-  ['direct','Other direct cost per case','para','Treatment, transport, administration'],
-  ['ind','Indirect cost multiplier','×','Replacement staff, overtime, lost productivity and quality, as a multiple of direct cost. Leave 0 if you don\'t know.'],
-  ['red','Expected reduction from the actions','%','Expected percentage reduction in cases'],
-  ['cost','Total cost of the actions','para','If left empty, the sum of costs entered on the actions is used']];
-// Girdi sınırları [en az, en çok]: sınır dışı değer kaydedilmez; eski ya da içe aktarılmış veride varsa hesap yapılmaz (bad).
-const ROI_LIM={cases:[0,100000],days:[0,365],dayCost:[0,null],direct:[0,null],ind:[0,20],red:[0,100],cost:[0,null]};
-function roiCalc(site){S.roi=S.roi||{}; const R=S.roi[site]=S.roi[site]||{cur:document.documentElement.lang==='tr'?'₺':'€'};
-  const acts=S.actions.filter(a=>{const s=stOf(a.st); return s&&s.site===site&&a.status!=='cancel';}), sumA=acts.reduce((a,x)=>a+(+x.cost||0),0), nA=acts.filter(x=>+x.cost>0).length;
-  const num=k=>+String(R[k]??'').replace(',','.')||0;
-  const cost=R.cost!==''&&R.cost!=null?num('cost'):sumA, caseC=num('days')*num('dayCost')+num('direct'), annual=num('cases')*caseC*(1+num('ind')), save=annual*num('red')/100;
-  const bad=ROI_F.map(f=>f[0]).filter(k=>{const v=R[k]; if(v===''||v==null)return false; const x=num(k), [lo,hi]=ROI_LIM[k]; return isNaN(+String(v).replace(',','.'))||x<lo||(hi!=null&&x>hi);});
-  return {R,acts,sumA,nA,cost,caseC,annual,save,pay:save>0&&cost>0?cost/save*12:null,net3:save*3-cost,has:annual>0||cost>0,bad};}
-const roiFmt=(v,R)=>Math.round(v).toLocaleString('en-GB')+' '+(R.cur||'');
 const pctS=x=>x+'%';
-const payTxt=p=>p==null?'—':p<1?'under 1 month':String(Math.round(p*10)/10).replace('.','.')+' months';
-// Girdiler bir kez çizilir; değer değişince yalnız sonuç bölümü yenilenir (alanlar yeniden çizilip odak kaybolmasın).
-function renderRoi(){
-  const el=$('#roiBox'); if(!el)return; const site=curSite(), {R,sumA}=roiCalc(site), cur=esc(R.cur||'');
-  if(el.dataset.site!==site||!el.querySelector('.roigrid')){
-    el.dataset.site=site;
-    el.innerHTML=`<div class="roigrid">${ROI_F.map(([k,l,u,h])=>{const [lo,hi]=ROI_LIM[k]; return `<label>${l} <span class="muted" style="font-size:12px" data-roiu="${esc(u)}">${u==='para'?cur:u}</span><input type="number" min="${esc(lo)}"${hi!=null?` max="${esc(hi)}"`:''} step="any" inputmode="decimal" data-roi="${esc(k)}" value="${esc(R[k]??'')}" title="${esc(h)}"></label>`;}).join('')}
-    <label>Currency<input data-roi="cur" value="${esc(cur)}" maxlength="4"></label></div><div id="roiOut"></div>`;
-    el.querySelectorAll('[data-roi]').forEach(i=>i.onchange=()=>{const k=i.dataset.roi; R[k]=k==='cur'?i.value.trim():(i.value===''?'':+i.value); persist(); renderRoiOut();});
-    el.querySelectorAll('[data-roi]').forEach(i=>{if(i.type==='number')markRange(i);});
-  }
-  const c=el.querySelector('[data-roi="cost"]'); if(c){if(sumA)c.placeholder=Math.round(sumA); else c.removeAttribute('placeholder');}
-  renderRoiOut();
-}
-function renderRoiOut(){
-  const el=$('#roiOut'); if(!el)return; const site=curSite(), {R,nA,sumA,cost,annual,save,pay,bad}=roiCalc(site), f=v=>roiFmt(v,R), ok=!bad.length;
-  $$('#roiBox [data-roiu="para"]').forEach(x=>x.textContent=R.cur||'');
-  el.innerHTML=`${!R.cost&&R.cost!==0&&nA?`<div class="muted" style="font-size:12.5px;margin-top:6px">Cost of actions: sum of the amounts entered on actions (${cnt(nA,'actions')}, ${f(sumA)}).</div>`:''}
-    ${ok?'':`<div class="ferr" role="alert">Some values are out of range (${esc(bad.map(k=>ROI_F.find(x=>x[0]===k)[1]).join('; '))}); nothing is calculated until they are corrected.</div>`}
-    <div class="stats" style="margin-top:12px">
-      <div class="stat"><b>${ok&&annual?f(annual):'—'}</b><span>estimated annual cost</span></div>
-      <div class="stat"><b>${ok&&save?f(save):'—'}</b><span>expected annual saving</span></div>
-      <div class="stat"><b>${ok?payTxt(pay):'—'}</b><span>payback period</span></div>
-      <div class="stat"><b style="color:${esc(ok&&annual&&save*3-cost<0?LV[4]:'inherit')}">${ok&&annual?f(save*3-cost):'—'}</b><span>3-year net gain</span></div></div>
-    <div class="muted" style="font-size:12.5px;margin-top:6px">Calculation: case cost = lost days × daily cost + other direct cost; annual cost = number of cases × case cost × (1 + indirect multiplier); saving = annual cost × expected reduction. Running costs of the actions and productivity effects are not included.</div>`;
-}
-
 function stationCard(s){
   const tks=S.tasks.filter(t=>t.st===s.id), rs=recsOfStation(s.id), acts=S.actions.filter(a=>a.st===s.id);
   const open=S.openSt&&S.openSt[s.id]!==undefined?S.openSt[s.id]:false;
@@ -4229,20 +4131,6 @@ function addBodySheet(wb,siteId,stIds){
   tks.forEach(x=>{const row=ws.addRow([tkLabel(x.t.id),...BR_K.map(k=>x.lv[k]?LVT[x.lv[k]]:''),[...new Set(Object.values(x.src).flatMap(z=>[...z]))].join(', ')]);
     BR_K.forEach((k,i)=>{if(x.lv[k]){const c=row.getCell(i+2); c.fill=lvFill(x.lv[k]); c.font={bold:true,color:{argb:XC.white}};}});});
   if(nq){const row=ws.addRow(['Reporting complaints (Nordic questionnaire, '+cnt(nq.n,'respondents')+')',...BR_K.map(k=>nq.c[k]?Math.round(nq.c[k]/nq.n*100)/100:''),'']); BR_K.forEach((k,i)=>{if(nq.c[k])row.getCell(i+2).numFmt='0%';}); row.font={italic:true};}
-  const sel=((S.rot&&S.rot.sel)||[]).filter(id=>tks.some(x=>x.t.id===id));
-  if(sel.length>=2){const P=rotPlan(tks,sel); ws.addRow([]); const h=ws.addRow(['Job rotation plan (the order is cyclic)']); h.font={bold:true};
-    const hr=ws.addRow(['Order · task','Regions under strain','','','','','','Change to next task']); styleHeader(hr);
-    P.xs.forEach((x,i)=>{const l=P.links[i], r=ws.addRow([(i+1)+'. '+tkLabel(x.t.id),BR_K.filter(k=>x.lv[k]>=2).map(k=>BR_N[k]+' · '+LVT[x.lv[k]]).join(', ')||'No marked strain','','','','','',l==null?'':l.length?'⚠ '+l.map(k=>BR_N[k]).join(', ')+' high in both tasks':'Different regions are used']); ws.mergeCells(r.number,2,r.number,7); r.alignment={wrapText:true,vertical:'top'};});
-    P.warn.forEach(w=>{const r=ws.addRow([stripT(w)]); ws.mergeCells(r.number,1,r.number,8); r.font={color:{argb:'FF9A3412'}}; r.alignment={wrapText:true};});}
-}
-function addRoiSheet(wb,siteId){
-  const C=roiCalc(siteId); if(!C.has||C.bad.length)return;
-  const ws=wb.addWorksheet('Cost and payback'); ws.columns=[{header:'Item',width:58},{header:'Value',width:22},{header:'Description',width:60}]; styleHeader(ws.getRow(1));
-  ROI_F.forEach(([k,l,u,h])=>{const raw=C.R[k], val=k==='cost'&&(raw===''||raw==null)?C.cost:(raw===''||raw==null?'':+raw); ws.addRow([l+(u==='para'?' ('+(C.R.cur||'')+')':u?' ('+u+')':''),val,k==='cost'&&(raw===''||raw==null)?'Sum of costs entered on the actions':h]);});
-  ws.addRow([]);
-  [['Cost per case',C.caseC],['Estimated annual cost',C.annual],['Expected annual saving',C.save],['3-year net gain',C.net3]].forEach(([l,v])=>{const r=ws.addRow([l+' ('+(C.R.cur||'')+')',C.annual?Math.round(v):'']); r.font={bold:true}; r.getCell(2).numFmt='#,##0';});
-  const r=ws.addRow(['Payback period (months)',C.pay==null?'':Math.round(C.pay*10)/10]); r.font={bold:true};
-  ws.addRow([]); ws.addRow(['The figures are the assessor\'s estimates; running costs of the actions and productivity effects are not included.']);
 }
 function addActionsSheet(wb,siteId,stIds){
   const acts=S.actions.filter(a=>{const s=stOf(a.st); return s&&s.site===siteId&&(!stIds||stIds.includes(a.st));}); if(!acts.length)return;
@@ -4311,19 +4199,12 @@ function pdfReport(stIds){
       if(worstPost)content.push({columns:[{width:'*',stack:left},{width:200,stack:[{image:worstPost.r.thumb||worstPost.r.img,width:200},{text:`Worst frame: ${worstPost.p.n} ${worstPost.p.m.txt}`,fontSize:8,color:'#67706b'}]}],columnGap:12,margin:[0,4,0,6]});
       else if(left.length)content.push({stack:left,margin:[0,0,0,6]});
     }
-    // vücut bölgeleri ve rotasyon
+    // vücut bölgeleri
     { const tks=sts.flatMap(s=>S.tasks.filter(t=>t.st===s.id)).map(t=>({t,...taskRegions(t.id)})).filter(x=>Object.keys(x.lv).length), nq=nmqRegions(recs);
       if(tks.length||nq){
         content.push(H(N()+'Body regions'),{text:'How much each task loads the body regions: from REBA component scores in posture analysis, from region scores in QEC, and from the method\'s result in other methods.',fontSize:9,color:'#67706b',margin:[0,0,0,4]},
           tbl(['*',...BR.map(()=>52)],['Task',...BR.map(b=>b[1])],[...tks.map(x=>[cell(tkLabel(x.t.id),{bold:true}),...BR_K.map(k=>x.lv[k]?lvCell(x.lv[k],LVT[x.lv[k]]):cell('—',{color:'#9aa19c'}))]),
             ...(nq?[[cell('Reporting complaints (Nordic questionnaire, '+cnt(nq.n,'respondents')+')',{bold:true}),...BR_K.map(k=>{const n=nq.c[k]||0; return n?cell(Math.round(n/nq.n*100)+'%',{fillColor:n/nq.n>=.5?hexOf(3):hexOf(2),color:'#ffffff',bold:true}):cell('—',{color:'#9aa19c'});})]]:[])]));
-        const sel=((S.rot&&S.rot.sel)||[]).filter(id=>tks.some(x=>x.t.id===id));
-        if(sel.length>=2){const P=rotPlan(tks,sel), n=P.xs.length;
-          content.push({text:'Job rotation plan',bold:true,fontSize:10.5,margin:[0,10,0,3]},
-            tbl([16,'*','*',120],['#','Task','Regions under strain','Change to next task'],P.xs.map((x,i)=>[cell(i+1),cell(tkLabel(x.t.id)+(x.t.min?'\n'+x.t.min+' min/shift':'')),cell(BR_K.filter(k=>x.lv[k]>=2).map(k=>BR_N[k]+' · '+LVT[x.lv[k]]).join('\n')||'No marked strain',{fontSize:8}),
-              P.links[i]==null?cell('—'):P.links[i].length?cell('⚠ '+P.links[i].map(k=>BR_N[k]).join(', ')+' high in both tasks',{color:hexOf(4)}):cell('Different regions are used'+(i===n-1?' (from the last task back to the first)':''),{color:hexOf(1)})])),
-            ...(P.warn.length?[{ul:P.warn.map(w=>stripT(w)),fontSize:8.5,color:'#9a3412',margin:[0,4,0,0]}]:[]),
-            {text:'The order is cyclic. Rotation is an administrative measure; it does not replace an engineering control.',fontSize:8.5,color:'#67706b',margin:[0,3,0,0]});}
       } }
     // önlem planı
     if(acts.length){content.push(H(N()+'Action plan'),
@@ -4333,14 +4214,6 @@ function pdfReport(stIds){
       if(pairs.length){content.push({text:'Before–after photos',bold:true,fontSize:10,margin:[0,10,0,4]});
         pairs.forEach(a=>{const vm=verOf(a); content.push({text:`${a.title} · ${tkLabel(a.tk)} · ${measLabel(a)}${vm&&vm.date?' · '+dateTR(vm.date):''}`,fontSize:9,bold:true,margin:[0,6,0,2]},
           {columns:[a.ver.phB?{width:170,stack:[{image:a.ver.phB,width:160},{text:'Before: '+a.before.n+' '+a.before.txt,fontSize:8}]}:{width:170,text:''},a.ver.phA?{width:170,stack:[{image:a.ver.phA,width:160},{text:'After'+(vm&&vm.s?': '+vm.s.n+' '+vm.s.txt:''),fontSize:8}]}:{width:170,text:''},{width:'*',text:condText(a),fontSize:8,color:'#57534e'}],columnGap:10,unbreakable:true});});}}
-    // maliyet ve geri ödeme
-    { const C=roiCalc(site.id); if(C.has&&C.bad.length)content.push(H(N()+'Cost and payback'),{text:'Some cost inputs are out of range; the calculation was left out of the report. Correct them on the Risk and cost page.',fontSize:9,color:'#b42318'});
-      else if(C.has){const f=v=>roiFmt(v,C.R), v=k=>C.R[k]===''||C.R[k]==null?'—':String(C.R[k]);
-      content.push(H(N()+'Cost and payback'),
-        tbl(['*',110],['Assumption','Value'],ROI_F.map(([k,l,u])=>[cell(l),cell(k==='cost'&&(C.R.cost===''||C.R.cost==null)?f(C.cost)+' (sum of action costs)':(u==='%'&&v(k)!=='—'?pctS(v(k)):v(k))+(u==='para'?' '+(C.R.cur||''):u==='%'?'':u==='×'?' ×':' '+u))])),
-        {columns:[{text:[{text:'Estimated annual cost: ',bold:true},C.annual?f(C.annual):'—']},{text:[{text:'Expected annual saving: ',bold:true},C.annual?f(C.save):'—']}],fontSize:9.5,margin:[0,6,0,0]},
-        {columns:[{text:[{text:'Payback period: ',bold:true},payTxt(C.pay)]},{text:[{text:'3-year net gain: ',bold:true},C.annual?f(C.net3):'—']}],fontSize:9.5,margin:[0,2,0,0]},
-        {text:'The figures are the assessor\'s estimates; running costs of the actions and productivity effects are not included.',fontSize:8.5,color:'#67706b',margin:[0,4,0,0]});} }
     // yöntemler ve onay
     // Denetim GH-007: her yöntemin sınırı raporda; otomatik bulunup elle dokunulmamış duruş noktaları ayrıca belirtilir.
     const otoKontrolsuz=recs.filter(r=>r.type==='posture'&&r.auto&&!r.pointsEdited).length;
@@ -4505,7 +4378,6 @@ function renderFieldList(){
   const site=curSite(), all=S.field.filter(c=>!c.taskId||siteOfTask(c.taskId)===site), mode=$('#sFilt').value;
   const list=all.filter(c=>mode==='all'||(mode==='wait'?!c.done:c.done)).sort((a,b)=>b.created.localeCompare(a.created));
   const w=all.filter(c=>!c.done).length; $('#sCount').textContent=w?`${w} waiting`:'';
-  const nb=$('#nav [data-go="field"]'); if(nb)nb.innerHTML='Field'+(w?` <span class="nbadge">${w}</span>`:'');
   $('#sList').innerHTML=list.length?list.map(c=>{
     const ms=[...new Set(c.tags.flatMap(t=>TAGK[t]?TAGK[t][2]:[]))]; if(!ms.length&&c.photos.length)ms.push('posture');
     const recs=c.recs.map(id=>S.records.find(r=>r.id===id)).filter(Boolean);
@@ -4538,7 +4410,7 @@ async function startFromCapture(c,k,i){
   PEND={cap:c.id,k};
   if(k==='posture'){
     const p=c.photos[i]; go('posture'); fromCap=true;
-    startAnalysis(p?await getPhoto(p):null,p&&p.t!=null?p.t:null,p&&p.vname||'field record'); fromCap=false;
+    startAnalysis(p?await getPhoto(p):null,p&&p.t!=null?p.t:null,p&&p.vname||'field records'); fromCap=false;
     if(c.kg){cur.adj.loadKg=+c.kg; $('[data-adj="loadKg"]').value=c.kg; updateScores();}
     if(p&&c.cal&&c.cal[i])cur.cal=JSON.parse(JSON.stringify(c.cal[i]));
     $('#pNote').value=c.note?c.note.split('\n')[0].slice(0,120):'';
@@ -4608,13 +4480,13 @@ const HELP=[
   <tr><td><b>Guide</b></td><td>A decision tree asking which method to use when, plus method cards.</td></tr>
   <tr><td><b>Field</b></td><td>Collect photos, video frames and short notes in the field; do the analysis later at your desk.</td></tr>
   <tr><td><b>Workstations</b></td><td>Site → workstation → task structure, risk map, records and daily exposure. Records from your phone are imported here.</td></tr>
-  <tr><td><b>Risk and cost</b></td><td>Risk assessment table, body regions and job rotation, cost and payback, backup.</td></tr>
+  <tr><td><b>Risk table</b></td><td>Risk assessment table, body regions, export and backup.</td></tr>
   <tr><td><b>Posture analysis</b></td><td>Pick a frame from a video and mark the joints; REBA, RULA or OWAS depending on the work type. The distance tool is here too.</td></tr>
   <tr><td><b>Forms</b></td><td>Forms for QEC, NIOSH, KIM, Liberty Mutual, OCRA, ROSA, Nordic and other methods.</td></tr>
   <tr><td><b>Actions</b></td><td>List of all actions, their status, overdue items and before/after results.</td></tr>
   <tr><td><b>How it works</b></td><td>This page.</td></tr></tbody></table>`},
  {id:'field',t:'Field mode: collect first, analyse later',b:`<p>Analysing every job on the spot takes time. Field mode separates observation from assessment.</p><ol>
-  <li>On the Field page, choose the workstation and task (you can leave them blank if you don’t know and choose later with “Edit”).</li>
+  <li>On the start screen tap “Just collect photos” and type the workstation in “Where?” (leave it blank if you don’t know; you can choose it later with “Edit”).</li>
   <li>Take a picture with the phone camera or choose from the gallery with <b>📷 Photo</b>. You can add several photos.</li>
   <li>If you shot a video, open it with <b>🎞 Grab frame from video</b>, go to the important moments and press “Add this frame”. Frames are stored with their video time.</li>
   <li>Mark the hazards you see (lifting, pushing-pulling, repetitive work…). If you know them, enter the load, repetitions per shift and task time.</li>
@@ -4681,23 +4553,15 @@ const HELP=[
   <li><b>Checking is essential:</b> The model estimates from a two-dimensional image. The hand, wrist and ear are the points that slip most often; if the person faces the camera or part of the body is hidden, the angles will be wrong. Check every point and drag it if needed.</li>
   <li>Points that are not found stay empty; place them by hand.</li>
 </ul>`},
- {id:'rot',t:'Body regions and job rotation',b:`<p>The region table on the Risk and cost page shows how much each task loads six body regions (neck, back-lower back, shoulder-upper arm, elbow-forearm, hand-wrist, leg-knee). Levels come from the task's current records:</p>
+ {id:'rot',t:'Body regions',b:`<p>The region table on the Risk table page shows how much each task loads six body regions (neck, back-lower back, shoulder-upper arm, elbow-forearm, hand-wrist, leg-knee). Levels come from the task's current records:</p>
 <ul>
   <li><b>Posture analysis:</b> REBA component scores (trunk, neck, upper arm, forearm, wrist, legs). A region whose angle was not measured stays empty.</li>
   <li><b>QEC:</b> the method's own levels for back, shoulder-arm, hand-wrist and neck.</li>
   <li><b>Other forms:</b> the method's result is written to the regions the method assesses (e.g. NIOSH and KIM lifting → back-lower back; OCRA → shoulder, elbow, hand-wrist; ROSA → neck, back, hand-wrist).</li>
   <li><b>Nordic questionnaire:</b> the share of people reporting complaints in the last 12 months or last 7 days, on a separate row.</li>
 </ul>
-<p><b>Job rotation plan:</b> Select the tasks to include in the rotation. The app looks for an order in which two consecutive tasks do not load the same region at a high or very high level (with up to 8 tasks, every order is tried) and marks problem transitions. It warns if a region is high in all tasks or a task is very high: in that case rotation does not reduce the risk, it only spreads it to more people. Rotation is an administrative measure; improve the task itself first.</p>`},
- {id:'roi',t:'Cost and payback',b:`<p>The calculation on the Risk and cost page compares the budget for actions with the annual cost of musculoskeletal disorders.</p>
-<ul>
-  <li><b>Case cost</b> = lost work days per case × cost of one work day + other direct cost (treatment, transport, administration).</li>
-  <li><b>Annual cost</b> = cases per year × case cost × (1 + indirect cost multiplier). Indirect costs (replacement staff, overtime, lost productivity and quality) are often larger than direct costs, but they vary a lot between workplaces; leave 0 if unknown.</li>
-  <li><b>Saving</b> = annual cost × expected reduction from the actions; <b>payback period</b> = cost of actions ÷ annual saving.</li>
-  <li>If the cost of actions is left empty, the sum of the estimated costs entered on the actions is used.</li>
-  <li>The figures are your estimates, so the result is not exact; state the assumptions when presenting to management. Improvements verified by re-measurement are a good basis for the expected reduction.</li>
-</ul>`},
- {id:'risk',t:'Risk assessment table (Fine-Kinney / 5×5)',b:`<p>The table on the Risk and cost page makes each risk area of each workstation a row. Choose Fine-Kinney or the 5×5 matrix with the button at the top.</p><ul>
+`},
+ {id:'risk',t:'Risk assessment table (Fine-Kinney / 5×5)',b:`<p>The table on the Risk table page makes each risk area of each workstation a row. Choose Fine-Kinney or the 5×5 matrix with the button at the top.</p><ul>
   <li><b>Probability</b> is suggested from the method’s risk level.</li>
   <li><b>Frequency</b> from the task duration: ${fkFreqTxt()}. The duration is taken first from the method’s own field (OCRA net repetitive time, RSI daily duration, KIM holding or push-pull time, NIOSH total work duration, QEC and Strain Index daily duration, noise and vibration durations), otherwise from the field record, otherwise from the task time.</li>
   <li><b>Severity:</b> for musculoskeletal hazards (posture, manual handling, repetitive work, office) 7 “lost work days” is suggested. When the record is in the method’s own top risk band, 15 “occupational disease / permanent damage” is suggested: REBA 11 or more, RULA 7, OWAS AC4, QEC very high, NIOSH LI or CLI above 3, KIM 2001 50 or more, KIM 2019 100 or more, OCRA above 14, Strain Index above 7, RSI above 10, LiFFT/DUET probability one in two or more. 15 is not suggested for office methods. The Edit dialog gives the reason for each suggestion. In the 5×5 matrix the same rule applies with 3 and 4.</li>
@@ -4729,8 +4593,8 @@ const HELP=[
   <li>On the first PDF/Excel the library is loaded once from the internet; without a connection the download won’t work.</li></ul>`},
  {id:'data',t:'Where is the data, and how do I back it up?',b:`<ul>
   <li>All records are stored in the browser on this device; nothing is sent to a server. If you clear browser data, the records are deleted too.</li>
-  <li><b>Shared device:</b> When you finish, Risk and cost → Export / import → “Delete all” removes every analysis record, field record and full-size photo, action and definition on this device. Delete a single field record with its photos using “Delete” on the Field page.</li>
-  <li><b>Backup:</b> “Download backup” on the Start or Risk and cost page downloads all records to a .json file. On another device, choose this file with Risk and cost → “Import” (the same record is never added twice). “Copy JSON” puts the same backup on the clipboard.</li>
+  <li><b>Shared device:</b> When you finish, Risk table → Export / import → “Delete all” removes every analysis record, field record and full-size photo, action and definition on this device. Delete a single field record with its photos using “Delete” on the Field page.</li>
+  <li><b>Backup:</b> “Download backup” on the Start or Risk table page downloads all records to a .json file. On another device, choose this file with Risk table → “Import” (the same record is never added twice). “Copy JSON” puts the same backup on the clipboard.</li>
   <li>Full-size field photos are not included in the backup, only thumbnails. The “Transfer to computer” file from a phone does carry the full-size photos.</li>
   <li>If storage fills up, the app keeps thumbnails instead of full frames and warns you. You can clean up old records after exporting them to Excel.</li>
   <li>If several people need to work with the same data or a central backup is needed, the app has to run on a server.</li></ul>`},
@@ -4768,7 +4632,7 @@ $('#mzBtn').onclick=()=>{if(!cur||!cur.img){toast('Measuring distance needs a fr
 $$('#rmSeg button').forEach(b=>b.onclick=()=>{S.rm=b.dataset.rm; persist(); renderRiskTable();});
 $('#siteRap').onclick=()=>{const t=S.sites.find(x=>x.id===curSite()), st=S.stations.filter(x=>x.site===t.id); if(!st.some(x=>recsOfStation(x.id).length)){toast('No records at this site.');return;} raporSec(t.name+' · '+cnt(st.length,'workstations'),()=>pdfReport(null),()=>exportSite());};
 function exportSite(){const site=curSite(), sts=S.stations.filter(s=>s.site===site), recs=sts.flatMap(s=>recsOfStation(s.id)).sort((a,b)=>(a.task||'').localeCompare(b.task||'','en')||a.created.localeCompare(b.created)); if(!recs.length){toast('No records at this site.');return;} const sn=S.sites.find(x=>x.id===site).name;
-  withExcel(async wb=>{addSummarySheet(wb,recs,sn+' · ergonomic assessment'); addRiskSheet(wb,site,null); addActionsSheet(wb,site,null); addBodySheet(wb,site,null); addRoiSheet(wb,site); addResultsSheet(wb,recs); [...new Set(recs.map(r=>r.type))].forEach(t=>addTypeSheet(wb,t,recs.filter(r=>r.type===t))); await saveWorkbook(wb,`Durus_${slug(sn)}_${today()}.xlsx`);});}
+  withExcel(async wb=>{addSummarySheet(wb,recs,sn+' · ergonomic assessment'); addRiskSheet(wb,site,null); addActionsSheet(wb,site,null); addBodySheet(wb,site,null); addResultsSheet(wb,recs); [...new Set(recs.map(r=>r.type))].forEach(t=>addTypeSheet(wb,t,recs.filter(r=>r.type===t))); await saveWorkbook(wb,`Durus_${slug(sn)}_${today()}.xlsx`);});}
 load(); ensureStructure(); persist(); S.guide=S.guide||{ans:{},path:{}}; S.adv=!!S.adv; if(!S.adv&&!CORE.has(S.ftab))S.ftab='niosh'; buildFtabs(); $('#fps').value=S.fps; refreshTaskList();
 /* ===== Kullanılabilirlik iyileştirmeleri: yardımcılar ===== */
 (function(){

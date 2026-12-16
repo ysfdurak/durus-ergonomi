@@ -47,9 +47,7 @@ Kasım 2026'da ticari ve akademik ergonomi yazılımlarına bakılarak Duruş'a 
 |---|---|---|---|
 | Eklemleri görüntüden otomatik bulma | TuMeke, Ergoniza Intelligent, ErgoPlus 360, VelocityEHS (yapay zekâ ile poz tahmini) | Duruş analizi → “Noktaları otomatik bul” | `loadPose`, `detectPose`, `autoPoints` |
 | Vücut bölgesi profili | ErgoPlus Job Screen (her bölge için ayrı risk), QEC | İstasyonlar → Vücut bölgeleri | `regionLv`, `taskRegions`, `renderBody`, `bodySVG` |
-| İş rotasyonu planı | VelocityEHS Job Rotation Tool, ErgoPlus Job Rotation Evaluator | İstasyonlar → İş rotasyonu planı | `rotCost`, `bestOrder`, `renderRot` |
 | Senaryo dene (“şunu değiştirsem ne olur?”) | MCP ile sohbetten hesap yerine programın içinde; Ergoniza/VelocityEHS’teki önlem önerisi ve kontrol akışı | Formlar ve Duruş analizi → “Senaryo dene” | `SC`, `AD` (bağdaştırıcılar), `renderScen`, `formDiff`, `postureDiff` |
-| Maliyet ve geri ödeme | VelocityEHS ROI hesaplayıcı | Önlemler → Maliyet ve geri ödeme; önlemde “Tahmini maliyet” | `ROI_F`, `renderRoi` |
 
 Duruş'ta zaten olanlar: önce-sonra karşılaştırması ve doğrulanmış iyileşme (VelocityEHS Risk Reduction Index'e benzer), saha turu ve hızlı tarama (ErgoPlus Quick Screen'e benzer), vardiya içi riskli süre payı (“time at risk”), istasyon-görev yapısı ve Excel/PDF raporlar.
 
@@ -63,11 +61,11 @@ Bilerek alınmayanlar: çok kullanıcılı bulut veritabanı ve kullanıcı giri
 
 **Videoyu otomatik tara nasıl çalışıyor?** `scanVideo` videoyu seçilen aralıkla (`seekTo` ile) ilerletir, her kareyi en fazla 1280 piksel genişliğinde bir tuvale çizer ve `detectPose`'a verir. Omuz ve kalça dahil en az 5 nokta bulunan kareler, 160 piksellik küçük resimle ve `scan` kimliğiyle duruş kaydı olarak eklenir; tam kare saklanmaz (yer tasarrufu). Noktalar 1280 piksellik kare ölçüsünde tutulduğu için kayıt, aynı video açıkken açılınca `openRecord` kareyi videodan yeniden alır ve noktalar doğru yere oturur. “Bu taramayı geri al” aynı `scan` kimliğine sahip kayıtları siler.
 
-**Raporlardaki yeni bölümler:** PDF'te bölüm numaraları artık sayaçla (`N()`) verilir; vücut bölgeleri ve rotasyon (`rotPlan`), maliyet ve geri ödeme (`roiCalc`) ekran ile aynı fonksiyonları kullanır. Excel'de `addBodySheet` ve `addRoiSheet` sayfaları eklenir; önlem planında “Senaryoda beklenen” ve “Tahmini maliyet” sütunları vardır.
+**Raporlardaki yeni bölümler:** PDF'te bölüm numaraları artık sayaçla (`N()`) verilir; vücut bölgeleri (`taskRegions`) ekran ile aynı fonksiyonları kullanır. Excel'de `addBodySheet` sayfası eklenir; önlem planında “Senaryoda beklenen” ve “Tahmini maliyet” sütunları vardır.
 
 **Masaüstü güncelleme denetimi:** `main.js` içindeki `guncellemeDenetle`, GitHub API'den son sürümü alır ve `app.getVersion()` ile karşılaştırır. Yeni sürüm varsa indirme sayfasını önerir; “Bu sürümü atla” seçimi `ayar.json`'a yazılır. Kendini otomatik güncellemez, çünkü imzasız uygulamalarda otomatik güncelleme Windows uyarılarıyla sorun çıkarır.
 
-**Rotasyon algoritması:** İki görev arasındaki ceza, ikisinde de yüksek (3+) olan her bölge için büyük, diğer bölgelerdeki ortak yük için küçüktür. Sıra döngüsel kabul edilir. 8 göreve kadar tüm sıralar denenir; daha fazlasında her adımda en düşük cezalı görev seçilir.
+**Kaldırılanlar (Aralık 2026):** İş rotasyonu planı ile maliyet ve geri ödeme hesabı, araç analize odaklansın diye çıkarıldı. Eski yedekteki `rot` ve `roi` alanları okunmaz, hata vermez. Önlemdeki “Tahmini maliyet” alanı duruyor.
 
 ### Önce–sonra bağı (Kasım 2026)
 
@@ -123,7 +121,6 @@ Kullanıcı gözüyle incelemede doğrulanan bulgular üzerine:
 |---|---|
 | Sınırı olan sayı alanı (min/max) sınır dışında sessizce değiştirilmez; alan kırmızı çerçeve alır, altında kalıcı uyarı çıkar, değer hesaba girmez, kaydetme durur | `rangeMsg`, `markRange`, `badField` |
 | Pencerelerde zorunlu alan, aynı adlı istasyon, vardiya × sayı > 24 saat, görev süresi > vardiya: alanın altında uyarı ve odak | `formDlg` → `onSave(v, err)` |
-| Maliyet ve geri ödeme: girdiler bir kez çizilir, değer değişince yalnız sonuç yenilenir (odak kaybolmaz); sınırlar `ROI_LIM`; sınır dışı değer varsa ekran, Excel ve PDF hesap göstermez; yıllık maliyet yokken net kazanç “—”; geri ödeme bir ondalık | `renderRoi`, `renderRoiOut`, `roiCalc().bad` |
 | Escape en üstteki pencereyi kapatır, odak açan düğmeye döner; düzenleme penceresinin adı başlıktan (`aria-labelledby="editTitle"`) | `keydown` dinleyicisi, `MutationObserver` |
 | İlk kayıtta istasyon yoksa kayıt sessizce “İstasyon 1”e alınmaz; istasyon penceresi açılır, kaydedilince kayıt sürer | `ctxTask(retry)` |
 | Formlar boş açılır; örnek değerler yalnız “Örnek değerleri doldur” ile gelir (sarı, “Örnek değer” notlu). Zorunlu alan boşken sonuç “Bilgi eksik”, kaydetme durur ve her boş alanın altında uyarı çıkar | `defaults`, `exampleOf`, `missingReq`, `markMissing`, `FEX`, `FMISS` |
@@ -154,14 +151,14 @@ Testi: `python3 tools/e2e/arayuz-test.py` (CI'da gerçek Chromium ile).
 **Çıktı:** `formModels(rec)` tek kaynaktır; Excel (`addModelSheet`) ve PDF (`modelPdfDoc`) aynı modeli basar. Bütün yöntemler aynı basılı form kalıbındadır: KIM için `formModel`, REBA/RULA/OWAS için `durusModel` (A ve B grubu, Tablo A/B/C, aktivite, derecelendirme, çalışma duruşu fotoğrafı), kalan yöntemler için alan tanımından üreten `genelModel`. Yeni yöntem eklenince çıktısı kendiliğinden gelir. **Açı kılavuzu:** `aciSvg(k,açı,yöntem)` yandan figürü ve puan bölgelerini kodla çizer (özgün; BAuA ya da başka formdan kopya değil); açı ekranında ve REBA/RULA/OWAS çıktısında aynı çizim kullanılır. Bölge sınırları `aciBolge`'dedir, `test_aci_kilavuzu` her dereceyi hesaplanan puanla karşılaştırır. Görüntüsüz analizde bölgeye dokunmak açıyı girer.
 
 **Sade akış (16 Aralık 2026):**
-- **Menü** iki bölümdür: Analiz, Kayıtlar (`GRP`); `#nav` o bölümün alt sekmeleridir. Risk tablosu, rotasyon, maliyet ve dışa aktarma `data-view="report"` (Risk ve maliyet) altındadır.
+- **Menü** iki bölümdür: Analiz, Kayıtlar (`GRP`); `#nav` yalnız Kayıtlar'ın alt sekmeleridir (İstasyonlar, Önlemler, Risk tablosu). Analiz yolları başlangıç ekranındadır. Risk tablosu, vücut bölgeleri ve dışa aktarma `data-view="report"` altındadır. `renderUyari` bekleyen saha kaydını ve geciken önlemi yalnız varsa gösterir.
 - **Rapor** ayrı sayfa değildir: sonuç ekranının alt çubuğundaki, kayıttaki, istasyondaki ve işyerindeki “Rapor oluştur” aynı pencereyi açar (`raporSec`), PDF ya da Excel seçilir. Sonuç ekranında önce kaydeder (`kaydetDurus`, `kaydetForm`), sonra kaydın kendisini basar: rapor ile kayıt hep aynıdır.
 - **Kaydetme** tek alandır: “Nerede?” (`yerCoz`, `yerKur`). “İstasyon › görev” yazılabilir, yeni ad kendiliğinden oluşur, son kullanılan hazır gelir.
 - **Adımlı form** (`KART`): KIM kaldırma, KIM itme-çekme, NIOSH, OCRA. `f.dd` kart yerine açılır liste, `f.puan` değeri puan olan seçenek, `f.ciz` ölçü çizimi demektir. Aralık dışı değer varken adım değişmez (gizli adımda unutulmasın).
 - **Gözlemler** resimli düğmedir (`GCIZ`, özgün); altında aynı `data-adj` kutuları vardır. Yük yanıtlanmadan sonuca geçilmez (`cur.yukOk`).
 - **Yeniden ölç** (`kopyala`): iş türü, açı, gözlem ve yer gelir, fotoğraf gelmez; formda açı “önceki analizden” yazar (`rec.kop`).
 
-**Telefon görünümü (600 px altı):** Ayrı sürüm değildir; aynı sayfa, aynı hesap. `.tel` yalnız telefonda, `.pc` yalnız geniş ekranda görünür. Menü Analiz, Kayıtlar ve Diğer'dir; Rehber, Saha, Önlemler, Risk ve maliyet “Diğer” altındadır.
+**Telefon görünümü (600 px altı):** Ayrı sürüm değildir; aynı sayfa, aynı hesap. `.tel` yalnız telefonda, `.pc` yalnız geniş ekranda görünür. Menü Analiz ve Kayıtlar'dır; yardım ve dil sağ üstteki “?” düğmesindedir. Risk tablosu, yedek ve silme Kayıtlar'ın altındaki bağlantıdan açılır.
 
 **Telefondan bilgisayara aktarım:** `#aktarBtn` yedeği saha fotoğraflarının tam boyuyla (`foto`) tek dosya yapar ve telefonun paylaşım menüsünü açar; açılamazsa indirir. Sunucu yoktur. Bilgisayarda “Telefondan al” okur; aynı adlı işyeri, istasyon ve görev birleşir, aynı kayıt iki kez eklenmez. Dosyada çalışan görüntüsü olabilir; gönderim yolu (kurum e-postası, kablo) kullanıcının sorumluluğundadır.
 
