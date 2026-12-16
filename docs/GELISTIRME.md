@@ -185,6 +185,37 @@ Testi: `python3 tools/e2e/arayuz-test.py` (CI'da gerçek Chromium ile).
 - **RULA bacak puanı:** “Oturuyor, ayaklar desteksiz” (`sit2`) eklendi, RULA bacak puanı 2 olur.
 - **Koruma:** `tools/e2e/arayuz-test.py` → `test_is_turu`, `test_yontem_uyusmazligi`.
 
+### Rehberdeki formlar uygulamadan üretilir (17 Aralık 2026)
+
+**Sorun:** ysfdurak.com rehberlerinden inen form ayrı çizilmişti. Uygulamadaki form sahadaki basılı düzene göre yenilenince ikisi ayrıştı.
+
+**Karar:** Form bir yerde tanımlı kalır, site oradan üretir.
+
+```
+durusModel / formModel / genelModel (source.html)
+   ├─ uygulamada: Excel (addModelSheet) ve PDF (modelPdfDoc), dolu kayıtla
+   └─ ysfdurak.com/scripts/rehber_formlari_durus.py: boş PDF ve hesaplayan Excel, TR ve EN
+```
+
+- **Boş hâl nasıl çıkıyor?** Aynı form, seçimleri birbirinden farklı kayıtlarla kurulur. Bir hücrenin seçilmemiş görünümü, seçili olmadığı kayıttan alınır (`bos_formlar.js`).
+- **Excel nasıl hesaplıyor?** İşaret kutuları ve skor hücreleri üretim sırasında jeton taşır (`§m`, `§t`, `§r`), sonra formüle çevrilir. Puanlar formdaki tablodan `INDEX` ile okunur; ikinci bir tablo yoktur.
+- **NIOSH, gürültü, WBGT** aynı kalıpta ama kendi orta bölümüyle kurulur (`bos_formlar_ek.js`); alan adları ve çizimler yine buradan gelir.
+- **Uygulamaya dokunmaz:** Betik, sayfa açılırken bellekte eklenir; yayınlanan dosya değişmez.
+
+**Form düzeni değişirse:** site deposunda `python3 scripts/rehber_formlari_durus.py ../durus-ergonomi`, sonra `python3 -m unittest scripts/test_rehber_formlari.py`. Satır sayısı beklenenden farklıysa üretici durur.
+
+**“Nasıl hesaplanır?”** bağlantıları `GUIDES` tablosundadır: `yöntem: ['tr-adres', 'en-adres']`. İngilizce adres yoksa İngilizcede bağlantı çıkmaz. Yeni rehber önce sitede yayına girer, sonra buraya eklenir.
+
+### Kaydın kaybolmaması (17 Aralık 2026)
+
+| Durum | Ne oluyordu | Şimdi | Sınama |
+|---|---|---|---|
+| OCRA, HAL, DUET, Revize Strain Index'te kol değişince | Önceki kolun kaydı siliniyordu | İki ayrı kayıt; `currentRecs` ikisini de güncel sayar | `test_cikti_uyarisi` |
+| Açık kayıt listeden silinip yeniden kaydedilince | “Kaydedildi” yazıyor, kayıt eklenmiyordu | Yeniden eklenir | `test_silinen_acik_kayit` |
+| Örnek değer ya da eksik açı | Yalnız ekranda söyleniyordu | Form başlığında ve listelerde yazar (`recUyari`) | `test_cikti_uyarisi` |
+
+**Ders:** “Kaydedildi” iletisi, listeye gerçekten eklendikten sonra anlam taşır. Kayıt yolunda “bulunduysa güncelle” yazılıyorsa “bulunamadıysa ne olacak?” da yazılmalıdır.
+
 ### Fine-Kinney önerileri (Aralık 2026, C14–C16)
 
 Risk tablosu her istasyonun her risk alanı için başlangıç değeri önerir; uzman “Düzenle” ile değiştirir (`S.riskOv`). İncelemede üç sorun bulundu: Kılavuz “≥120 dk/vardiya → sürekli” dediği hâlde 420 dk'lık OCRA kaydı F 6 alıyordu (kod yalnız görev süresine bakıyordu, OCRA'nın kendi süresine değil); kas-iskelet tehlikelerinde şiddet her zaman 7'ydi, oysa olası zararlar (bel fıtığı, karpal tünel) meslek hastalığıdır; şiddet 1 ve 3'ün tanımı neredeyse aynıydı.
