@@ -2476,7 +2476,7 @@ function kaydetDurus(){
   if(!cur)return null; if(badField('#workCard'))return null; const tk=ctxTask(); if(!tk)return null;
   draw(); cur.thumb=makeThumb(); cur.taskId=tk.id; cur.task=tkLabel(tk.id); cur.note=$('#pNote').value.trim(); cur.side=$('#pSide').value;
   const r=postureCompute(cur); if(!r.m||r.none){goStep(r.m?3:1); return null;}
-  if(cur.id){const i=S.records.findIndex(x=>x.id===cur.id); if(i>=0)S.records[i]=JSON.parse(JSON.stringify(cur));}
+  if(cur.id){const i=S.records.findIndex(x=>x.id===cur.id); if(i>=0)S.records[i]=JSON.parse(JSON.stringify(cur)); else S.records.push(JSON.parse(JSON.stringify(cur)));} /* ekranda açıkken listeden silinmiş kayıt yeniden eklenir */
   else {cur.id=uid(); cur.created=new Date().toISOString(); if(PEND&&PEND.k==='posture')cur.fieldId=PEND.cap; S.records.push(JSON.parse(JSON.stringify(cur)));}
   linkPending('posture',cur.id); linkRemeasure('posture',cur);
   persist(); toast('Kaydedildi · '+r.m.toUpperCase()+' '+r[r.m].txt+'. Önerilerden önlem oluşturabilirsin.');
@@ -2618,7 +2618,7 @@ function kaydetForm(){
   if(badField('#fFields'))return null; const k=S.ftab, tk=ctxTask(); if(!tk)return null; const task=tkLabel(tk.id);
   const m=FORMS[k].calc(fdraft[k]); if(m.v==null){toast('Kaydetmeden önce formu doldur.');return null;}
   const rec={id:fedit[k]||uid(),type:k,task,taskId:tk.id,note:$('#fNote').value.trim(),created:new Date().toISOString(),data:jclone(fdraft[k])}; if(FEX[k]&&FEX[k].size)rec.ornek=[...FEX[k]];
-  if(fedit[k]){const i=S.records.findIndex(x=>x.id===fedit[k]); const e=S.records[i]; if(e&&F_EL(k)&&e.data&&e.data.hand!==rec.data.hand){rec.id=uid(); S.records.push(rec); elYeni=true;} else if(e){rec.created=e.created; S.records[i]=rec;}} else S.records.push(rec);
+  if(fedit[k]){const i=S.records.findIndex(x=>x.id===fedit[k]); const e=S.records[i]; if(e&&F_EL(k)&&e.data&&e.data.hand!==rec.data.hand){rec.id=uid(); S.records.push(rec); elYeni=true;} else if(e){rec.created=e.created; S.records[i]=rec;} else S.records.push(rec);} else S.records.push(rec);
   linkPending(k,rec.id,rec); linkRemeasure(k,rec);
   const exN=FEX[k]?FEX[k].size:0; delete FMISS[k];
   fedit[k]=rec.id; persist(); toast((elYeni?'Öbür kol ayrı kayıt olarak eklendi · ':'Kaydedildi · ')+FORMS[k].short+' '+m.txt+' ('+m.nm.toLowerCase()+').'+(exN?` Dikkat: ${exN} alan saha ölçüsü yerine örnek değerle kaydedildi.`:k==='nmq'?' “Sıradaki çalışan” ile devam et.':' Önerilerden önlem oluşturabilirsin; yeni kayıt için “Yeni / temizle”.'));

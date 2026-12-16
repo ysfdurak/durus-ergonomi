@@ -430,6 +430,23 @@ def test_cikti_uyarisi(b, base):
         denetle(eksik not in x, f'{dil}: açılar tamamlanınca uyarı kalkıyor')
         denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_silinen_acik_kayit(b, base):
+    print('Ekranda açıkken listeden silinen kayıt, yeniden kaydedince kaybolmuyor')
+    n = lambda pg: pg.evaluate('window.__durus.S.records.length')
+    def sil(pg):
+        git(pg, 'stations')
+        for d in pg.locator('[data-stog]').all():
+            if '▸' in d.inner_text(): d.click()
+        for _ in range(2): pg.locator('[data-del]').first.click()   # ilk dokunuş sorar, ikincisi siler
+        pg.wait_for_timeout(100)
+    pg = yeni_sayfa(b, base + '#tasks', 1300, 900, 'tr-TR'); pg.click('#advT'); yontem(pg, 'noise'); pg.click('#fExample')
+    if pg.is_hidden('#fSave'): pg.locator('#fSteps button:visible').last.click()
+    yer(pg, 'Pres', 4); bir = n(pg); sil(pg); denetle(bir == 1 and n(pg) == 0, 'form kaydı listeden silindi')
+    git(pg, 'tasks'); yontem(pg, 'noise'); pg.click('#fSave'); pg.wait_for_timeout(150); denetle(n(pg) == 1, f'form yeniden kaydedildi ({n(pg)} kayıt)')
+    duruş_kaydı(pg, {'trunk': 40, 'neck': 10, 'ua': 20, 'la': 80, 'wr': 5, 'kn': 10}); iki = n(pg); sil(pg); sil(pg); denetle(iki == 2 and n(pg) == 0, 'iki kayıt da silindi')
+    git(pg, 'posture'); pg.click('#saveBtn'); pg.wait_for_timeout(150); denetle(n(pg) == 1, f'duruş analizi yeniden kaydedildi ({n(pg)} kayıt)')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_telefon(b, base):
     print('Telefon görünümü: iki sekme, sade başlangıç, bilgisayara aktarım')
     pg = yeni_sayfa(b, base + '#home', 390, 844, 'tr-TR')

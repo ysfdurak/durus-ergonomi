@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-sGKi+UJbblEytle9sNUzcgzJCXJSdXDUq0h+u7KpcNM=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-O6UfJ0Aeq+nswXcqoy0icG6r//nmfKKy0vDKzuCS+JA=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -2483,7 +2483,7 @@ function kaydetDurus(){
   if(!cur)return null; if(badField('#workCard'))return null; const tk=ctxTask(); if(!tk)return null;
   draw(); cur.thumb=makeThumb(); cur.taskId=tk.id; cur.task=tkLabel(tk.id); cur.note=$('#pNote').value.trim(); cur.side=$('#pSide').value;
   const r=postureCompute(cur); if(!r.m||r.none){goStep(r.m?3:1); return null;}
-  if(cur.id){const i=S.records.findIndex(x=>x.id===cur.id); if(i>=0)S.records[i]=JSON.parse(JSON.stringify(cur));}
+  if(cur.id){const i=S.records.findIndex(x=>x.id===cur.id); if(i>=0)S.records[i]=JSON.parse(JSON.stringify(cur)); else S.records.push(JSON.parse(JSON.stringify(cur)));} /* ekranda açıkken listeden silinmiş kayıt yeniden eklenir */
   else {cur.id=uid(); cur.created=new Date().toISOString(); if(PEND&&PEND.k==='posture')cur.fieldId=PEND.cap; S.records.push(JSON.parse(JSON.stringify(cur)));}
   linkPending('posture',cur.id); linkRemeasure('posture',cur);
   persist(); toast('Saved · '+r.m.toUpperCase()+' '+r[r.m].txt+'. You can create actions from the suggestions.');
@@ -2625,7 +2625,7 @@ function kaydetForm(){
   if(badField('#fFields'))return null; const k=S.ftab, tk=ctxTask(); if(!tk)return null; const task=tkLabel(tk.id);
   const m=FORMS[k].calc(fdraft[k]); if(m.v==null){toast('Fill in the form before saving.');return null;}
   const rec={id:fedit[k]||uid(),type:k,task,taskId:tk.id,note:$('#fNote').value.trim(),created:new Date().toISOString(),data:jclone(fdraft[k])}; if(FEX[k]&&FEX[k].size)rec.ornek=[...FEX[k]];
-  if(fedit[k]){const i=S.records.findIndex(x=>x.id===fedit[k]); const e=S.records[i]; if(e&&F_EL(k)&&e.data&&e.data.hand!==rec.data.hand){rec.id=uid(); S.records.push(rec); elYeni=true;} else if(e){rec.created=e.created; S.records[i]=rec;}} else S.records.push(rec);
+  if(fedit[k]){const i=S.records.findIndex(x=>x.id===fedit[k]); const e=S.records[i]; if(e&&F_EL(k)&&e.data&&e.data.hand!==rec.data.hand){rec.id=uid(); S.records.push(rec); elYeni=true;} else if(e){rec.created=e.created; S.records[i]=rec;} else S.records.push(rec);} else S.records.push(rec);
   linkPending(k,rec.id,rec); linkRemeasure(k,rec);
   const exN=FEX[k]?FEX[k].size:0; delete FMISS[k];
   fedit[k]=rec.id; persist(); toast((elYeni?'The other arm was added as a separate record · ':'Saved · ')+FORMS[k].short+' '+m.txt+' ('+m.nm.toLowerCase()+').'+(exN?` Note: ${exN} field(s) were saved with an example value instead of a field measurement.`:k==='nmq'?' Continue with “Next worker”.':' You can create actions from the suggestions; for a new record, use “New / clear”.'));
