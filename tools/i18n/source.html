@@ -413,6 +413,8 @@ select.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
 .telis{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:10px}
 .telis button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;min-height:56px;border-radius:12px;padding:10px 14px}
 .telis button span{font-weight:400;font-size:13px;color:var(--muted)}.telis button.primary span{color:#fff}
+#telAna .telis button{display:grid;grid-template-columns:1fr auto;align-content:center;column-gap:10px}#telAna .telis span{grid-column:1/-1}#telAna .telis b{min-width:0}
+#telAna .telis i{font-style:normal;font-size:12px;font-weight:600;white-space:nowrap;align-self:center;padding:2px 8px;border-radius:99px;background:var(--acc2);color:var(--acc)}#telAna .telis .primary i{background:rgba(255,255,255,.2);color:#fff}
 /* Telefon görünümü (16 Aralık 2026): sahada kare çek, açıyı seç, puanı gör, kaydet. .tel yalnız telefonda, .pc yalnız geniş ekranda
    görünür; hiçbir bölüm silinmez, telefonda Risk tablosu, yedek ve silme Kayıtlar'ın altındaki bağlantıdadır. */
 .mnav{display:flex;gap:4px;flex:1;margin-left:18px}.mnav button{border:0;background:transparent;border-radius:10px;color:var(--muted);font-weight:600;font-size:16px;padding:8px 14px;white-space:nowrap}.mnav button.on{background:var(--ink);color:#fff}.mnav .tel{display:none}
@@ -569,11 +571,11 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
   <div class="card" id="telAna">
     <h2>Ne değerlendiriyorsun?</h2>
     <div class="telis">
-      <button class="primary" data-mgo="posture"><b>Çalışma duruşu</b><span>REBA, RULA, OWAS · fotoğraf, video ya da göz kararı</span></button>
-      <button data-mf="kim19"><b>Kaldırma, tutma, taşıma</b><span>KIM (BAuA)</span></button>
-      <button data-mf="kimpp"><b>İtme, çekme</b><span>KIM (BAuA) · transpalet, araba</span></button>
-      <button data-mf="niosh"><b>Kaldırılabilir ağırlık sınırı</b><span>NIOSH</span></button>
-      <button data-mf="ocra"><b>Tekrarlı el işi</b><span>OCRA</span></button>
+      <button class="primary" data-mgo="posture"><b>Çalışma duruşu</b><i translate="no">REBA · RULA · OWAS</i><span>Fotoğraf, video ya da göz kararı açı</span></button>
+      <button data-mf="kim19"><b>Kaldırma, tutma, taşıma</b><i translate="no">KIM</i><span>Koli, kasa, çuval</span></button>
+      <button data-mf="kimpp"><b>İtme, çekme</b><i translate="no">KIM</i><span>Transpalet, araba</span></button>
+      <button data-mf="niosh"><b>Kaldırılabilir ağırlık sınırı</b><i translate="no">NIOSH</i><span>Bu koşulda en çok kaç kg?</span></button>
+      <button data-mf="ocra"><b>Tekrarlı el işi</b><i translate="no">OCRA</i><span>Toplama, paketleme, montaj</span></button>
       <button data-mgo="tasks"><b>Diğer yöntemler</b><span>Ofis, ortam, anket ve ileri düzey</span></button>
       <button data-mgo="field"><b>Yalnız fotoğraf topla</b><span>Analizi sonra bilgisayarda yap</span></button>
     </div>

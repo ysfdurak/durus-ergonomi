@@ -420,6 +420,8 @@ select.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
 .telis{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:10px}
 .telis button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;min-height:56px;border-radius:12px;padding:10px 14px}
 .telis button span{font-weight:400;font-size:13px;color:var(--muted)}.telis button.primary span{color:#fff}
+#telAna .telis button{display:grid;grid-template-columns:1fr auto;align-content:center;column-gap:10px}#telAna .telis span{grid-column:1/-1}#telAna .telis b{min-width:0}
+#telAna .telis i{font-style:normal;font-size:12px;font-weight:600;white-space:nowrap;align-self:center;padding:2px 8px;border-radius:99px;background:var(--acc2);color:var(--acc)}#telAna .telis .primary i{background:rgba(255,255,255,.2);color:#fff}
 /* Telefon görünümü (16 Aralık 2026): sahada kare çek, açıyı seç, puanı gör, kaydet. .tel yalnız telefonda, .pc yalnız geniş ekranda
    görünür; hiçbir bölüm silinmez, telefonda Risk tablosu, yedek ve silme Kayıtlar'ın altındaki bağlantıdadır. */
 .mnav{display:flex;gap:4px;flex:1;margin-left:18px}.mnav button{border:0;background:transparent;border-radius:10px;color:var(--muted);font-weight:600;font-size:16px;padding:8px 14px;white-space:nowrap}.mnav button.on{background:var(--ink);color:#fff}.mnav .tel{display:none}
@@ -576,11 +578,11 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
   <div class="card" id="telAna">
     <h2>What are you assessing?</h2>
     <div class="telis">
-      <button class="primary" data-mgo="posture"><b>Working posture</b><span>REBA, RULA, OWAS · photo, video or by eye</span></button>
-      <button data-mf="kim19"><b>Lifting, holding, carrying</b><span>KIM (BAuA)</span></button>
-      <button data-mf="kimpp"><b>Pushing, pulling</b><span>KIM (BAuA) · pallet truck, trolley</span></button>
-      <button data-mf="niosh"><b>Recommended weight limit</b><span>NIOSH</span></button>
-      <button data-mf="ocra"><b>Repetitive hand work</b><span>OCRA</span></button>
+      <button class="primary" data-mgo="posture"><b>Working posture</b><i translate="no">REBA · RULA · OWAS</i><span>Photo, video or angles by eye</span></button>
+      <button data-mf="kim19"><b>Lifting, holding, carrying</b><i translate="no">KIM</i><span>Boxes, crates, sacks</span></button>
+      <button data-mf="kimpp"><b>Pushing, pulling</b><i translate="no">KIM</i><span>Pallet truck, trolley</span></button>
+      <button data-mf="niosh"><b>Recommended weight limit</b><i translate="no">NIOSH</i><span>Maximum kg in these conditions?</span></button>
+      <button data-mf="ocra"><b>Repetitive hand work</b><i translate="no">OCRA</i><span>Picking, packing, assembly</span></button>
       <button data-mgo="tasks"><b>Other methods</b><span>Office, environment, survey and advanced</span></button>
       <button data-mgo="field"><b>Just collect photos</b><span>Do the analysis later on a computer</span></button>
     </div>
