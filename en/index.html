@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-gUhmlluuXlUNErP2vLknFZE9dvdgdhHz2/BTo6ALRiQ=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-ImnzeNtYW/QH1pq34jUIRKjgGXTEqdoSKxsCDpDG2S0=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -163,6 +163,12 @@ table.angles input.ov{border-color:var(--warn);background:#fff7ed}
 .adj label{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:3px 0}
 .adj label.inl{align-items:center;justify-content:space-between}
 .adj label.blk{display:block}
+.adj .gts{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.adj .gts label{position:relative;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;text-align:center;font-size:12.5px;line-height:1.25;border:1px solid var(--line);border-radius:12px;padding:8px 6px;background:#fff;cursor:pointer}
+.adj .gts input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.adj .gts label:has(input:checked){border-color:var(--acc);background:var(--acc2);box-shadow:inset 0 0 0 1px var(--acc);font-weight:600}
+.adj .gts label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+#yukYok.on{background:var(--acc2);border-color:var(--acc);font-weight:600}#fsYuk.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
 .adj input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin-top:2px;flex:none}
 .adj select{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff}
 .adj input[type=number]{width:90px;border:1px solid var(--line);border-radius:8px;padding:6px;text-align:right}
@@ -183,8 +189,10 @@ table.angles input.ov{border-color:var(--warn);background:#fff7ed}
 .about{font-size:13.5px;color:var(--muted);margin:0 0 8px}
 .tips{margin-top:12px;border:1px solid #cfe5df;background:#f3faf8;border-radius:14px;padding:10px 14px}
 .tips b{font-size:14px}
-.tips ul{margin:6px 0 2px;padding-left:18px;font-size:14px}
+.tips ul:empty{display:none}.tips ul{margin:6px 0 2px;padding-left:18px;font-size:14px}
 .tips li{margin-bottom:4px}
+.ek summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:13.5px;padding:8px 0}.ekin{display:grid;gap:8px}
+.tdaha summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:13.5px;padding:8px 0}
 .savebox{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .savebox label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 .savebox input,.savebox select{border:1px solid var(--line);border-radius:10px;padding:9px;color:var(--ink);background:#fff}
@@ -306,7 +314,7 @@ button.mzf{min-height:30px;padding:2px 8px;margin-left:6px}
 .fadv{border:1px dashed #cfd4ce;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .fadv>b{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 /* istasyonlar & önlemler */
-.ctxpick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ctxpick{display:grid;gap:8px}.ctxpick .yer input{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);background:#fff}.ctxpick .yer input.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
 .ctxpick label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 .ctxpick select{border:1px solid var(--line);border-radius:10px;padding:9px;color:var(--ink);background:#fff}
 .sitesel{border:1px solid var(--line);border-radius:10px;padding:7px;background:#fff;max-width:220px}
@@ -316,7 +324,7 @@ button.mzf{min-height:30px;padding:2px 8px;margin-left:6px}
 .dfields .full{grid-column:1/-1}
 .dfields .chkl{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}
 .dfields .chkl input{width:18px;height:18px;accent-color:var(--acc)}
-@media(max-width:520px){.dfields,.ctxpick{grid-template-columns:1fr}}
+@media(max-width:520px){.dfields{grid-template-columns:1fr}}
 table.rmap{width:100%;border-collapse:separate;border-spacing:3px;font-size:13px;min-width:720px}
 table.rmap th{font-size:12.5px;color:var(--muted);font-weight:600;text-align:left;padding:4px 6px}
 table.rmap td{padding:6px 8px;border-radius:8px;background:#f6f7f5;vertical-align:top}
@@ -398,6 +406,7 @@ footer.disc{max-width:1280px;margin:0 auto;padding:0 18px 90px;color:var(--muted
 .rotpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 14px;margin:6px 0 8px}
 .rotpick label{display:flex;gap:8px;align-items:center;font-size:13.5px}
 .roigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 14px}
+.roigrid input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);min-height:38px}
 .roigrid label{display:flex;flex-direction:column;font-size:13px;gap:4px}
 .scentop{margin:-2px 0 10px}
 .scentop.on,#pScenTop.on{background:#fffbea;border-color:#ecd98a}
@@ -417,8 +426,14 @@ footer.disc{max-width:1280px;margin:0 auto;padding:0 18px 90px;color:var(--muted
 .langsw:hover{border-color:#c9cec8}
 select.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
 #fMini .n{font-size:22px;font-weight:700;margin-right:8px}
-/* Telefon görünümü (16 Aralık 2026): sahada kare çek, açıyı seç, puanı gör, kaydet. .tel yalnız telefonda, .pc yalnız geniş
-   ekranda görünür; hiçbir özellik silinmez, “Bilgisayar araçlarını göster” (S.tumu) hepsini telefonda da açar. */
+.ack{margin:4px 0 8px}.ack summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:13.5px;padding:4px 0}
+.telis{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:10px}
+.telis button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;min-height:56px;border-radius:12px;padding:10px 14px}
+.telis button span{font-weight:400;font-size:13px;color:var(--muted)}.telis button.primary span{color:#fff}
+/* Telefon görünümü (16 Aralık 2026): sahada kare çek, açıyı seç, puanı gör, kaydet. .tel yalnız telefonda, .pc yalnız geniş ekranda
+   görünür; hiçbir bölüm silinmez, telefonda Rapor, Rehber, Saha ve Önlemler “Diğer” altındadır. */
+.mnav{display:flex;gap:4px;flex:1;margin-left:18px}.mnav button{border:0;background:transparent;border-radius:10px;color:var(--muted);font-weight:600;font-size:16px;padding:8px 14px;white-space:nowrap}.mnav button.on{background:var(--ink);color:#fff}.mnav .tel{display:none}
+@media (min-width:601px){#nav button:not(.alt),#nav.bos{display:none}#nav button.on{background:var(--acc2);color:var(--acc)}}
 .tel{display:none}
 .mOnly{display:none}
 @media (max-width:900px){.mOnly{display:inline-flex}}
@@ -427,8 +442,9 @@ select.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
   header p{display:none}
   .logo{width:32px;height:32px;border-radius:10px}
   h1{font-size:19px}
-  .tel{display:block}.tel.row,.tel.mnav{display:flex}button.tel{display:inline-flex;align-items:center;justify-content:center}
-  body:not(.tumu) .pc{display:none!important}
+  #toast{top:74px;bottom:auto}
+  .tel{display:block}.tel.row{display:flex}button.tel,.mnav .tel{display:inline-flex;align-items:center;justify-content:center}
+  .pc{display:none!important}
   .brand h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   /* Üç sekme tek satırda; kalan bölümler “Diğer” ile açılır. Böylece hiçbir sekme ekran dışında kalmaz. */
   .mnav{gap:2px;flex:1;margin:0 8px;padding:0;justify-content:center}
@@ -442,9 +458,6 @@ select.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
   header.ac #nav button.on{background:var(--ink);color:#fff}
   header.ac #nav [data-go="home"],header.ac #nav [data-go="stations"]{display:none}
   #pickBtn{background:#fff;color:var(--ink);border-color:var(--line)}
-  .telis{display:grid;gap:8px;margin-top:10px}
-  .telis button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;min-height:56px;border-radius:12px;padding:10px 14px}
-  .telis button span{font-weight:400;font-size:13px;color:var(--muted)}.telis button.primary span{color:#fff}
 }
 @media (pointer:coarse){button.small,.linkbtn{min-height:40px}.linkbtn{padding:0 4px}}
 .ba2{margin-top:8px;background:#f6f7f5;border-radius:10px;padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:5px}
@@ -520,6 +533,8 @@ a.btnlink:hover{border-color:#c9cec8}
 .mrow .lab{font-weight:500;font-size:14px}.mrow>.khelp,.mrow>.ferr,.mrow>.bulknote,.mrow>.exnote{grid-column:1/-1}
 .kliste{padding:0;overflow:hidden}.kliste button{display:flex;width:100%;gap:10px;align-items:center;justify-content:space-between;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 12px;min-height:48px;font-size:14px;line-height:1.35}
 .kliste button em{font-style:normal;font-weight:700;color:var(--acc)}.kliste button.on{color:var(--ink)}.kliste button[data-kyok]{border-bottom:0}.kliste>.ferr,.kliste>.bulknote,.kliste>.exnote{padding:0 12px 8px}.kliste .ferr~.ferr,.kliste .bulknote~.bulknote,.kliste .exnote~.exnote{display:none}
+.fld.ciz{display:grid;grid-template-columns:132px 1fr;gap:4px 10px;align-items:center}.fld.ciz>svg{grid-row:1/span 3}.fld.ciz>:not(svg){grid-column:2}.fld.ciz .lab{flex-wrap:wrap}@media(max-width:400px){.fld.ciz{grid-template-columns:104px 1fr}.fld.ciz>svg{width:104px;height:88px}}
+.fwrap[hidden]{display:none!important}#fMeta>:not(.seg){display:none}
 .khelp{margin-top:6px;font-size:13px}.khelp summary{cursor:pointer;color:var(--acc);font-weight:600}
 .iki{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.iki>div{border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;border:2px solid #ffffff80}.iki .num,.iki .num2{font-size:34px;font-weight:700;line-height:1.1}
 @media (max-width:560px){.mhead,.fld.mrow{grid-template-columns:minmax(0,1fr) repeat(3,48px);gap:0 4px}.mrow .lab{font-size:13.5px;line-height:1.3}}
@@ -552,7 +567,8 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
       <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="13" cy="4" r="2"/><path d="M12 7l-3 7 3 2v5M9 14l-3 4M12 9l5 2"/></svg></div>
       <div><h1>Duruş</h1><p>Ergonomics analysis centre</p></div>
     </div>
-    <div class="tel mnav" id="mnav" role="navigation" aria-label="Phone menu"><button data-mgo="home">Analysis</button><button data-mgo="stations">Records</button><button id="mDiger" aria-expanded="false" aria-controls="nav">More ▾</button></div>
+    <div class="mnav" id="mnav" role="navigation" aria-label="Main menu"><button data-mgo="home">Analysis</button><button data-mgo="stations">Records</button><button class="pc" data-mgo="report">Report</button><button class="tel" id="mDiger" aria-expanded="false" aria-controls="nav">More ▾</button></div>
+    <button class="linkbtn pc" data-mgo="help">How it works</button>
     <a class="langsw" href="../" hreflang="tr" lang="tr" title="Türkçe sürüm" data-dil="tr">Türkçe</a>
   </div>
   <nav id="nav">
@@ -563,6 +579,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
     <button data-go="field">Field</button>
     <button data-go="stations">Workstations</button>
     <button data-go="actions">Actions</button>
+    <button data-go="report">Report</button>
     <button data-go="help">How it works</button>
   </nav>
 </header>
@@ -570,28 +587,18 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
 <main>
 <!-- ============ BAŞLANGIÇ ============ -->
 <section class="view" data-view="home">
-  <div class="card tel" id="telAna">
+  <div class="card" id="telAna">
     <h2>What are you assessing?</h2>
     <div class="telis">
-      <button class="primary" data-mgo="posture"><b>Working posture</b><span>Take a photo or pick the angles by eye</span></button>
+      <button class="primary" data-mgo="posture"><b>Working posture</b><span>Photo, video or angles by eye</span></button>
       <button data-mf="kim19"><b>Lifting, holding, carrying</b><span>KIM (BAuA)</span></button>
       <button data-mf="kimpp"><b>Pushing, pulling</b><span>KIM (BAuA) · pallet truck, trolley</span></button>
       <button data-mf="niosh"><b>Recommended weight limit</b><span>NIOSH</span></button>
       <button data-mf="ocra"><b>Repetitive hand work</b><span>OCRA</span></button>
-      <button data-mgo="tasks"><b>Other methods</b></button>
+      <button data-mgo="tasks"><b>Other methods</b><span>Office, environment, survey and advanced</span></button>
       <button data-mgo="field"><b>Just collect photos</b><span>Do the analysis later on a computer</span></button>
     </div>
-  </div>
-  <div class="card hero pc">
-    <h2>Assess a workstation ergonomically</h2>
-    <p>The 11 most widely used field methods in one place: REBA, RULA, OWAS, QEC, NIOSH, KIM lifting and pushing-pulling (BAuA), Liberty Mutual (Snook), OCRA, ROSA and the Nordic questionnaire. Advanced methods are ready for more specific situations. Every result shows what drives the risk and what can be done.</p>
-  <div class="heroCta"><button data-demo>▶ Try it with an example in 1 minute</button><button class="alt" data-go="guide">Show me which method to choose</button></div>
-  </div>
-  <div class="actions pc">
-    <button class="action main" data-go="guide"><b>I don’t know where to start</b><span>Find the risk areas with a few yes/no questions; get one recommended method per area and the reason.</span><em>Go to the guide →</em></button>
-    <button class="action" data-go="posture"><b>I have a video or photo</b><span>Pick the type of work, mark the frame, and score it with the method that fits.</span><em>Go to posture analysis →</em></button>
-    <button class="action" data-go="field"><b>I’m in the field; I’ll analyse later</b><span>Take photos, grab video frames, mark hazards. Analyse from the list when you are back at your desk.</span><em>Go to field mode →</em></button>
-    <button class="action" data-go="tasks"><b>I have measurements, observations or a survey</b><span>Forms for QEC, NIOSH, KIM lifting and pushing-pulling (BAuA), Liberty Mutual, OCRA, ROSA and the Nordic questionnaire.</span><em>Go to forms →</em></button>
+    <div class="row" style="margin-top:12px"><button class="linkbtn" data-mgo="guide">I don't know which method to choose</button><button class="linkbtn" data-demo>Try an example in 1 minute</button></div>
   </div>
   <div class="card">
     <h2>Recent records</h2>
@@ -606,12 +613,12 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
 <section class="view" data-view="guide" hidden>
   <div class="card">
     <h2>Guide: which method, and when?</h2>
-    <p class="about">Assess a workstation in four steps. The key questions follow the screening approach in ISO/TR 12295; the environment questions are common field rules.</p>
-    <div class="flow"><div><b>1. Screen</b><span>Answer the key questions yes/no</span></div><div><b>2. Pick the method</b><span>1–3 short questions for each area you said yes to</span></div><div><b>3. Measure and calculate</b><span>Apply the recommended method and save under the same task name</span></div><div><b>4. Act, then re-measure</b><span>Compare before and after, get the Excel report</span></div></div>
+    <details class="ack"><summary>Description</summary><p class="about">Assess a workstation in four steps. The key questions follow the screening approach in ISO/TR 12295; the environment questions are common field rules.</p>
+    <div class="flow"><div><b>1. Screen</b><span>Answer the key questions yes/no</span></div><div><b>2. Pick the method</b><span>1–3 short questions for each area you said yes to</span></div><div><b>3. Measure and calculate</b><span>Apply the recommended method and save under the same task name</span></div><div><b>4. Act, then re-measure</b><span>Compare before and after, get the Excel report</span></div></div></details>
   </div>
   <div class="card"><h2><span class="step">1</span> Key questions <button class="small ghost" id="gReset" style="margin-left:auto">Reset</button></h2><div id="gAreas" class="gareas"></div></div>
   <div class="card"><h2><span class="step">2</span> Your assessment plan</h2><div id="gPlan"></div></div>
-  <div class="card"><h2>Methods <button class="small ghost" id="gAdv" style="margin-left:auto"></button></h2><p class="about">The list has the 11 core methods most used in the field; advanced methods can be shown for more specific situations. Levels: <b>Screening</b> quick result from little data, <b>Detailed</b> needs measurements, <b>Measurement</b> done with an instrument, <b>Old version</b> only for comparison with old reports. Tap a method name to open its card.</p><div id="gTable"></div></div>
+  <div class="card"><h2>Methods <button class="small ghost" id="gAdv" style="margin-left:auto"></button></h2><details class="ack"><summary>Description</summary><p class="about">The list has the 11 core methods most used in the field; advanced methods can be shown for more specific situations. Levels: <b>Screening</b> quick result from little data, <b>Detailed</b> needs measurements, <b>Measurement</b> done with an instrument, <b>Old version</b> only for comparison with old reports. Tap a method name to open its card.</p></details><div id="gTable"></div></div>
 </section>
 
 <!-- ============ DURUŞ ANALİZİ ============ -->
@@ -627,6 +634,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
   <div class="card" id="pWork">
     <h2>How is the work done? <button class="linkbtn hl" data-help="posture">How?</button></h2>
     <div class="works" id="works"></div>
+    <div id="pKopya"></div>
   </div>
   <div class="card" id="pSrc" hidden>
     <h2>Choose the frame <button class="linkbtn hl" data-help="posture">How?</button></h2>
@@ -656,7 +664,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
         </div>
       </div>
       <button class="primary wide" id="grabBtn">Analyse this frame</button>
-      <details class="scanbox pc"><summary><b>Scan the video automatically</b></summary>
+      <details class="scanbox"><summary><b>Scan the video automatically</b></summary>
         <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
           <label>Interval<select id="scanStep"><option value="1">1 second</option><option value="2" selected>2 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
           <label>Side<select id="scanSide"><option value="">Automatic</option><option value="sag">Right</option><option value="sol">Left</option></select></label>
@@ -695,36 +703,32 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
         <table class="angles" id="angTable"></table>
         </div>
         <div data-ps="4">
-        <p class="unseen">Tick what a side view cannot show: load, twisting, side bending. If left out, the score comes out too low.</p>
         <div class="adj">
-          <fieldset><legend>Load and coupling</legend>
-            <label class="inl">Load carried / force applied (kg)<input type="number" min="0" step="0.5" data-adj="loadKg"></label>
-            <label data-m="reba rula"><input type="checkbox" data-adj="shock">Sudden, jerky or rapidly increasing force</label>
-            <select data-adj="coupling" data-m="reba" aria-label="Coupling"><option value="0">Good coupling: solid handle</option><option value="1">Fair coupling: acceptable</option><option value="2">Poor coupling: handle not suitable</option><option value="3">Unacceptable coupling: unsafe</option></select>
+          <fieldset id="fsYuk"><legend>Load / force</legend>
+            <div class="row"><button type="button" id="yukYok">No load</button><label class="inl"><input type="number" min="0" step="0.5" data-adj="loadKg" inputmode="decimal" aria-label="Load carried / force applied (kg)"> kg</label></div>
+            <select data-adj="coupling" data-m="reba" aria-label="Coupling" style="margin-top:8px"><option value="0">Good coupling: solid handle</option><option value="1">Fair coupling: acceptable</option><option value="2">Poor coupling: handle not suitable</option><option value="3">Unacceptable coupling: unsafe</option></select>
           </fieldset>
           <fieldset><legend>Legs</legend>
             <select data-adj="legMode" aria-label="Leg position"><option value="stand2">Standing, weight evenly on both feet</option><option value="stand1">Standing, weight on one foot / unstable</option><option value="sit">Sitting, feet supported</option><option value="sit2">Sitting, feet not supported</option><option value="kneel">Kneeling</option><option value="walk">Walking</option></select>
           </fieldset>
-          <fieldset><legend>Trunk and neck</legend>
-            <div class="grid2">
-              <label><input type="checkbox" data-adj="trunkTwist">Trunk twisted</label>
-              <label><input type="checkbox" data-adj="trunkSide">Trunk side-bent</label>
-              <label data-m="reba rula"><input type="checkbox" data-adj="neckTwist">Neck twisted</label>
-              <label data-m="reba rula"><input type="checkbox" data-adj="neckSide">Neck side-bent</label>
+          <fieldset><legend>Which of these apply?</legend>
+            <button type="button" class="wide" id="gozYok" style="margin:0 0 8px">None of these, show the result</button>
+            <div class="gts">
+              <label data-g="trunkTwist"><input type="checkbox" data-adj="trunkTwist"><span>Trunk twisted</span></label>
+              <label data-g="trunkSide"><input type="checkbox" data-adj="trunkSide"><span>Trunk side-bent</span></label>
+              <label data-m="reba rula" data-g="neckTwist"><input type="checkbox" data-adj="neckTwist"><span>Neck twisted</span></label>
+              <label data-m="reba rula" data-g="neckSide"><input type="checkbox" data-adj="neckSide"><span>Neck side-bent</span></label>
+              <label data-m="reba rula" data-g="uaAbd"><input type="checkbox" data-adj="uaAbd"><span>Arm abducted or rotated</span></label>
+              <label data-m="reba rula" data-g="uaRaised"><input type="checkbox" data-adj="uaRaised"><span>Shoulder raised</span></label>
+              <label data-m="reba rula" data-g="uaSupported"><input type="checkbox" data-adj="uaSupported"><span>Arm supported or leaning</span></label>
+              <label data-m="reba rula" data-g="wristDev"><input type="checkbox" data-adj="wristDev"><span>Wrist deviated</span></label>
+              <label data-m="rula" data-g="laMidline"><input type="checkbox" data-adj="laMidline"><span>Forearm crosses the midline or works out to the side</span></label>
+              <label data-m="rula" data-g="wristTwistEnd"><input type="checkbox" data-adj="wristTwistEnd"><span>Wrist twist near end of range</span></label>
+              <label data-m="reba rula" data-g="actStatic"><input type="checkbox" data-adj="actStatic"><span>Posture held longer than 1 minute</span></label>
+              <label data-m="reba rula" data-g="actRepeat"><input type="checkbox" data-adj="actRepeat"><span>Repeated more than 4 times a minute</span></label>
+              <label data-m="reba" data-g="actRapid"><input type="checkbox" data-adj="actRapid"><span>Rapid posture change or unstable base</span></label>
+              <label data-m="reba rula" data-g="shock"><input type="checkbox" data-adj="shock"><span>Sudden or jerky force</span></label>
             </div>
-          </fieldset>
-          <fieldset data-m="reba rula"><legend>Arm and wrist</legend>
-            <label><input type="checkbox" data-adj="uaAbd">Arm abducted or rotated</label>
-            <label><input type="checkbox" data-adj="uaRaised">Shoulder raised</label>
-            <label><input type="checkbox" data-adj="uaSupported">Arm supported or person leaning</label>
-            <label><input type="checkbox" data-adj="wristDev">Wrist deviated</label>
-            <label data-m="rula"><input type="checkbox" data-adj="laMidline">Forearm crosses the body midline or works out to the side</label>
-            <label data-m="rula"><input type="checkbox" data-adj="wristTwistEnd">Wrist twisted near the end of its range</label>
-          </fieldset>
-          <fieldset data-m="reba rula"><legend>Activity</legend>
-            <label><input type="checkbox" data-adj="actStatic">Posture held static for more than 1 minute</label>
-            <label><input type="checkbox" data-adj="actRepeat">Small-range repetition, 4+ times per minute</label>
-            <label data-m="reba"><input type="checkbox" data-adj="actRapid">Rapid large change in posture or unstable base</label>
           </fieldset>
           <fieldset data-m="owas"><legend>Codes (suggested automatically, you can change them)</legend>
             <label class="blk">Back<select data-adj="owBack"><option value="auto">Automatic</option><option value="1">1 · Straight</option><option value="2">2 · Bent forward/backward</option><option value="3">3 · Twisted or side-bent</option><option value="4">4 · Bent and twisted</option></select></label>
@@ -738,15 +742,15 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
         <div data-pane="rula"><div class="result" id="res_rula"></div></div>
         <div data-pane="owas"><div class="result" id="res_owas"></div></div>
         <div id="pRisk"></div>
-        <div class="tips" id="pTips"></div>
-        <div id="pScen"></div>
-
         <div class="savebox">
           <div class="full ctxpick" id="pCtx"></div>
-          <label>Assessed side<select id="pSide"><option value="">Not specified</option><option value="sag">Right</option><option value="sol">Left</option></select></label>
-          <label>Note<input id="pNote" placeholder="e.g. picking from the bottom shelf"></label>
-          <div class="row full"><button class="primary" id="saveBtn">Save analysis</button><button class="xl" id="pXl">Excel form</button><button class="xl" id="pPdf">PDF form</button><button id="pNext">New frame, same work</button><button class="ghost" id="cancelBtn">Close</button></div>
+          <button class="primary wide full" id="saveBtn" style="margin-top:0">Save analysis</button>
+          <div class="row full"><button class="xl small" id="pPdf">PDF form</button><button class="xl small" id="pXl">Excel form</button><button class="small" id="pNext">New frame, same work</button><button class="small ghost" id="cancelBtn">Close</button></div>
+          <details class="full ek"><summary>Note and side</summary><div class="ekin"><label>Note<input id="pNote" placeholder="e.g. picking from the bottom shelf"></label><label>Assessed side<select id="pSide"><option value="">Not specified</option><option value="sag">Right</option><option value="sol">Left</option></select></label></div></details>
         </div>
+        <div class="tips" id="pTips"></div>
+        <div id="pDevam"></div>
+        <div id="pScen"></div>
         </div>
       </div>
     </div>
@@ -766,18 +770,20 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
         <button class="small scentop" id="fScenTop">⇄ Try a scenario</button>
         <div class="fmeta" id="fMeta"></div>
         <div class="exbar" id="fExBar"><button class="small" id="fExample">Fill example values</button><span class="muted">The form opens empty. Fill example values to try it out; for a real assessment, enter your own measurements.</span></div>
+        <div id="fKopya"></div>
         <div id="fFields"></div>
       </div>
       <div class="stickyRes">
         <div class="result" id="fResult" style="margin-top:0"></div>
         <div id="fRisk"></div>
-        <div class="tips" id="fTips"></div>
-        <div id="fScen"></div>
         <div class="savebox">
           <div class="full ctxpick" id="fCtx"></div>
-          <label class="full">Note<input id="fNote" placeholder="optional"></label>
-          <div class="row full"><button class="primary" id="fSave">Save</button><button class="xl" id="fXl">Excel form</button><button class="xl" id="fPdf">PDF form</button><button class="ghost" id="fNew">New / clear</button><span class="pill" id="fEditing" hidden>Editing record</span></div>
+          <button class="primary wide full" id="fSave" style="margin-top:0">Save</button>
+          <div class="row full"><button class="xl small" id="fPdf">PDF form</button><button class="xl small" id="fXl">Excel form</button><button class="small ghost" id="fNew">New / clear</button><span class="pill" id="fEditing" hidden>Editing record</span></div>
+          <details class="full ek"><summary>Note</summary><div class="ekin"><label>Note<input id="fNote" placeholder="optional"></label></div></details>
         </div>
+        <div class="tips" id="fTips"></div>
+        <div id="fScen"></div>
       </div>
     </div>
   </div>
@@ -821,27 +827,50 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Workstations <button class="linkbtn hl" data-help="start">How?</button></h2><div class="row"><select id="siteSel" class="sitesel"></select><button class="small" id="siteEdit">Edit site</button><button class="small" id="siteRules">Site rules</button><button class="primary" id="stAdd">+ Workstation</button></div></div>
     <div class="tel" style="margin-top:10px"><button class="primary wide" id="aktarBtn">Transfer to computer</button><p class="muted" style="margin:6px 0 0">Packs the records and photos into one file. Send the file to yourself and open it on your computer with “Import from phone” on the Workstations page.</p></div>
     <div class="pc" style="margin-top:10px"><button id="alBtn">Import from phone</button></div>
-    <p class="about pc" style="margin-top:8px">Structure: Site → Workstation → Task. Analyses are saved to a task; a workstation’s risk is the worst of the current measurements of its tasks.</p>
+    <details class="ack"><summary>Description</summary><p class="about">Structure: Site → Workstation → Task. Analyses are saved to a task; a workstation’s risk is the worst of the current measurements of its tasks.</p></details>
     <div id="recStats"></div>
     <h3 class="pc">Risk map</h3><div id="riskMap" class="pc"></div>
+  </div>
+  <div id="stList" class="view"></div>
+</section>
+
+<!-- ============ ÖNLEMLER ============ -->
+<section class="view" data-view="actions" hidden>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Actions</h2><button class="primary" id="acAdd">+ Action</button></div>
+    <details class="ack"><summary>Description</summary><p class="about">Take action → implement → re-measure the same task. When the re-measurement is saved, the before-after comparison appears here and on the workstation page.</p></details>
+    <div class="stats" id="acStats"></div>
+    <div class="filters" style="margin-top:12px"><select id="acSt" aria-label="Station filter"></select><select id="acStatus" aria-label="Status filter"><option value="">All statuses</option><option value="open">Open</option><option value="late">Overdue</option><option value="done">Completed</option><option value="cancel">Cancelled</option></select></div>
+  </div>
+  <div id="acList" class="view"></div>
+</section>
+
+<!-- ============ RAPOR ============ -->
+<section class="view" data-view="report" hidden>
+  <div class="card">
+    <h2>Report <button class="linkbtn hl" data-help="reports">How?</button></h2>
+    <p class="about" id="repAd"></p>
     <div class="row" style="margin-top:10px"><button class="primary xl" id="pdfSite">Download PDF report</button><button class="xl" id="xlSite">Excel (this site)</button></div>
   </div>
-  <div class="card pc">
+  <div class="card">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Risk assessment table <button class="linkbtn hl" data-help="risk">How?</button></h2><div class="seg" id="rmSeg"><button data-rm="fk">Fine-Kinney</button><button data-rm="l5">5×5 matrix</button></div></div>
-    <p class="about" style="margin-top:8px">Each workstation × risk area is one row. Values are suggested from the method result; adjust them to the site with “Edit”. The table goes into the Excel and PDF report as is.</p>
+    <details class="ack"><summary>Description</summary><p class="about">Each workstation × risk area is one row. Values are suggested from the method result; adjust them to the site with “Edit”. The table goes into the Excel and PDF report as is.</p></details>
     <div id="riskTbl"></div>
   </div>
-  <div class="card pc">
+  <div class="card">
     <h2 style="margin:0">Body regions and job rotation <button class="linkbtn hl" data-help="rot">How?</button></h2>
-    <p class="about" style="margin-top:8px">How much each task loads each body region is derived from the saved analyses. Select tasks for rotation: the app suggests an order in which two consecutive tasks do not load the same region at a high level.</p>
+    <details class="ack"><summary>Description</summary><p class="about">How much each task loads each body region is derived from the saved analyses. Select tasks for rotation: the app suggests an order in which two consecutive tasks do not load the same region at a high level.</p></details>
     <div id="bodyMap"></div>
     <h3>Job rotation plan</h3><div id="rotPlan"></div>
   </div>
-  <div id="stList" class="view"></div>
-  <div class="card tel"><p class="muted" style="margin:0 0 8px">The risk table, job rotation, cost and combined reports are laid out for a wide screen.</p><button id="tumuBtn">Show computer tools</button></div>
-  <div class="card pc">
+  <div class="card">
+    <h2 style="margin:0">Cost and payback <button class="linkbtn hl" data-help="roi">How?</button></h2>
+    <details class="ack"><summary>Description</summary><p class="about">Compare the budget for actions with the annual cost of musculoskeletal disorders. The figures are your estimates; the result is a rough management calculation.</p></details>
+    <div id="roiBox"></div>
+  </div>
+  <div class="card">
     <h2>Export / import</h2>
-    <p class="about"><b>The Excel report</b> contains a summary, results and a separate sheet for each method; download a task’s own report from the task header and a single record’s assessment form from its record card. CSV is in long format (each row is one method result) and goes straight into an Excel or Power BI pivot. JSON is a full backup.</p>
+    <details class="ack"><summary>Description</summary><p class="about"><b>The Excel report</b> contains a summary, results and a separate sheet for each method; download a task’s own report from the task header and a single record’s assessment form from its record card. CSV is in long format (each row is one method result) and goes straight into an Excel or Power BI pivot. JSON is a full backup.</p></details>
     <div class="row">
       <button class="primary xl" id="xlAll">Download Excel report</button><span class="muted xl-off">Excel download isn’t available in this view; you can use Copy CSV.</span>
       <button id="csvBtn">Copy CSV</button><button id="jsonDl" data-backup>Download backup (.json)</button><button id="jsonBtn">Copy JSON</button><button id="importBtn">Import from backup / JSON</button><input type="file" id="jsonFile" accept=".json,.txt,application/json,text/plain" hidden><button id="wipeBtn" class="ghost danger">Delete all</button>
@@ -851,22 +880,6 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
       <textarea id="ioText"></textarea>
       <div class="row" style="margin-top:6px"><button class="primary" id="ioLoad">Import</button><button id="ioClose">Close</button></div>
     </div>
-  </div>
-</section>
-
-<!-- ============ ÖNLEMLER ============ -->
-<section class="view" data-view="actions" hidden>
-  <div class="card">
-    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Actions</h2><button class="primary" id="acAdd">+ Action</button></div>
-    <p class="about" style="margin-top:8px">Take action → implement → re-measure the same task. When the re-measurement is saved, the before-after comparison appears here and on the workstation page.</p>
-    <div class="stats" id="acStats"></div>
-    <div class="filters" style="margin-top:12px"><select id="acSt" aria-label="Station filter"></select><select id="acStatus" aria-label="Status filter"><option value="">All statuses</option><option value="open">Open</option><option value="late">Overdue</option><option value="done">Completed</option><option value="cancel">Cancelled</option></select></div>
-  </div>
-  <div id="acList" class="view"></div>
-  <div class="card pc">
-    <h2 style="margin:0">Cost and payback <button class="linkbtn hl" data-help="roi">How?</button></h2>
-    <p class="about" style="margin-top:8px">Compare the budget for actions with the annual cost of musculoskeletal disorders. The figures are your estimates; the result is a rough management calculation.</p>
-    <div id="roiBox"></div>
   </div>
 </section>
 </main>
@@ -1953,17 +1966,18 @@ function updMini(){const m=document.getElementById('fMini'), fr=document.getElem
   let sc=null; try{sc=SC['f:'+S.ftab];}catch(e){} m.dataset.sc=sc?'1':'';
   if(sc){const b=results({type:S.ftab,data:sc.base})[0][1]; m.innerHTML='<span><span class="n">'+(n?n.textContent:'')+'</span>'+(l?l.textContent:'')+' <span style="opacity:.85;font-size:12.5px">· current '+b.txt+'</span></span><span>Scenario ↓</span>'; return;}
   m.innerHTML='<span><span class="n">'+(n?n.textContent:'')+'</span>'+(l?l.textContent:'')+'</span><span>Result ↑</span>';}
-const VIEWS=['home','guide','posture','tasks','field','stations','actions','help'];
+const VIEWS=['home','guide','posture','tasks','field','stations','actions','report','help'];
+// Ana menü üç bölüm; #nav o bölümün alt sekmeleridir (telefonda “Diğer” açılır ızgarası).
+const GRP={home:'a',posture:'a',tasks:'a',guide:'a',stations:'k',field:'k',actions:'k',report:'r',help:'h'};
 let view='home';
 // Sekme çubuğu taşıyorsa hangi kenarda devamı olduğunu soluklaştırarak göster.
 function navKenar(){const n=document.getElementById('nav'); if(!n)return; n.classList.toggle('sol',n.scrollLeft>2); n.classList.toggle('sag',n.scrollLeft+n.clientWidth<n.scrollWidth-2);}
 addEventListener('load',()=>{const n=document.getElementById('nav'); if(n){n.addEventListener('scroll',navKenar,{passive:true}); navKenar();} addEventListener('resize',navKenar);});
-// Telefon menüsü: Analiz (başlangıç, duruş, formlar, rehber) · Kayıtlar · Diğer
-function telNav(ac=false){$('header').classList.toggle('ac',ac); const A=['home','posture','tasks'], m=$$('#mnav button'); m[0].classList.toggle('on',A.includes(view)); m[1].classList.toggle('on',view==='stations'); m[2].classList.toggle('on',!A.includes(view)&&view!=='stations'); m[2].setAttribute('aria-expanded',ac);}
-$('#mDiger').onclick=()=>telNav(!$('header').classList.contains('ac'));
+function telNav(ac=false){$('header').classList.toggle('ac',ac); const g=GRP[view], dar=matchMedia('(max-width:600px)').matches, m=$$('#mnav button');
+  m[0].classList.toggle('on',g==='a'); m[1].classList.toggle('on',dar?view==='stations':g==='k'); m[2].classList.toggle('on',g==='r'); m[3].classList.toggle('on',view!=='stations'&&g!=='a'); m[3].setAttribute('aria-expanded',ac);
+  $$('#nav button').forEach(b=>b.classList.toggle('alt',GRP[b.dataset.go]===g)); $('#nav').classList.toggle('bos',g==='r'||g==='h');}
+$('#mDiger').onclick=()=>telNav(!$('header').classList.contains('ac')); addEventListener('resize',()=>telNav($('header').classList.contains('ac')));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mf],[data-mgo]'); if(b)b.dataset.mf?go('tasks',b.dataset.mf):go(b.dataset.mgo);});
-function tumuGoster(){document.body.classList.toggle('tumu',!!S.tumu); $('#tumuBtn').textContent=S.tumu?'Hide computer tools':'Show computer tools';}
-$('#tumuBtn').onclick=()=>{S.tumu=!S.tumu; persist(); tumuGoster();};
 function go(v,opt){
   if(v==='wizard'||v==='library')v='guide'; if(v==='records')v='stations'; if(!VIEWS.includes(v))v='home'; view=v;
   $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
@@ -1972,8 +1986,8 @@ function go(v,opt){
   navKenar(); telNav();
   updMini();
   if(location.hash.slice(1)!==v){try{history.replaceState(null,'','#'+v);}catch(e){location.hash=v;}}
-  if(v==='home')renderHome(); if(v==='guide')renderGuide(); if(v==='stations')renderStations(); if(v==='actions')renderActions(); if(v==='field')renderField(); if(v==='help')renderHelp(); if(v==='posture'||v==='tasks')renderAllCtx();
-  if(v==='tasks'){ if(opt)setFtab(opt); else renderForm(); }
+  if(v==='home')renderHome(); if(v==='guide')renderGuide(); if(v==='stations')renderStations(); if(v==='actions')renderActions(); if(v==='report')renderReport(); if(v==='field')renderField(); if(v==='help')renderHelp(); if(v==='posture'||v==='tasks')renderAllCtx();
+  if(v==='tasks'){ if(opt)setFtab(opt); else {fTabsOpen=true; renderForm();} }
   if(v==='posture')showPs();
   window.scrollTo({top:0});
 }
@@ -1992,7 +2006,7 @@ function itemCard(rec,actions=true){
   return `<div class="item">${img}<div class="meta"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(typeName(rec.type))}</b><span class="mono muted" style="font-size:12px">${when}</span></div>
     <div class="badges">${badges||'<span class="muted">No result</span>'}</div>
     <div style="font-size:13px">${esc(rec.note)||'<span class="muted">No note</span>'}${rec.side?` <span class="muted">· ${rec.side==='sag'?'right side':'left side'}</span>`:''}</div>
-    ${actions?`<div class="acts"><button data-open="${esc(rec.id)}">Open</button>${rec.type==='posture'&&rec.time!=null?`<button data-seek="${esc(rec.id)}">Go to video</button>`:''}<button class="xl" data-xl="${esc(rec.id)}">Excel</button><button class="danger" data-del="${esc(rec.id)}">Delete</button></div>`:`<div class="acts"><button data-open="${esc(rec.id)}">Open</button></div>`}
+    ${actions?`<div class="acts"><button data-open="${esc(rec.id)}">Open</button><button data-kopya="${esc(rec.id)}">Measure again</button>${rec.type==='posture'&&rec.time!=null?`<button data-seek="${esc(rec.id)}">Go to video</button>`:''}<button class="xl" data-xl="${esc(rec.id)}">Excel</button><button class="danger" data-del="${esc(rec.id)}">Delete</button></div>`:`<div class="acts"><button data-open="${esc(rec.id)}">Open</button><button data-kopya="${esc(rec.id)}">Measure again</button></div>`}
   </div></div>`;
 }
 function bindItemActions(root){
@@ -2019,16 +2033,16 @@ function renderHome(){
   const desk=location.protocol==='app:', bk=S.lastBk?Math.floor((Date.now()-new Date(S.lastBk))/864e5):null, need=recs.length>=3&&(bk==null||bk>=14);
   const dn=$('#dataNote'); dn.classList.toggle('warn',need);
   dn.innerHTML=`<span>🔒 <b>${desk?'Your records are stored only on this computer':'Your records are stored only in this browser'}</b>; nothing is sent to a server. ${desk?'They are lost if you change computers or the app data is deleted':'They are lost if the browser data is cleared'}, so take a backup now and then.${recs.length?` <b>${bk==null?'No backup taken yet.':bk===0?'Last backup taken today.':'Last backup taken '+bk+' days ago.'}</b>`:''}</span><button class="small${esc(need?' primary':'')}" data-backup>Download backup</button>`;
-  const NX=[['bodyMap','Which body region is under strain?','See the region profile of the tasks and plan a job rotation that does not load the same region twice in a row.','Workstations → Body regions'],
+  const NX=[['bodyMap','Which body region is under strain?','See the region profile of the tasks and plan a job rotation that does not load the same region twice in a row.','Report → Body regions'],
     ['scen','Will this action work?','Use “Try a scenario” in a form or in posture analysis to change the values and compare the result with the current state.','Go to forms'],
     ['scan','Scanning the whole video','In posture analysis, “Scan video” takes frames at a set interval and finds the points automatically; it gives the share of risky time in the shift.','Go to posture analysis'],
-    ['roi','What do I present to management?','Prepare the action plan, the cost and payback calculation and the PDF report.','Go to actions']];
+    ['roi','What do I present to management?','Prepare the action plan, the cost and payback calculation and the PDF report.','Go to report']];
   $('#homeNext').innerHTML=recs.length?`<div class="card"><h2>After the assessment</h2><div class="actions nextgrid">${NX.map(([k,t,d,go])=>`<button class="action" data-next="${esc(k)}"><b>${t}</b><span>${d}</span><em>${go} →</em></button>`).join('')}</div></div>`:'';
   $$('#homeNext [data-next]').forEach(b=>b.onclick=()=>{const k=b.dataset.next;
-    if(k==='bodyMap'){go('stations'); setTimeout(()=>$('#bodyMap').scrollIntoView({behavior:'smooth',block:'start'}),60);}
-    else if(k==='scen'){go('tasks'); setTimeout(()=>{const x=$('#fScenTop'); if(x)x.scrollIntoView({behavior:'smooth',block:'center'});},60);}
+    if(k==='bodyMap'){go('report'); setTimeout(()=>$('#bodyMap').scrollIntoView({behavior:'smooth',block:'start'}),60);}
+    else if(k==='scen'){go('tasks',S.ftab); setTimeout(()=>{const x=$('#fScen'); if(x)x.scrollIntoView({behavior:'smooth',block:'center'});},60);}
     else if(k==='scan'){go('posture'); setTimeout(()=>{const x=$('#scanBtn'); if(x)x.scrollIntoView({behavior:'smooth',block:'center'});},60);}
-    else {go('actions'); setTimeout(()=>$('#roiBox').scrollIntoView({behavior:'smooth',block:'start'}),60);}});
+    else {go('report'); setTimeout(()=>$('#roiBox').scrollIntoView({behavior:'smooth',block:'start'}),60);}});
 }
 
 /* =====================================================================
@@ -2305,8 +2319,34 @@ const workN=k=>(WORKS.find(w=>w[0]===k)||[,'—'])[1];
 const PT={3:'Check the points and angles',4:'Enter the observations',5:'Result, risk and actions'};
 // İş türünü gözlemlere yazar; oturma durumu iş türüyle çelişmesin.
 function workAdj(j,k){j.work=k; if(k==='sit'&&!sitting(j))j.legMode='sit'; else if(k&&k!=='sit'&&k!=='many'&&sitting(j))j.legMode='stand2'; return j;}
-function syncAdj(){$$('[data-adj]').forEach(el=>{const v=cur.adj[el.dataset.adj]; if(el.type==='checkbox')el.checked=!!v; else el.value=v;});}
+// Gözlem simgeleri (özgün): gri figür, turuncu hareketin yönü
+const GCIZ=(()=>{const g=d=>`<path d="${d}" fill="none" stroke="#3c4642" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`, t=d=>`<path d="${d}" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`, b=(x,y,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#3c4642"/>`;
+  const bac='M30 38L24 56M30 38L36 56', omuz='M19 36V23H41V36', sol='M19 36V23H41';
+  return {trunkTwist:g('M30 22V38'+bac+omuz)+b(30,12)+t('M14 40C18 48 42 48 46 40M46 40L38 41M46 40L48 48'),trunkSide:g('M42 25L28 40L24 56M28 40L35 56M31 19L52 30M31 19L28 32M52 30L50 42')+b(47,14)+t('M28 8C36 4 46 4 55 12M55 12L47 11M55 12L55 4'),
+    neckTwist:g('M10 54C16 42 44 42 50 54M30 42V34')+b(30,24,11)+g('M40 24H45')+t('M14 12C20 3 40 3 46 12M46 12L38 11M46 12L47 4'),neckSide:g('M10 54C16 42 44 42 50 54M30 42L34 34')+b(40,24,11)+t('M18 14C22 6 30 4 38 7M38 7L31 10M38 7L33 1'),
+    uaAbd:g('M30 22V38'+bac+sol+'L56 23')+b(30,12)+t('M44 42C51 40 55 36 56 30M56 30L50 33M56 30L59 37'),uaRaised:g('M30 24V38'+bac+'M19 34V18L30 23L41 18V34')+b(30,12)+t('M10 30V14M10 14L6 20M10 14L14 20M50 30V14M50 14L46 20M50 14L54 20'),
+    uaSupported:g('M20 22V40L18 56M20 40L34 42V56M20 26L30 34H44')+b(22,12)+t('M32 40H56M52 40V56'),wristDev:g('M22 56V32M22 32L38 12')+b(22,32,4)+t('M14 18C18 8 26 4 36 6M36 6L29 2M36 6L30 11'),
+    laMidline:g('M30 22V38'+bac+sol+'V32L20 34')+b(30,12)+`<path d="M30 2V58" stroke="#c2410c" stroke-width="2" stroke-dasharray="4 4"/>`,wristTwistEnd:g('M6 32H40M40 26L54 28M40 38L54 36M40 26V38')+t('M24 18C32 12 32 52 24 46M24 46L31 47M24 46L27 39'),
+    actStatic:`<circle cx="30" cy="30" r="20" fill="none" stroke="#3c4642" stroke-width="4"/>`+t('M30 18V30L39 35'),actRepeat:t('M14 26C18 12 40 10 46 24M46 24L37 23M46 24L49 15M46 34C42 48 20 50 14 36M14 36L23 37M14 36L11 45'),
+    actRapid:g('M16 20V36L12 54M16 36L22 54M46 30L36 38L34 54M36 38L42 54')+b(16,12)+b(51,26)+t('M22 12H36M36 12L30 8M36 12L30 16'),shock:t('M34 6L18 32H30L24 54L44 26H31Z')};})();
+$$('[data-g]').forEach(e=>e.insertAdjacentHTML('afterbegin',`<svg width="56" height="56" viewBox="0 0 60 60" aria-hidden="true">${GCIZ[e.dataset.g]}</svg>`));
+/* Yük sorulmadan geçilmez: boş alan “0 kg” sayılıp sonuçta uyarılmak yerine burada “Yük yok” ya da kg seçilir (cur.yukOk). */
+function yukSync(){const z=!(+cur.adj.loadKg>0); $('#yukYok').classList.toggle('on',z&&!!cur.yukOk); $('#yukYok').setAttribute('aria-pressed',z&&!!cur.yukOk); $('[data-adj="coupling"]').hidden=workM(cur.adj)!=='reba'||z&&!(+cur.adj.coupling>0); if(!z||cur.yukOk)$('#fsYuk').classList.remove('need');}
+function syncAdj(){$$('[data-adj]').forEach(el=>{const v=cur.adj[el.dataset.adj]; if(el.type==='checkbox')el.checked=!!v; else el.value=el.dataset.adj==='loadKg'&&!(+v>0)?'':v;}); yukSync();}
+$('#yukYok').onclick=()=>{if(!cur)return; cur.adj.loadKg=0; cur.adj.shock=false; cur.yukOk=1; syncAdj(); updateScores();};
+$('#gozYok').onclick=()=>{if(!cur)return; $$('.gts input').forEach(x=>{cur.adj[x.dataset.adj]=false;}); syncAdj(); updateScores(); ileri();};
+function ileri(){if(badField('#workCard'))return; if(pstep===4&&cur&&!(+cur.adj.loadKg>0)&&!cur.yukOk&&cur.adj.work!=='sit'){const f=$('#fsYuk'); f.classList.add('need'); f.scrollIntoView({behavior:'smooth',block:'center'}); toast('Enter the load or tap “No load”.'); return;} goStep(pstep+1);}
 function pickWork(k){workSel=k; if(cur){workAdj(cur.adj,k); syncAdj(); setMethod(); updateScores();} goStep(cur?(cur.id?5:3):2);}
+/* Aynı işi yeniden ölçmek: son kaydın iş türü, açıları, gözlemleri ve yeri gelir; fotoğrafı gelmez. Kopyalanan açı formda
+   “önceki analizden” diye yazılır (rec.kop), değiştirilince ya da yeni kare seçilince işaret kalkar. */
+function kopyala(id){const r=S.records.find(x=>x.id===id); if(!r)return; setCtxFromRec(r);
+  if(r.type!=='posture'){const k=r.type; delete SC['f:'+k]; delete FEX[k]; delete FMISS[k]; fstep[k]=0; fdraft[k]={...defaults(k),...jclone(r.data||{})}; fedit[k]=null; $('#fNote').value=''; go('tasks',k);}
+  else {const a=postureCompute(r).a, ov={}, kop={}; ANG.forEach(d=>{if(a[d.k]!=null){ov[d.k]=Math.round(a[d.k]); kop[d.k]=1;}});
+    go('posture'); workSel=r.adj.work||''; cur={id:null,type:'posture',task:'',note:'',side:r.side||'',created:null,time:null,src:'from previous analysis',img:null,thumb:null,points:{},facing:r.facing||1,ov,kop,yukOk:1,adj:migrateAdj(jclone(r.adj))}; openCur(3);}
+  toast('Previous values loaded. Change only what is different, then save.');}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kopya]'); if(b)kopyala(b.dataset.kopya);});
+const sonKayit=t=>[...S.records].filter(r=>r.type===t).sort((a,b)=>b.created.localeCompare(a.created))[0];
+const kopyaBtn=t=>{const r=sonKayit(t); if(!r)return ''; const [n,m]=results(r)[0]||[]; return `<button class="wide" data-kopya="${esc(r.id)}">Copy last analysis <span class="muted">· ${esc(r.task)}${m&&m.v!=null?' · '+esc(n)+' '+m.txt:''}</span></button>`;};
 function goStep(n){
   if(n>1&&!(cur?workM(cur.adj):workSel)){n=1; toast('Choose the work type first.');}
   if(n>2&&!cur){n=2; toast('Choose a frame or enter the angles manually first.');}
@@ -2322,16 +2362,17 @@ function showPs(){
   $$('#psteps button').forEach(b=>{const n=+b.dataset.pgo; b.classList.toggle('on',n===pstep); b.classList.toggle('done',n<pstep); b.disabled=all||(n>1&&!ok)||(n>2&&!cur)||(n>3&&none); if(n===pstep)b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');});
   $('#works').innerHTML=WORKS.map(([k,n,x])=>`<button data-work="${k}" class="${w===k?'on':''}" aria-pressed="${w===k}"><b>${n}</b><span>${x}</span><em>${WORK[k].toUpperCase()}</em></button>`).join('');
   $$('#works button').forEach(b=>b.onclick=()=>pickWork(b.dataset.work));
+  $('#pKopya').innerHTML=pstep===1&&!cur?kopyaBtn('posture'):'';
   $('#pnav').hidden=all; $('#pBack').hidden=pstep===1; $('#pFwd').hidden=pstep===5||(pstep===1&&!ok)||(pstep===2&&!cur); $('#pNext').hidden=!(cur&&cur.id);
 }
-$$('#psteps button').forEach(b=>b.onclick=()=>goStep(+b.dataset.pgo));
-$('#pBack').onclick=()=>goStep(pstep-1); $('#pFwd').onclick=()=>goStep(pstep+1);
+$$('#psteps button').forEach(b=>b.onclick=()=>{if(!badField('#workCard'))goStep(+b.dataset.pgo);});
+$('#pBack').onclick=()=>goStep(pstep-1); $('#pFwd').onclick=()=>ileri();
 $('#pNext').onclick=()=>{workSel=cur.adj.work; cur=null; goStep(2);};
 let cur=null, imgEl=null, activeKey=null, drag=null, dragPos=null, lastTask='';
 function startAnalysis(img,time,src){
   if(!fromCap)PEND=null;
-  const last=[...S.records].reverse().find(r=>r.type==='posture');
-  cur={id:null,type:'posture',task:'',note:'',side:'',created:null,time,src:src||'',img,thumb:null,points:{},facing:last?last.facing:1,ov:{},adj:workAdj(migrateAdj({}),workSel)};
+  const last=[...S.records].reverse().find(r=>r.type==='posture'), kp=cur&&!cur.id&&cur.kop&&cur.adj.work===workSel?cur:null; // kopyadan yeni kareye geçince gözlemler kalır
+  cur={id:null,type:'posture',task:'',note:'',side:'',created:null,time,src:src||'',img,thumb:null,points:{},facing:last?last.facing:1,ov:{},adj:kp?kp.adj:workAdj(migrateAdj({}),workSel),...(kp?{yukOk:1}:{})};
   openCur(3);
 }
 function openCur(step){
@@ -2350,7 +2391,7 @@ $$('#facingSeg button').forEach(b=>b.onclick=()=>{if(!cur)return; cur.facing=+b.
 $$('[data-adj]').forEach(el=>el.addEventListener(el.type==='number'?'input':'change',()=>{
   if(!cur)return; const k=el.dataset.adj;
   cur.adj[k]=el.type==='checkbox'?el.checked:el.type==='number'?Math.max(0,+el.value||0):(/^(owBack|owArms|owLegs|legMode)$/.test(k)?el.value:+el.value);
-  updateScores();}));
+  if(k==='loadKg')cur.yukOk=el.value!==''?1:0; yukSync(); updateScores();}));
 $('#undoBtn').onclick=()=>{if(!cur)return; const ks=PTS.map(p=>p.k).filter(k=>cur.points[k]); const k=ks[ks.length-1]; if(k){delete cur.points[k]; updateAll();}};
 $('#clearBtn').onclick=()=>{if(!cur)return; cur.points={}; activeKey=null; updateAll();};
 $('#cancelBtn').onclick=()=>{cur=null; delete SC.p; workSel=''; pstep=1; showPs(); window.scrollTo({top:0});};
@@ -2417,7 +2458,7 @@ $('#autoBtn').onclick=autoPoints;
 // Yalnız seçilen yöntemin açıları, gözlemleri ve sonucu görünür.
 function setMethod(){const M=(cur&&workM(cur.adj))||'reba';
   $$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==M); $$('#workCard [data-m]').forEach(e=>e.hidden=!e.dataset.m.split(' ').includes(M));
-  $$('[data-ang]').forEach(e=>e.closest('tr').hidden=!usesAng(M,e.dataset.ang));}
+  $$('[data-ang]').forEach(e=>e.closest('tr').hidden=!usesAng(M,e.dataset.ang)); if(cur)yukSync();}
 
 const nextMissing=()=>PTS.find(p=>!cur.points[p.k])?.k||null;
 function toCanvas(e){const r=cv.getBoundingClientRect(); return {x:clamp((e.clientX-r.left)*cv.width/r.width,0,cv.width), y:clamp((e.clientY-r.top)*cv.height/r.height,0,cv.height)};}
@@ -2510,7 +2551,7 @@ function aciSvg(k,v,M,sec){
 function buildAngTable(){
   $('#angTable').innerHTML=ANG.map(d=>'<tr><td><b>'+d.n+'</b><div class="sub">'+d.h+'</div></td><td class="acz" data-acz="'+d.k+'"></td><td><input type="number" step="1" data-ang="'+d.k+'" inputmode="decimal"></td></tr>').join('');
   $$('[data-ang]').forEach(inp=>{const k=inp.dataset.ang; inp.value=cur.ov[k]??'';
-    inp.oninput=()=>{if(inp.value===''||isNaN(+inp.value))delete cur.ov[k]; else cur.ov[k]=+inp.value; if(cur.est)delete cur.est[k]; updateScores(); draw();};});
+    inp.oninput=()=>{if(inp.value===''||isNaN(+inp.value))delete cur.ov[k]; else cur.ov[k]=+inp.value; if(cur.est)delete cur.est[k]; if(cur.kop)delete cur.kop[k]; updateScores(); draw();};});
   // Görüntü yoksa çizimdeki bölgeye dokunmak o bölgenin ortasını açı olarak girer; görüntülü ölçümde çizim yalnız gösterir.
   $('#angTable').onclick=e=>{const z=e.target.closest('[data-az]'); if(!z)return; const [k,v]=z.dataset.az.split('|'), inp=$('[data-ang="'+k+'"]'); inp.value=v; inp.oninput(); (cur.est=cur.est||{})[k]=1;};
 }
@@ -2527,8 +2568,8 @@ function resultHTML(m,miss,fold){
   return (fold?'<b>'+fold+'</b>':'')+(P?'<div class="iki">'+P.cols.map((c,i)=>'<div style="background:'+LV[P.lv[i]]+'"><small>'+c+'</small><span class="'+(i===hi?'num':'num2')+'">'+fmtN(P.res[i])+'</span><span>Risk range '+P.lv[i]+'</span></div>').join('')+'</div>':'')+'<div class="big">'+(P?'':'<span class="num">'+m.txt+'</span>')+'<div><div class="lvl">'+m.nm+'</div><div class="act">'+m.ac+'</div></div></div>'+
     (m.bd?(fold?'<details class="calc"><summary>Calculation breakdown</summary><div class="bd">'+m.bd+'</div></details>':'<div class="bd">'+m.bd+'</div>'):'')+(m.warn?'<div class="warn">'+esc(m.warn)+'</div>':'')+(miss&&miss.length?'<div class="warn">Missing angle: '+miss.join(', ')+'. Treated as neutral; the score may come out lower than it should.</div>':'');
 }
-function tipsHTML(t,empty,src){return t.length?'<b>What can be done?</b><ul>'+t.map(([h,x],i)=>{const done=src&&S.actions.find(a=>a.rec===src&&a.tip===h);
-  return '<li><b>'+esc(h)+':</b> '+esc(x)+(done?` <button class="small tipbtn ok" data-tipopen="${esc(done.id)}" title="Open the action">Action added ✓</button>`:src?` <button class="small tipbtn" data-tipact="${esc(i)}" data-src="${esc(src)}">+ Action</button>`:'')+'</li>';}).join('')+'</ul>'+(src?'':'<div class="muted" style="font-size:12.5px">After saving, you can create an action from each suggestion.</div>'):'<b>What can be done?</b><div class="muted" style="margin-top:4px">'+empty+'</div>';}
+function tipsHTML(t,empty,src){return t.length?'<b>What can be done?</b><ul>'+((L)=>L[0]+(L.length>1?'</ul><details class="tdaha"'+(src?' open':'')+'><summary>More suggestions ('+(L.length-1)+')</summary><ul>'+L.slice(1).join('')+'</ul></details><ul>':''))(t.map(([h,x],i)=>{const done=src&&S.actions.find(a=>a.rec===src&&a.tip===h);
+  return '<li><b>'+esc(h)+':</b> '+esc(x)+(done?` <button class="small tipbtn ok" data-tipopen="${esc(done.id)}" title="Open the action">Action added ✓</button>`:src?` <button class="small tipbtn" data-tipact="${esc(i)}" data-src="${esc(src)}">+ Action</button>`:'')+'</li>';}))+'</ul>'+(src?'':'<div class="muted" style="font-size:12.5px">After saving, you can create an action from each suggestion.</div>'):'<b>What can be done?</b><div class="muted" style="margin-top:4px">'+empty+'</div>';}
 function updateScores(){
   if(!cur)return; const r=postureCompute(cur);
   $$('#angTable [data-acz]').forEach(c=>{const k=c.dataset.acz, h=usesAng(r.m,k)?aciSvg(k,r.a[k],r.m||'reba',!imgEl):''; if(c._h!==h){c._h=h; c.innerHTML=h;}}); $('#acKil').hidden=!!imgEl; $('#workCard').classList.toggle('nogor',!imgEl);
@@ -2543,7 +2584,7 @@ function updateScores(){
     if(cur.auto)W.push('<b>Points were found automatically.</b> Check their positions; hand, wrist and ear drift most often.');
   }
   if(pstep===5||SC.p){
-    if(!(+j.loadKg>0)&&(imgEl||j.work==='lift')&&!r.none)W.push('<b>No load entered</b>; counted as 0 kg.');
+    if(!(+j.loadKg>0)&&!cur.yukOk&&(imgEl||j.work==='lift')&&!r.none)W.push('<b>No load entered</b>; counted as 0 kg.');
     // Kare seçilen iş türüne uymuyorsa yöntemi sessizce değiştirmez, uyarır.
     if(M==='rula'&&(r.a.trunk>60||j.legMode==='kneel'||j.legMode==='walk'))W.push('<b>This posture may not suit RULA</b> (deep bending, kneeling or walking). Check the work type.');
   }
@@ -2562,11 +2603,11 @@ function updateScores(){
 }
 // Sonuç adımında bu karenin risk puanı: İstasyonlar'daki risk tablosuyla aynı kurallar (fkO, fkFreq, sevSug).
 function renderPRisk(r,none){
-  const el=$('#pRisk'); if(!el)return; if(none||!r.m){el.innerHTML=''; return;}
-  el.innerHTML=riskSatir('pos',{type:'posture',n:r.m.toUpperCase(),m:r[r.m]},cur)+
-    (cur.adj.work==='lift'?'<div class="row" style="margin-top:8px"><button class="small" data-pf="kim19">Score the lifting load: KIM →</button><button class="small" data-pf="niosh">Weight limit: NIOSH →</button></div>':'');
+  const el=$('#pRisk'); if(!el)return; if(none||!r.m){el.innerHTML=$('#pDevam').innerHTML=''; return;}
+  el.innerHTML=riskSatir('pos',{type:'posture',n:r.m.toUpperCase(),m:r[r.m]},cur);
+  $('#pDevam').innerHTML=cur.adj.work==='lift'?'<div class="row" style="margin-top:8px"><button class="small" data-pf="kim19">Score the lifting load: KIM →</button><button class="small" data-pf="niosh">Weight limit: NIOSH →</button></div>':'';
   // Girilen yük boş forma taşınır; kullanıcı iki kez yazmaz.
-  el.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{const k=b.dataset.pf, kg=+cur.adj.loadKg||0; if(kg&&isBlank(fdraft[k].kg))fdraft[k].kg=String(kg); fstep[k]=0; go('tasks',k);});
+  $$('#pDevam [data-pf]').forEach(b=>b.onclick=()=>{const k=b.dataset.pf, kg=+cur.adj.loadKg||0; if(kg&&isBlank(fdraft[k].kg))fdraft[k].kg=String(kg); fstep[k]=0; go('tasks',k);});
 }
 function draw(){
   if(!cur)return; const W=cv.width,H=cv.height, b=bctx, u=W/320;
@@ -2599,7 +2640,7 @@ function draw(){
 }
 function makeThumb(){if(!imgEl)return null; const t=document.createElement('canvas'), s=320/cv.width; t.width=320; t.height=Math.round(cv.height*s); t.getContext('2d').drawImage(buf,0,0,t.width,t.height); return t.toDataURL('image/jpeg',.7);}
 $('#saveBtn').onclick=()=>{
-  if(!cur)return; if(badField('#workCard'))return; const tk=ctxTask(()=>$('#saveBtn').click()); if(!tk)return;
+  if(!cur)return; if(badField('#workCard'))return; const tk=ctxTask(); if(!tk)return;
   draw(); cur.thumb=makeThumb(); cur.taskId=tk.id; cur.task=tkLabel(tk.id); cur.note=$('#pNote').value.trim(); cur.side=$('#pSide').value;
   const r=postureCompute(cur); if(!r.m||r.none){goStep(r.m?3:1); return;}
   if(cur.id){const i=S.records.findIndex(x=>x.id===cur.id); if(i>=0)S.records[i]=JSON.parse(JSON.stringify(cur));}
@@ -2659,13 +2700,13 @@ function buildFtabs(){
   $('#advT').onclick=()=>{S.adv=!S.adv; persist(); buildFtabs(); renderForm();};
   $$('#ftabs button[data-ftab]').forEach(b=>b.classList.toggle('on',b.dataset.ftab===S.ftab||(S.ftab==='cli'&&b.dataset.ftab==='niosh')));
 }
-function setFtab(k){if(!FORMS[k])k='niosh'; if(S.ftab!==k)fTabsOpen=false; S.ftab=k; persist(); renderForm();}
+function setFtab(k){if(!FORMS[k])k='niosh'; fTabsOpen=false; S.ftab=k; persist(); renderForm();}
 function fieldHTML(f,d){
   if(f.sec)return f.zero?`<div class="fsec fsecz"><span>${f.sec}</span><button class="small" data-fzero="${esc(f.zero.join(','))}">No issue in this section (all 0)</button></div>`:`<div class="fsec">${f.sec}</div>`;
   if(f.show&&!f.show(d))return '';
   const kh=kartOn(S.ftab), help=f.h?(kh?`<details class="khelp"><summary>Note</summary><div class="help">${f.h}</div></details>`:`<div class="help">${f.h}</div>`):'';
-  if(f.t==='num')return `<div class="fld"><label class="lab"><span>${f.l}</span><span><input type="number" min="${esc(f.min??0)}" step="${esc(f.step||'any')}" data-ff="${esc(f.id)}" value="${esc(d[f.id])}" inputmode="decimal"><span class="unit">${f.u||''}</span>${f.u==='cm'?`<button class="small mzf" data-fmz="${esc(f.id)}" title="Measure from image" aria-label="${esc(f.l)}: measure from image">📏</button>`:''}</span></label>${help}</div>`;
-  if(f.t==='sel'){const x=f.ext&&f.ext(); const kt=kartOn(S.ftab); return `<div class="fld${kt?' kf':''}${kt&&f.mat?' mrow':''}"><div class="lab">${f.l}</div>${kt?kartHTML(f,d):''}<select data-ff="${esc(f.id)}"${kt?` class="ksel" tabindex="-1" aria-hidden="true" aria-label="${esc(f.l)}"`:''}>${isBlank(d[f.id])?SEL0:''}${f.o.map(([v,l])=>`<option value="${esc(v)}"${String(d[f.id])===v?' selected':''}>${l}</option>`).join('')}</select>${x?`<div class="fext"><a class="btnlink" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" data-ext="${esc(f.id)}">${x.l} ↗</a><span class="muted"${kh?' hidden':''}>${x.n}${x.p?` <a href="${esc(x.p)}" target="_blank" rel="noopener noreferrer">${x.pl} ↗</a>`:''}</span></div>`:''}${help}</div>`;}
+  if(f.t==='num')return `<div class="fld${f.ciz?' ciz':''}">${f.ciz||''}<label class="lab"><span>${f.l}</span><span><input type="number" min="${esc(f.min??0)}" step="${esc(f.step||'any')}" data-ff="${esc(f.id)}" value="${esc(d[f.id])}" inputmode="decimal"><span class="unit">${f.u||''}</span>${f.u==='cm'?`<button class="small mzf" data-fmz="${esc(f.id)}" title="Measure from image" aria-label="${esc(f.l)}: measure from image">📏</button>`:''}</span></label>${help}</div>`;
+  if(f.t==='sel'){const x=f.ext&&f.ext(); const kt=kartOn(S.ftab)&&!f.dd&&f.o.length<=10; return `<div class="fld${kt?' kf':''}${kt&&f.mat?' mrow':''}"><div class="lab">${f.l}</div>${kt?kartHTML(f,d):''}<select data-ff="${esc(f.id)}"${kt?` class="ksel" tabindex="-1" aria-hidden="true" aria-label="${esc(f.l)}"`:''}>${isBlank(d[f.id])?SEL0:''}${f.o.map(([v,l])=>`<option value="${esc(v)}"${String(d[f.id])===v?' selected':''}>${l}</option>`).join('')}</select>${x?`<div class="fext"><a class="btnlink" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" data-ext="${esc(f.id)}">${x.l} ↗</a><span class="muted"${kh?' hidden':''}>${x.n}${x.p?` <a href="${esc(x.p)}" target="_blank" rel="noopener noreferrer">${x.pl} ↗</a>`:''}</span></div>`:''}${help}</div>`;}
   if(f.t==='chk')return `<div class="fld"><label class="lab" style="justify-content:flex-start;gap:10px;font-weight:500;cursor:pointer"><input type="checkbox" data-fc="${esc(f.id)}" ${d[f.id]?'checked':''} style="width:18px;height:18px;accent-color:var(--acc);flex:none">${f.l}</label>${help}</div>`;
   if(f.t==='yn')return `<div class="fld"><div class="lab"><span style="font-weight:500">${f.l}</span><span class="yn" data-yn="${esc(f.id)}">${[['1','Yes'],['0','No'],['-','—']].map(([v,l])=>`<button data-v="${esc(v)}" class="${esc(d[f.id]===v?'on':'')}" title="${esc(v==='-'?'Not applicable':l)}">${l}</button>`).join('')}</span></div></div>`;
   if(f.t==='rows'){const rows=d[f.id]||[];
@@ -2700,7 +2741,7 @@ function renderForm(){
   $$('[data-fc]').forEach(el=>el.onchange=()=>{d[el.dataset.fc]=el.checked; updateForm();});
   $$('[data-fmz]').forEach(b=>b.onclick=e=>{e.preventDefault(); const f=F.fields.find(x=>x.id===b.dataset.fmz); openMeasure({target:{label:f.l,ax:axisOf(f),use:v=>{d[f.id]=String(v); renderForm();}}});});
   $$('[data-gf]').forEach(el=>el.onchange=()=>{const [fid,r,c]=el.dataset.gf.split('.'); d[fid]=d[fid]||{}; d[fid][r]=d[fid][r]||{}; d[fid][r][c]=el.checked; updateForm();});
-  $('#fExBar').hidden=!hasExample(k); markMissing(k);
+  $('#fExBar').hidden=!hasExample(k); markMissing(k); $('#fKopya').innerHTML=!fedit[k]&&missingReq(k,d).length?kopyaBtn(k):'';
   $('#fEditing').hidden=!fedit[k];
   $('#fSave').textContent=fedit[k]?'Save changes':'Save';
   updateForm();
@@ -2722,7 +2763,7 @@ $('#fNew').onclick=()=>{const k=S.ftab; fstep[k]=0; delete FEX[k]; delete FMISS[
 $('#fSave').onclick=()=>{
   { const k=S.ftab; if(missingReq(k,fdraft[k]).length){if(kartOn(k)){kartGit(KART[k].length); return;} FMISS[k]='Required field: enter a value.'; const ms=markMissing(k); const el=ms.length&&$('#fFields '+ms[0].q); if(el)el.focus();
     toast('Empty required fields: '+ms.length+'. Fill in the marked fields and save again; to try it out, use “Fill example values”.'); return;} }
-  if(badField('#fFields'))return; const k=S.ftab, tk=ctxTask(()=>$('#fSave').click()); if(!tk)return; const task=tkLabel(tk.id);
+  if(badField('#fFields'))return; const k=S.ftab, tk=ctxTask(); if(!tk)return; const task=tkLabel(tk.id);
   const m=FORMS[k].calc(fdraft[k]); if(m.v==null){toast('Fill in the form before saving.');return;}
   const rec={id:fedit[k]||uid(),type:k,task,taskId:tk.id,note:$('#fNote').value.trim(),created:new Date().toISOString(),data:jclone(fdraft[k])};
   if(fedit[k]){const i=S.records.findIndex(x=>x.id===fedit[k]); if(i>=0){rec.created=S.records[i].created; S.records[i]=rec;}} else S.records.push(rec);
@@ -2737,7 +2778,19 @@ $('#fSave').onclick=()=>{
    değiştirir: zorunlu alan, örnek değer, toplu 0, senaryo ve kayıt kodu aynı çalışır. Yeni yöntem eklemek = bu tabloya satır. */
 const KART={
   kim19:[['Load',['Time and load']],['Duruş',['Posture','Additional posture points']],['Conditions',['Unfavourable conditions','Work organisation']]],
-  kimpp:[['Device',['Vehicle and load','Time']],['Floor',['Floor']],['Conditions',['Unfavourable working conditions (total at most 4)','Unfavourable vehicle properties (total at most 4)']],['Duruş',['Posture and organisation']]]};
+  kimpp:[['Device',['Vehicle and load','Time']],['Floor',['Floor']],['Conditions',['Unfavourable working conditions (total at most 4)','Unfavourable vehicle properties (total at most 4)']],['Duruş',['Posture and organisation']]],
+  niosh:[['Load',['Load']],['Distance',['Position measurements']],['Frequency',['Frequency and duration']]],
+  ocra:[['Duration',['','Duration and recovery']],['Movement',['Frequency']],['Force',['Force (Borg CR-10)']],['Duruş',['Posture','Additional factors']]]};
+// OCRA: seçeneğin değeri puanın kendisidir (puan). Aynı anda çok soru olan bölümlerde kart yerine açılır liste (dd) kullanılır.
+FORMS.ocra.fields.forEach(f=>{if(f.t!=='sel'||f.id==='hand')return; if(f.id!=='ovh')f.puan=1; if(f.id!=='rec'&&f.id!=='dyn')f.dd=1;});
+/* NIOSH ölçüleri nereden alınır: özgün yandan (H, V, D) ve üstten (A) çizimler. Turuncu ok ölçülecek mesafedir. */
+const NCIZ=(()=>{const ok=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1), p=(x,y,b)=>`M${x} ${y}L${(x-6*Math.cos(b-.5)).toFixed(1)} ${(y-6*Math.sin(b-.5)).toFixed(1)}M${x} ${y}L${(x-6*Math.cos(b+.5)).toFixed(1)} ${(y-6*Math.sin(b+.5)).toFixed(1)}`; return `<path d="M${x1} ${y1}L${x2} ${y2}${p(x2,y2,a)}${p(x1,y1,a+Math.PI)}" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round"/>`;};
+  const kes=d=>`<path d="${d}" fill="none" stroke="#9aa39e" stroke-width="1.5" stroke-dasharray="4 3"/>`, hf=(x,y,t)=>`<text x="${x}" y="${y}" font-size="15" font-weight="700" fill="#c2410c" font-family="Arial, sans-serif">${t}</text>`;
+  const ins='<path d="M6 104H114" stroke="#9aa39e" stroke-width="2"/><path d="M34 32V64L30 102H40M34 64L38 102M34 38L50 54L70 54" fill="none" stroke="#3c4642" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="20" r="8" fill="#3c4642"/>', kt=(y,o=1)=>`<rect x="68" y="${y}" width="24" height="18" rx="2" fill="#b45309" fill-opacity="${o}"/>`, sv=x=>`<svg width="132" height="112" viewBox="0 0 124 110" aria-hidden="true">${x}</svg>`;
+  return {H:sv(ins+kt(45)+kes('M36 102V82M80 63V82')+ok(38,82,78,82)+hf(53,78,'H')),V:sv(ins+kt(45)+kes('M80 54H108')+ok(102,57,102,101)+hf(108,84,'V')),
+    D:sv(ins+kt(45)+kt(8,.35)+kes('M92 17H108M92 54H108')+ok(102,20,102,51)+hf(108,40,'D')),
+    A:sv('<ellipse cx="62" cy="82" rx="26" ry="11" fill="#3c4642"/><circle cx="62" cy="80" r="9" fill="#7d8783"/>'+kes('M62 70V12M62 70L102 28')+'<rect x="50" y="18" width="24" height="18" rx="2" fill="#b45309" fill-opacity=".35"/><rect x="88" y="24" width="24" height="18" rx="2" fill="#b45309"/><path d="M62 38A32 32 0 0 1 84 47M84 47L76 47M84 47L82 39" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round"/>'+hf(84,64,'A'))};})();
+FORMS.niosh.fields.forEach(f=>{if(NCIZ[f.id])f.ciz=NCIZ[f.id];});
 const fstep={}; let fTabsOpen=false;
 // Resmî formdaki 10 duruş satırı, dört duruşun alma ve bırakma eşleşmesidir (yön fark etmez): satır/sütun dik, hafif, derin, çömelme.
 const PW4=[[0,3,7,9],[3,5,10,13],[7,10,15,18],[9,13,18,20]];
@@ -2765,7 +2818,7 @@ const FIG={
 const pwCell=i=>`<span class="pwc">${FIG.pw[i].join('')}</span>`;
 const vehSvg=k=>`<svg width="46" height="46" viewBox="0 0 60 60" aria-hidden="true">${FIG.veh[k]}</svg>`;
 // "3 · metin" ya da "metin +3" biçimindeki puanı metinden ayırır; puan kartın sağında durur.
-function kartMetin(f,v,l){let m=l.match(/^([\d,]+) · (.*)$/); if(m)return [m[2],m[1]]; m=l.match(/^(.*?) (\+[\d,]+)$/); if(m)return [m[1],m[2]]; return [l,f.id==='hd'||f.id==='org'?v:''];}
+function kartMetin(f,v,l){if(f.puan)return [l,fmtN(+v)]; let m=l.match(/^([\d,]+) · (.*)$/); if(m)return [m[2],m[1]]; m=l.match(/^(.*?) (\+[\d,]+)$/); if(m)return [m[1],m[2]]; return [l,f.id==='hd'||f.id==='org'?v:''];}
 function kartHTML(f,d){
   // Resmî formun düzeni: başlangıç/bitiş · bitiş/başlangıç · puan; solda 0–9, sağda 10–20.
   if(f.pair){const sat=v=>{const [x,y]=pwPair(v), l=f.o.find(o=>o[0]===v)[1], on=String(d[f.id])===v; return `<button data-kv="${esc(f.id)}" data-v="${esc(v)}" aria-pressed="${on}" class="${on?'on':''}" aria-label="${esc(l)}">${pwCell(x)}${pwCell(y)}<em>${v}${+v>=9?'*':''}</em></button>`;};
@@ -2793,7 +2846,7 @@ function kartListe(k,sec,d){
     <button data-kyok aria-pressed="${yok}" class="${yok?'on':''}"><span>None: no unfavourable condition in this section</span><em>0</em></button>
     ${L.filter(f=>f.t==='sel').map(f=>`<select data-ff="${esc(f.id)}" class="ksel" tabindex="-1" aria-hidden="true" aria-label="${esc(f.l)}">${isBlank(d[f.id])?SEL0:''}${f.o.map(([v,l])=>`<option value="${esc(v)}"${String(d[f.id])===v?' selected':''}>${l}</option>`).join('')}</select>`).join('')}</div>`;
 }
-function kartFields(k,d){const F=FORMS[k]; return KART[k].map(([,secs],i)=>{let on=false, atla=false; return `<div data-ks="${i}">${F.fields.filter(f=>{if(f.sec)on=secs.includes(f.sec); return on;}).map((f,_,a)=>{if(f.sec)atla=!!f.liste; return f.sec&&f.liste?kartListe(k,f.sec,d):atla?'':fieldHTML(f,d)+(f.sec&&f.mat?`<div class="mhead"><span></span><span>None</span><span>Occasional</span><span>Frequent</span></div>`:'');}).join('')}</div>`;}).join('');}
+function kartFields(k,d){const F=FORMS[k]; return KART[k].map(([,secs],i)=>{let on=secs.includes(''), atla=false; return `<div data-ks="${i}">${F.fields.filter(f=>{if(f.sec)on=secs.includes(f.sec); return on;}).map((f,_,a)=>{if(f.sec)atla=!!f.liste; return f.sec&&f.liste?kartListe(k,f.sec,d):atla?'':fieldHTML(f,d)+(f.sec&&f.mat?`<div class="mhead"><span></span><span>None</span><span>Occasional</span><span>Frequent</span></div>`:'');}).join('')}</div>`;}).join('');}
 function kartBagla(k,d){
   const pick=(id,v)=>{const el=$(`#fFields [data-ff="${id}"]`); if(!el)return; if(isBlank(v)&&!el.querySelector('option[value=""]'))el.insertAdjacentHTML('afterbegin',SEL0); el.value=String(v); el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change'));};
   $$('#fFields [data-kv]').forEach(b=>b.onclick=()=>pick(b.dataset.kv,b.dataset.v));
@@ -2807,17 +2860,17 @@ function kartBagla(k,d){
 function kartSync(){
   const k=S.ftab, d=fdraft[k], sec=$('[data-view="tasks"]'); const on=kartOn(k), all=on&&kartAll(k);
   sec.classList.toggle('fkart',on); sec.classList.toggle('all',all);
-  $('#fHead').hidden=!on; $('#fSteps').hidden=!on; $('#fNav').hidden=!on||all; $('#ftabs').hidden=on&&!fTabsOpen; $('#fIntro').hidden=on; $('#fScenTop').hidden=on; $('#fTabsT').setAttribute('aria-expanded',fTabsOpen);
+  $('#fHead').hidden=false; $('#fTitle').textContent=fTabsOpen?'Choose a method':FORMS[k].n; $('#fCard').hidden=fTabsOpen; $('#fTabsT').textContent=fTabsOpen?'Back to form':'Other method'; $('#fSteps').hidden=!on||fTabsOpen; $('#fNav').hidden=!on||all||fTabsOpen; $('#ftabs').hidden=!fTabsOpen; $('.fwrap').hidden=fTabsOpen; $('#fIntro').hidden=$('#fScenTop').hidden=true; $('#fTabsT').setAttribute('aria-expanded',fTabsOpen);
   const L=$('.fwrap',sec)||document.querySelector('[data-view="tasks"] .fwrap'), left=L.children[0], right=L.children[1];
-  if(!on){left.hidden=right.hidden=false; $('#fMeta').hidden=false; $('#fRisk').innerHTML=''; return;}
+  if(!on){left.hidden=right.hidden=false; $('#fMeta').hidden=k!=='cli'; $('#fRisk').innerHTML=''; return;}
   const N=KART[k].length, st=Math.min(fstep[k]||0,N), m=FORMS[k].calc(d), ms=missingReq(k,d);
-  $('#fTitle').textContent=FORMS[k].n; left.hidden=st===N&&!all; right.hidden=st!==N&&!all; $('#fMeta').hidden=true;
-  if(st!==0)$('#fExBar').hidden=true; else $('#fExBar').hidden=!hasExample(k);
+  left.hidden=st===N&&!all; right.hidden=st!==N&&!all; $('#fMeta').hidden=k!=='niosh'||st!==0;
+  $('#fKopya').hidden=st!==0; if(st!==0)$('#fExBar').hidden=true; else $('#fExBar').hidden=!hasExample(k);
   $$('#fFields [data-ks]').forEach(e=>e.hidden=!all&&+e.dataset.ks!==st);
   $$('#fFields [data-kv]').forEach(b=>{const x=String(d[b.dataset.kv])===b.dataset.v; b.classList.toggle('on',x); b.setAttribute('aria-pressed',x);});
   $('#fSteps').style.gridTemplateColumns=`repeat(${N+1},1fr)`;
   $('#fSteps').innerHTML=[...KART[k].map(a=>a[0]),'Result'].map((t,i)=>`<li><button data-fgo="${i}" class="${i===st?'on':i<N&&!kartMiss(k,i).length?'done':''}"${i===st?' aria-current="step"':''}${all?' disabled':''}><i>${i<N&&i!==st&&!kartMiss(k,i).length?'✓':i+1}</i>${t}</button></li>`).join('');
-  $$('#fSteps button').forEach(b=>b.onclick=()=>kartGit(+b.dataset.fgo));
+  $$('#fSteps button').forEach(b=>b.onclick=()=>{if(!badField('#fFields'))kartGit(+b.dataset.fgo);}); // aralık dışı değer gizli adımda unutulmasın
   const lv=$('#fLive'); lv.hidden=st===N; lv.style.background=m.v==null?'#596159':LV[m.lv]; lv.innerHTML=m.v==null?`<span>${ms.length} fields left</span>`:`<b>${m.txt}</b><span>${m.nm}</span>`;
   $('#fBack').style.visibility=st?'':'hidden'; $('#fFwd').style.visibility=st===N?'hidden':'';
   const ar=AREA_OF[k]; $('#fRisk').innerHTML=m.v==null?'':riskSatir(ar,{type:k,n:FORMS[k].short,m},{type:k,data:d});
@@ -2825,8 +2878,8 @@ function kartSync(){
 function kartGit(i){const k=S.ftab, N=KART[k].length; 
   // Sonuca eksik alanla gidilmez: ilk eksik adım açılır ve alanlar işaretlenir.
   if(i===N&&missingReq(k,fdraft[k]).length){FMISS[k]='Required field: enter a value.'; i=KART[k].findIndex((a,x)=>kartMiss(k,x).length); toast('Fill in the marked fields first.');}
-  fstep[k]=i; fTabsOpen=false; kartSync(); if(FMISS[k])markMissing(k); window.scrollTo({top:0});}
-$('#fBack').onclick=()=>kartGit((fstep[S.ftab]||0)-1);
+  fstep[k]=i; fTabsOpen=false; kartSync(); window.scrollTo({top:0}); if(FMISS[k]){const ms=kartMiss(k,i); markMissing(k); const el=ms.length&&matchMedia('(pointer:fine)').matches&&$('#fFields '+ms[0].q); if(el)el.focus({preventScroll:true});}}
+$('#fBack').onclick=()=>!badField('#fFields')&&kartGit((fstep[S.ftab]||0)-1);
 $('#fFwd').onclick=()=>{const k=S.ftab, i=fstep[k]||0, ms=kartMiss(k,i);
   if(badField('#fFields'))return;
   if(ms.length){ms.forEach(x=>{const el=$('#fFields '+x.q); if(el)markRange(el,'Required field: enter a value.');}); const el=$('#fFields '+ms[0].q); el.closest('.fld').scrollIntoView({behavior:'smooth',block:'center'}); toast(ms.length+' fields are empty.'); return;}
@@ -2991,7 +3044,7 @@ const optLabel=(o,v)=>(o.find(x=>x[0]===String(v))||[,v??'—'])[1];
 function recInputs(rec){
   if(rec.type==='posture'){
     const pc=postureCompute(rec), j=rec.adj, out=[{l:'Work type',v:j.work?workN(j.work):'—'},{sec:'Angles'}];
-    ANG.filter(d=>usesAng(pc.m,d.k)).forEach(d=>{const v=pc.a[d.k]; out.push({l:d.n+' angle',v:v==null?'—':Math.round(v)+'°'+(rec.ov&&rec.ov[d.k]!=null?(rec.est&&rec.est[d.k]?' (estimated by eye)':' (manual)'):'')});});
+    ANG.filter(d=>usesAng(pc.m,d.k)).forEach(d=>{const v=pc.a[d.k]; out.push({l:d.n+' angle',v:v==null?'—':Math.round(v)+'°'+(rec.ov&&rec.ov[d.k]!=null?(rec.est&&rec.est[d.k]?' (estimated by eye)':rec.kop&&rec.kop[d.k]?' (from previous analysis)':' (manual)'):'')});});
     out.push({l:'Direction the person faces',v:rec.facing>0?'Right':'Left'},{sec:'Observations'},
       {l:'Load / force',v:(+j.loadKg||0)+' kg'},{l:'Coupling',v:CPL[+j.coupling]||'—'},{l:'Legs',v:LEGL[j.legMode]||'—'});
     const fl=Object.keys(ADJ_LBL).filter(k=>j[k]).map(k=>ADJ_LBL[k]);
@@ -3118,7 +3171,7 @@ function durusModel(rec,mt){
   const R=postureCompute(rec), m=R[mt], a=R.a, j=rec.adj, p=m.p||{}, sol=[], sag=[], n1=mt==='reba'?13:mt==='rula'?10:6, n2=mt==='reba'?7:mt==='rula'?13:6, sk=mt==='rula'?2:1;
   const bas=(A,x,f='blk')=>A.push([{t:x,s:A===sol?n1:n2,f}]), w=A=>A===sol?2:sk;
   const row=(A,on,x,q,o={})=>{const N=A===sol?n1:n2, f=on?'on':o.f||''; A.push([{t:isr(on,x),s:N-w(A),f,b:on},{t:String(q),s:w(A),h:'c',b:1,f}]);};
-  const olc=k=>a[k]==null?'':(rec.ov&&rec.ov[k]!=null?(rec.est&&rec.est[k]?' · estimated by eye ~':' · entered manually '):' · measured ')+Math.round(a[k])+'°', bol=(A,x,k)=>A.push([{t:x+(k?olc(k):''),s:(A===sol?n1:n2)-w(A),f:'gr',b:1},{t:'Score',s:w(A),f:'gr',b:1,h:'c'}]);
+  const olc=k=>a[k]==null?'':(rec.ov&&rec.ov[k]!=null?(rec.est&&rec.est[k]?' · estimated by eye ~':rec.kop&&rec.kop[k]?' · from previous analysis ':' · entered manually '):' · measured ')+Math.round(a[k])+'°', bol=(A,x,k)=>A.push([{t:x+(k?olc(k):''),s:(A===sol?n1:n2)-w(A),f:'gr',b:1},{t:'Score',s:w(A),f:'gr',b:1,h:'c'}]);
   const top=(A,x,v,f='sk')=>A.push([{t:x,s:(A===sol?n1:n2)-w(A),f,b:1},{t:num2(v),s:w(A),h:'c',b:1,f}]), num2=v=>String(v);
   const sira=(A,k,L,q,ek)=>{L.forEach(([x,v],i)=>row(A,i===q,x,v)); (ek||[]).forEach(([on,x,v])=>row(A,!!on,x,v));};
   const v=k=>a[k]??0, uq=uaBase(a.ua)-1, gv=x=>Math.abs(x)<=5?0:x>0?(x<=20?1:x<=60?2:3):x>=-20?1:2, tekB=j.legMode==='stand1'||j.legMode==='kneel';
@@ -3182,7 +3235,7 @@ function durusModel(rec,mt){
 function genelModel(rec){
   const k=rec.type, F=FORMS[k], d=rec.data||{}, m=F.calc(d), N=10, bl=[];
   // OCRA seçeneklerinin değeri puanın kendisidir; metinde yazmadığı için sütuna buradan konur.
-  const met=(f,o,l)=>k==='ocra'&&f.id!=='hand'&&f.id!=='ovh'?[l,fmtN(+o)]:(y=>y?[y[2],y[1]]:kartMetin(f,o,l))(l.match(/^([−+][\d,]+) · (.*)$/));
+  const met=(f,o,l)=>f.puan?[l,fmtN(+o)]:(y=>y?[y[2],y[1]]:kartMetin(f,o,l))(l.match(/^([−+][\d,]+) · (.*)$/));
   const kur=kisa=>{bl.length=0; let b=null; const yeni=x=>{b=[[{t:x.toLocaleUpperCase(document.documentElement.lang==='en'?'en':'tr'),s:N,f:'blk'}]]; bl.push(b);};
     F.fields.forEach(f=>{ if(f.sec){yeni(f.sec);return;} if(f.show&&!f.show(d))return; if(!b)yeni('General'); const v=d[f.id], dg=x=>b.push([{t:f.l||f.id,s:6},{t:x,s:4,h:'c',b:1,f:'on'}]);
       if(f.t==='num')dg(v===''||v==null?'—':fmtN(+v)+(f.u?' '+f.u:''));
@@ -3383,7 +3436,8 @@ function formDlg({title,fields,onSave,onDelete,saveLabel,note}){
   setTimeout(()=>{const f=$('#editBody input[data-df],#editBody select[data-df]'); if(f&&!$('#editBody').contains(document.activeElement))f.focus();},60);
 }
 $('#editDlg').onclick=e=>{if(e.target.id==='editDlg')$('#editDlg').hidden=true;};
-function refreshViews(){renderAllCtx(); if(view==='stations')renderStations(); if(view==='actions')renderActions(); if(view==='home')renderHome();}
+function renderReport(){const t=S.sites.find(x=>x.id===curSite()), n=S.stations.filter(x=>x.site===t.id); $('#repAd').textContent=t.name+' · '+cnt(n.length,'workstations')+' · '+cnt(n.reduce((a,x)=>a+recsOfStation(x.id).length,0),'records'); renderStations(); renderActions();}
+function refreshViews(){renderAllCtx(); if(view==='report')renderReport(); if(view==='stations')renderStations(); if(view==='actions')renderActions(); if(view==='home')renderHome();}
 
 function openSiteDlg(id){
   const s=id?S.sites.find(x=>x.id===id):null;
@@ -3454,27 +3508,31 @@ function openTaskDlg(id,stId,cb){
 }
 
 /* ---------- kayıt ekranlarındaki istasyon / görev seçici ---------- */
+/* Tek alan: “İstasyon” ya da “İstasyon › görev” yazılır; son kullanılan hazır gelir, son dördü dokunulacak düğmedir. Yeni ad
+   kaydederken istasyonu (ve görevi) kendiliğinden oluşturur; çalışan sayısı, vardiya gibi bilgiler sonradan Kayıtlar'da tamamlanır. */
+let yerYeni='';
+const yerAd=t=>{const st=stOf(t.st), tek=S.tasks.filter(x=>x.st===t.st).length<2; return st.name+(tek?'':' › '+t.name);};
+function yerCoz(x){const n=v=>v.trim().toLocaleLowerCase('en'), [a,...b]=x.split('›'), g=b.join('›'), st=S.stations.find(q=>q.site===curSite()&&n(q.name)===n(a)); if(!st)return null;
+  return (g.trim()?S.tasks.find(t=>t.st===st.id&&n(t.name)===n(g)):S.tasks.find(t=>t.st===st.id))||null;}
+function yerKur(x){const [a,...b]=x.split('›'), ad=a.trim(), g=b.join('›').trim(), n=v=>v.trim().toLocaleLowerCase('en'); if(!ad)return null;
+  let st=S.stations.find(q=>q.site===curSite()&&n(q.name)===n(ad)); if(!st){st={id:uid(),site:curSite(),name:ad,dept:'',workers:'',shiftH:8,shifts:1,women:false,desc:'',created:new Date().toISOString()}; S.stations.push(st);}
+  const t={id:uid(),st:st.id,name:g||'Main task',min:'',desc:''}; S.tasks.push(t); return t;}
 function renderCtx(el){
-  const sts=S.stations.filter(s=>s.site===curSite()).sort((a,b)=>a.name.localeCompare(b.name,'en')), c=S.ctx, tks=S.tasks.filter(t=>t.st===c.st);
-  el.innerHTML=`<label>Workstation<select data-cx="st"><option value="">Choose…</option>${sts.map(s=>`<option value="${esc(s.id)}"${s.id===c.st?' selected':''}>${esc(s.name)}</option>`).join('')}<option value="__new">＋ New workstation…</option></select></label>
-    <label>Task<select data-cx="tk"${c.st?'':' disabled'}><option value="">Choose…</option>${tks.map(t=>`<option value="${esc(t.id)}"${t.id===c.tk?' selected':''}>${esc(t.name)}${t.min?` · ${t.min} min`:''}</option>`).join('')}${c.st?'<option value="__new">＋ New task…</option>':''}</select></label>`;
-  el.querySelector('[data-cx="st"]').onchange=e=>{const v=e.target.value;
-    if(v==='__new'){e.target.value=c.st||''; openStationDlg(null,id=>{S.ctx.st=id; S.ctx.tk=(S.tasks.find(t=>t.st===id)||{}).id||''; persist(); renderAllCtx();}); return;}
-    S.ctx.st=v; S.ctx.tk=v?((S.tasks.find(t=>t.st===v)||{}).id||''):''; persist(); renderAllCtx();};
-  el.querySelector('[data-cx="tk"]').onchange=e=>{const v=e.target.value;
-    if(v==='__new'){e.target.value=c.tk||''; openTaskDlg(null,c.st,id=>{S.ctx.tk=id; persist(); renderAllCtx();}); return;}
-    S.ctx.tk=v; persist();};
+  if(el.contains(document.activeElement)&&document.activeElement.matches('[data-yer]'))return;
+  const t=tkOf(S.ctx.tk), sts=new Set(S.stations.filter(s=>s.site===curSite()).map(s=>s.id)), tks=S.tasks.filter(x=>sts.has(x.st));
+  const son=[...new Set([...S.records].sort((a,b)=>b.created.localeCompare(a.created)).map(r=>r.taskId).filter(x=>tks.some(q=>q.id===x)))].slice(0,4).map(tkOf), id='yer_'+el.id;
+  el.innerHTML=`<label class="yer">Where?<input data-yer list="${esc(id)}" autocomplete="off" placeholder="e.g. Dispatch dock" value="${esc(yerYeni||(t?yerAd(t):''))}"></label><datalist id="${esc(id)}">${tks.map(x=>`<option value="${esc(yerAd(x))}"></option>`).join('')}</datalist>`
+    +(son.length>1||son.length&&!t?`<div class="chips">${son.map(x=>`<button type="button" class="chip${esc(t&&x.id===t.id&&!yerYeni?' sel':'')}" data-yerc="${esc(x.id)}">${esc(yerAd(x))}</button>`).join('')}</div>`:'');
+  const sec=x=>{yerYeni=''; S.ctx.st=x.st; S.ctx.tk=x.id; persist();};
+  el.querySelector('[data-yer]').oninput=e=>{const v=e.target.value, x=v.trim()?yerCoz(v):null; if(x)sec(x); else {yerYeni=v.trim()?v:''; S.ctx.st=''; S.ctx.tk=''; persist();} e.target.classList.remove('need');};
+  el.querySelectorAll('[data-yerc]').forEach(b=>b.onclick=()=>{sec(tkOf(b.dataset.yerc)); renderAllCtx();});
 }
 function renderAllCtx(){['#pCtx','#fCtx','#sCtx'].forEach(s=>{const e=$(s); if(e)renderCtx(e);}); if(view==='tasks'&&kartOn(S.ftab))kartSync(); if(cur&&pstep===5){const r=postureCompute(cur); renderPRisk(r,r.none);}}
-function ctxTask(retry){let t=tkOf(S.ctx.tk); if(t)return t;
-  // İlk kullanım: hiç istasyon yoksa kayıt sessizce bir “İstasyon 1”e alınmaz; istasyon penceresi açılır,
-  // kaydedilince istasyon seçilir ve kayıt (retry) kaldığı yerden sürer. Vazgeçilirse ekrandaki veri kaybolmaz.
-  if(!S.stations.some(x=>x.site===curSite())){
-    openStationDlg(null,id=>{S.ctx.st=id; S.ctx.tk=(S.tasks.find(x=>x.st===id)||{}).id||''; persist(); renderAllCtx(); if(retry)setTimeout(retry,0);});
-    toast('Define the workstation first so the record can be filed under it.'); return null;}
-  toast('To save, choose the workstation and task (create one with “New workstation” if needed).');
-  $$('.ctxpick select').forEach(e=>{if(!e.value&&!e.disabled){e.classList.add('need'); setTimeout(()=>e.classList.remove('need'),2600);}});
-  const vis=[...$$('.ctxpick')].find(e=>e.offsetParent); if(vis)vis.scrollIntoView({behavior:'smooth',block:'center'});
+function ctxTask(){let t=tkOf(S.ctx.tk); if(t)return t;
+  if(yerYeni.trim()){t=yerCoz(yerYeni)||yerKur(yerYeni); if(t){yerYeni=''; S.ctx.st=t.st; S.ctx.tk=t.id; relabel(); persist(); if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); renderAllCtx(); return t;}}
+  // Yer yazılmadan kayıt sessizce “İstasyon 1”e alınmaz.
+  toast('To save, type where this is (workstation name).');
+  const e=[...$$('[data-yer]')].find(x=>x.offsetParent); if(e){e.classList.add('need'); e.scrollIntoView({behavior:'smooth',block:'center'}); e.focus({preventScroll:true});}
   return null;}
 function setCtxFromRec(r){const t=tkOf(r.taskId); if(t){S.ctx.st=t.st; S.ctx.tk=t.id; S.ctx.site=stOf(t.st).site;} renderAllCtx();}
 
@@ -4271,7 +4329,7 @@ function pdfReport(stIds){
         pairs.forEach(a=>{const vm=verOf(a); content.push({text:`${a.title} · ${tkLabel(a.tk)} · ${measLabel(a)}${vm&&vm.date?' · '+dateTR(vm.date):''}`,fontSize:9,bold:true,margin:[0,6,0,2]},
           {columns:[a.ver.phB?{width:170,stack:[{image:a.ver.phB,width:160},{text:'Before: '+a.before.n+' '+a.before.txt,fontSize:8}]}:{width:170,text:''},a.ver.phA?{width:170,stack:[{image:a.ver.phA,width:160},{text:'After'+(vm&&vm.s?': '+vm.s.n+' '+vm.s.txt:''),fontSize:8}]}:{width:170,text:''},{width:'*',text:condText(a),fontSize:8,color:'#57534e'}],columnGap:10,unbreakable:true});});}}
     // maliyet ve geri ödeme
-    { const C=roiCalc(site.id); if(C.has&&C.bad.length)content.push(H(N()+'Cost and payback'),{text:'Some cost inputs are out of range; the calculation was left out of the report. Correct them on the Actions page.',fontSize:9,color:'#b42318'});
+    { const C=roiCalc(site.id); if(C.has&&C.bad.length)content.push(H(N()+'Cost and payback'),{text:'Some cost inputs are out of range; the calculation was left out of the report. Correct them on the Report page.',fontSize:9,color:'#b42318'});
       else if(C.has){const f=v=>roiFmt(v,C.R), v=k=>C.R[k]===''||C.R[k]==null?'—':String(C.R[k]);
       content.push(H(N()+'Cost and payback'),
         tbl(['*',110],['Assumption','Value'],ROI_F.map(([k,l,u])=>[cell(l),cell(k==='cost'&&(C.R.cost===''||C.R.cost==null)?f(C.cost)+' (sum of action costs)':(u==='%'&&v(k)!=='—'?pctS(v(k)):v(k))+(u==='para'?' '+(C.R.cur||''):u==='%'?'':u==='×'?' ×':' '+u))])),
@@ -4537,14 +4595,15 @@ const HELP=[
   <li><b>Define the site.</b> On the Workstations page, use “Edit site” to enter the site name, address and assessor. These appear on the cover of the Excel and PDF reports.</li>
   <li><b>Add workstations and tasks.</b> Add a workstation with “+ Workstation” (e.g. Dispatch dock) and a task with “+ Task” on the workstation card (e.g. Pallet stacking). If you enter the task’s time per shift (min), the daily exposure and risk table are more accurate.</li>
   <li><b>Choose the method.</b> If you’re not sure, answer a few questions in the <a href="#" data-go="guide">Guide</a>; it shows the recommended method and the reason for each risk area.</li>
-  <li><b>Analyse and save.</b> With a video or photo use Posture analysis; with measurements or observations use the Forms page. Choose the workstation and task in the box before saving.</li>
+  <li><b>Analyse and save.</b> With a video or photo use Posture analysis; with measurements or observations use the Forms page. When saving, type the workstation name in the “Where?” field; a new name creates the workstation automatically.</li>
   <li><b>Open actions.</b> After saving, a “+ Action” button appears next to each suggestion under the result. Assign a person and a due date.</li>
-  <li><b>Get the report.</b> Download PDF or Excel from the Workstations page.</li></ol>`},
+  <li><b>Get the report.</b> Download PDF or Excel from the Report page.</li></ol>`},
  {id:'pages',t:'What are the pages for?',b:`<table class="cmp"><tbody>
   <tr><td><b>Start</b></td><td>Recent records and quick entry points.</td></tr>
   <tr><td><b>Guide</b></td><td>A decision tree asking which method to use when, plus method cards.</td></tr>
   <tr><td><b>Field</b></td><td>Collect photos, video frames and short notes in the field; do the analysis later at your desk.</td></tr>
-  <tr><td><b>Workstations</b></td><td>Site → workstation → task structure, risk map, risk assessment table, daily exposure, reports and backup.</td></tr>
+  <tr><td><b>Workstations</b></td><td>Site → workstation → task structure, risk map, records and daily exposure. Records from your phone are imported here.</td></tr>
+  <tr><td><b>Report</b></td><td>PDF and Excel reports, risk assessment table, body regions and job rotation, cost and payback, backup.</td></tr>
   <tr><td><b>Posture analysis</b></td><td>Pick a frame from a video and mark the joints; REBA, RULA or OWAS depending on the work type. The distance tool is here too.</td></tr>
   <tr><td><b>Forms</b></td><td>Forms for QEC, NIOSH, KIM, Liberty Mutual, OCRA, ROSA, Nordic and other methods.</td></tr>
   <tr><td><b>Actions</b></td><td>List of all actions, their status, overdue items and before/after results.</td></tr>
@@ -4617,7 +4676,7 @@ const HELP=[
   <li><b>Checking is essential:</b> The model estimates from a two-dimensional image. The hand, wrist and ear are the points that slip most often; if the person faces the camera or part of the body is hidden, the angles will be wrong. Check every point and drag it if needed.</li>
   <li>Points that are not found stay empty; place them by hand.</li>
 </ul>`},
- {id:'rot',t:'Body regions and job rotation',b:`<p>The region table on the Workstations page shows how much each task loads six body regions (neck, back-lower back, shoulder-upper arm, elbow-forearm, hand-wrist, leg-knee). Levels come from the task's current records:</p>
+ {id:'rot',t:'Body regions and job rotation',b:`<p>The region table on the Report page shows how much each task loads six body regions (neck, back-lower back, shoulder-upper arm, elbow-forearm, hand-wrist, leg-knee). Levels come from the task's current records:</p>
 <ul>
   <li><b>Posture analysis:</b> REBA component scores (trunk, neck, upper arm, forearm, wrist, legs). A region whose angle was not measured stays empty.</li>
   <li><b>QEC:</b> the method's own levels for back, shoulder-arm, hand-wrist and neck.</li>
@@ -4625,7 +4684,7 @@ const HELP=[
   <li><b>Nordic questionnaire:</b> the share of people reporting complaints in the last 12 months or last 7 days, on a separate row.</li>
 </ul>
 <p><b>Job rotation plan:</b> Select the tasks to include in the rotation. The app looks for an order in which two consecutive tasks do not load the same region at a high or very high level (with up to 8 tasks, every order is tried) and marks problem transitions. It warns if a region is high in all tasks or a task is very high: in that case rotation does not reduce the risk, it only spreads it to more people. Rotation is an administrative measure; improve the task itself first.</p>`},
- {id:'roi',t:'Cost and payback',b:`<p>The calculation on the Actions page compares the budget for actions with the annual cost of musculoskeletal disorders.</p>
+ {id:'roi',t:'Cost and payback',b:`<p>The calculation on the Report page compares the budget for actions with the annual cost of musculoskeletal disorders.</p>
 <ul>
   <li><b>Case cost</b> = lost work days per case × cost of one work day + other direct cost (treatment, transport, administration).</li>
   <li><b>Annual cost</b> = cases per year × case cost × (1 + indirect cost multiplier). Indirect costs (replacement staff, overtime, lost productivity and quality) are often larger than direct costs, but they vary a lot between workplaces; leave 0 if unknown.</li>
@@ -4633,7 +4692,7 @@ const HELP=[
   <li>If the cost of actions is left empty, the sum of the estimated costs entered on the actions is used.</li>
   <li>The figures are your estimates, so the result is not exact; state the assumptions when presenting to management. Improvements verified by re-measurement are a good basis for the expected reduction.</li>
 </ul>`},
- {id:'risk',t:'Risk assessment table (Fine-Kinney / 5×5)',b:`<p>The table on the Workstations page makes each risk area of each workstation a row. Choose Fine-Kinney or the 5×5 matrix with the button at the top.</p><ul>
+ {id:'risk',t:'Risk assessment table (Fine-Kinney / 5×5)',b:`<p>The table on the Report page makes each risk area of each workstation a row. Choose Fine-Kinney or the 5×5 matrix with the button at the top.</p><ul>
   <li><b>Probability</b> is suggested from the method’s risk level.</li>
   <li><b>Frequency</b> from the task duration: ${fkFreqTxt()}. The duration is taken first from the method’s own field (OCRA net repetitive time, RSI daily duration, KIM holding or push-pull time, NIOSH total work duration, QEC and Strain Index daily duration, noise and vibration durations), otherwise from the field record, otherwise from the task time.</li>
   <li><b>Severity:</b> for musculoskeletal hazards (posture, manual handling, repetitive work, office) 7 “lost work days” is suggested. When the record is in the method’s own top risk band, 15 “occupational disease / permanent damage” is suggested: REBA 11 or more, RULA 7, OWAS AC4, QEC very high, NIOSH LI or CLI above 3, KIM 2001 50 or more, KIM 2019 100 or more, OCRA above 14, Strain Index above 7, RSI above 10, LiFFT/DUET probability one in two or more. 15 is not suggested for office methods. The Edit dialog gives the reason for each suggestion. In the 5×5 matrix the same rule applies with 3 and 4.</li>
@@ -4659,15 +4718,15 @@ const HELP=[
 </ul>
 <p><b>Where Duruş fits:</b> These regulations are aligned with the corresponding EU directives (89/391/EEC, 90/269/EEC, 90/270/EEC); outside Turkey, follow your own national legislation. Duruş’s results provide input and decision support for risk assessment; on their own they are not an official risk assessment or a medical assessment. Interpret the results with the assessment team, especially the occupational safety specialist and occupational physician. For the current text of the legislation, consult official sources (mevzuat.gov.tr, Official Gazette).</p>`},
  {id:'reports',t:'Reports: PDF and Excel',b:`<ul>
-  <li><b>PDF report</b> (PDF on the Workstations page or on a workstation card): cover, executive summary, risk map, risk table, workstation details, action plan, methods and signature fields.</li>
+  <li><b>PDF report</b> (PDF on the Report page or on a workstation card): cover, executive summary, risk map, risk table, workstation details, action plan, methods and signature fields.</li>
   <li><b>Excel</b>: summary, risk table, action plan, results and method sheets; in the workstation file, each record’s A4 form (with photo).</li>
   <li><b>CSV</b>: each row is one method result; for Power BI or pivot tables.</li>
   <li>On the first PDF/Excel the library is loaded once from the internet; without a connection the download won’t work.</li></ul>`},
  {id:'data',t:'Where is the data, and how do I back it up?',b:`<ul>
   <li>All records are stored in the browser on this device; nothing is sent to a server. If you clear browser data, the records are deleted too.</li>
-  <li><b>Shared device:</b> When you finish, Stations → Export / import → “Delete all” removes every analysis record, field record and full-size photo, action and definition on this device. Delete a single field record with its photos using “Delete” on the Field page.</li>
-  <li><b>Backup:</b> “Download backup” on the Start or Workstations page downloads all records to a .json file. On another device, choose this file with Workstations → “Import” (the same record is never added twice). “Copy JSON” puts the same backup on the clipboard.</li>
-  <li>Full-size field photos are not included in the backup, only thumbnails.</li>
+  <li><b>Shared device:</b> When you finish, Report → Export / import → “Delete all” removes every analysis record, field record and full-size photo, action and definition on this device. Delete a single field record with its photos using “Delete” on the Field page.</li>
+  <li><b>Backup:</b> “Download backup” on the Start or Report page downloads all records to a .json file. On another device, choose this file with Report → “Import” (the same record is never added twice). “Copy JSON” puts the same backup on the clipboard.</li>
+  <li>Full-size field photos are not included in the backup, only thumbnails. The “Transfer to computer” file from a phone does carry the full-size photos.</li>
   <li>If storage fills up, the app keeps thumbnails instead of full frames and warns you. You can clean up old records after exporting them to Excel.</li>
   <li>If several people need to work with the same data or a central backup is needed, the app has to run on a server.</li></ul>`},
  {id:'feedback',t:'Give feedback',b:`<p>Duruş is in open beta. If you see an error in a method, a missing step or a choice that does not match your practice in the field, I would like to know; the views of ergonomics and occupational safety specialists are especially valuable.</p>
@@ -4706,7 +4765,7 @@ $('#pdfSite').onclick=()=>pdfReport(null);
 $('#xlSite').onclick=()=>exportSite();
 function exportSite(){const site=curSite(), sts=S.stations.filter(s=>s.site===site), recs=sts.flatMap(s=>recsOfStation(s.id)).sort((a,b)=>(a.task||'').localeCompare(b.task||'','en')||a.created.localeCompare(b.created)); if(!recs.length){toast('No records at this site.');return;} const sn=S.sites.find(x=>x.id===site).name;
   withExcel(async wb=>{addSummarySheet(wb,recs,sn+' · ergonomic assessment'); addRiskSheet(wb,site,null); addActionsSheet(wb,site,null); addBodySheet(wb,site,null); addRoiSheet(wb,site); addResultsSheet(wb,recs); [...new Set(recs.map(r=>r.type))].forEach(t=>addTypeSheet(wb,t,recs.filter(r=>r.type===t))); await saveWorkbook(wb,`Durus_${slug(sn)}_${today()}.xlsx`);});}
-load(); ensureStructure(); persist(); tumuGoster(); S.guide=S.guide||{ans:{},path:{}}; S.adv=!!S.adv; if(!S.adv&&!CORE.has(S.ftab))S.ftab='niosh'; buildFtabs(); $('#fps').value=S.fps; refreshTaskList();
+load(); ensureStructure(); persist(); S.guide=S.guide||{ans:{},path:{}}; S.adv=!!S.adv; if(!S.adv&&!CORE.has(S.ftab))S.ftab='niosh'; buildFtabs(); $('#fps').value=S.fps; refreshTaskList();
 /* ===== Kullanılabilirlik iyileştirmeleri: yardımcılar ===== */
 (function(){
   const hdr=document.querySelector('header');

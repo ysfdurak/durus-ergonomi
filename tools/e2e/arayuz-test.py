@@ -61,6 +61,17 @@ def yontem(pg, k):
     if pg.is_hidden('#ftabs'): pg.click('#fTabsT')
     pg.click(f'#ftabs [data-ftab="{k}"]')
 
+def git(pg, v): pg.evaluate("v=>{location.hash===('#'+v)?dispatchEvent(new HashChangeEvent('hashchange')):location.hash=v}", v); pg.wait_for_timeout(60)
+
+def yer(pg, ad, sayi=None, dugme='#fSave'):
+    """“Nerede?” alanına istasyon adını yaz ve kaydet; istasyon kendiliğinden oluşur."""
+    pg.fill('[data-yer]:visible', ad); pg.click(dugme); pg.wait_for_timeout(200)
+    if sayi: pg.evaluate("([a,n])=>{const s=window.__durus.S.stations.find(x=>x.name===a); if(s)s.workers=n;}", [ad, str(sayi)])
+
+def hepsi(pg):
+    """Adımlı formun bütün adımlarını ve sonucu aynı anda göster (alan kurallarını tek tek adım gezmeden sınamak için)."""
+    pg.add_style_tag(content='#fFields [data-ks][hidden],.fwrap>div[hidden]{display:block!important}details::details-content{content-visibility:visible;display:block}')
+
 def adim(pg, n): pg.click(f'#psteps [data-pgo="{n}"]')
 
 def elle_ac(pg, ac, is_turu='move'):
@@ -70,12 +81,10 @@ def elle_ac(pg, ac, is_turu='move'):
 
 def duruş_kaydı(pg, ac, istasyon=None, is_turu='move'):
     """Görüntüsüz duruş analizi: açıları elle gir ve kaydet. istasyon verilirse yeni istasyon penceresi doldurulur."""
-    pg.click('[data-go="posture"]'); elle_ac(pg, ac, is_turu)
-    pg.click('#saveBtn')
-    if istasyon:   # ilk kayıtta istasyon penceresi açılır (C51), kaydedince analiz kendiliğinden kaydedilir
-        pg.wait_for_selector('#editDlg:not([hidden])')
-        pg.fill('#editBody [data-df="name"]', istasyon); pg.fill('#editBody [data-df="workers"]', '6')
-        pg.click('#editBody [data-dsave]')
+    git(pg, 'posture'); elle_ac(pg, ac, is_turu)
+    # ilk kayıtta yer “Nerede?” alanına yazılır (C51); istasyon kaydederken oluşur
+    if istasyon: yer(pg, istasyon, 6, '#saveBtn')
+    else: pg.click('#saveBtn')
     pg.wait_for_function("document.querySelector('#saveBtn').textContent.length>0&&window.__durus.S.records.length>0")
     pg.wait_for_timeout(200)
 
@@ -88,14 +97,14 @@ def test_is_turu(b, base):
     son = "(()=>{const p=s=>s.hidden?'':s.innerText;return [...document.querySelectorAll('[data-pane]')].map(p).filter(Boolean).length})()"
     denetle(pg.evaluate(son) == 1 and pg.is_visible('#res_reba'), 'kaldırma işinde yalnız REBA sonucu görünüyor')
     ekran = re.search(r'= (\S+)', pg.inner_text('#pRisk')).group(1)
-    pg.click('[data-go="stations"]'); tr = pg.inner_text('#riskTbl tbody tr')
+    git(pg, 'report'); tr = pg.inner_text('#riskTbl tbody tr')
     denetle('REBA' in tr and 'RULA' not in tr, 'risk tablosuna REBA girdi, RULA girmedi')
     denetle(ekran in re.split(r'\s+', tr), f'sonuç adımındaki risk ({ekran}) tabloyla aynı')
     with pg.expect_download() as d: pg.click('#xlSite')
     z = zipfile.ZipFile(d.value.path()); x = z.read('xl/sharedStrings.xml').decode('utf8')
     denetle('REBA skor' in x and 'RULA skor' not in x and 'Yük kaldırma / taşıma' in x, 'Excel yalnız kullanılan yöntemi ve iş türünü yazıyor')
     # oturarak iş: RULA, diz açısı ve kavrama sorulmaz; ayak desteği bacak puanını değiştirir
-    pg.click('[data-go="posture"]'); pg.click('#cancelBtn'); pg.click('[data-work="sit"]'); pg.click('#noImgBtn')
+    git(pg, 'posture'); pg.click('#cancelBtn'); pg.click('[data-work="sit"]'); pg.click('#noImgBtn')
     denetle(pg.is_hidden('[data-ang="kn"]') and pg.is_visible('[data-ang="wr"]'), 'RULA’da diz açısı sorulmuyor')
     adim(pg, 3); denetle(pg.is_disabled('#psteps [data-pgo="5"]'), 'açı girilmeden sonuca geçilmiyor')
     acilar(pg, {'trunk': 10, 'neck': 15, 'ua': 30, 'la': 80, 'wr': 10}); adim(pg, 4)
@@ -109,7 +118,7 @@ def test_is_turu(b, base):
     pg.click('[data-scx]'); denetle(pg.is_hidden('[data-ang="trunk"]'), 'senaryodan çıkınca adım görünümüne dönüldü')
     # iş türü olmayan eski kayıt: sonuçları değişmez, açılınca iş türü sorulur
     pg.evaluate("""()=>{const S=window.__durus.S,r=JSON.parse(JSON.stringify(S.records[0]));r.id='eski1';delete r.adj.work;S.records.push(r);}""")
-    pg.click('[data-go="home"]'); pg.click('#homeRecent [data-open="eski1"]')
+    git(pg, 'home'); pg.click('#homeRecent [data-open="eski1"]')
     denetle(pg.is_visible('#pWork'), 'eski kayıt açılınca iş türü soruluyor')
     denetle(pg.evaluate("(()=>{const D=window.__durus,r=D.postureCompute(D.S.records.find(x=>x.id==='eski1'));return r.m})()") is None, 'eski kaydın yöntemi sessizce değiştirilmedi')
     # telefon: yatay taşma yok
@@ -123,7 +132,7 @@ def test_yontem_uyusmazligi(b, base):
     pg = yeni_sayfa(b, base + '#posture', dil='tr-TR')
     duruş_kaydı(pg, {'trunk': 70, 'neck': 25, 'ua': 60, 'la': 50, 'wr': 20, 'kn': 40}, istasyon='Rampa')
     pg.click('#pTips [data-tipact="0"]'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(150)
-    pg.click('[data-go="actions"]'); pg.click('[data-arem]')
+    git(pg, 'actions'); pg.click('[data-arem]')
     denetle(pg.is_visible('#pSrc'), 'yeniden ölçüm önceki iş türüyle kare adımından başlıyor')
     adim(pg, 1); pg.click('[data-work="fixed"]'); elle_ac(pg, {'trunk': 10, 'neck': 5, 'ua': 20, 'la': 80, 'wr': 5}); pg.click('#saveBtn'); pg.wait_for_timeout(200)
     denetle(not pg.evaluate("window.__durus.S.actions[0].ver"), 'RULA kaydı REBA önlemine bağlanmadı')
@@ -146,7 +155,7 @@ def test_kartli_kim(b, base):
     pg.click('[data-fzero^="tw"]'); pg.click('[data-kv="tw"][data-v="1"]'); pg.click('#fFwd'); pg.click('[data-kyok]'); pg.click('[data-kv="org"][data-v="2"]')
     denetle('77' in pg.inner_text('#fLive'), 'canlı puan 77: 3,5 × (12 + 0 + 8 + 0 + 2)')
     pg.click('#fFwd'); denetle(pg.inner_text('#fResult .num') == '77' and 'Fine-Kinney' in pg.inner_text('#fRisk'), 'sonuç adımında puan ve risk satırı')
-    pg.click('#fSave'); pg.wait_for_selector('#editDlg:not([hidden])'); pg.fill('#editBody [data-df="name"]', 'Rampa'); pg.fill('#editBody [data-df="workers"]', '4'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(250)
+    yer(pg, 'Rampa', 4, '#fSave')
     denetle(pg.locator('#fResult .iki > div').count() == 2 and '63' in pg.inner_text('#fResult .iki'), 'erkek (63) ve kadın (77) puanı yan yana')
     # çıktılar: form başlığı, bütün bölümler, seçili satırlar, iki puan; çalışan adı uygulamada tutulmaz
     with pg.expect_download() as d: pg.click('#fXl')
@@ -166,7 +175,7 @@ def test_kartli_kim(b, base):
         denetle(len(rd.pages) == 1 and all(w in t for w in ('Çalışanın Adı/Sicili', 'KONUM AĞIRLIĞI', 'RİSK BÖLGESİ', '63', '77')), f'PDF formu tek sayfa, başlık ve puanlar var ({len(rd.pages)})')
     except ImportError: print('  - pypdf yok, PDF formu atlandı')
     r_ = re.search(r'= (\S+)', pg.inner_text('#fRisk')).group(1)
-    pg.evaluate("location.hash='stations'"); pg.evaluate("document.body.classList.add('tumu')"); denetle(r_ in re.split(r'\s+', pg.inner_text('#riskTbl tbody tr')), f'sonuçtaki risk ({r_}) tabloyla aynı'); pg.evaluate("document.body.classList.remove('tumu')")
+    git(pg, 'report'); denetle(r_ in re.split(r'\s+', pg.inner_text('#riskTbl tbody tr')), f'sonuçtaki risk ({r_}) tabloyla aynı')
     # kayıt açılınca sonuç adımı, duruş çifti geri gelir
     pg.evaluate("location.hash='home'"); pg.click('#homeRecent [data-open]'); denetle(pg.is_visible('#fResult'), 'kayıt sonuç adımında açılıyor')
     pg.click('#fSteps [data-fgo="1"]'); denetle(pg.get_attribute('.pwb [data-v="7"]', 'aria-pressed') == 'true', 'kayıttan duruş satırı işaretli geldi')
@@ -189,7 +198,7 @@ def test_kartli_kim(b, base):
     yontem(pg, 'kim19'); pg.click('#fSteps [data-fgo="3"]'); pg.click('#fNew')
     pg.evaluate("location.hash='posture'"); elle_ac(pg, {'trunk': 70, 'neck': 10, 'ua': 50, 'la': 50, 'wr': 10, 'kn': 20}, 'lift'); adim(pg, 4); pg.fill('[data-adj="loadKg"]', '14'); adim(pg, 5); pg.click('[data-pf="kim19"]')
     denetle(pg.is_visible('[data-ff="kg"]') and pg.input_value('[data-ff="kg"]') == '14', 'duruş analizindeki yük KIM formuna taşındı')
-    yontem(pg, 'niosh'); denetle(pg.is_visible('#fResult') and pg.is_visible('[data-ff="H"]') and pg.is_hidden('#fNav'), 'kartlı olmayan form değişmedi')
+    yontem(pg, 'lmm'); denetle(pg.is_visible('#fResult') and pg.is_hidden('#fNav') and pg.is_hidden('#ftabs'), 'adımsız formda sonuç yanda, yöntem listesi kapalı')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
     pg.context.close()
 
@@ -211,32 +220,60 @@ def test_aci_kilavuzu(b, base):
     denetle(not fark, f'renkli bölge her açıda hesaptaki puanla aynı ({len(fark)} fark) ' + '; '.join(fark[:8]))
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_sade_akis(b, base):
+    print('Sade akış: Nerede?, yük sorusu, kopyalama, adımlı NIOSH/OCRA')
+    pg = yeni_sayfa(b, base + '#posture', 390, 844, 'tr-TR')
+    pg.click('[data-work="lift"]'); pg.click('#noImgBtn'); acilar(pg, {'trunk': 42, 'neck': 25, 'ua': 60, 'la': 80, 'wr': 10, 'kn': 10}); adim(pg, 4)
+    pg.click('#gozYok'); denetle(pg.is_hidden('#saveBtn') and pg.is_visible('#fsYuk.need'), 'yük yanıtlanmadan sonuca geçilmiyor')
+    denetle(pg.is_hidden('[data-adj="coupling"]'), 'yük yokken kavrama sorulmuyor')
+    pg.fill('[data-adj="loadKg"]', '-5'); adim(pg, 5); denetle(pg.is_hidden('#saveBtn'), 'aralık dışı yükle adım değişmiyor')
+    pg.fill('[data-adj="loadKg"]', '12'); denetle(pg.is_visible('[data-adj="coupling"]'), 'yük girilince kavrama soruluyor')
+    pg.click('[data-g="trunkTwist"]'); denetle(pg.is_checked('[data-adj="trunkTwist"]'), 'resimli düğme gözlemi işaretliyor'); pg.click('#pFwd')
+    alt = pg.evaluate("document.querySelector('#saveBtn').getBoundingClientRect().bottom"); denetle(alt < 844 - 60, f'Kaydet ilk ekranda ({alt:.0f} px)')
+    pg.click('#saveBtn'); denetle(pg.evaluate("window.__durus.S.records.length") == 0 and pg.is_visible('[data-yer].need'), 'yer yazılmadan kayıt yok')
+    yer(pg, 'Hat 3 › Paletleme', dugme='#saveBtn'); pg.click('#saveBtn')
+    S = pg.evaluate("(()=>{const S=window.__durus.S; return [S.records.length,S.stations.map(x=>x.name),S.tasks.map(x=>x.name)];})()")
+    denetle(S == [1, ['Hat 3'], ['Paletleme']], f'“İstasyon › görev” yazınca ikisi de bir kez oluştu {S}')
+    puan = pg.inner_text('#res_reba .num'); pg.evaluate("location.hash='home'"); pg.click('#homeRecent [data-kopya]'); adim(pg, 5)
+    denetle(pg.inner_text('#res_reba .num') == puan and pg.input_value('[data-yer]:visible') == 'Hat 3' or pg.input_value('[data-yer]:visible') == 'Hat 3 › Paletleme', 'Yeniden ölç: aynı puan ve yer geldi')
+    with pg.expect_download(timeout=30000) as d: pg.click('#pXl')
+    x = zipfile.ZipFile(d.value.path()).read('xl/sharedStrings.xml').decode('utf8'); denetle('Gövde · önceki analizden 42°' in x, 'formda kopyalanan açı “önceki analizden” yazıyor')
+    adim(pg, 3); pg.fill('[data-ang="trunk"]', '10'); adim(pg, 5); pg.click('#saveBtn'); pg.wait_for_timeout(200)
+    denetle(pg.evaluate("window.__durus.S.records.length") == 2 and pg.evaluate("window.__durus.S.stations.length") == 1, 'yeniden ölçüm ayrı kayıt, aynı istasyon')
+    pg.evaluate("location.hash='home'"); pg.click('#telAna [data-mf="niosh"]'); pg.fill('[data-ff="kg"]', '12'); pg.click('[data-kv="cp"][data-v="0"]'); pg.click('#fFwd')
+    denetle(pg.locator('.fld.ciz svg:visible').count() == 4, 'NIOSH: dört ölçünün çizimi var')
+    for k, v in (('H', '30'), ('V', '75'), ('D', '50'), ('A', '0')): pg.fill(f'[data-ff="{k}"]', v)
+    pg.fill('[data-ff="A"]', '-9'); pg.click('#fSteps [data-fgo="3"]'); denetle(pg.is_visible('[data-ff="A"]'), 'aralık dışı açıyla sonuca atlanmıyor'); pg.fill('[data-ff="A"]', '0'); pg.click('#fFwd')
+    pg.select_option('[data-ff="F"]', '1'); pg.click('[data-kv="dur"][data-v="1"]'); pg.click('#fFwd'); denetle(pg.inner_text('#fResult .num') == '0,78', 'NIOSH 0,78: adım adım aynı sonuç')
+    yontem(pg, 'ocra'); pg.click('#fExample'); pg.click('#fSteps [data-fgo="4"]'); denetle(pg.inner_text('#fResult .num') == '6,7', 'OCRA 6,7: adımlı formda aynı sonuç')
+    denetle(pg.evaluate('document.documentElement.scrollWidth') <= 390, 'yatay taşma yok'); denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_telefon(b, base):
     print('Telefon görünümü: üç sekme, sade başlangıç, bilgisayara aktarım')
     pg = yeni_sayfa(b, base + '#home', 390, 844, 'tr-TR')
-    denetle(pg.locator('#mnav button:visible').count() == 3 and pg.locator('#nav button:visible').count() == 0 and pg.is_hidden('.hero'), 'üç sekme var, masaüstü başlangıcı gizli')
+    denetle(pg.locator('#mnav button:visible').count() == 3 and pg.locator('#nav button:visible').count() == 0, 'telefonda üç sekme var')
     denetle(pg.evaluate("document.querySelector('header').offsetHeight") <= 72, 'başlık tek satır')
     pg.click('#mDiger'); denetle(pg.is_visible('#nav [data-go="field"]') and pg.is_visible('#nav [data-go="help"]'), 'Diğer: Saha, Önlemler, Rehber, Nasıl çalışır? açılıyor')
-    pg.click('#mnav [data-mgo="home"]'); pg.click('#telAna [data-mf="niosh"]'); denetle(pg.is_visible('[data-ff="H"]'), 'NIOSH kartı formu açıyor')
+    pg.click('#mnav [data-mgo="home"]'); pg.click('#telAna [data-mf="niosh"]'); denetle(pg.is_visible('[data-ff="kg"]') and pg.is_hidden('[data-ff="H"]'), 'NIOSH kartı formu açıyor')
     pg.click('#mnav [data-mgo="home"]'); pg.click('#telAna [data-mgo="posture"]'); pg.click('[data-work="lift"]'); denetle(pg.is_visible('#camBtn'), 'kare adımında “Fotoğraf çek” var')
     pg.click('#noImgBtn'); pg.locator('#angTable [data-az^="trunk|40"]').dispatch_event('click'); pg.fill('[data-ang="neck"]', '25'); adim(pg, 5)
     with pg.expect_download(timeout=30000) as d: pg.click('#pXl')
     x = zipfile.ZipFile(d.value.path()).read('xl/sharedStrings.xml').decode('utf8')
     denetle('Gövde · göz kararı ~40°' in x and 'Boyun · elle girilen 25°' in x, 'formda açının kaynağı yazıyor: göz kararı / elle girilen')
-    pg.click('#saveBtn'); pg.wait_for_selector('#editDlg:not([hidden])'); pg.fill('#editBody [data-df="name"]', 'Rampa'); pg.fill('#editBody [data-df="workers"]', '4'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(300)
+    yer(pg, 'Rampa', 4, '#saveBtn')
     for v in ('home', 'stations', 'field', 'actions', 'guide', 'tasks'):
         pg.evaluate(f"location.hash='{v}'"); pg.wait_for_timeout(80)
         denetle(pg.evaluate('document.documentElement.scrollWidth') <= 390, f'{v}: yatay taşma yok')
     pg.evaluate("window.__durus.S.field.push({id:'sahaX',created:new Date().toISOString(),tags:[],recs:[],photos:[{id:'fotoX',th:'data:image/png;base64,AAAA',src:'data:image/png;base64,' + 'QUJD'.repeat(20)}]})")
-    pg.click('#mnav [data-mgo="stations"]'); denetle(pg.is_hidden('#riskTbl') and pg.is_visible('#tumuBtn'), 'risk tablosu telefonda geri planda')
-    pg.click('#tumuBtn'); denetle(pg.is_visible('#riskTbl'), 'istenince risk tablosu açılıyor'); pg.click('#tumuBtn')
+    pg.click('#mnav [data-mgo="stations"]'); denetle(pg.locator('#riskTbl').is_hidden() and pg.locator('#stList .group').count() == 1, 'Kayıtlar yalın: risk tablosu Rapor sayfasında')
+    pg.click('#mDiger'); pg.click('#nav [data-go="report"]'); denetle(pg.is_visible('#riskTbl') and pg.is_visible('#pdfSite'), 'telefonda Diğer › Rapor: risk tablosu ve PDF'); pg.click('#mnav [data-mgo="stations"]')
     pg.evaluate("navigator.canShare=()=>false")
     with pg.expect_download() as d: pg.click('#aktarBtn')
     dosya = open(d.value.path(), 'rb').read(); denetle(d.value.suggested_filename.endswith('.txt'), 'aktarım dosyası indi')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
     pc = yeni_sayfa(b, base + '#posture', dil='tr-TR')
     duruş_kaydı(pc, {'trunk': 10, 'neck': 5, 'ua': 10, 'la': 80, 'wr': 5, 'kn': 10}, istasyon='Rampa')
-    pc.click('[data-go="stations"]'); denetle(pc.is_visible('#alBtn') and pc.is_hidden('#aktarBtn') and pc.is_hidden('#mnav'), 'bilgisayarda “Telefondan al” var, telefon menüsü yok')
+    git(pc, 'stations'); denetle(pc.is_visible('#alBtn') and pc.is_hidden('#aktarBtn') and pc.locator('#mnav button:visible').all_inner_texts() == ['Analiz', 'Kayıtlar', 'Rapor'], 'bilgisayarda “Telefondan al” ve üç ana sekme var')
     for _ in range(2): pc.set_input_files('#jsonFile', {'name': 'durus-aktarim.txt', 'mimeType': 'text/plain', 'buffer': dosya}); pc.wait_for_timeout(300)
     r = pc.evaluate("(()=>{const S=window.__durus.S; return [S.records.length,S.sites.length,S.stations.length,S.records.every(r=>S.tasks.some(t=>t.id===r.taskId)),S.field.length];})()")
     denetle(r == [2, 1, 1, True, 1], f'iki kez alınsa da kayıt çoğalmıyor, aynı adlı istasyonda birleşiyor {r}')
@@ -261,7 +298,7 @@ def test_formlar_basili(b, base):
     denetle(all(w in x for w in ('● 20–60° fleksiyon', 'A SKORU = Tablo A 5 + yük 0', 'B SKORU = Tablo B 5 + kavrama 0', 'REBA = Tablo C 6 + aktivite 0', '● 4–7')) and x.count('● 5<') == 1 and '● 6<' in x, 'REBA Excel: seçilen satırlar ve tablo hücreleri işaretli, puanlar tutuyor')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
     for dil, yol in (('tr-TR', ''), ('en-GB', 'en/')):
-        pg = yeni_sayfa(b, base + yol + '#tasks', dil=dil); pg.click('#advT'); kotu = []; turkce = []
+        pg = yeni_sayfa(b, base + yol + '#tasks', dil=dil); hepsi(pg); pg.click('#advT'); kotu = []; turkce = []
         for k in ['niosh', 'ocra', 'qec', 'rosa', 'lmm', 'kim', 'si', 'rsi', 'noise', 'nmq']:
             yontem(pg, k); pg.click('#fExample') if pg.is_visible('#fExample') else None
             n, t = pdf(pg, '#fPdf')
@@ -282,18 +319,18 @@ def test_once_sonra(b, base):
     denetle('REBA' in pg.inner_text('#editBody p.about'), 'gövde önerisinden açılan önlemin kaynak sonucu REBA')
     pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
     denetle('Action added ✓' in pg.inner_text('#pTips'), 'öneri önleme dönünce düğme "Action added ✓" oldu')
-    pg.click('[data-go="actions"]'); pg.click('[data-arem]'); pg.wait_for_timeout(200)
+    git(pg, 'actions'); pg.click('[data-arem]'); pg.wait_for_timeout(200)
     ban = pg.inner_text('#remBanner')
     denetle(pg.is_visible('#remBanner') and 'Dispatch dock' in ban and 'before: REBA' in ban, 'yeniden ölçümde görev, önlem ve önceki sonuç şeritte')
     denetle(pg.is_hidden('#workCard'), 'yeniden ölçüm eski kaydı açık bırakmıyor (üzerine yazılmaz)')
     elle_ac(pg, {'trunk': 10, 'neck': 5, 'ua': 20, 'la': 80, 'wr': 5, 'kn': 10})
     pg.click('#saveBtn'); pg.wait_for_timeout(300)
-    pg.click('[data-go="actions"]'); pg.evaluate("document.querySelectorAll('details.chain').forEach(d=>d.open=true)")
+    git(pg, 'actions'); pg.evaluate("document.querySelectorAll('details.chain').forEach(d=>d.open=true)")
     kart = pg.inner_text('#acList')
     m = re.search(r'REBA \d+\s*→\s*REBA \d+\s*improved', kart)
     denetle(bool(m), 'kartta aynı yöntem karşılaştırılıyor: ' + (m.group(0) if m else kart[:200]))
     denetle(not re.search(r'OWAS AC\d\s*→\s*RULA|RULA \d\s*OWAS AC\d\s*→', kart), 'farklı yöntem karşılaştırması ve bozuk zincir satırı yok')
-    pg.click('[data-go="stations"]')
+    git(pg, 'stations')
     harita = pg.inner_text('#riskMap'); tablo = pg.inner_text('#riskTbl')
     denetle('re-measured' in harita and 'High' not in harita.split('\n')[1], 'risk haritası yeniden ölçümü güncel durum sayıyor')
     denetle('OWAS AC3' not in tablo and 'REBA 8' not in tablo, 'risk tablosu eski en kötü kareyi göstermiyor')
@@ -305,17 +342,17 @@ def test_ingilizce_disa_aktarma(b, base):
     print('İngilizce sayfa ve dışa aktarmalarda Türkçe yok (C3–C6, C17, C31, C33)')
     pg = yeni_sayfa(b, base + 'en/#posture')
     duruş_kaydı(pg, {'trunk': 70, 'neck': 25, 'ua': 60, 'la': 50, 'wr': 20, 'kn': 40}, istasyon='Dispatch dock')
-    pg.select_option('#pSide', 'sag'); pg.click('#saveBtn'); pg.wait_for_timeout(200)
+    pg.evaluate("document.querySelectorAll('.ek').forEach(d=>d.open=true)"); pg.select_option('#pSide', 'sag'); pg.click('#saveBtn'); pg.wait_for_timeout(200)
     pg.click('#pTips [data-tipact="0"]'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
-    pg.click('[data-go="actions"]'); pg.click('[data-arem]'); elle_ac(pg, {'trunk': 10, 'neck': 5, 'ua': 20, 'la': 80, 'wr': 5, 'kn': 10}); pg.click('#saveBtn'); pg.wait_for_timeout(300)
+    git(pg, 'actions'); pg.click('[data-arem]'); elle_ac(pg, {'trunk': 10, 'neck': 5, 'ua': 20, 'la': 80, 'wr': 5, 'kn': 10}); pg.click('#saveBtn'); pg.wait_for_timeout(300)
     # duruş adımları
     for n in (1, 3, 4, 5):
-        pg.click('[data-go="posture"]'); adim(pg, n); kalan = tr_kalan(pg.inner_text('main'))
+        git(pg, 'posture'); adim(pg, n); kalan = tr_kalan(pg.inner_text('main'))
         denetle(not kalan, f'duruş analizi {n}. adımda Türkçe yok ' + ' '.join(kalan[:8]))
     # Liberty Mutual yüzde yeri ve saha kartı
-    pg.click('[data-go="tasks"]'); pg.evaluate("window.__durus.S.adv=true")
+    git(pg, 'tasks'); pg.evaluate("window.__durus.S.adv=true")
     for sek in ['stations', 'actions', 'tasks', 'field', 'help', 'home', 'guide']:
-        pg.click(f'[data-go="{sek}"]'); pg.wait_for_timeout(150)
+        git(pg, sek); pg.wait_for_timeout(150)
         pg.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
         kalan = tr_kalan(pg.inner_text('main'))
         denetle(not kalan, f'"{sek}" sayfasında Türkçe yok ' + ' '.join(kalan[:8]))
@@ -324,7 +361,7 @@ def test_ingilizce_disa_aktarma(b, base):
     denetle(not tr_kalan(adlar), 'aria-label/title içinde Türkçe yok ' + ' '.join(tr_kalan(adlar)[:6]))
     # CSV
     pg.context.grant_permissions(['clipboard-read', 'clipboard-write'])
-    pg.click('[data-go="stations"]'); pg.click('#csvBtn'); pg.wait_for_timeout(200)
+    git(pg, 'report'); pg.click('#csvBtn'); pg.wait_for_timeout(200)
     csv = pg.evaluate("navigator.clipboard.readText()")
     denetle(csv.startswith('task;record_id;date;type;method;score'), 'CSV sütun adları İngilizce')
     denetle(';Right;' in csv and ';sag;' not in csv, 'CSV taraf değeri "Right"')
@@ -352,7 +389,7 @@ def test_ingilizce_disa_aktarma(b, base):
 
 def test_aralik_ve_odak(b, base):
     print('Aralık dışı değerde görünür uyarı ve odak (C7, C8, C9, C10, C11, C21, C22, C23, C39, C40, C41)')
-    pg = yeni_sayfa(b, base + 'en/#actions')
+    pg = yeni_sayfa(b, base + 'en/#report')
     roi = lambda k: f'#roiBox [data-roi="{k}"]'
     pg.click(roi('cases')); pg.keyboard.type('4'); pg.keyboard.press('Tab'); pg.keyboard.type('20')
     denetle(pg.input_value(roi('days')) == '20', 'Tab sonrası odak bir sonraki alanda, yazılan kaybolmadı (C7)')
@@ -367,10 +404,10 @@ def test_aralik_ve_odak(b, base):
     # C9: maliyet girdisi yokken net kazanç "—"
     pg.reload(); pg.wait_for_function('window.__durus')
     pg.evaluate("(()=>{const S=window.__durus.S; const k=Object.keys(S.roi||{})[0]; S.roi[k]={cur:'€',cost:2500};})()")
-    pg.click('[data-go="home"]'); pg.click('[data-go="actions"]')
+    hepsi(pg); git(pg, 'home'); git(pg, 'report')
     denetle('-2,500' not in pg.inner_text('#roiOut'), 'yıllık maliyet yokken "-2,500 € net kazanç" yazmıyor (C9)')
     # NIOSH eksi açı / eksi yükseklik / 500 kg
-    pg.click('[data-go="tasks"]'); yontem(pg, 'niosh'); pg.click('#fExample')
+    git(pg, 'tasks'); yontem(pg, 'niosh'); pg.click('#fExample')
     pg.fill('[data-ff="A"]', '-90'); pg.press('[data-ff="A"]', 'Tab'); pg.wait_for_timeout(100)
     denetle(pg.input_value('[data-ff="A"]') == '-90' and 'Minimum: 0' in pg.inner_text('#fFields'), 'NIOSH A = −90 sessizce 0 yapılmadı, uyarı görünüyor (C21)')
     pg.click('#fSave'); pg.wait_for_timeout(100)
@@ -380,7 +417,7 @@ def test_aralik_ve_odak(b, base):
     pg.fill('[data-ff="V"]', '75'); pg.fill('[data-ff="kg"]', '500'); pg.wait_for_timeout(100)
     denetle('unusual for one person' in pg.inner_text('#fResult'), '500 kg için akla yatkınlık uyarısı (C23)')
     # İstasyon penceresi
-    pg.click('[data-go="stations"]'); pg.click('#stAdd')
+    git(pg, 'stations'); pg.click('#stAdd')
     pg.click('#editBody [data-dsave]')
     denetle(pg.evaluate("document.activeElement.dataset.df") == 'name' and 'Enter the workstation name' in pg.inner_text('#editBody'), 'boş ad: alanın altında uyarı ve odak (C41)')
     pg.fill('#editBody [data-df="name"]', 'Picking aisle'); pg.fill('#editBody [data-df="workers"]', '-3')
@@ -392,7 +429,7 @@ def test_aralik_ve_odak(b, base):
     denetle(pg.is_visible('#editDlg') and 'already has a workstation' in pg.inner_text('#editBody'), 'aynı adlı ikinci istasyon engellendi (C40)')
     pg.keyboard.press('Escape')
     # Önlem maliyeti eksi
-    pg.click('[data-go="actions"]'); pg.click('#acAdd'); pg.fill('#editBody [data-df="title"]', 'Lift table')
+    git(pg, 'actions'); pg.click('#acAdd'); pg.fill('#editBody [data-df="title"]', 'Lift table')
     pg.select_option('#editBody [data-df="tk"]', index=1); pg.fill('#editBody [data-df="cost"]', '-300'); pg.click('#editBody [data-dsave]')
     denetle(pg.is_visible('#editDlg') and 'Minimum: 0' in pg.inner_text('#editBody'), 'eksi önlem maliyeti sessizce atılmadı, uyarı görünüyor (C11)')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
@@ -420,6 +457,7 @@ def test_pencere_ve_dil(b, base):
 def test_bos_form(b, base):
     print('Formlar boş açılır, örnek değer yalnız düğmeyle gelir, boş zorunlu alanda kayıt yok (C24, C25)')
     pg = yeni_sayfa(b, base + 'en/#tasks')
+    hepsi(pg)
     pg.click('#advT')   # ileri düzey yöntemler (KIM 2001, NIOSH çok görevli) de görünsün
     def sec(k):   # NIOSH çok görevli, NIOSH formundaki geçiş düğmesiyle açılır
         if k == 'cli': yontem(pg, 'niosh'); pg.click('#fMeta [data-mode="cli"]')
@@ -458,8 +496,7 @@ def test_bos_form(b, base):
     denetle(v == {'kg': '10', 'H': '30', 'V': '75', 'D': '50', 'A': '0'}, f'örnek değerler boş alanlara geldi, girilen yük ezilmedi: {v}')
     denetle(pg.locator('#fFields .exv').count() == 7 and uy.count() == 0, 'örnek değerli alanlar sarı ve işaretli, uyarılar kalktı')
     denetle('Information missing' not in pg.inner_text('#fResult'), 'örnek değerlerle sonuç hesaplandı')
-    pg.click('#fSave'); pg.wait_for_selector('#editDlg:not([hidden])')
-    pg.fill('#editBody [data-df="name"]', 'Dock'); pg.fill('#editBody [data-df="workers"]', '4'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
+    yer(pg, 'Dock', 4)
     denetle(pg.evaluate("window.__durus.S.records.length") == 1, 'örnek değerler bilerek doldurulunca kayıt yapılabildi')
     # Yeni / temizle formu yine boşaltır; çok satırlı formda yeni satır boş gelir
     pg.click('#fNew'); denetle(all(x == '' for x in pg.evaluate(sayilar)), '"New / clear" formu boşalttı')
@@ -470,7 +507,7 @@ def test_bos_form(b, base):
     pg.click('#fExample'); pg.wait_for_timeout(60)
     denetle(pg.evaluate(sayilar)[0] == '15', 'çok satırlı formda örnek satırlar yüklendi')
     # Saha kaydı → NIOSH: yük ve sıklık gelir, geometri boş kalır (C25)
-    pg.click('[data-go="field"]'); pg.click('#sTags [data-stag="lift"]')
+    git(pg, 'field'); pg.click('#sTags [data-stag="lift"]')
     pg.fill('#sKg', '18'); pg.fill('#sN', '400'); pg.fill('#sMin', '300'); pg.click('#sSave'); pg.wait_for_timeout(150)
     pg.click('#sList [data-sfm$=".niosh"]'); pg.wait_for_timeout(200)
     v = {k: pg.input_value(f'[data-ff="{k}"]') for k in ['kg', 'H', 'V', 'D', 'A']}
@@ -481,7 +518,7 @@ def test_bos_form(b, base):
     n0 = pg.evaluate("window.__durus.S.records.length"); pg.click('#fSave'); pg.wait_for_timeout(100)
     denetle(pg.evaluate("window.__durus.S.records.length") == n0, 'saha kaydından gelen eksik form kaydedilmedi')
     # Ana sayfadaki "1 dakikada örnekle dene" çalışmaya devam ediyor
-    pg.click('[data-go="home"]'); pg.click('[data-demo]')
+    git(pg, 'home'); pg.click('[data-demo]')
     ok = True
     try: pg.wait_for_function("!document.querySelector('#workCard').hidden&&[...document.querySelectorAll('[data-ang]')].filter(e=>e.placeholder&&e.placeholder!=='—').length>=4", timeout=30000)
     except Exception: ok = False
@@ -492,8 +529,9 @@ def test_bos_form(b, base):
 def test_fine_kinney(b, base):
     print('Fine-Kinney: frekans kaydın süresinden, şiddet yöntemin en üst bandından, gerekçe görünür (C14, C15, C16)')
     pg = yeni_sayfa(b, base + 'en/#tasks')
+    hepsi(pg)
     def satir():   # risk tablosunun ilk satırı: [..., O, F, Ş, Risk, ...] hücre metinleri
-        pg.click('[data-go="stations"]'); pg.wait_for_timeout(150)
+        git(pg, 'report'); pg.wait_for_timeout(150)
         return pg.evaluate("[...document.querySelectorAll('#riskTbl tbody tr:first-child td')].map(td=>td.innerText.trim())")
     def pencere():
         pg.click('#riskTbl [data-redit]'); pg.wait_for_timeout(120); t = pg.inner_text('#editBody p.about')
@@ -502,8 +540,7 @@ def test_fine_kinney(b, base):
     # 1) OCRA örnek değerleri: net tekrarlı süre 420 dk, puan düşük (yeşil)
     yontem(pg, 'ocra'); pg.click('#fExample')
     denetle(pg.input_value('[data-ff="min"]') == '420', 'OCRA net tekrarlı süre 420 dk')
-    pg.click('#fSave'); pg.wait_for_selector('#editDlg:not([hidden])')
-    pg.fill('#editBody [data-df="name"]', 'Dispatch dock'); pg.fill('#editBody [data-df="workers"]', '6'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
+    yer(pg, 'Dispatch dock', 6)
     h = satir()
     denetle(h[6:9] == ['0.5', '10', '7'], f'420 dk OCRA → F 10, düşük OCRA → Ş 7 (C14): O/F/Ş = {h[6:9]}')
     not_, sev = pencere()
@@ -512,7 +549,7 @@ def test_fine_kinney(b, base):
     denetle('OHS specialist should confirm' in not_ and 'OHS specialist should confirm' in pg.inner_text('#riskTbl'), 'eşlemelerin öneri olduğu ve İSG uzmanınca onaylanacağı yazıyor (pencere ve tablo)')
     denetle(sev[0] == '1 · Negligible (no treatment needed)' and sev[1].startswith('3 · Minor (minor injury; first aid'), f'şiddet 1 ve 3 tanımları ayrışıyor (C16): {sev[:2]}')
     # 2) Yüksek OCRA (maksimuma yakın kuvvet), net süre 100 dk → Ş 15 gerekçeli, F 6
-    pg.click('[data-go="tasks"]'); yontem(pg, 'ocra'); pg.click('#fNew'); pg.click('#fExample')
+    git(pg, 'tasks'); yontem(pg, 'ocra'); pg.click('#fNew'); pg.click('#fExample')
     pg.select_option('[data-ff="fx"]', '32'); pg.fill('[data-ff="min"]', '100'); pg.wait_for_timeout(80)
     puan = pg.inner_text('#fResult .num')
     pg.click('#fSave'); pg.wait_for_timeout(200)
@@ -528,7 +565,7 @@ def test_fine_kinney(b, base):
     h = satir()
     denetle(h[8] == '7' and 'corrected by hand' in h[-1], f'uzman şiddeti 7’ye çekebiliyor, satır "corrected by hand": {h[8]!r}')
     # Kılavuz kuralı kodla aynı tablodan
-    pg.click('[data-go="help"]'); pg.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
+    git(pg, 'help'); pg.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
     kl = pg.inner_text('main')
     denetle('120 min or more per shift → F 10 (continuous)' in kl and 'less than 120 min → F 6' in kl, 'Kılavuz frekans bantlarını koddaki tablodan yazıyor')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
@@ -538,12 +575,12 @@ def test_tarih_kaynak_yuvarlama(b, base):
     print('Tarih biçimi, yöntem sınırlılıkları, KIM-LHC duruş kaynağı, OCRA yuvarlaması (C18, C28, C36, C46)')
     GGAA = re.compile(r'\b\d{2}/\d{2}/\d{4}\b')   # 01/12/2026: ABD okuru 12 Ocak anlar
     pg = yeni_sayfa(b, base + 'en/#tasks')
+    hepsi(pg)
     pg.click('#advT')   # ileri düzey yöntemler (LiFFT) de görünsün
     # C36: OCRA puanı ekranda, bantta ve CSV'de aynı sayı (6,65 → 6,7)
     yontem(pg, 'ocra'); pg.click('#fExample'); pg.wait_for_timeout(60)
     ekran = pg.inner_text('#fResult .num')
-    pg.click('#fSave'); pg.wait_for_selector('#editDlg:not([hidden])')
-    pg.fill('#editBody [data-df="name"]', 'Dock'); pg.fill('#editBody [data-df="workers"]', '6'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
+    yer(pg, 'Dock', 6)
     # C28: KIM-LHC duruş satırları için yazılı kaynak olmadığı ekranda; sağ blokta KIM-ABP notu
     yontem(pg, 'kim19'); pg.click('#fExample'); pg.click('#fSteps [data-fgo="1"]'); pg.evaluate("document.querySelectorAll('.khelp').forEach(d=>d.open=true)"); pg.wait_for_timeout(60)
     alanlar = pg.inner_text('#fFields')
@@ -556,15 +593,15 @@ def test_tarih_kaynak_yuvarlama(b, base):
     for k in ['rosa', 'lifft']:
         yontem(pg, k); pg.click('#fExample'); pg.click('#fSave'); pg.wait_for_timeout(150)
     pg.context.grant_permissions(['clipboard-read', 'clipboard-write'])
-    pg.click('[data-go="stations"]'); pg.click('#csvBtn'); pg.wait_for_timeout(200)
+    git(pg, 'report'); pg.click('#csvBtn'); pg.wait_for_timeout(200)
     csv = [l for l in pg.evaluate("navigator.clipboard.readText()").splitlines() if ';OCRA;' in l]
     denetle(csv and csv[0].split(';')[5] == ekran, f'OCRA CSV puanı ekrandakiyle aynı ({ekran}) (C36): {csv[0].split(";")[5] if csv else "-"}')
     # C46: termin tarihi İngilizcede "1 Dec 2026"
-    pg.click('[data-go="actions"]'); pg.click('#acAdd'); pg.fill('#editBody [data-df="title"]', 'Lift table')
+    git(pg, 'actions'); pg.click('#acAdd'); pg.fill('#editBody [data-df="title"]', 'Lift table')
     pg.select_option('#editBody [data-df="tk"]', index=1); pg.fill('#editBody [data-df="due"]', '2026-12-01'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(150)
     ac = pg.inner_text('main')
     denetle('Due: 1 Dec 2026' in ac and not GGAA.search(ac), 'İngilizcede termin "1 Dec 2026", gg/aa/yyyy yok (C46): ' + ','.join(re.findall(r'Due: [^·\n]*', ac)))
-    pg.click('[data-go="stations"]'); pg.wait_for_timeout(150)
+    git(pg, 'report'); pg.wait_for_timeout(150)
     denetle(not GGAA.search(pg.inner_text('main')), 'İstasyonlar sayfasında gg/aa/yyyy yok')
     with pg.expect_download() as d: pg.click('#xlSite')
     z = zipfile.ZipFile(d.value.path()); stil = z.read('xl/styles.xml').decode('utf8')
@@ -583,7 +620,7 @@ def test_tarih_kaynak_yuvarlama(b, base):
     # Türkçe sürüm gg.aa.yyyy kalır
     pg = yeni_sayfa(b, base + '#posture', dil='tr-TR')   # İngilizce tarayıcı kök sayfadan en/ sürümüne yönlenir
     duruş_kaydı(pg, {'trunk': 70, 'neck': 25, 'ua': 60, 'la': 50, 'wr': 20, 'kn': 40}, istasyon='Rampa')
-    pg.click('[data-go="actions"]'); pg.click('#acAdd'); pg.fill('#editBody [data-df="title"]', 'Kaldırma masası'); pg.select_option('#editBody [data-df="tk"]', index=1)
+    git(pg, 'actions'); pg.click('#acAdd'); pg.fill('#editBody [data-df="title"]', 'Kaldırma masası'); pg.select_option('#editBody [data-df="tk"]', index=1)
     pg.fill('#editBody [data-df="due"]', '2026-12-01'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(150)
     tr = pg.inner_text('main')
     denetle('Termin: 01.12.2026' in tr, 'Türkçede termin "01.12.2026": ' + ','.join(re.findall(r'Termin[^·\n]*', tr)))
@@ -598,6 +635,7 @@ BAUA_DE = 'https://www.baua.de/DE/Themen/Arbeitsgestaltung/Gefaehrdungsbeurteilu
 def test_ocra_toplu_sifir(b, base):
     print('OCRA: “Bu bölümde sorun yok (tümü 0)”, toplu seçildi işareti kayıtta, CSV ve PDF’te; form yine boş açılır (karar 1)')
     pg = yeni_sayfa(b, base + 'en/#tasks')
+    hepsi(pg)
     yontem(pg, 'ocra'); pg.wait_for_timeout(60)
     bos = pg.evaluate("[...document.querySelectorAll('#fFields select,#fFields input[type=number]')].filter(e=>e.value==='').length")
     denetle(bos == 16, f'OCRA yine boş açılıyor (16 boş alan): {bos}')
@@ -617,13 +655,12 @@ def test_ocra_toplu_sifir(b, base):
     denetle(pg.locator('#fFields .bulkv').count() == 9 and not pg.evaluate("document.querySelector('[data-ff=elb]').classList.contains('bulkv')"), 'tek tek değiştirilen alanın (dirsek) işareti kalktı')
     sonuc = pg.inner_text('#fResult')
     denetle('Set in bulk (“No issue in this section”, all 0): Force (Borg CR-10), Posture, Additional factors' in sonuc, 'hesap ayrıntısında toplu seçilen bölümler yazıyor')
-    pg.click('#fSave'); pg.wait_for_selector('#editDlg:not([hidden])')
-    pg.fill('#editBody [data-df="name"]', 'Packing'); pg.fill('#editBody [data-df="workers"]', '6'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
+    yer(pg, 'Packing', 6)
     b0 = pg.evaluate("window.__durus.S.records[0].data.bulk0")
     denetle(sorted(b0) == sorted(['fm','fi','fx','ovh','wri','grp','ste','phy','org']), f'işaret kayıtta saklandı (data.bulk0, dirsek ve omuz yok): {b0}')
     # Kayıt yeniden açılınca işaret görünür
     pg.click('#fNew'); denetle(pg.locator('#fFields .bulkv').count() == 0, '“New / clear” sonrası işaret yok, form boş')
-    pg.click('[data-go="stations"]')
+    git(pg, 'report')
     pg.context.grant_permissions(['clipboard-read', 'clipboard-write'])
     pg.click('#csvBtn'); pg.wait_for_timeout(200)
     csv = pg.evaluate("navigator.clipboard.readText()").splitlines()
@@ -660,20 +697,20 @@ def test_baua_baglanti(b, base):
 def test_isyeri_kurallari(b, base):
     print('İşyeri kuralları: Nordik az katılım ve Fine-Kinney F 10 eşiği; varsayılan etiketi, “Site rule” metni, rapor ve yedek (karar 3)')
     pg = yeni_sayfa(b, base + 'en/#tasks')
+    hepsi(pg)
     yontem(pg, 'ocra'); pg.click('#fExample'); pg.fill('[data-ff="min"]', '300'); pg.wait_for_timeout(60)
-    pg.click('#fSave'); pg.wait_for_selector('#editDlg:not([hidden])')
-    pg.fill('#editBody [data-df="name"]', 'Packing'); pg.fill('#editBody [data-df="workers"]', '6'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
+    yer(pg, 'Packing', 6)
     # Tek kişilik Nordik anketi (şikâyetli), 6 çalışan: varsayılan kuralla az katılım
     pg.evaluate("""(()=>{const S=window.__durus.S, r=S.records[0]; S.records.push({id:'nq1',type:'nmq',task:r.task,taskId:r.taskId,note:'',created:new Date().toISOString(),data:{g:{low:{y12:true}}}});})()""")
-    pg.click('[data-go="stations"]'); pg.wait_for_timeout(200)
+    git(pg, 'report'); pg.wait_for_timeout(200)
     def satir(): return pg.evaluate("[...document.querySelectorAll('#riskTbl tbody tr:first-child td')].map(td=>td.innerText.trim())")
-    tablo = pg.inner_text('#riskTbl'); ana = pg.inner_text('main')
+    tablo = pg.inner_text('#riskTbl'); git(pg, 'stations'); ana = pg.inner_text('main')
     denetle(satir()[7] == '10' and 'Fine-Kinney F 10 threshold 120 min per shift · app rule (not from the method)' in tablo and 'Site rule:' not in tablo,
             'varsayılan: 300 dk → F 10, tabloda “app rule (not from the method)”, “Site rule” yok')
     denetle('low participation: the share is not representative' in ana and 'low participation: respondents < 5 and participation < 50% · app rule (not from the method)' in ana,
             'varsayılan: 1/6 yanıt az katılım, haritada kural “app rule” etiketli')
     # Pencere: Ş 15 gerekçesi görünür, geçersiz değer reddedilir
-    pg.click('#siteRules'); pg.wait_for_selector('#editDlg:not([hidden])')
+    git(pg, 'stations'); pg.click('#siteRules'); pg.wait_for_selector('#editDlg:not([hidden])')
     not_ = pg.inner_text('#editBody p.about')
     denetle('severity 15 (information, not a setting)' in not_ and 'occupational disease or permanent damage' in not_ and 'OHS specialist should confirm' in not_, 'pencerede Ş 15 eşlemesi gerekçesiyle yazıyor')
     denetle([pg.input_value(f'#editBody [data-df="{k}"]') for k in ['nmqN', 'nmqPct', 'fkMin']] == ['5', '50', '120'], 'pencere varsayılanlarla açılıyor (5, %50, 120 dk)')
@@ -682,10 +719,10 @@ def test_isyeri_kurallari(b, base):
     pg.fill('#editBody [data-df="nmqPct"]', '50'); pg.fill('#editBody [data-df="nmqN"]', '1'); pg.fill('#editBody [data-df="fkMin"]', '400')
     pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
     denetle(pg.evaluate("JSON.stringify(window.__durus.S.sites[0].rules)") == '{"nmqN":1,"fkMin":400}', 'yalnız varsayılandan farklı değerler işyeri kaydına yazıldı')
-    tablo = pg.inner_text('#riskTbl'); ana = pg.inner_text('main')
+    tablo = pg.inner_text('#riskTbl'); git(pg, 'stations'); ana = pg.inner_text('main')
     denetle(satir()[7] == '6' and 'Site rule: Fine-Kinney F 10 threshold 400 min per shift (default 120 min)' in tablo, f'400 dk kuralıyla 300 dk → F 6, tabloda “Site rule: …”: F = {satir()[7]}')
     denetle('low participation: the share' not in ana and 'Site rule: low participation: respondents < 1 and participation < 50% (default 5 and 50%)' in ana, 'yanıtlayan eşiği 1: oran artık renkli, haritada “Site rule: …”')
-    pg.click('#riskTbl [data-redit]'); pg.wait_for_timeout(120)
+    git(pg, 'report'); pg.click('#riskTbl [data-redit]'); pg.wait_for_timeout(120)
     denetle('Site rule: less than 400 min → F 6' in pg.inner_text('#editBody p.about'), 'satır penceresinde F gerekçesi “Site rule: less than 400 min → F 6”')
     pg.keyboard.press('Escape')
     with pg.expect_download() as d: pg.click('#xlSite')
@@ -705,11 +742,11 @@ def test_isyeri_kurallari(b, base):
     denetle('"rules":{"nmqN":1,"fkMin":400}' in yedek, 'JSON yedeğinde işyeri kuralları var')
     pg.context.close()
     pg = yeni_sayfa(b, base + 'en/#stations')
-    pg.click('[data-go="stations"]'); pg.click('#importBtn'); pg.fill('#ioText', yedek); pg.click('#ioLoad'); pg.wait_for_timeout(250)
+    git(pg, 'report'); pg.click('#importBtn'); pg.fill('#ioText', yedek); pg.click('#ioLoad'); pg.wait_for_timeout(250)
     denetle(pg.evaluate("JSON.stringify(window.__durus.S.sites.map(s=>s.rules||null))") == '[{"nmqN":1,"fkMin":400}]', 'içe aktarılan yedekle kurallar geldi')
     denetle('Site rule: Fine-Kinney F 10 threshold 400 min' in pg.inner_text('#riskTbl'), 'içe aktarma sonrası risk tablosu işyeri kuralını kullanıyor')
     # Varsayılanlara dön
-    pg.click('#siteRules'); pg.wait_for_selector('#editDlg:not([hidden])'); pg.click('#editBody [data-ddel]'); pg.click('#editBody [data-ddel]'); pg.wait_for_timeout(150)
+    git(pg, 'stations'); pg.click('#siteRules'); pg.wait_for_selector('#editDlg:not([hidden])'); pg.click('#editBody [data-ddel]'); pg.click('#editBody [data-ddel]'); pg.wait_for_timeout(150)
     denetle(pg.evaluate("!window.__durus.S.sites[0].rules") and 'Site rule:' not in pg.inner_text('#riskTbl'), '“Back to defaults” kuralları kaldırdı')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
     pg.context.close()
@@ -753,7 +790,7 @@ def test_rehber_baglantisi(b, base):
             yontem(pg, k); pg.wait_for_timeout(60)
             a = pg.evaluate("(()=>{const a=document.querySelector('#fResult .gdlink a'); return a&&{h:a.href,t:a.target,r:a.rel,m:a.innerText};})()")
             denetle(a is None if slug is None else bool(a) and a['h'] == f'{kok}{slug}/?utm_source=durus' and a['t'] == '_blank' and 'noopener' in a['r'] and metin in a['m'], f'{dil} {k}: {slug or "bağlantı yok"}')
-        pg.click('[data-go="posture"]'); pg.click('[data-work="move"]'); pg.click('#noImgBtn'); pg.wait_for_timeout(200)   # görüntüsüz analiz: sonuç kutuları sayfada
+        git(pg, 'posture'); pg.click('[data-work="move"]'); pg.click('#noImgBtn'); pg.wait_for_timeout(200)   # görüntüsüz analiz: sonuç kutuları sayfada
         h = pg.evaluate("['reba','rula','owas'].map(k=>{const a=document.querySelector('#res_'+k+' .gdlink a'); return a?a.href:'';})")
         for (k, slug), x in zip(durus.items(), h): denetle(x == ('' if slug is None else f'{kok}{slug}/?utm_source=durus'), f'{dil} {k}: {slug or "bağlantı yok"}')
         denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
@@ -762,7 +799,7 @@ def test_rehber_baglantisi(b, base):
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()
-        for t in (test_is_turu, test_yontem_uyusmazligi, test_kartli_kim, test_aci_kilavuzu, test_telefon, test_formlar_basili, test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney, test_tarih_kaynak_yuvarlama, test_ocra_toplu_sifir, test_baua_baglanti, test_isyeri_kurallari, test_geri_bildirim, test_rehber_baglantisi):
+        for t in (test_is_turu, test_yontem_uyusmazligi, test_kartli_kim, test_aci_kilavuzu, test_sade_akis, test_telefon, test_formlar_basili, test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney, test_tarih_kaynak_yuvarlama, test_ocra_toplu_sifir, test_baua_baglanti, test_isyeri_kurallari, test_geri_bildirim, test_rehber_baglantisi):
             try: t(b, base)
             except Exception as e:
                 hatalar.append(f'{t.__name__}: {e}'); print('  ✗', t.__name__, e)

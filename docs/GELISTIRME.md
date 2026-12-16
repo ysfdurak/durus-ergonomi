@@ -153,7 +153,14 @@ Testi: `python3 tools/e2e/arayuz-test.py` (CI'da gerçek Chromium ile).
 
 **Çıktı:** `formModels(rec)` tek kaynaktır; Excel (`addModelSheet`) ve PDF (`modelPdfDoc`) aynı modeli basar. Bütün yöntemler aynı basılı form kalıbındadır: KIM için `formModel`, REBA/RULA/OWAS için `durusModel` (A ve B grubu, Tablo A/B/C, aktivite, derecelendirme, çalışma duruşu fotoğrafı), kalan yöntemler için alan tanımından üreten `genelModel`. Yeni yöntem eklenince çıktısı kendiliğinden gelir. **Açı kılavuzu:** `aciSvg(k,açı,yöntem)` yandan figürü ve puan bölgelerini kodla çizer (özgün; BAuA ya da başka formdan kopya değil); açı ekranında ve REBA/RULA/OWAS çıktısında aynı çizim kullanılır. Bölge sınırları `aciBolge`'dedir, `test_aci_kilavuzu` her dereceyi hesaplanan puanla karşılaştırır. Görüntüsüz analizde bölgeye dokunmak açıyı girer.
 
-**Telefon görünümü (600 px altı):** Ayrı sürüm değildir; aynı sayfa, aynı hesap. `.tel` yalnız telefonda, `.pc` yalnız geniş ekranda görünür. Menü üç sekmedir (Analiz, Kayıtlar, Diğer). Risk tablosu, rotasyon, maliyet, toplu dışa aktarma ve video tarama geri plandadır; “Bilgisayar araçlarını göster” (`S.tumu`) hepsini açar. Yeni özellikte karar: sahada, ayakta, tek elle gerekir mi? Gerekmezse `.pc`.
+**Sade akış (16 Aralık 2026):**
+- **Menü** üç bölümdür: Analiz, Kayıtlar, Rapor (`GRP`); `#nav` o bölümün alt sekmeleridir. Risk tablosu, rotasyon, maliyet ve dışa aktarma `data-view="report"` altındadır.
+- **Kaydetme** tek alandır: “Nerede?” (`yerCoz`, `yerKur`). “İstasyon › görev” yazılabilir, yeni ad kendiliğinden oluşur, son kullanılan hazır gelir.
+- **Adımlı form** (`KART`): KIM kaldırma, KIM itme-çekme, NIOSH, OCRA. `f.dd` kart yerine açılır liste, `f.puan` değeri puan olan seçenek, `f.ciz` ölçü çizimi demektir. Aralık dışı değer varken adım değişmez (gizli adımda unutulmasın).
+- **Gözlemler** resimli düğmedir (`GCIZ`, özgün); altında aynı `data-adj` kutuları vardır. Yük yanıtlanmadan sonuca geçilmez (`cur.yukOk`).
+- **Yeniden ölç** (`kopyala`): iş türü, açı, gözlem ve yer gelir, fotoğraf gelmez; formda açı “önceki analizden” yazar (`rec.kop`).
+
+**Telefon görünümü (600 px altı):** Ayrı sürüm değildir; aynı sayfa, aynı hesap. `.tel` yalnız telefonda, `.pc` yalnız geniş ekranda görünür. Menü Analiz, Kayıtlar ve Diğer'dir; Rapor, Rehber, Saha ve Önlemler “Diğer” altındadır.
 
 **Telefondan bilgisayara aktarım:** `#aktarBtn` yedeği saha fotoğraflarının tam boyuyla (`foto`) tek dosya yapar ve telefonun paylaşım menüsünü açar; açılamazsa indirir. Sunucu yoktur. Bilgisayarda “Telefondan al” okur; aynı adlı işyeri, istasyon ve görev birleşir, aynı kayıt iki kez eklenmez. Dosyada çalışan görüntüsü olabilir; gönderim yolu (kurum e-postası, kablo) kullanıcının sorumluluğundadır.
 
