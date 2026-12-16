@@ -141,6 +141,19 @@ Kullanıcı gözüyle incelemede doğrulanan bulgular üzerine:
 
 Testi: `python3 tools/e2e/arayuz-test.py` (CI'da gerçek Chromium ile).
 
+### İş türüne göre yöntem ve adımlı ekran (16 Aralık 2026)
+
+**Sorun:** Her kare REBA, RULA ve OWAS ile birlikte puanlanıyor, `primary(rec)` düzeyi en yüksek olanı risk tablosuna taşıyordu. Koli kaldırma örneğinde REBA 10 ve RULA 7 çıkınca tabloya RULA giriyor, Fine-Kinney 126 yerine 540 oluyordu. RULA kol ve boyun ağırlıklı, oturarak ya da sabit yapılan işler içindir.
+
+**Karar:** Yöntem iş türünden seçilir (`WORK`, kayıtta `adj.work`): `sit`, `fixed` → RULA; `move`, `lift` → REBA; `many` → OWAS. `results(rec)` yalnız o yöntemi döndürür; risk tablosu, harita, PDF, Excel, CSV ve önlemler buradan beslendiği için hepsi aynı yöntemi yazar.
+
+- **Yalnız “oturuyor mu?” sorulmadı:** RULA ayakta, sabit montaj ve paketlemede de kullanılır.
+- **Eski kayıtlar:** `adj.work` yoksa üç yöntem de görünür, sonuç değişmez. Kayıt açılınca iş türü sorulur. Geçmiş puanlar sessizce değiştirilmez.
+- **Yeniden ölçüm:** Önceki iş türü hazır gelir; yöntem farklıysa `linkRemeasure` kaydı önleme bağlamaz ve uyarır.
+- **Adımlar:** `pstep` 1 iş türü, 2 kare, 3 açılar, 4 gözlemler, 5 sonuç. `data-ps` hangi adımda, `data-m` hangi yöntemde görüneceğini söyler (`showPs`, `setMethod`). Senaryo açıkken 3–5 birlikte görünür.
+- **RULA bacak puanı:** “Oturuyor, ayaklar desteksiz” (`sit2`) eklendi, RULA bacak puanı 2 olur.
+- **Koruma:** `tools/e2e/arayuz-test.py` → `test_is_turu`, `test_yontem_uyusmazligi`.
+
 ### Fine-Kinney önerileri (Aralık 2026, C14–C16)
 
 Risk tablosu her istasyonun her risk alanı için başlangıç değeri önerir; uzman “Düzenle” ile değiştirir (`S.riskOv`). İncelemede üç sorun bulundu: Kılavuz “≥120 dk/vardiya → sürekli” dediği hâlde 420 dk'lık OCRA kaydı F 6 alıyordu (kod yalnız görev süresine bakıyordu, OCRA'nın kendi süresine değil); kas-iskelet tehlikelerinde şiddet her zaman 7'ydi, oysa olası zararlar (bel fıtığı, karpal tünel) meslek hastalığıdır; şiddet 1 ve 3'ün tanımı neredeyse aynıydı.

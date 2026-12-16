@@ -3,7 +3,7 @@
 Bu kart, projeyi kendi ağzınla anlatabilmen için. Cevaplar kısa tutuldu; ayrıntısı belirtilen belgede. Kod yapay zekâ (Claude) ile yazıldı; kapsam, öncelik ve aşağıdaki kararlar senin. Bunu saklama, açıkça söyle: "Ürünü ve kararları ben belirledim, kodu yapay zekâyla yazdım, her kararın nedenini anlatabilirim."
 
 **1. Bu proje ne yapıyor?**
-Bir iş istasyonunu videodan, fotoğraftan ya da ölçümden ergonomik olarak değerlendiriyor; REBA, RULA ve OWAS puanlarını aynı anda veriyor.
+Bir iş istasyonunu videodan, fotoğraftan ya da ölçümden ergonomik olarak değerlendiriyor; iş türüne uyan yöntemle (REBA, RULA ya da OWAS) puanlıyor.
 
 **2. Eklem noktalarını nasıl buluyorsun?**
 MediaPipe Pose ile cihazda otomatik ya da elle işaretleme; açılar hesaplanıyor. Görüntü cihazdan çıkmıyor.

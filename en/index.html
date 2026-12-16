@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-rXbcV5r51WtA3aS1iaYV0vhKgS4dq9NkKmWgxLnNRXM=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-ew4q7d7sH3wElCGD78iQCUFCrmR1ORlNumDXwoR8T3c=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -470,6 +470,24 @@ a.btnlink{display:inline-flex;align-items:center;border:1px solid var(--line);ba
 a.btnlink:hover{border-color:#c9cec8}
 .exbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 10px}.exbar .muted{font-size:12.5px}
 .ferr{color:#b42318;font-size:12.5px;font-weight:500;margin-top:3px;width:100%}
+/* Duruş analizi adımları */
+.psteps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;list-style:none;margin:0;padding:0}
+.psteps button{width:100%;display:flex;align-items:center;gap:8px;border-radius:12px;font-weight:600;color:var(--muted);min-height:44px;text-align:left}
+.psteps button i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#eef0ec;display:grid;place-items:center;font-size:13px;flex:none}
+.psteps button.done i{background:var(--acc2);color:var(--acc)}
+.psteps button.on{border-color:var(--acc);color:var(--ink);background:var(--acc2)}.psteps button.on i{background:var(--acc);color:#fff}
+.psteps button:disabled{opacity:.6;cursor:default}
+.works{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.works button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:14px}
+.works button span{color:var(--muted);font-size:13.5px}.works button em{font-style:normal;font-weight:700;font-size:13px;color:var(--acc);margin-top:auto}
+.works button.on{border-color:var(--acc);background:var(--acc2)}
+.strip{grid-template-columns:1fr}.tile{min-height:0}
+.pnav{display:flex;justify-content:space-between;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:10px 0;z-index:5}
+.prisk{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+#workCard canvas.ro{cursor:default;touch-action:auto}
+details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px}
+@media (max-width:900px){#workCard canvas.ro{width:auto;max-width:100%;max-height:30vh;margin:0 auto;display:block}}
+@media (max-width:700px){.psteps button{flex-direction:column;gap:2px;font-size:12px;padding:6px 2px;text-align:center}.works{grid-template-columns:1fr}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
 </head>
 <body>
@@ -503,7 +521,7 @@ a.btnlink:hover{border-color:#c9cec8}
   </div>
   <div class="actions">
     <button class="action main" data-go="guide"><b>I don’t know where to start</b><span>Find the risk areas with a few yes/no questions; get one recommended method per area and the reason.</span><em>Go to the guide →</em></button>
-    <button class="action" data-go="posture"><b>I have a video or photo</b><span>Pick the frame and mark the joints. REBA, RULA and OWAS are calculated together.</span><em>Go to posture analysis →</em></button>
+    <button class="action" data-go="posture"><b>I have a video or photo</b><span>Pick the type of work, mark the frame, and score it with the method that fits.</span><em>Go to posture analysis →</em></button>
     <button class="action" data-go="field"><b>I’m in the field; I’ll analyse later</b><span>Take photos, grab video frames, mark hazards. Analyse from the list when you are back at your desk.</span><em>Go to field mode →</em></button>
     <button class="action" data-go="tasks"><b>I have measurements, observations or a survey</b><span>Forms for QEC, NIOSH, KIM lifting and pushing-pulling (BAuA), Liberty Mutual, OCRA, ROSA and the Nordic questionnaire.</span><em>Go to forms →</em></button>
   </div>
@@ -531,17 +549,27 @@ a.btnlink:hover{border-color:#c9cec8}
 <!-- ============ DURUŞ ANALİZİ ============ -->
 <section class="view" data-view="posture" hidden>
   <div class="gnote" id="remBanner" role="status" hidden></div>
-  <div class="card">
-    <h2><span class="step">1</span> Choose the source and find the frame to analyse <button class="linkbtn hl" data-help="posture">How?</button></h2>
+  <ol class="psteps" id="psteps">
+    <li><button data-pgo="1"><i>1</i>Work type</button></li>
+    <li><button data-pgo="2"><i>2</i>Frame</button></li>
+    <li><button data-pgo="3"><i>3</i>Angles</button></li>
+    <li><button data-pgo="4"><i>4</i>Observations</button></li>
+    <li><button data-pgo="5"><i>5</i>Result</button></li>
+  </ol>
+  <div class="card" id="pWork">
+    <h2>How is the work done? <button class="linkbtn hl" data-help="posture">How?</button></h2>
+    <div class="works" id="works"></div>
+  </div>
+  <div class="card" id="pSrc" hidden>
+    <h2>Choose the frame <button class="linkbtn hl" data-help="posture">How?</button></h2>
     <div class="drop" id="drop">
       <input type="file" id="fileIn" accept="video/*,image/*" hidden>
       <div class="row" style="justify-content:center">
         <button class="primary" id="pickBtn">Choose a video or photo</button>
         <button id="sampleBtn">Try with a sample frame</button>
-        <button id="ambBtn" title="A frame where the hand is hidden under the box: correct the point and see which angle and score change">Ambiguous point example</button>
-        <button id="noImgBtn">No image: enter angles by hand</button>
+        <button id="noImgBtn">Enter angles manually</button>
       </div>
-      <span class="muted">Drag and drop works too. The file stays on your device and is never uploaded.</span>
+      <span class="muted">The file stays on your device; nothing is uploaded.</span>
     </div>
     <div id="player" hidden>
       <video id="vid" playsinline muted preload="auto"></video>
@@ -558,37 +586,24 @@ a.btnlink:hover{border-color:#c9cec8}
           <label>FPS <input id="fps" type="number" value="30" min="1" max="240"></label>
         </div>
       </div>
-      <div class="muted" style="margin-top:6px">Keyboard: ←/→ one frame, Shift+←/→ one second, space play/pause, A analyse.</div>
       <button class="primary wide" id="grabBtn">Analyse this frame</button>
-      <div class="scanbox">
-        <div class="row" style="justify-content:space-between;align-items:center"><b>Scan the video automatically</b><button class="linkbtn hl" data-help="scan">How?</button></div>
-        <div class="muted" style="font-size:12.5px;margin:2px 0 8px">Takes frames from the whole video at a set interval, finds the points automatically and saves each frame to the selected task. The share of risky time in the shift and the time chart come from these frames.</div>
+      <details class="scanbox"><summary><b>Scan the video automatically</b></summary>
         <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
           <label>Interval<select id="scanStep"><option value="1">1 second</option><option value="2" selected>2 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
           <label>Side<select id="scanSide"><option value="">Automatic</option><option value="sag">Right</option><option value="sol">Left</option></select></label>
           <label>Load carried (kg)<input id="scanKg" type="number" min="0" step="any" inputmode="decimal" placeholder="0" style="width:90px"></label>
-          <button class="primary" id="scanBtn">Scan video</button>
+          <button class="primary" id="scanBtn">Scan video</button><button class="linkbtn hl" data-help="scan">How?</button>
         </div>
         <div id="scanProg"></div>
-      </div>
+      </details>
     </div>
-    <details class="tipbox"><summary>Which frame should I pick? What makes a good recording?</summary>
-      <ul>
-        <li>Place the camera <b>side-on and perpendicular</b> to the person; this is how trunk and arm angles are measured most accurately.</li>
-        <li>Record a full cycle from start to end (at least 2–3 cycles). Analyse the most demanding moments separately: the deepest bend, the highest reach, the moment the load is lifted.</li>
-        <li>Also record frequently repeated or long-held postures; a “typical” frame also tells you about the job.</li>
-        <li>Save frames of the same task under the same <b>task name</b> ; the Workstations page then shows the timeline and the worst value together.</li>
-        <li>If the right and left sides carry different loads (e.g. one-handed carrying), assess each side with separate frames; choose the “Assessed side” when saving.</li>
-        <li>In footage shot at an oblique angle, angles are measured smaller or larger than they are. The camera should be at roughly waist height and perpendicular to the plane of movement.</li>
-      </ul>
-    </details>
   </div>
 
   <div class="card" id="workCard" hidden>
-    <h2><span class="step">2</span> Mark the points, enter observations <span id="workTime" class="pill"></span></h2>
+    <h2><span id="pTitle"></span> <span id="workTime" class="pill"></span></h2>
     <div class="work">
       <div class="stickyCol">
-        <div class="toolbar">
+        <div class="toolbar" data-ps="3">
           <div class="seg" id="facingSeg"><button data-f="1">Person faces right →</button><button data-f="-1">← Faces left</button></div>
           <button id="autoBtn" class="primary" title="Finds the person's joints in the image; the image never leaves your device">Find points automatically</button>
           <button id="undoBtn">Delete last point</button>
@@ -598,79 +613,61 @@ a.btnlink:hover{border-color:#c9cec8}
           <button id="pScenTop">⇄ Try a scenario</button>
           </div></details>
         </div>
-        <div id="nextHint" class="hint"></div>
+        <div data-ps="3"><div id="nextHint" class="hint"></div></div>
         <canvas id="cv"></canvas>
-        <div class="chips" id="chips"></div>
-        <div class="muted" style="margin-top:6px">Drag a point to correct it. To re-place a specific point, select it below first.</div>
-        <div class="corr" id="corrDiff" role="status" aria-live="polite" hidden></div>
+        <div data-ps="3"><div class="chips" id="chips"></div></div>
+        <div data-ps="3"><div class="corr" id="corrDiff" role="status" aria-live="polite" hidden></div></div>
       </div>
       <div>
-        <div class="strip" id="strip"></div>
-        <div class="pwarn" id="pWarn"></div>
-        <details class="which"><summary>The three results differ; which one should I use?</summary>
-          <ul>
-            <li><b>REBA:</b> Jobs that use the whole body and change posture often (warehouse, handling, maintenance, cleaning). Weighted towards legs and trunk.</li>
-            <li><b>RULA:</b> Jobs dominated by arms, neck and trunk with little leg movement (assembly, desk work, checkout). Gives little weight to the legs.</li>
-            <li><b>OWAS:</b> Not a detailed score for one frame; for quickly classifying many postures over a shift.</li>
-            <li>Put the method that fits the type of work in the report and keep the others as supporting information. If two methods are both high, that job is the priority.</li>
-            <li>One frame shows one moment: save the most demanding moment and the most frequent or longest-held posture separately; if the two sides work differently, save each with “Assessed side”.</li>
-          </ul>
-        </details>
-        <h3>Angles</h3>
+        <div data-ps="3 4"><div class="strip" id="strip"></div></div>
+        <div data-ps="3 5"><div class="pwarn" id="pWarn"></div></div>
+        <div data-ps="3"><h3>Angles</h3>
         <table class="angles" id="angTable"></table>
-        <div class="sub" style="margin-top:6px">If a box is empty, the angle is calculated from the points. If you type a value, that value is used (orange). <b>Borderline</b> label means the angle is within a few degrees of a threshold that changes the score: if the camera is not exactly side-on, or the frame is not the most demanding moment, the score can shift by one step; check with a goniometer if you can.</div>
-
-        <h3>Observations <span style="text-transform:none;letter-spacing:0;font-weight:400">· used by all three methods</span></h3>
-        <p class="unseen"><b>Mark what a side-on frame cannot show:</b> the weight of the load, trunk or neck twisting and side bending, arm abduction, raised shoulder, wrist deviation. If not marked, these are treated as absent and the score comes out lower than it should.</p>
+        </div>
+        <div data-ps="4">
+        <p class="unseen">Tick what a side view cannot show: load, twisting, side bending. If left out, the score comes out too low.</p>
         <div class="adj">
           <fieldset><legend>Load and coupling</legend>
             <label class="inl">Load carried / force applied (kg)<input type="number" min="0" step="0.5" data-adj="loadKg"></label>
-            <label><input type="checkbox" data-adj="shock">Sudden, jerky or rapidly increasing force</label>
-            <select data-adj="coupling" aria-label="Coupling"><option value="0">Good coupling: solid handle</option><option value="1">Fair coupling: acceptable</option><option value="2">Poor coupling: handle not suitable</option><option value="3">Unacceptable coupling: unsafe</option></select>
+            <label data-m="reba rula"><input type="checkbox" data-adj="shock">Sudden, jerky or rapidly increasing force</label>
+            <select data-adj="coupling" data-m="reba" aria-label="Coupling"><option value="0">Good coupling: solid handle</option><option value="1">Fair coupling: acceptable</option><option value="2">Poor coupling: handle not suitable</option><option value="3">Unacceptable coupling: unsafe</option></select>
           </fieldset>
           <fieldset><legend>Legs</legend>
-            <select data-adj="legMode" aria-label="Leg position"><option value="stand2">Standing, weight evenly on both feet</option><option value="stand1">Standing, weight on one foot / unstable</option><option value="sit">Sitting</option><option value="kneel">Kneeling</option><option value="walk">Walking</option></select>
+            <select data-adj="legMode" aria-label="Leg position"><option value="stand2">Standing, weight evenly on both feet</option><option value="stand1">Standing, weight on one foot / unstable</option><option value="sit">Sitting, feet supported</option><option value="sit2">Sitting, feet not supported</option><option value="kneel">Kneeling</option><option value="walk">Walking</option></select>
           </fieldset>
           <fieldset><legend>Trunk and neck</legend>
             <div class="grid2">
               <label><input type="checkbox" data-adj="trunkTwist">Trunk twisted</label>
               <label><input type="checkbox" data-adj="trunkSide">Trunk side-bent</label>
-              <label><input type="checkbox" data-adj="neckTwist">Neck twisted</label>
-              <label><input type="checkbox" data-adj="neckSide">Neck side-bent</label>
+              <label data-m="reba rula"><input type="checkbox" data-adj="neckTwist">Neck twisted</label>
+              <label data-m="reba rula"><input type="checkbox" data-adj="neckSide">Neck side-bent</label>
             </div>
           </fieldset>
-          <fieldset><legend>Arm and wrist</legend>
+          <fieldset data-m="reba rula"><legend>Arm and wrist</legend>
             <label><input type="checkbox" data-adj="uaAbd">Arm abducted or rotated</label>
             <label><input type="checkbox" data-adj="uaRaised">Shoulder raised</label>
             <label><input type="checkbox" data-adj="uaSupported">Arm supported or person leaning</label>
             <label><input type="checkbox" data-adj="wristDev">Wrist deviated</label>
+            <label data-m="rula"><input type="checkbox" data-adj="laMidline">Forearm crosses the body midline or works out to the side</label>
+            <label data-m="rula"><input type="checkbox" data-adj="wristTwistEnd">Wrist twisted near the end of its range</label>
           </fieldset>
-          <fieldset><legend>Activity</legend>
+          <fieldset data-m="reba rula"><legend>Activity</legend>
             <label><input type="checkbox" data-adj="actStatic">Posture held static for more than 1 minute</label>
             <label><input type="checkbox" data-adj="actRepeat">Small-range repetition, 4+ times per minute</label>
-            <label><input type="checkbox" data-adj="actRapid">Rapid large change in posture or unstable base</label>
+            <label data-m="reba"><input type="checkbox" data-adj="actRapid">Rapid large change in posture or unstable base</label>
           </fieldset>
-        </div>
-
-        <div class="tabs" id="ptabs"><button data-ptab="reba">REBA</button><button data-ptab="rula">RULA</button><button data-ptab="owas">OWAS</button></div>
-        <div class="pane" data-pane="reba"><p class="about">Whole body; variable, mixed jobs (warehouse, healthcare, services). Score 1–15. <button class="linkbtn" data-card="reba">Method card</button></p><div class="result" id="res_reba"></div></div>
-        <div class="pane" data-pane="rula">
-          <p class="about">Fixed-workstation jobs dominated by arms, wrists and neck (assembly, desk work). Score 1–7. <button class="linkbtn" data-card="rula">Method card</button></p>
-          <div class="adj"><fieldset><legend>RULA only</legend>
-            <label><input type="checkbox" data-adj="laMidline">Forearm crosses the body midline or works out to the side</label>
-            <label><input type="checkbox" data-adj="wristTwistEnd">Wrist twisted near the end of its range</label>
-          </fieldset></div>
-          <div class="result" id="res_rula"></div>
-        </div>
-        <div class="pane" data-pane="owas">
-          <p class="about">Quick posture coding: back, arms, legs, load. Action category 1–4. <button class="linkbtn" data-card="owas">Method card</button></p>
-          <div class="adj"><fieldset><legend>Codes (suggested automatically, you can change them)</legend>
+          <fieldset data-m="owas"><legend>Codes (suggested automatically, you can change them)</legend>
             <label class="blk">Back<select data-adj="owBack"><option value="auto">Automatic</option><option value="1">1 · Straight</option><option value="2">2 · Bent forward/backward</option><option value="3">3 · Twisted or side-bent</option><option value="4">4 · Bent and twisted</option></select></label>
             <label class="blk">Arms<select data-adj="owArms"><option value="auto">Automatic</option><option value="1">1 · Both arms below shoulder</option><option value="2">2 · One arm at/above shoulder</option><option value="3">3 · Both arms at/above shoulder</option></select></label>
             <label class="blk">Legs<select data-adj="owLegs"><option value="auto">Automatic</option><option value="1">1 · Sitting</option><option value="2">2 · Standing, both legs straight</option><option value="3">3 · Standing, one leg straight</option><option value="4">4 · Standing, both knees bent</option><option value="5">5 · On one leg, knee bent</option><option value="6">6 · Kneeling</option><option value="7">7 · Walking</option></select></label>
-          </fieldset></div>
-          <div class="result" id="res_owas"></div>
+          </fieldset>
         </div>
+        </div>
+        <div data-ps="5">
+        <div data-pane="reba"><div class="result" id="res_reba"></div></div>
+        <div data-pane="rula"><div class="result" id="res_rula"></div></div>
+        <div data-pane="owas"><div class="result" id="res_owas"></div></div>
+        <div id="pRisk"></div>
         <div class="tips" id="pTips"></div>
         <div id="pScen"></div>
 
@@ -678,11 +675,13 @@ a.btnlink:hover{border-color:#c9cec8}
           <div class="full ctxpick" id="pCtx"></div>
           <label>Assessed side<select id="pSide"><option value="">Not specified</option><option value="sag">Right</option><option value="sol">Left</option></select></label>
           <label>Note<input id="pNote" placeholder="e.g. picking from the bottom shelf"></label>
-          <div class="row full"><button class="primary" id="saveBtn">Save analysis</button><button class="xl" id="pXl">Excel form</button><button class="ghost" id="cancelBtn">Close</button></div>
+          <div class="row full"><button class="primary" id="saveBtn">Save analysis</button><button class="xl" id="pXl">Excel form</button><button id="pNext">New frame, same work</button><button class="ghost" id="cancelBtn">Close</button></div>
+        </div>
         </div>
       </div>
     </div>
   </div>
+  <div class="pnav" id="pnav"><button id="pBack">← Back</button><button class="primary" id="pFwd">Next →</button></div>
 </section>
 
 <!-- ============ GÖREV FORMLARI ============ -->
@@ -833,7 +832,7 @@ const ANG=[
 const EDGES={trunk:[5,20,60],neck:[5,10,20],ua:[20,45,90],la:[60,100],wr:[5,15],kn:[30,60]};
 // Açı bir eşiğe yakınsa o eşiği döndürür (küçük eşiklerde tolerans eşiğin yarısı).
 const nearEdge=(k,v)=>v==null?null:((EDGES[k]||[]).find(b=>Math.abs(Math.abs(v)-b)<Math.min(5,b/2))??null);
-const ADJ0={loadKg:0,shock:false,coupling:0,legMode:'stand2',trunkTwist:false,trunkSide:false,neckTwist:false,neckSide:false,
+const ADJ0={work:'',loadKg:0,shock:false,coupling:0,legMode:'stand2',trunkTwist:false,trunkSide:false,neckTwist:false,neckSide:false,
   uaAbd:false,uaRaised:false,uaSupported:false,wristDev:false,actStatic:false,actRepeat:false,actRapid:false,
   laMidline:false,wristTwistEnd:false,owBack:'auto',owArms:'auto',owLegs:'auto'};
 
@@ -896,12 +895,18 @@ function angles3(W,right){
   return r;
 }
 function uaBase(v){ if(v==null)return 1; if(v>=-20&&v<=20)return 1; if(v<-20||v<=45)return 2; if(v<=90)return 3; return 4; }
+/* İş türü → yöntem (16 Aralık 2026). Bir kare yalnız işe uyan yöntemle puanlanır: RULA kol-boyun ağırlıklı, oturarak ya da
+   sabit istasyonda yapılan işler; REBA tüm vücudun çalıştığı işler; OWAS çok sayıda duruşun hızlı sınıflanması. Önceden üç
+   yöntem birden hesaplanıyor, risk tablosuna düzeyi en yüksek çıkan giriyordu. İş türü olmayan eski kayıtlar değişmez. */
+const WORK={sit:'rula',fixed:'rula',move:'reba',lift:'reba',many:'owas'};
+const workM=j=>WORK[j&&j.work]||null;
+const sitting=j=>j.legMode==='sit'||j.legMode==='sit2';
 function calcREBA(a,j){
   let t=1; if(a.trunk!=null){const v=a.trunk; if(Math.abs(v)<=5)t=1; else if(v>0)t=v<=20?2:v<=60?3:4; else t=-v<=20?2:3;}
   if(j.trunkTwist||j.trunkSide)t++;
   let n=1; if(a.neck!=null)n=(a.neck>=-5&&a.neck<=20)?1:2; if(j.neckTwist||j.neckSide)n++;
   let l=(j.legMode==='stand1'||j.legMode==='kneel')?2:1;
-  if(a.kn!=null&&j.legMode!=='sit'){if(a.kn>60)l+=2; else if(a.kn>=30)l+=1;}
+  if(a.kn!=null&&!sitting(j)){if(a.kn>60)l+=2; else if(a.kn>=30)l+=1;}
   let u=uaBase(a.ua); if(j.uaAbd)u++; if(j.uaRaised)u++; if(j.uaSupported)u--;
   let la=1; if(a.la!=null)la=(a.la>=60&&a.la<=100)?1:2;
   let w=1; if(a.wr!=null)w=a.wr<=15?1:2; if(j.wristDev)w++;
@@ -926,7 +931,7 @@ function calcRULA(a,j){
   const tA=RULA_A[u-1][la-1][w-1][wt-1], D=tA+mu+fo;
   let n=1; if(a.neck!=null){const v=a.neck; n=v<-5?4:v<=10?1:v<=20?2:3;} if(j.neckTwist)n++; if(j.neckSide)n++; n=clamp(n,1,6);
   let t=1; if(a.trunk!=null){const v=a.trunk; t=Math.abs(v)<=5?1:v<0?2:v<=20?2:v<=60?3:4;} if(j.trunkTwist)t++; if(j.trunkSide)t++; t=clamp(t,1,6);
-  const l=(j.legMode==='stand1'||j.legMode==='kneel')?2:1;
+  const l=(j.legMode==='stand1'||j.legMode==='kneel'||j.legMode==='sit2')?2:1; // ayak ve bacak destekli/dengeli değilse 2
   const tB=RULA_B[n-1][t-1][l-1], E=tB+mu+fo, s=RULA_C[clamp(D,1,8)-1][clamp(E,1,7)-1];
   const lv=s<=2?1:s<=4?2:s<=6?3:4;
   return {v:s,txt:String(s),lv,
@@ -938,7 +943,7 @@ function calcRULA(a,j){
 function owasCodes(a,j){
   const bent=a.trunk!=null&&Math.abs(a.trunk)>20, tw=j.trunkTwist||j.trunkSide;
   const aB=bent&&tw?4:tw?3:bent?2:1, aA=a.ua!=null&&a.ua>=90?2:1, kb=a.kn!=null&&a.kn>30;
-  const aL={sit:1,kneel:6,walk:7,stand2:kb?4:2,stand1:kb?5:3}[j.legMode]||2;
+  const aL={sit:1,sit2:1,kneel:6,walk:7,stand2:kb?4:2,stand1:kb?5:3}[j.legMode]||2;
   const kg=+j.loadKg||0, ld=kg<10?1:kg<=20?2:3;
   return {aB,aA,aL,ld,B:j.owBack==='auto'?aB:+j.owBack,A:j.owArms==='auto'?aA:+j.owArms,L:j.owLegs==='auto'?aL:+j.owLegs};
 }
@@ -954,10 +959,13 @@ function postureCompute(rec){
   // Kişi yandan görünmüyorsa (rec.yan===false) model 3B açıları 2B ölçümün yerine geçer; nokta elle taşınınca a3 silinir.
   if(rec.a3&&rec.yan===false)ANG.forEach(d=>{if(rec.a3[d.k]!=null)au[d.k]=rec.a3[d.k];});
   ANG.forEach(d=>{const o=rec.ov&&rec.ov[d.k]; a[d.k]=(o!==undefined&&o!==null&&o!=='')?+o:(au[d.k]??null);});
-  const miss=ANG.filter(d=>a[d.k]==null&&d.k!=='kn').map(d=>d.n);
-  const j=rec.adj, r={a,au,miss,reba:calcREBA(a,j),rula:calcRULA(a,j),owas:calcOWAS(a,j)};
-  r.tips=postureTips(r,j); return r;
+  const j=rec.adj, M=workM(j), miss=ANG.filter(d=>a[d.k]==null&&d.k!=='kn'&&usesAng(M,d.k)).map(d=>d.n);
+  const r={a,au,miss,reba:calcREBA(a,j),rula:calcRULA(a,j),owas:calcOWAS(a,j)};
+  r.m=M; r.none=miss.length>=ANG.filter(d=>d.k!=='kn'&&usesAng(M,d.k)).length;
+  r.tips=postureTips(r,j); if(M)r.tips=r.tips.map(([h,x])=>[h,x,M.toUpperCase()]); return r;
 }
+// Yöntemin kullandığı açılar: OWAS gövde, üst kol ve dize; RULA diz dışındakilere bakar.
+function usesAng(M,k){return M==='owas'?['trunk','ua','kn'].includes(k):M==='rula'?k!=='kn':true;}
 // Duruş sonuçlarından iyileştirme önerileri: hangi bileşen skoru yükseltiyorsa ona yönelik
 function postureTips(r,j){
   const t=[], p=r.reba.p, q=r.rula.p, kg=+j.loadKg||0;
@@ -1844,7 +1852,7 @@ function persist(){
   catch(e){try{localStorage.setItem(LS,JSON.stringify({...S,records:S.records.map(r=>({...r,img:null}))})); toast('Browser storage is full: thumbnails were saved instead of full frames.');}catch(_){toast('The record could not be written to the browser. Don’t forget to make a JSON backup.');}}
 }
 function results(rec){
-  if(rec.type==='posture'){const r=postureCompute(rec); return [['REBA',r.reba],['RULA',r.rula],['OWAS',r.owas]];}
+  if(rec.type==='posture'){const r=postureCompute(rec); const all=[['REBA',r.reba],['RULA',r.rula],['OWAS',r.owas]]; return r.m?all.filter(([n])=>n===r.m.toUpperCase()):all;}
   const F=FORMS[rec.type]; return F?[[F.short,F.calc(rec.data)]]:[];
 }
 const tasks=()=>[...new Set(S.records.map(r=>r.task).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en'));
@@ -1878,12 +1886,12 @@ function go(v,opt){
   if(location.hash.slice(1)!==v){try{history.replaceState(null,'','#'+v);}catch(e){location.hash=v;}}
   if(v==='home')renderHome(); if(v==='guide')renderGuide(); if(v==='stations')renderStations(); if(v==='actions')renderActions(); if(v==='field')renderField(); if(v==='help')renderHelp(); if(v==='posture'||v==='tasks')renderAllCtx();
   if(v==='tasks'){ if(opt)setFtab(opt); else renderForm(); }
-  if(v==='posture'&&opt){S.ptab=opt; if(cur)setPtab(opt);}
-  if(!opt||v!=='posture')window.scrollTo({top:0});
+  if(v==='posture')showPs();
+  window.scrollTo({top:0});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b){e.preventDefault(); go(b.dataset.go);}});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(h!==view&&(VIEWS.includes(h)||h==='wizard'||h==='library'||h==='records'))go(h);});
-function startMethod(k){const g=LIBK[k].go; if(g[0]==='tasks')go('tasks',g[1]); else {go('posture',g[1]); toast(LIBK[k].n+': choose a video or photo, or enter the angles by hand.');}}
+function startMethod(k){const g=LIBK[k].go; if(g[0]==='tasks')go('tasks',g[1]); else {if(!cur)workSel={reba:'move',rula:'fixed',owas:'many'}[k]||''; pstep=cur?pstep:1; go('posture'); toast('Confirm the work type; the method is chosen from it.');}}
 
 /* =====================================================================
    6) BAŞLANGIÇ
@@ -1901,7 +1909,7 @@ function itemCard(rec,actions=true){
 }
 function bindItemActions(root){
   root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openRecord(b.dataset.open));
-  root.querySelectorAll('[data-seek]').forEach(b=>b.onclick=()=>{const r=S.records.find(x=>x.id===b.dataset.seek); if(!vid.src){toast('First reload the video on the Posture analysis page.');return;} go('posture'); vid.pause(); vid.currentTime=r.time; setTimeout(()=>$('#player').scrollIntoView({behavior:'smooth'}),50);});
+  root.querySelectorAll('[data-seek]').forEach(b=>b.onclick=()=>{const r=S.records.find(x=>x.id===b.dataset.seek); if(!vid.src){toast('First reload the video on the Posture analysis page.');return;} cur=null; workSel=r.adj.work||workSel; pstep=workSel?2:1; go('posture'); vid.pause(); vid.currentTime=r.time; setTimeout(()=>$('#player').scrollIntoView({behavior:'smooth'}),50);});
   root.querySelectorAll('[data-xl]').forEach(b=>b.onclick=()=>{const r=S.records.find(x=>x.id===b.dataset.xl); if(r)exportRecord(r);});
   root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(b.dataset.sure){dropRecord(b.dataset.del); persist(); go(view);} else {b.dataset.sure=1; b.textContent='Are you sure?';}});
 }
@@ -1940,8 +1948,8 @@ function renderHome(){
    ===================================================================== */
 // Her yöntemin rehber bilgisi (LIB ile birleşir)
 const META={
-  reba:{lvl:'Detailed',time:'~5 min per frame',tools:'Side-on video or photo; scales for the load',not:'When the effect of total daily load or repetition must be measured (KIM, LiFFT, OCRA).',sim:['rula','owas'],vs:'RULA scores arm-wrist-neck in more detail; REBA captures legs and variable postures better. All three are calculated together from the same frame.',steps:['Record the cycle side-on, at right angles','Pick frames of the most demanding and most frequent postures','Mark the eight joint points; angles are calculated','Enter the load, coupling, leg and activity observations','Save the frames under the same task name; act on the worst score']},
-  rula:{lvl:'Detailed',time:'~5 min per frame',tools:'Side-on video or photo',not:'In jobs where legs and trunk are decisive and the worker keeps moving around (REBA).',sim:['reba','ocra'],vs:'If the job is upper-limb dominated, use RULA as the basis; that is why it can differ from REBA.',steps:['Record the cycle side-on, pick the critical frames','Mark the joint points','Answer the two questions on the RULA tab (midline, wrist twist)','Enter the force and static/repetition observations','See which of the arm-wrist and neck-trunk scores is higher']},
+  reba:{lvl:'Detailed',time:'~5 min per frame',tools:'Side-on video or photo; scales for the load',not:'When the effect of total daily load or repetition must be measured (KIM, LiFFT, OCRA).',sim:['rula','owas'],vs:'RULA scores the arm, wrist and neck in more detail; REBA captures the legs and changing postures better.',steps:['Record the cycle side-on, at right angles','Pick frames of the most demanding and most frequent postures','Mark the eight joint points; angles are calculated','Enter the load, coupling, leg and activity observations','Save the frames under the same task name; act on the worst score']},
+  rula:{lvl:'Detailed',time:'~5 min per frame',tools:'Side-on video or photo',not:'In jobs where legs and trunk are decisive and the worker keeps moving around (REBA).',sim:['reba','ocra'],vs:'Use RULA for mainly upper-limb work and REBA when the whole body is working.',steps:['Record the cycle side-on, pick the critical frames','Mark the joint points','Enter the midline and wrist-twist observations','Enter the force and static/repetition observations','See which of the arm-wrist and neck-trunk scores is higher']},
   owas:{lvl:'Screening',time:'~1 min per frame',tools:'Video',not:'When neck, wrist and elbow risk must be measured (RULA).',sim:['reba'],vs:'To see the distribution of postures over time rather than a single frame; codes are suggested automatically.',steps:['Take frames at regular intervals over the shift (e.g. every 30 s)','Check the back, arm and leg codes in each frame','Enter the load class','Look at the distribution of categories in the timeline on the Workstations page']},
   niosh:{lvl:'Detailed',time:'10–15 min',tools:'Tape measure, scales, stopwatch',not:'One-handed, seated or unstable-floor lifting; pushing-pulling or long carrying; when the load or height varies (CLI).',sim:['cli','lifft','kim19'],vs:'NIOSH gives the limit for mono-task lifting; CLI combines different lifts; LiFFT calculates the day’s cumulative damage; KIM is an estimate that needs no measurement.',steps:['Weigh the load','At the start of the lift measure the horizontal (H) and vertical (V) distances, note the destination height','Determine the asymmetry angle and coupling quality','Find the frequency by counting for 15 minutes and the duration from the shift plan','If LI is above 1, improve starting with the smallest multiplier']},
   cli:{lvl:'Detailed',time:'20–40 min',tools:'Tape measure, scales, stopwatch',not:'For mono-task lifting (NIOSH is enough); with more than 8 different subtasks.',sim:['niosh','lifft'],vs:'The multi-task form of NIOSH. You can also calculate the same job with LiFFT and compare improvement scenarios.',steps:['Define each different lift (load, shelf level) as a separate subtask','Enter the NIOSH measurements and lifts per minute for each','Choose the total duration category','Improve starting with the highest single-task index (STLI)']},
@@ -2128,7 +2136,7 @@ $('#fps').onchange=e=>{S.fps=clamp(+e.target.value||30,1,240); e.target.value=S.
 function step(code){ if(!vid.src)return; vid.pause(); const d=code==='+f'?1/S.fps:code==='-f'?-1/S.fps:+code; vid.currentTime=clamp(vid.currentTime+d,0,vid.duration||0); }
 $$('[data-step]').forEach(b=>b.onclick=()=>step(b.dataset.step));
 document.addEventListener('keydown',e=>{
-  if(view!=='posture'||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)||!vid.src||$('#player').hidden)return;
+  if(view!=='posture'||pstep!==2||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)||!vid.src||$('#player').hidden)return;
   if(e.key==='ArrowRight'){step(e.shiftKey?'1':'+f');e.preventDefault();}
   else if(e.key==='ArrowLeft'){step(e.shiftKey?'-1':'-f');e.preventDefault();}
   else if(e.key===' '){vid.paused?vid.play():vid.pause();e.preventDefault();}
@@ -2160,17 +2168,17 @@ async function scanVideo(){
       if(!d||n<5||!d.pts.sh||!d.pts.hip){miss++; show(i+1); continue;}
       tg.drawImage(c,0,0,th.width,th.height);
       made.push({id:uid(),type:'posture',task:tkLabel(tk.id),taskId:tk.id,note:'',side:side||(d.right?'sag':'sol'),created:new Date(base+i).toISOString(),time:times[i],src:videoName,img:null,thumb:th.toDataURL('image/jpeg',.6),
-        points:d.pts,facing:d.facing,a3:d.a3,yan:d.yan,ov:{},adj:migrateAdj({loadKg:kg}),auto:true,scan:scanId});
+        points:d.pts,facing:d.facing,a3:d.a3,yan:d.yan,ov:{},adj:workAdj(migrateAdj({loadKg:kg}),workSel),auto:true,scan:scanId});
       show(i+1);
     }
   }catch(e){toast('The scan could not run: automatic point detection needs the model (in the web version it is downloaded on first use).');}
   btn.disabled=false;
   if(!made.length){pr.innerHTML='<div class="muted" style="margin-top:6px">No records created: no person was found in the frames. Try a video in which the person is seen side-on and in full.</div>'; return;}
   S.records.push(...made); persist(); refreshTaskList&&refreshTaskList();
-  const lv=[0,0,0,0,0]; made.forEach(r=>lv[postureCompute(r).reba.lv]++); const hi=(lv[3]+lv[4])/made.length;
+  const lv=[0,0,0,0,0], MN=WORK[workSel].toUpperCase(), ms=made.map(r=>primary(r).m); ms.forEach(m=>lv[m.lv]++); const hi=(lv[3]+lv[4])/made.length;
   pr.innerHTML=`<div class="scanres"><b>${made.length} frames saved</b> <span class="muted">· ${esc(tkLabel(tk.id))}${scanStop?' · scan stopped':''}</span>
-    ${stackBar([0,1,2,3,4].map(l=>({w:lv[l],c:LV[l],l:'REBA '+LVT[l]})),made.length)}
-    <div style="font-size:13px">REBA high or very high: <b>${Math.round(hi*100)}%</b> of frames. Worst frame: <b>REBA ${Math.max(...made.map(r=>postureCompute(r).reba.v))}</b>.</div>
+    ${stackBar([0,1,2,3,4].map(l=>({w:lv[l],c:LV[l],l:MN+' '+LVT[l]})),made.length)}
+    <div style="font-size:13px">High or very high risk: <b>${Math.round(hi*100)}%</b> of frames. Worst frame: <b>${MN} ${ms.reduce((a,b)=>b.v>a.v?b:a).txt}</b>.</div>
     ${made.some(r=>r.a3&&r.yan===false)?`<div class="muted" style="font-size:12.5px;margin-top:4px">${made.filter(r=>r.a3&&r.yan===false).length} frames the person was not seen from the side, so the angles were taken from the model's 3D estimate.</div>`:''}
     <div class="muted" style="font-size:12.5px;margin-top:4px">The points were found automatically; open doubtful frames on the Workstations page and correct them. The load and other observations (twisting, repetition) were applied equally to all frames.</div>
     <div class="row" style="gap:6px;margin-top:6px"><button class="small primary" id="scanGo">See results at the workstation</button><button class="small ghost danger" id="scanUndo">Undo this scan</button></div></div>`;
@@ -2188,34 +2196,64 @@ async function ornekKare(belirsiz){
 }
 // Noktalar modelin (MediaPipe Pose) bu kare için bulduğu konumlar; örnekte model indirilmeden hemen yerleştirilir.
 const ORNEK_PTS={ear:{x:684,y:295},sh:{x:613,y:316},el:{x:587,y:387},wr:{x:618,y:476},hd:{x:626,y:499},hip:{x:522,y:343},kn:{x:559,y:431},an:{x:514,y:532}};
-$('#sampleBtn').onclick=async()=>{try{const im=await ornekKare(false); startAnalysis(im,null,'sample'); if(cur)cur.sample=true;}catch(e){toast('The sample frame could not be loaded.');}};
+$('#sampleBtn').onclick=async()=>{try{const im=await ornekKare(false); workSel='lift'; startAnalysis(im,null,'sample'); if(cur)cur.sample=true;}catch(e){toast('The sample frame could not be loaded.');}};
 // Tek karede belirsiz işaretleme: noktalar hazır, el noktası kolinin kenarına (görünen son yere) kondu. Kullanıcı eli
 // kolinin altında tahmin ettiği yere sürükleyince #corrDiff hangi açının ve hangi puanın değiştiğini gösterir (dış inceleme, Kasım 2026).
-$('#ambBtn').onclick=async()=>{
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-amb]'))return; e.preventDefault();
   let im; try{im=await ornekKare(true);}catch(e){toast('The sample frame could not be loaded.'); return;}
-  startAnalysis(im,null,'ambiguous sample');
+  workSel='lift'; go('posture'); startAnalysis(im,null,'ambiguous sample');
   cur.facing=1;
   cur.points={ear:{x:658,y:217},sh:{x:595,y:238},el:{x:566,y:317},wr:{x:578,y:401},hd:{x:580,y:408},hip:{x:520,y:318},kn:{x:547,y:414},an:{x:510,y:519}};
   setTimeout(()=>{updateAll(); toast('The hand is under the box: the point was placed at the last visible spot. Drag the hand point to where you estimate it is under the box and see which angle and score change.');},80);
-};
+});
 
 const cv=$('#cv'), ctx=cv.getContext('2d'), buf=document.createElement('canvas'), bctx=buf.getContext('2d');
+// Adımlar: 1 iş türü · 2 kare · 3 açılar · 4 gözlemler · 5 sonuç. Senaryo açıkken 3–5 birlikte görünür (değer değişince sonuç yanında).
+let pstep=1, workSel='';
+const WORKS=[['sit','Sitting','Desk, checkout, seated assembly'],['fixed','Standing, fixed station','Assembly, packing; mainly arms and neck'],
+  ['move','Standing, moving around','Bending, reaching, picking, maintenance, cleaning'],['lift','Lifting / carrying loads','Boxes, crates, palletizing'],['many','Many postures','Quick classification across a shift']];
+const workN=k=>(WORKS.find(w=>w[0]===k)||[,'—'])[1];
+const PT={3:'Check the points and angles',4:'Enter the observations',5:'Result, risk and actions'};
+// İş türünü gözlemlere yazar; oturma durumu iş türüyle çelişmesin.
+function workAdj(j,k){j.work=k; if(k==='sit'&&!sitting(j))j.legMode='sit'; else if(k&&k!=='sit'&&k!=='many'&&sitting(j))j.legMode='stand2'; return j;}
+function syncAdj(){$$('[data-adj]').forEach(el=>{const v=cur.adj[el.dataset.adj]; if(el.type==='checkbox')el.checked=!!v; else el.value=v;});}
+function pickWork(k){workSel=k; if(cur){workAdj(cur.adj,k); syncAdj(); setMethod(); updateScores();} goStep(cur?(cur.id?5:3):2);}
+function goStep(n){
+  if(n>1&&!(cur?workM(cur.adj):workSel)){n=1; toast('Choose the work type first.');}
+  if(n>2&&!cur){n=2; toast('Choose a frame or enter the angles manually first.');}
+  if(n>3&&postureCompute(cur).none){n=3; toast('Mark the points or enter the angles first.');}
+  pstep=n; showPs(); if(cur&&n>2)updateAll();
+  const t=$('#psteps').getBoundingClientRect(); if(t.top<0||t.top>innerHeight/2)window.scrollTo({top:0});
+}
+function showPs(){
+  const all=!!(cur&&SC.p), w=cur?cur.adj.work:workSel, ok=!!w, none=cur&&postureCompute(cur).none, at=n=>all?n>2:n===pstep;
+  $('#pWork').hidden=pstep!==1||all; $('#pSrc').hidden=pstep!==2||all; $('#workCard').hidden=!cur||(pstep<3&&!all);
+  $$('#workCard [data-ps]').forEach(e=>e.hidden=!e.dataset.ps.split(' ').some(x=>at(+x)));
+  cv.classList.toggle('ro',pstep!==3&&!all); $('#pTitle').textContent=PT[pstep]||'';
+  $$('#psteps button').forEach(b=>{const n=+b.dataset.pgo; b.classList.toggle('on',n===pstep); b.classList.toggle('done',n<pstep); b.disabled=all||(n>1&&!ok)||(n>2&&!cur)||(n>3&&none); if(n===pstep)b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');});
+  $('#works').innerHTML=WORKS.map(([k,n,x])=>`<button data-work="${k}" class="${w===k?'on':''}" aria-pressed="${w===k}"><b>${n}</b><span>${x}</span><em>${WORK[k].toUpperCase()}</em></button>`).join('');
+  $$('#works button').forEach(b=>b.onclick=()=>pickWork(b.dataset.work));
+  $('#pnav').hidden=all; $('#pBack').hidden=pstep===1; $('#pFwd').hidden=pstep===5||(pstep===1&&!ok)||(pstep===2&&!cur); $('#pNext').hidden=!(cur&&cur.id);
+}
+$$('#psteps button').forEach(b=>b.onclick=()=>goStep(+b.dataset.pgo));
+$('#pBack').onclick=()=>goStep(pstep-1); $('#pFwd').onclick=()=>goStep(pstep+1);
+$('#pNext').onclick=()=>{workSel=cur.adj.work; cur=null; goStep(2);};
 let cur=null, imgEl=null, activeKey=null, drag=null, dragPos=null, lastTask='';
 function startAnalysis(img,time,src){
   if(!fromCap)PEND=null;
   const last=[...S.records].reverse().find(r=>r.type==='posture');
-  cur={id:null,type:'posture',task:'',note:'',side:'',created:null,time,src:src||'',img,thumb:null,points:{},facing:last?last.facing:1,ov:{},adj:migrateAdj({})};
-  openCur();
+  cur={id:null,type:'posture',task:'',note:'',side:'',created:null,time,src:src||'',img,thumb:null,points:{},facing:last?last.facing:1,ov:{},adj:workAdj(migrateAdj({}),workSel)};
+  openCur(3);
 }
-function openCur(){
-  delete SC.p;
-  activeKey=null; drag=null; $('#workCard').hidden=false; $('#corrDiff').hidden=true; corrLast=null;
+function openCur(step){
+  delete SC.p; workSel=cur.adj.work||''; pstep=workM(cur.adj)?step:1;
+  activeKey=null; drag=null; $('#corrDiff').hidden=true; corrLast=null;
   $('#workTime').textContent=cur.time!=null?('t = '+fmt(cur.time)):(cur.src||'photo');
   renderAllCtx(); $('#pNote').value=cur.note||''; $('#pSide').value=cur.side||'';
-  $$('[data-adj]').forEach(el=>{const v=cur.adj[el.dataset.adj]; if(el.type==='checkbox')el.checked=!!v; else el.value=v;});
+  syncAdj();
   $('#saveBtn').textContent=cur.id?'Save changes':'Save analysis';
-  buildAngTable(); setPtab(S.ptab);
-  const done=()=>{sizeCanvas(); updateAll(); $('#workCard').scrollIntoView({behavior:'smooth',block:'start'});};
+  buildAngTable(); setMethod(); showPs();
+  const done=()=>{sizeCanvas(); updateAll(); showPs(); window.scrollTo({top:0});};
   if(cur.img){imgEl=new Image(); imgEl.onload=done; imgEl.src=cur.img;} else {imgEl=null; done();}
 }
 function sizeCanvas(){const w=imgEl?imgEl.naturalWidth:960, h=imgEl?imgEl.naturalHeight:600; cv.width=buf.width=w; cv.height=buf.height=h;}
@@ -2226,7 +2264,7 @@ $$('[data-adj]').forEach(el=>el.addEventListener(el.type==='number'?'input':'cha
   updateScores();}));
 $('#undoBtn').onclick=()=>{if(!cur)return; const ks=PTS.map(p=>p.k).filter(k=>cur.points[k]); const k=ks[ks.length-1]; if(k){delete cur.points[k]; updateAll();}};
 $('#clearBtn').onclick=()=>{if(!cur)return; cur.points={}; activeKey=null; updateAll();};
-$('#cancelBtn').onclick=()=>{cur=null; $('#workCard').hidden=true;};
+$('#cancelBtn').onclick=()=>{cur=null; delete SC.p; workSel=''; pstep=1; showPs(); window.scrollTo({top:0});};
 
 /* ---------- otomatik nokta bulma (MediaPipe Pose; tarayıcıda çalışır, görüntü cihazdan çıkmaz) ---------- */
 const MP_BASE='/lib/pose/'; // depodaki kopya (tools/kutuphaneler.mjs); dış adrese gidilmez
@@ -2287,14 +2325,16 @@ async function autoPoints(){
   finally{b.disabled=false; b.textContent=old;}
 }
 $('#autoBtn').onclick=autoPoints;
-function setPtab(t){S.ptab=t; $$('#ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.ptab===t)); $$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==t); $$('.tile').forEach(x=>x.classList.toggle('on',x.dataset.m===t)); persist();}
-$$('#ptabs button').forEach(b=>b.onclick=()=>setPtab(b.dataset.ptab));
+// Yalnız seçilen yöntemin açıları, gözlemleri ve sonucu görünür.
+function setMethod(){const M=(cur&&workM(cur.adj))||'reba';
+  $$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==M); $$('#workCard [data-m]').forEach(e=>e.hidden=!e.dataset.m.split(' ').includes(M));
+  $$('[data-ang]').forEach(e=>e.closest('tr').hidden=!usesAng(M,e.dataset.ang));}
 
 const nextMissing=()=>PTS.find(p=>!cur.points[p.k])?.k||null;
 function toCanvas(e){const r=cv.getBoundingClientRect(); return {x:clamp((e.clientX-r.left)*cv.width/r.width,0,cv.width), y:clamp((e.clientY-r.top)*cv.height/r.height,0,cv.height)};}
 function nearest(p,r=0.03){let best=null, bd=cv.width*r; for(const k in cur.points){const q=cur.points[k], d=Math.hypot(q.x-p.x,q.y-p.y); if(d<bd){bd=d;best=k;}} return best;}
 let raf=0; const reqDraw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw();});};
-cv.addEventListener('pointerdown',e=>{
+cv.addEventListener('pointerdown',e=>{if(pstep!==3&&!SC.p)return;
   if(!cur||!imgEl)return; const p=toCanvas(e);
   // Eksik nokta varken (ör. el bileğe çok yakın) yalnız işaretin tam üstüne basmak var olanı taşır; aksi hâlde sıradaki nokta konur.
   const miss=nextMissing(), near=nearest(p,miss?0.012:0.03);
@@ -2313,14 +2353,14 @@ let corr=null, corrLast=null;
 function corrDiff(c,after){
   const a=[], sc=[];
   ANG.forEach(d=>{const x=c.r.a[d.k], y=after.a[d.k]; if(x==null&&y==null)return; if(x==null||y==null||Math.abs(x-y)>=1)a.push({n:d.n,x,y,ov:cur.ov[d.k]!=null});});
-  ['reba','rula','owas'].forEach(k=>{const x=c.r[k], y=after[k]; if(x.txt!==y.txt)sc.push({m:k.toUpperCase(),x:x.txt,y:y.txt,nx:x.nm,ny:y.nm,up:y.lv>x.lv,down:y.lv<x.lv});});
+  (after.m?[after.m]:['reba','rula','owas']).forEach(k=>{const x=c.r[k], y=after[k]; if(x.txt!==y.txt)sc.push({m:k.toUpperCase(),x:x.txt,y:y.txt,nx:x.nm,ny:y.nm,up:y.lv>x.lv,down:y.lv<x.lv});});
   return {k:c.k,a,sc,dist:Math.round(Math.hypot(cur.points[c.k].x-c.pt.x,cur.points[c.k].y-c.pt.y))};
 }
 function corrShow(c,after){
   const d=corrDiff(c,after), el=$('#corrDiff'); corrLast=c;
   const deg=v=>v==null?'—':Math.round(v)+'°';
   const ang=d.a.length?'<ul>'+d.a.map(x=>'<li>'+esc(x.n)+': '+deg(x.x)+' → <b>'+deg(x.y)+'</b>'+(x.ov?' <span class="muted">(the manually entered value applies; not reflected in the score)</span>':'')+'</li>').join('')+'</ul>':'<div class="muted">Angles changed by less than 1°.</div>';
-  const sco=d.sc.length?'<ul>'+d.sc.map(x=>'<li class="'+(x.up?'up':x.down?'down':'')+'">'+x.m+': '+esc(x.x)+' → <b>'+esc(x.y)+'</b>'+(x.nx!==x.ny?' ('+esc(x.nx)+' → '+esc(x.ny)+')':'')+'</li>').join('')+'</ul>':'<div class="muted">REBA, RULA and OWAS scores did not change.</div>';
+  const sco=d.sc.length?'<ul>'+d.sc.map(x=>'<li class="'+(x.up?'up':x.down?'down':'')+'">'+x.m+': '+esc(x.x)+' → <b>'+esc(x.y)+'</b>'+(x.nx!==x.ny?' ('+esc(x.nx)+' → '+esc(x.ny)+')':'')+'</li>').join('')+'</ul>':'<div class="muted">The score did not change.</div>';
   el.innerHTML='<b>'+esc(PC[d.k].n)+' point corrected</b> ('+d.dist+' px)'+
     '<div class="corr-cols"><div><small>Changed angle</small>'+ang+'</div><div><small>Changed score</small>'+sco+'</div></div>'+
     (d.sc.length?'<div class="muted">This point\'s position changes the result: zoom in, look at nearby frames or check the angle with a goniometer.</div>':'')+
@@ -2334,8 +2374,7 @@ cv.addEventListener('pointerup',endDrag); cv.addEventListener('pointercancel',en
 function updateAll(){
   $$('#facingSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.f===cur.facing));
   const nk=activeKey||nextMissing();
-  $('#nextHint').innerHTML=!imgEl?'Analysis without an image: type the angles into the table on the right (from a goniometer, observation or another tool).':nk?('Now tap the <b class="nk"><i style="background:'+PC[nk].c+'"></i>'+PC[nk].n+'</b> point.<span class="cue">'+(PCUE[nk]||'')+'</span>'):'All points placed. Drag to correct if needed.<button class="small toRes mOnly" id="toRes">Go to results ↓</button>';
-  const tr=$('#toRes'); if(tr)tr.onclick=()=>$('#strip').scrollIntoView({behavior:'smooth',block:'start'});
+  $('#nextHint').innerHTML=!imgEl?'Enter the angles in the table.':nk?('Now tap the <b class="nk"><i style="background:'+PC[nk].c+'"></i>'+PC[nk].n+'</b> point.<span class="cue">'+(PCUE[nk]||'')+'</span>'):'All points are placed. Drag to correct if needed.';
   $('#chips').hidden=!imgEl;
   $('#chips').innerHTML=PTS.map(p=>'<button class="chip'+(cur.points[p.k]?' done':'')+(activeKey===p.k?' sel':'')+(p.k===nk&&!cur.points[p.k]?' next':'')+'" data-k="'+p.k+'"'+(p.k===nk&&!cur.points[p.k]?' aria-current="step"':'')+'><i style="background:'+p.c+'"></i>'+p.n+(cur.points[p.k]?' ✓':'')+'</button>').join('');
   $$('#chips .chip').forEach(b=>b.onclick=()=>{activeKey=activeKey===b.dataset.k?null:b.dataset.k; updateAll();});
@@ -2353,9 +2392,9 @@ function guideHTML(k){
   const g=GUIDES[k]||[], en=document.documentElement.lang==='en', slug=g[en?1:0]; if(!slug)return '';
   return `<div class="gdlink"><a href="${GUIDE_URL}${en?'en/guides/':'tr/rehber/'}${slug}/?utm_source=durus" target="_blank" rel="noopener">How is it calculated? ↗</a></div>`;
 }
-function resultHTML(m,miss){
-  return '<div class="big"><span class="num">'+m.txt+'</span><div><div class="lvl">'+m.nm+'</div><div class="act">'+m.ac+'</div></div></div>'+
-    (m.bd?'<div class="bd">'+m.bd+'</div>':'')+(m.warn?'<div class="warn">'+esc(m.warn)+'</div>':'')+(miss&&miss.length?'<div class="warn">Missing angle: '+miss.join(', ')+'. Treated as neutral; the score may come out lower than it should.</div>':'');
+function resultHTML(m,miss,fold){
+  return (fold?'<b>'+fold+'</b>':'')+'<div class="big"><span class="num">'+m.txt+'</span><div><div class="lvl">'+m.nm+'</div><div class="act">'+m.ac+'</div></div></div>'+
+    (m.bd?(fold?'<details class="calc"><summary>Calculation breakdown</summary><div class="bd">'+m.bd+'</div></details>':'<div class="bd">'+m.bd+'</div>'):'')+(m.warn?'<div class="warn">'+esc(m.warn)+'</div>':'')+(miss&&miss.length?'<div class="warn">Missing angle: '+miss.join(', ')+'. Treated as neutral; the score may come out lower than it should.</div>':'');
 }
 function tipsHTML(t,empty,src){return t.length?'<b>What can be done?</b><ul>'+t.map(([h,x],i)=>{const done=src&&S.actions.find(a=>a.rec===src&&a.tip===h);
   return '<li><b>'+esc(h)+':</b> '+esc(x)+(done?` <button class="small tipbtn ok" data-tipopen="${esc(done.id)}" title="Open the action">Action added ✓</button>`:src?` <button class="small tipbtn" data-tipact="${esc(i)}" data-src="${esc(src)}">+ Action</button>`:'')+'</li>';}).join('')+'</ul>'+(src?'':'<div class="muted" style="font-size:12.5px">After saving, you can create an action from each suggestion.</div>'):'<b>What can be done?</b><div class="muted" style="margin-top:4px">'+empty+'</div>';}
@@ -2366,28 +2405,42 @@ function updateScores(){
     const cell=inp.closest('tr').firstElementChild; let tag=cell.querySelector('.edge');
     if(near!=null){if(!tag){tag=document.createElement('span'); tag.className='edge'; cell.querySelector('b').after(tag);} tag.textContent='borderline ('+near+'°)'; tag.title='Threshold that changes the score: '+near+'°. Measurement error can shift the score by one step.';}
     else if(tag)tag.remove();});
-  const W=[], j=cur.adj||{};
-  if(cur.a3&&cur.yan===false)W.push('<b>The person is not seen from the side.</b> Trunk, neck, arm and knee angles come from the model\'s 3D estimate, not from the points on the drawing, so the drawing and the angles may not match exactly. If you drag a point, the 2D angles measured on the drawing are used again.');
-  if(cur.auto)W.push('<b>Points found automatically.</b> Check where each point is and drag it if needed; the hand, wrist and ear are the points that slip most often. If the person has their back to the camera or part of the body is hidden, correct by hand.');
-  if(imgEl&&!(+j.loadKg>0)&&r.miss.length<4)W.push('<b>No load entered</b>; 0 kg assumed. If there is a load in the hands or a force applied, enter it under “Load carried”: 5 kg or more can raise REBA, 2 kg or more can raise RULA.');
-  const edges=ANG.filter(d=>cur.ov[d.k]==null&&nearEdge(d.k,r.a[d.k])!=null).map(d=>d.n);
-  if(edges.length)W.push('<b>Borderline angles:</b> '+edges.join(', ')+'. At these angles a measurement error of a few degrees can change the score; check with a goniometer or look at neighbouring frames too.');
+  const W=[], j=cur.adj||{}, M=r.m||'reba';
+  if(pstep===3||SC.p){
+    if(cur.a3&&cur.yan===false)W.push('<b>The person is not seen from the side.</b> Angles come from a 3D estimate; check them.');
+    if(cur.auto)W.push('<b>Points were found automatically.</b> Check their positions; hand, wrist and ear drift most often.');
+  }
+  if(pstep===5||SC.p){
+    if(!(+j.loadKg>0)&&(imgEl||j.work==='lift')&&!r.none)W.push('<b>No load entered</b>; counted as 0 kg.');
+    // Kare seçilen iş türüne uymuyorsa yöntemi sessizce değiştirmez, uyarır.
+    if(M==='rula'&&(r.a.trunk>60||j.legMode==='kneel'||j.legMode==='walk'))W.push('<b>This posture may not suit RULA</b> (deep bending, kneeling or walking). Check the work type.');
+  }
   const pw=$('#pWarn'); if(pw)pw.innerHTML=W.map(x=>'<div>'+x+'</div>').join('');
   // Hiç nokta ya da açı yokken hesap "REBA 1 · önemsiz" gibi yanıltıcı bir sonuç verirdi; boş durum gri ve puansız gösterilir.
-  const none=r.miss.length>=ANG.filter(d=>d.k!=='kn').length, NONE={txt:'—',nm:'No measurement yet',ac:'Mark the points or enter the angles in the table.',lv:0};
+  const none=r.none, NONE={txt:'—',nm:'No measurement yet',ac:'Mark the points or enter the angles in the table.',lv:0};
   if(none)['reba','rula','owas'].forEach(k=>{r[k]={...r[k],...NONE,bd:''};});
-  $('#strip').innerHTML=['reba','rula','owas'].map(k=>{const m=r[k]; return '<button class="tile'+(S.ptab===k?' on':'')+'" data-m="'+k+'" style="background:'+LV[m.lv]+'"><small>'+k.toUpperCase()+'</small><b>'+m.txt+'</b><span>'+m.nm+'</span></button>';}).join('');
-  $$('.tile').forEach(t=>t.onclick=()=>setPtab(t.dataset.m));
-  ['reba','rula','owas'].forEach(k=>{const el=$('#res_'+k); el.style.background=LV[r[k].lv]; el.innerHTML=resultHTML(r[k],none?[]:r.miss)+guideHTML(k);});
+  $('#strip').innerHTML='<div class="tile" data-m="'+M+'" style="background:'+LV[r[M].lv]+'"><small>'+M.toUpperCase()+'</small><b>'+r[M].txt+'</b><span>'+r[M].nm+'</span></div>';
+  ['reba','rula','owas'].forEach(k=>{const el=$('#res_'+k); el.style.background=LV[r[k].lv]; el.innerHTML=resultHTML(r[k],none?[]:r.miss,k.toUpperCase())+guideHTML(k);});
+  renderPRisk(r,none);
   const c=r.owas.codes;
   [['owBack',c.aB,OW_BACK],['owArms',c.aA,OW_ARMS],['owLegs',c.aL,OW_LEGS]].forEach(([k,v,n])=>{$('[data-adj="'+k+'"] option[value="auto"]').textContent='Automatic ('+v+' · '+n[v-1]+')';});
-  $('#pTips').innerHTML=tipsHTML(r.miss.length>=4?[]:r.tips,r.miss.length>=4?'Mark the points or enter the angles first to get suggestions.':'No clear source of risk is visible.',cur.id);
+  $('#pTips').innerHTML=tipsHTML(none?[]:r.tips,none?'Mark the points or enter the angles first to get suggestions.':'No clear source of risk is visible.',cur.id);
   renderScen('posture');
+  $$('#psteps button').forEach(b=>{if(+b.dataset.pgo>3&&!SC.p)b.disabled=none||!workM(j);});
+}
+// Sonuç adımında bu karenin risk puanı: İstasyonlar'daki risk tablosuyla aynı kurallar (fkO, fkFreq, sevSug).
+function renderPRisk(r,none){
+  const el=$('#pRisk'); if(!el)return; if(none||!r.m){el.innerHTML=''; return;}
+  const n=r.m.toUpperCase(), m=r[r.m], fk=(S.rm||'fk')==='fk', t=tkOf(S.ctx&&S.ctx.tk), rec={...cur,taskId:t?t.id:''};
+  const O=fk?fkO(m.lv):l5O(m.lv), F=fk?fkFreq(rec,t,curSite()).F:1, Sv=sevSug('pos',{type:'posture',n,m},fk).S, R=Math.round(O*F*Sv*10)/10, c=fk?fkClass(R):l5Class(R);
+  el.innerHTML=`<div class="prisk"><b>${fk?'Fine-Kinney':'5×5 matrix'}</b><span class="mono">O ${fmtN(O)}${fk?` × F ${fmtN(F)}`:''} × S ${fmtN(Sv)} = <b>${fmtN(R)}</b></span><span class="badge" style="background:${esc(LV[c[0]])}">${c[1]}</span></div>`+
+    (cur.adj.work==='lift'?'<div class="row" style="margin-top:8px"><button class="small" data-pniosh>Also calculate the lifting limit: NIOSH →</button></div>':'');
+  const b=el.querySelector('[data-pniosh]'); if(b)b.onclick=()=>go('tasks','niosh');
 }
 function draw(){
   if(!cur)return; const W=cv.width,H=cv.height, b=bctx, u=W/320;
   b.clearRect(0,0,W,H);
-  if(imgEl)b.drawImage(imgEl,0,0,W,H); else {b.fillStyle='#2a2f2c';b.fillRect(0,0,W,H);b.fillStyle='#9aa39e';b.font='600 '+(9*u)+'px "IBM Plex Sans",sans-serif';b.textAlign='center';b.fillText('No image',W/2,H/2-6*u);b.font=(6*u)+'px "IBM Plex Sans",sans-serif';b.fillText('Enter the angles in the table on the right',W/2,H/2+8*u);b.textAlign='left';}
+  if(imgEl)b.drawImage(imgEl,0,0,W,H); else {b.fillStyle='#2a2f2c';b.fillRect(0,0,W,H);b.fillStyle='#9aa39e';b.font='600 '+(9*u)+'px "IBM Plex Sans",sans-serif';b.textAlign='center';b.fillText('No image',W/2,H/2-6*u);b.font=(6*u)+'px "IBM Plex Sans",sans-serif';b.fillText('Enter the angles in the table',W/2,H/2+8*u);b.textAlign='left';}
   const P=cur.points;
   if(P.hip&&P.sh){const L=Math.hypot(P.sh.x-P.hip.x,P.sh.y-P.hip.y)*1.15; b.save(); b.setLineDash([6*u,5*u]); b.strokeStyle='rgba(255,255,255,.85)'; b.lineWidth=1.4*u; b.beginPath(); b.moveTo(P.hip.x,P.hip.y); b.lineTo(P.hip.x,P.hip.y-L); b.stroke(); b.restore();}
   b.lineCap='round';
@@ -2417,12 +2470,12 @@ function makeThumb(){if(!imgEl)return null; const t=document.createElement('canv
 $('#saveBtn').onclick=()=>{
   if(!cur)return; if(badField('#workCard'))return; const tk=ctxTask(()=>$('#saveBtn').click()); if(!tk)return;
   draw(); cur.thumb=makeThumb(); cur.taskId=tk.id; cur.task=tkLabel(tk.id); cur.note=$('#pNote').value.trim(); cur.side=$('#pSide').value;
-  const r=postureCompute(cur);
+  const r=postureCompute(cur); if(!r.m||r.none){goStep(r.m?3:1); return;}
   if(cur.id){const i=S.records.findIndex(x=>x.id===cur.id); if(i>=0)S.records[i]=JSON.parse(JSON.stringify(cur));}
   else {cur.id=uid(); cur.created=new Date().toISOString(); if(PEND&&PEND.k==='posture')cur.fieldId=PEND.cap; S.records.push(JSON.parse(JSON.stringify(cur)));}
   linkPending('posture',cur.id); linkRemeasure('posture',cur);
-  persist(); toast('Saved · REBA '+r.reba.txt+' · RULA '+r.rula.txt+' · OWAS '+r.owas.txt+'. You can create actions from the suggestions or pick a new frame.');
-  $('#saveBtn').textContent='Save changes'; updateScores();
+  persist(); toast('Saved · '+r.m.toUpperCase()+' '+r[r.m].txt+'. You can create actions from the suggestions.');
+  $('#saveBtn').textContent='Save changes'; updateScores(); showPs();
 };
 
 /* =====================================================================
@@ -2555,8 +2608,8 @@ function openRecord(id){
   const r=S.records.find(x=>x.id===id); if(!r)return;
   if(r.type==='posture'){
     setCtxFromRec(r); go('posture'); cur=JSON.parse(JSON.stringify(r)); cur.adj=migrateAdj(cur.adj);
-    if(!cur.img&&cur.time!=null&&vid.videoWidth){vid.pause(); const f=()=>{vid.removeEventListener('seeked',f); cur.img=frameFrom(vid,vid.videoWidth,vid.videoHeight); openCur();}; vid.addEventListener('seeked',f); vid.currentTime=cur.time; return;}
-    openCur();
+    if(!cur.img&&cur.time!=null&&vid.videoWidth){vid.pause(); const f=()=>{vid.removeEventListener('seeked',f); cur.img=frameFrom(vid,vid.videoWidth,vid.videoHeight); openCur(5);}; vid.addEventListener('seeked',f); vid.currentTime=cur.time; return;}
+    openCur(5);
   } else {
     delete SC['f:'+r.type]; fdraft[r.type]={...defaults(r.type),...JSON.parse(JSON.stringify(r.data||{}))}; fedit[r.type]=r.id; delete FEX[r.type]; delete FMISS[r.type];
     setCtxFromRec(r); $('#fNote').value=r.note||''; go('tasks',r.type);
@@ -2568,6 +2621,8 @@ function nmqSummary(rs){
   const rows=REG.map(([k,l])=>({l,y:n.filter(r=>has(r,k,'y12')||has(r,k,'d7')||has(r,k,'blk')).length,s:n.filter(r=>has(r,k,'d7')).length})).filter(x=>x.y).sort((a,b)=>b.y-a.y);
   return `<div class="nmqsum"><b>Nordic questionnaire summary</b> <span class="muted">· ${cnt(N,'respondents')} · reporting complaints in the last 12 months</span>${rows.length?rows.map(x=>`<div class="nbar"><span>${x.l}</span><div class="bar"><i style="width:${esc(x.y/N*100)}%"></i></div><span class="mono">${x.y}/${N}${x.s?` · 7 days: ${x.s}`:''}</span></div>`).join(''):'<div class="muted" style="margin-top:4px">No complaints reported.</div>'}</div>`;
 }
+const chartMs=pr=>{const x=['reba','rula','owas'].filter(M=>pr.filter(r=>hasM(r,M)).length>=2); return x.length?x:[workM(pr[0].adj)||'reba'];};
+const chartOf=(id,pr)=>{const x=chartMs(pr); return x.includes(S.chartM[id])?S.chartM[id]:x[0];};
 function renderChart(el,recs,M){
   const pts=recs.map(r=>{const m=postureCompute(r)[M]; return {t:r.time,s:m.v,txt:m.txt,lv:m.lv,id:r.id};}).sort((a,b)=>a.t-b.t);
   const cfg={reba:{lo:1,hi:15,ticks:[1,4,8,11,15],bands:[[.5,1.5,0],[1.5,3.5,1],[3.5,7.5,2],[7.5,10.5,3],[10.5,15.5,4]]},
@@ -2674,18 +2729,18 @@ function shortWords(t,n){t=String(t);if(t.length<=n)return t;const k=t.slice(0,n
 function sheetName(wb,n){n=String(n).replace(/[\[\]:*?\/\\]/g,'-').slice(0,31); let s=n,i=2; while(wb.getWorksheet(s))s=n.slice(0,27)+' ('+(i++)+')'; return s;}
 const ADJ_LBL={trunkTwist:'Trunk twisted',trunkSide:'Trunk side-bent',neckTwist:'Neck twisted',neckSide:'Neck side-bent',uaAbd:'Arm abducted/rotated',uaRaised:'Shoulder raised',uaSupported:'Arm supported',wristDev:'Wrist deviated',shock:'Sudden/jerky force',actStatic:'Static posture over 1 min',actRepeat:'4+ repetitions per minute',actRapid:'Rapid change in posture',laMidline:'Forearm crosses the midline',wristTwistEnd:'Wrist twist near end of range'};
 const CPL=['Good','Medium','Poor','Unacceptable'];
-const LEGL={stand2:'Standing, weight evenly on both feet',stand1:'Standing, weight on one foot / unstable',sit:'Sitting',kneel:'Kneeling',walk:'Walking'};
-function methodTitle(rec){return rec.type==='posture'?'Posture analysis (REBA · RULA · OWAS)':(LIBK[rec.type]?LIBK[rec.type].full:FORMS[rec.type].n);}
+const LEGL={stand2:'Standing, weight evenly on both feet',stand1:'Standing, weight on one foot / unstable',sit:'Sitting, feet supported',sit2:'Sitting, feet not supported',kneel:'Kneeling',walk:'Walking'};
+function methodTitle(rec){return rec.type==='posture'?typeName('posture')+' ('+results(rec).map(([n])=>n).join(' · ')+')':(LIBK[rec.type]?LIBK[rec.type].full:FORMS[rec.type].n);}
 const optLabel=(o,v)=>(o.find(x=>x[0]===String(v))||[,v??'—'])[1];
 // Bir kaydın girdilerini [{sec}|{l,v}] listesi olarak verir (form ve tablo sayfaları ortak kullanır)
 function recInputs(rec){
   if(rec.type==='posture'){
-    const pc=postureCompute(rec), j=rec.adj, out=[{sec:'Angles'}];
-    ANG.forEach(d=>{const v=pc.a[d.k]; out.push({l:d.n+' angle',v:v==null?'—':Math.round(v)+'°'+(rec.ov&&rec.ov[d.k]!=null?' (manual)':'')});});
+    const pc=postureCompute(rec), j=rec.adj, out=[{l:'Work type',v:j.work?workN(j.work):'—'},{sec:'Angles'}];
+    ANG.filter(d=>usesAng(pc.m,d.k)).forEach(d=>{const v=pc.a[d.k]; out.push({l:d.n+' angle',v:v==null?'—':Math.round(v)+'°'+(rec.ov&&rec.ov[d.k]!=null?' (manual)':'')});});
     out.push({l:'Direction the person faces',v:rec.facing>0?'Right':'Left'},{sec:'Observations'},
       {l:'Load / force',v:(+j.loadKg||0)+' kg'},{l:'Coupling',v:CPL[+j.coupling]||'—'},{l:'Legs',v:LEGL[j.legMode]||'—'});
     const fl=Object.keys(ADJ_LBL).filter(k=>j[k]).map(k=>ADJ_LBL[k]);
-    out.push({l:'Conditions marked',v:fl.length?fl.join(', '):'None'},{l:'OWAS posture code',v:pc.owas.code.split('').join('-')+(['owBack','owArms','owLegs'].some(k=>j[k]!=='auto')?' (manually corrected)':'')});
+    out.push({l:'Conditions marked',v:fl.length?fl.join(', '):'None'},...(pc.m&&pc.m!=='owas'?[]:[{l:'OWAS posture code',v:pc.owas.code.split('').join('-')+(['owBack','owArms','owLegs'].some(k=>j[k]!=='auto')?' (manually corrected)':'')}]));
     return out;
   }
   const F=FORMS[rec.type], d=rec.data||{}, out=[];
@@ -2782,16 +2837,16 @@ function addResultsSheet(wb,recs){
 function addTypeSheet(wb,type,recs){
   const ws=wb.addWorksheet(sheetName(wb,type==='posture'?typeName('posture'):FORMS[type].short),{views:[{state:'frozen',ySplit:1,xSplit:1}]});
   const labels=[]; recs.forEach(r=>recInputs(r).forEach(x=>{if(!x.sec&&!labels.includes(x.l))labels.push(x.l);}));
-  const rn=results(recs[0]).map(([n])=>n), post=type==='posture';
+  const rn=[...new Set(recs.flatMap(r=>results(r).map(([n])=>n)))], post=type==='posture'; // kayıtların yöntemi iş türüne göre farklı olabilir
   const head=['Task','Date','Note',...(post?['Video time','Side']:[]),...labels,...rn.flatMap(n=>[n+' score',n+' assessment']),'Calculation details','Suggestions'];
   ws.columns=head.map((h,i)=>({header:h,width:i===0?28:/Öneri|Hesap/.test(h)?60:Math.min(36,Math.max(12,h.length+2))}));
   styleHeader(ws.getRow(1));
   recs.forEach(rec=>{
-    const inp=Object.fromEntries(recInputs(rec).filter(x=>!x.sec).map(x=>[x.l,x.v])), rs=results(rec);
+    const inp=Object.fromEntries(recInputs(rec).filter(x=>!x.sec).map(x=>[x.l,x.v])), rs=results(rec), rm=Object.fromEntries(rs);
     const row=ws.addRow([rec.task,rec.created?new Date(rec.created):null,rec.note||'',...(post?[rec.time!=null?fmt(rec.time):'',sideN(rec.side)]:[]),
-      ...labels.map(l=>inp[l]??''),...rs.flatMap(([,m])=>[m.txt,m.nm]),rs.map(([n,m])=>(rs.length>1?n+': ':'')+plain(m.bd)).join('\n'),recTips(rec).map(([h,t])=>'• '+h+': '+t).join('\n')]);
+      ...labels.map(l=>inp[l]??''),...rn.flatMap(n=>rm[n]?[rm[n].txt,rm[n].nm]:['','']),rs.map(([n,m])=>(rs.length>1?n+': ':'')+plain(m.bd)).join('\n'),recTips(rec).map(([h,t])=>'• '+h+': '+t).join('\n')]);
     row.getCell(2).numFmt='d mmm yyyy'; row.alignment={wrapText:true,vertical:'top'};
-    const base=3+(post?2:0)+labels.length; rs.forEach(([,m],i)=>{const c=row.getCell(base+1+i*2); c.fill=lvFill(m.lv); c.font={bold:true,color:{argb:XC.white}};});
+    const base=3+(post?2:0)+labels.length; rn.forEach((n,i)=>{const m=rm[n]; if(!m)return; const c=row.getCell(base+1+i*2); c.fill=lvFill(m.lv); c.font={bold:true,color:{argb:XC.white}};});
   });
   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:head.length}};
   return ws;
@@ -2979,7 +3034,7 @@ function renderCtx(el){
     if(v==='__new'){e.target.value=c.tk||''; openTaskDlg(null,c.st,id=>{S.ctx.tk=id; persist(); renderAllCtx();}); return;}
     S.ctx.tk=v; persist();};
 }
-function renderAllCtx(){['#pCtx','#fCtx','#sCtx'].forEach(s=>{const e=$(s); if(e)renderCtx(e);});}
+function renderAllCtx(){['#pCtx','#fCtx','#sCtx'].forEach(s=>{const e=$(s); if(e)renderCtx(e);}); if(cur&&pstep===5){const r=postureCompute(cur); renderPRisk(r,r.none);}}
 function ctxTask(retry){let t=tkOf(S.ctx.tk); if(t)return t;
   // İlk kullanım: hiç istasyon yoksa kayıt sessizce bir “İstasyon 1”e alınmaz; istasyon penceresi açılır,
   // kaydedilince istasyon seçilir ve kayıt (retry) kaldığı yerden sürer. Vazgeçilirse ekrandaki veri kaybolmaz.
@@ -3056,7 +3111,8 @@ function condText(a){const m=verOf(a), v=a.ver||{}; if(!m||!m.linked)return '';
   const ok=vconds(m.rec.type).filter(c=>(v.cond||{})[c[0]]).map(c=>c[1]);
   return [ok.length?'Kept the same: '+ok.join('; '):'',m.miss.length?'Missing: '+m.miss.join('; '):'',v.note?'Note: '+v.note:''].filter(Boolean).join(' · ');}
 function linkRemeasure(ty,rec){
-  if(!REM||REM.ty!==ty||rec.taskId!==REM.tk)return; const a=S.actions.find(x=>x.id===REM.a); REM=null; renderRem();
+  if(!REM||REM.ty!==ty||rec.taskId!==REM.tk)return; const a=S.actions.find(x=>x.id===REM.a);
+  if(a&&a.before&&ty==='posture'&&!snapM(rec,a.before.n)){const n=a.before.n; setTimeout(()=>toast('The action’s previous measurement used '+n+'; results from different methods are not compared. Check the work type.'),1800); return;} REM=null; renderRem();
   if(!a||rec.id===a.rec)return;
   const b=S.records.find(r=>r.id===a.rec), v={...(a.ver||{})};
   v.after=rec.id; v.date=v.date||rec.created.slice(0,10);
@@ -3114,7 +3170,7 @@ function openVerDlg(aId){
 
 /* ---------- senaryo dene: mevcut durumu sabitle, değerleri değiştir, karşılaştır, önleme dönüştür ---------- */
 // Her ekran bir "bağdaştırıcı" verir: durumu al / yükle, durumdan sözde kayıt üret, değişenleri yaz.
-const SC={};
+const SC={}; let scOn=false;
 const stripT=s=>String(s||'').replace(/<[^>]*>/g,'').trim();
 const short_=(s,n=42)=>{s=stripT(s); return s.length>n?s.slice(0,n-1)+'…':s;};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -3135,6 +3191,7 @@ function postureDiff(a,b){const out=[], A=postureCompute({...cur,...a}).a, B=pos
   if((+ja.loadKg||0)!==(+jb.loadKg||0))out.push(`Load: ${+ja.loadKg||0} → ${+jb.loadKg||0} kg`);
   if(+ja.coupling!==+jb.coupling)out.push(`Coupling: ${CPL[+ja.coupling||0]} → ${CPL[+jb.coupling||0]}`);
   if(ja.legMode!==jb.legMode)out.push(`Legs: ${LEGL[ja.legMode]||'—'} → ${LEGL[jb.legMode]||'—'}`);
+  if(ja.work!==jb.work)out.push(`Work type: ${workN(ja.work)} → ${workN(jb.work)}`);
   Object.keys(ADJ_LBL).forEach(k=>{if(!!ja[k]!==!!jb[k])out.push(`${ADJ_LBL[k]}: ${ja[k]?'yes':'no'} → ${jb[k]?'yes':'no'}`);});
   [['owBack','OWAS back code'],['owArms','OWAS arms code'],['owLegs','OWAS legs code']].forEach(([k,l])=>{if(ja[k]!==jb[k])out.push(`${l}: ${ja[k]==='auto'?'automatic':ja[k]} → ${jb[k]==='auto'?'automatic':jb[k]}`);});
   return out;}
@@ -3160,7 +3217,7 @@ function scenJump(kind){const ad=AD[kind](); if(kind==='posture'&&!cur)return;
   setTimeout(()=>$(ad.el).scrollIntoView({behavior:'smooth',block:'start'}),40);}
 $('#fScenTop').onclick=()=>scenJump('form'); $('#pScenTop').onclick=()=>scenJump('posture');
 function renderScen(kind){
-  const ad=AD[kind](), el=$(ad.el); if(!el)return; const sc=SC[ad.key], sb=$(ad.save);
+  const ad=AD[kind](), el=$(ad.el); if(!el)return; const sc=SC[ad.key], sb=$(ad.save); if(kind==='posture'&&!!sc!==scOn){scOn=!!sc; showPs();}
   if(kind==='form')setTimeout(updMini,0);
   const tb=$(kind==='form'?'#fScenTop':'#pScenTop'); if(tb){tb.textContent=sc?'⇄ Scenario open · go to comparison':'⇄ Try a scenario'; tb.classList.toggle('on',!!sc);}
   sb.disabled=!!sc; sb.title=sc?'Nothing is saved in scenario mode; exit the scenario first.':'';
@@ -3218,7 +3275,7 @@ function remeasure(aId){
   const src=S.records.find(r=>r.id===a.rec), ty=(a.before&&a.before.type)||(src&&src.type);
   if(!ty){go('guide');return;}
   REM={a:a.id,ty,tk:a.tk};
-  if(ty==='posture'){cur=null; $('#workCard').hidden=true; go('posture'); renderRem(); toast('Re-record the same task after the action; the selected task is ready.');}
+  if(ty==='posture'){const pw=src&&src.adj&&src.adj.work, bn=a.before&&a.before.n; cur=null; delete SC.p; workSel=pw||{REBA:'move',RULA:'fixed',OWAS:'many'}[bn]||''; pstep=workSel?2:1; go('posture'); renderRem(); toast('Re-record the same task after the action; the selected task is ready.');}
   else {delete SC['f:'+ty]; delete FEX[ty]; delete FMISS[ty]; fdraft[ty]={...defaults(ty),...JSON.parse(JSON.stringify(a.sdata||(src?src.data:{})))}; fedit[ty]=null; go('tasks',ty); toast(a.sdata?'Opened with the scenario\'s values; check the actual values on site and save.':'Opened with the previous values; update what changed and save.');}
 }
 // Yeniden ölçüm sürerken duruş sayfasında hangi önlem ve görevin ölçüldüğünü gösteren şerit
@@ -3334,7 +3391,7 @@ function renderStations(){
         <td>${nr?`<b style="color:${esc(nmqColor(nr.p,nr.low))}">${Math.round(nr.p*100)}%</b><div class="muted" style="font-size:12.5px">${nr.any}/${cnt(nr.n,'respondents')}</div>${nr.w?`<div class="muted" style="font-size:12px">participation ${nr.n}/${nr.w} workers (${Math.round(nr.cov*100)}%)</div>`:''}${nr.low?'<div class="muted" style="font-size:12px">low participation: the share is not representative</div>':''}`:'<span class="muted">—</span>'}</td><td>${s.workers||'—'}</td><td>${ao||'—'}</td></tr>`;}).join('')}</tbody></table></div><p class="muted" style="margin:6px 0 0">Each cell shows the current worst result in that area (the latest measurement of each method in each task; for posture, the frames of the latest day, or the frames after a re-measurement linked to an action). Complaints: the share of workers reporting a complaint in at least one region in the last 12 months on the Nordic questionnaire; ${esc(nmqRuleLine(siteRules(site)))}.</p>`
     :'<div class="empty">No workstations yet. Start with “+ Workstation” or create one while saving an analysis.</div>';
   $('#stList').innerHTML=sts.map(s=>stationCard(s)).join('');
-  sts.forEach(s=>S.tasks.filter(t=>t.st===s.id).forEach(t=>{const pr=recsOfTask(t.id).filter(r=>r.type==='posture'&&r.time!=null); const el=$('#chart_'+t.id); if(el&&pr.length>=2)renderChart(el,pr,S.chartM[t.id]||'reba');}));
+  sts.forEach(s=>S.tasks.filter(t=>t.st===s.id).forEach(t=>{const pr=recsOfTask(t.id).filter(r=>r.type==='posture'&&r.time!=null); const el=$('#chart_'+t.id); if(el&&pr.length>=2){const M=chartOf(t.id,pr); renderChart(el,pr.filter(r=>hasM(r,M)),M);}}));
   bindStations($('[data-view="stations"]'));
   renderRiskTable(); renderBody();
 }
@@ -3342,12 +3399,14 @@ function renderStations(){
 const TASKC=['#0f6b5f','#2563eb','#b45309','#7c3aed','#0e7490','#be185d','#4d7c0f','#475569'];
 function stackBar(parts,total){ // parts: [{w,c,l}]
   return `<div class="sbar">${parts.filter(p=>p.w>0).map(p=>`<i style="width:${esc(Math.max(.5,p.w/total*100))}%;background:${p.c}" title="${esc(p.l)}"></i>`).join('')}</div>`;}
+// Karenin puanlandığı yöntemler (iş türü olmayan eski kayıtta üçü de)
+const hasM=(r,M)=>r.type==='posture'&&(workM(r.adj)||M)===M;
 // Bir görevin güncel duruş karelerinde yöntemin seviye payları
-function postureShares(tkId,M){const rs=currentRecs(recsOfTask(tkId)).filter(r=>r.type==='posture'); if(!rs.length)return null;
+function postureShares(tkId,M){const rs=currentRecs(recsOfTask(tkId)).filter(r=>hasM(r,M)); if(!rs.length)return null;
   const c=[0,0,0,0,0]; rs.forEach(r=>{c[postureCompute(r)[M].lv]++;}); return {n:rs.length,sh:c.map(x=>x/rs.length)};}
 function exposureData(s){
   const tks=S.tasks.filter(t=>t.st===s.id), shiftMin=(+s.shiftH||8)*60, timed=tks.filter(t=>+t.min>0), sumMin=timed.reduce((a,t)=>a+(+t.min),0);
-  const pos={}; ['reba','owas'].forEach(M=>{
+  const pos={}; ['reba','rula','owas'].forEach(M=>{if(M==='rula'&&!tks.some(t=>recsOfTask(t.id).some(r=>r.type==='posture'&&workM(r.adj)==='rula')))return;
     const rows=tks.map(t=>({t,ps:postureShares(t.id,M)})).filter(x=>x.ps);
     if(!rows.length)return;
     const useMin=rows.every(x=>+x.t.min>0), W=x=>useMin?+x.t.min:1, Wt=rows.reduce((a,x)=>a+W(x),0);
@@ -3364,7 +3423,7 @@ function exposureHTML(s){
     <div class="legend">${E.timed.map((t,i)=>`<span><i style="background:${esc(TASKC[i%TASKC.length])}"></i>${esc(t.name)} ${t.min} min</span>`).join('')}${E.shiftMin>E.sumMin?`<span><i style="background:#d6dbd5"></i>Unassigned ${E.shiftMin-E.sumMin} min</span>`:''}</div>
     ${E.sumMin>E.shiftMin?`<div class="gnote">Total task time (${E.sumMin} min) exceeds the shift; check the durations.</div>`:''}
     ${E.tks.some(t=>!(+t.min>0))?`<div class="muted" style="font-size:12.5px">Tasks without a duration: ${E.tks.filter(t=>!(+t.min>0)).map(t=>esc(t.name)).join(', ')}. If you enter durations, exposure is calculated in minutes.</div>`:''}</div>`;
-  const pnames={reba:['REBA',['Negligible','Low','Medium','High','Very high']],owas:['OWAS',['','AC1','AC2','AC3','AC4']]};
+  const pnames={reba:['REBA',['Negligible','Low','Medium','High','Very high']],rula:['RULA',['','Low','Medium','High','Very high']],owas:['OWAS',['','AC1','AC2','AC3','AC4']]};
   const posH=Object.entries(E.pos).map(([M,P])=>{const hi=P.tot[3]+P.tot[4];
     return `<div class="exrow"><b>Posture exposure · ${pnames[M][0]}</b> <span class="muted">· ${P.useMin?'weighted by task durations':'task durations missing; tasks weighted equally'}</span>
       ${stackBar([0,1,2,3,4].map(l=>({w:P.tot[l],c:LV[l],l:pnames[M][1][l]})).filter(x=>x.l),1)}
@@ -3525,7 +3584,7 @@ function taskBlock(t){
   return `<div class="tblock"><div class="row" style="justify-content:space-between"><div><b>${esc(t.name)}</b> <span class="muted">${t.min?`· ${t.min} min/shift`:'· no duration entered'} · ${rs.length} records</span></div>
     <div class="row" style="gap:6px"><button class="small" data-tked="${esc(t.id)}">Edit</button><button class="small primary" data-tkgo="${esc(t.id)}">Assess this task</button></div></div>
     ${ba.length?`<div class="ba"><b>Before → after</b>${ba.map(x=>`<div>${typeName(x.ty)} <span class="muted">(${dateTR(x.da)} → ${dateTR(x.db)})</span>: ${deltaHTML(x.a,x.b)}</div>`).join('')}</div>`:''}
-    ${pr.length>=2?`<div class="row" style="margin-top:8px"><span class="muted">Timeline:</span><div class="seg" data-cg="${esc(t.id)}">${['reba','rula','owas'].map(m=>`<button data-cm="${esc(m)}" class="${esc((S.chartM[t.id]||'reba')===m?'on':'')}">${m.toUpperCase()}</button>`).join('')}</div></div><div class="chart" id="chart_${esc(t.id)}"></div>`:''}
+    ${pr.length>=2?`<div class="row" style="margin-top:8px"><span class="muted">Timeline:</span><div class="seg" data-cg="${esc(t.id)}">${chartMs(pr).map(m=>`<button data-cm="${esc(m)}" class="${esc(chartOf(t.id,pr)===m?'on':'')}">${m.toUpperCase()}</button>`).join('')}</div></div><div class="chart" id="chart_${esc(t.id)}"></div>`:''}
     ${rs.length?`<div class="items" style="margin-top:10px">${rs.map(r=>itemCard(r)).join('')}</div>`:'<div class="muted" style="margin-top:6px">No records for this task yet.</div>'}</div>`;
 }
 function bindStations(root){
@@ -3977,7 +4036,7 @@ function renderFieldList(){
   R.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openRecord(b.dataset.open));
 }
 function pickMethodFor(c){
-  formDlg({title:'Choose a method',fields:[{id:'k',l:'Method',t:'sel',full:true,v:'posture',o:[['posture','Posture analysis (REBA · RULA · OWAS)'],...Object.keys(FORMS).filter(visM).map(k=>[k,FORMS[k].n])]}],saveLabel:'Start the analysis',onSave:v=>{startFromCapture(c,v.k,0);}});
+  formDlg({title:'Choose a method',fields:[{id:'k',l:'Method',t:'sel',full:true,v:'posture',o:[['posture','Posture analysis'],...Object.keys(FORMS).filter(visM).map(k=>[k,FORMS[k].n])]}],saveLabel:'Start the analysis',onSave:v=>{startFromCapture(c,v.k,0);}});
 }
 function ctxFromCapture(c){const t=tkOf(c.taskId); if(t){S.ctx.st=t.st; S.ctx.tk=t.id; S.ctx.site=stOf(t.st).site; if(c.min&&!t.min){t.min=+c.min;}} persist();}
 async function startFromCapture(c,k,i){
@@ -4055,7 +4114,7 @@ const HELP=[
   <tr><td><b>Guide</b></td><td>A decision tree asking which method to use when, plus method cards.</td></tr>
   <tr><td><b>Field</b></td><td>Collect photos, video frames and short notes in the field; do the analysis later at your desk.</td></tr>
   <tr><td><b>Workstations</b></td><td>Site → workstation → task structure, risk map, risk assessment table, daily exposure, reports and backup.</td></tr>
-  <tr><td><b>Posture analysis</b></td><td>Pick a frame from a video and mark the joint points; REBA, RULA, OWAS together. The distance measuring tool is here too.</td></tr>
+  <tr><td><b>Posture analysis</b></td><td>Pick a frame from a video and mark the joints; REBA, RULA or OWAS depending on the work type. The distance tool is here too.</td></tr>
   <tr><td><b>Forms</b></td><td>Forms for QEC, NIOSH, KIM, Liberty Mutual, OCRA, ROSA, Nordic and other methods.</td></tr>
   <tr><td><b>Actions</b></td><td>List of all actions, their status, overdue items and before/after results.</td></tr>
   <tr><td><b>How it works</b></td><td>This page.</td></tr></tbody></table>`},
@@ -4069,13 +4128,15 @@ const HELP=[
   <p>Back at your desk, the record in the list shows method buttons based on the hazards you marked (e.g. Lifting → NIOSH, KIM-LHC). Pressing a button selects the workstation/task and copies the load and frequency into the form. The “Posture” button on a photo opens that frame in posture analysis. The analyses you save are linked to the field record; when you’re done, mark it “Completed”.</p>
   <p class="muted">Photos are stored in the browser database on the device (IndexedDB) and never uploaded. Only thumbnails go into the JSON backup.</p>`},
  {id:'posture',t:'Posture analysis (REBA · RULA · OWAS)',b:`<ol>
+  <li><b>Choose the work type.</b> It decides the method: RULA for seated or fixed-station work that mainly loads the arms and neck; REBA for work on the move and for lifting; OWAS for quickly classifying many postures.</li>
   <li>Open the file with “Choose a video or photo”. In a video, go to the most demanding moment with the slider and the ±1 frame and ±1 s buttons (keyboard ←/→, with Shift 1 s).</li>
   <li>Press “Analyse this frame”. Choose the direction the person faces.</li>
   <li>Tap the 8 points in the order the on-screen hint gives: ear, shoulder, elbow, wrist, hand, hip, knee, ankle. Drag a wrong point to correct it; to re-place a specific point, select it below first.</li>
   <li>The angles are calculated automatically. If you measured an angle with a goniometer, type it in the table; your value shows in orange and is used.</li>
-  <li>Mark the observations: load, coupling, leg position, twisting, static posture, repetition. All three methods use this information.</li>
+  <li>Tick the observations: load, coupling, legs, twisting, static posture, repetition. Only the ones used by the chosen method are shown.</li>
+  <li>See the score, the risk value and the suggestions in the Result step.</li>
   <li>Choose the task and save. Save several frames from the same task; the workstation card shows the timeline and the worst value.</li></ol>
-  <p><b>For a good recording:</b> Hold the camera side-on and perpendicular to the person, keep the whole body in view and record at least 2–3 work cycles. If you’ll measure distances, include a reference in the frame (pallet, door, tape measure).</p>`},
+  <p><b>For a good recording:</b> Hold the camera side-on and level, keep the whole body in view and record at least 2–3 work cycles. Save the most demanding moment and the most frequent posture separately; if the two sides work differently, take a frame for each. If you will measure distances, include a reference (pallet, door, tape measure) in the frame.</p>`},
  {id:'measure',t:'Measuring distance (calibration)',b:`<p>Converts pixels in the video into centimetres; you take measurements such as NIOSH’s horizontal (H) and vertical (V) distances, reach distance and bench height from the image without a tape measure.</p><ol>
   <li>Press “📏 Measure distance” in posture analysis, the 📏 button next to a field asking for centimetres in the forms, or 📏 in a field record.</li>
   <li><b>Reference:</b> Tap both ends of an object of known length (Euro pallet 120 × 80 cm, door frame, A4 paper, the worker’s height). Choose from the list or type the real length.</li>
@@ -4099,7 +4160,7 @@ const HELP=[
   <li>The “Link measurement” window shows that the re-measurement uses the same station, task and method as the earlier one. Tick the conditions kept the same (worker, load, work pace, shift, camera angle), pick the before and after photos and enter the re-measurement date.</li>
   <li>The card and the reports keep three things apart: <b>before (measured)</b>, <b>estimated scenario (not a measurement)</b> and <b>on-site re-measurement</b>. “Improvement re-measured on site” is only shown for a linked measurement with complete conditions and photos, and only if the risk level went down. A later measurement that is not linked shows as “not linked to the action”.</li>
   <li>The risk map always uses the latest measurement.</li></ol>`},
- {id:'scan',t:'Scan the video automatically',b:`<p>When you open a video in posture analysis, “Scan video” below the player takes frames from start to end at the interval you choose (e.g. every 2 seconds), finds the points automatically in each frame and saves them with REBA, RULA and OWAS results to the selected task.</p>
+ {id:'scan',t:'Scan the video automatically',b:`<p>When a video is open in Posture analysis, “Scan video” below the player takes a frame at the interval you choose (e.g. every 2 seconds) from start to end, finds the points in each frame automatically and saves the result of the method that fits the work type to the selected task.</p>
 <ul>
   <li><b>Why:</b> A single frame shows a single moment. Frames taken at regular intervals represent the whole job (the OWAS sampling approach). On the Workstations page, the task's time chart and the share of high-risk time in the shift are calculated from these frames.</li>
   <li><b>Choose the task first:</b> Records go to the workstation and task selected in the box. If the task duration is entered, risky time is also given in minutes.</li>
@@ -4118,7 +4179,7 @@ const HELP=[
   <li>“Exit scenario” returns the form to the current values. Nothing is saved in scenario mode.</li>
 </ol>
 <p>Scenarios are kept only for this session; turn a scenario you want to keep into an action. A scenario is an estimate: in reality the action may not change the values as much, so re-measurement is essential.</p>`},
- {id:'auto',t:'Finding points automatically',b:`<p>In posture analysis, after picking a frame, the “Find points automatically” button finds the person's joints in the image and places the eight points; the angles and REBA, RULA and OWAS are calculated straight away.</p>
+ {id:'auto',t:'Finding points automatically',b:`<p>After you choose a frame in Posture analysis, “Find points automatically” locates the person’s joints in the image and places the eight points; the angles and the score are calculated at once. <button class="linkbtn" data-amb>Open the ambiguous point example</button></p>
 <ul>
   <li><b>Privacy:</b> The image never leaves your device. In the web version only the recognition model (MediaPipe Pose, about 10 MB) is downloaded from the internet on first use; in the desktop version the model is built in.</li>
   <li><b>Side and direction:</b> If “Side assessed” is selected, that side is used; otherwise the side better visible to the camera. The direction the person faces is also set automatically.</li>
@@ -4224,10 +4285,10 @@ load(); ensureStructure(); persist(); S.guide=S.guide||{ans:{},path:{}}; S.adv=!
   // “1 dakikada örnekle dene”: örnek kare noktaları yerleşmiş ve puanlanmış olarak açılır (boş kare ve “Kulak noktasına dokun” yerine).
   document.addEventListener('click',async e=>{if(!e.target.closest('[data-demo]'))return; e.preventDefault(); go('posture');
     let im; try{im=await ornekKare(false);}catch(_){toast('The sample frame could not be loaded.'); return;}
-    startAnalysis(im,null,'sample'); cur.sample=true;
+    workSel='lift'; startAnalysis(im,null,'sample'); cur.sample=true;
     for(let i=0;i<50&&!(imgEl&&imgEl.complete&&imgEl.naturalWidth);i++)await new Promise(r=>setTimeout(r,40));
     await autoPoints();
-    toast('The example is ready: the points are placed and REBA, RULA and OWAS are calculated. Drag a point to see how the score changes; for your own footage use “Choose a video or photo”.');});
+    toast('Example ready: a lifting task scored with REBA. Use “Next” for the observations and the result.');});
   const fr=$('#fResult'); if(fr){
     try{new MutationObserver(()=>updMini()).observe(fr,{childList:true,subtree:true,characterData:true});}catch(e){}
     try{new IntersectionObserver(es=>{fResVisible=es[0].isIntersecting; updMini();}).observe(fr);}catch(e){}

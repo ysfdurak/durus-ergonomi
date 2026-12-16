@@ -56,9 +56,16 @@ def yeni_sayfa(b, url, w=1366, h=900, dil='en-GB'):
     pg.on('pageerror', lambda e: pg._hatalar.append(str(e)))
     pg.goto(url); pg.wait_for_function('window.__durus&&window.__durus.S'); return pg
 
-def duruş_kaydı(pg, ac, istasyon=None):
+def adim(pg, n): pg.click(f'#psteps [data-pgo="{n}"]')
+
+def elle_ac(pg, ac, is_turu='move'):
+    """İş türü → açıları elle gir → sonuç adımı."""
+    if pg.is_visible('#pWork'): pg.click(f'[data-work="{is_turu}"]')
+    pg.click('#noImgBtn'); acilar(pg, ac); adim(pg, 5)
+
+def duruş_kaydı(pg, ac, istasyon=None, is_turu='move'):
     """Görüntüsüz duruş analizi: açıları elle gir ve kaydet. istasyon verilirse yeni istasyon penceresi doldurulur."""
-    pg.click('[data-go="posture"]'); pg.click('#noImgBtn'); acilar(pg, ac)
+    pg.click('[data-go="posture"]'); elle_ac(pg, ac, is_turu)
     pg.click('#saveBtn')
     if istasyon:   # ilk kayıtta istasyon penceresi açılır (C51), kaydedince analiz kendiliğinden kaydedilir
         pg.wait_for_selector('#editDlg:not([hidden])')
@@ -66,6 +73,57 @@ def duruş_kaydı(pg, ac, istasyon=None):
         pg.click('#editBody [data-dsave]')
     pg.wait_for_function("document.querySelector('#saveBtn').textContent.length>0&&window.__durus.S.records.length>0")
     pg.wait_for_timeout(200)
+
+def test_is_turu(b, base):
+    print('İş türü → yöntem, adımlar ve risk tablosu (16 Aralık 2026)')
+    AG = {'trunk': 73, 'neck': 0, 'ua': 53, 'la': 39, 'wr': 32, 'kn': 47}
+    pg = yeni_sayfa(b, base + '#posture', dil='tr-TR')
+    denetle(pg.is_visible('#pWork') and pg.is_hidden('#pSrc') and pg.is_disabled('#psteps [data-pgo="2"]'), 'iş türü seçilmeden kare adımına geçilmiyor')
+    duruş_kaydı(pg, AG, istasyon='Rampa', is_turu='lift')
+    son = "(()=>{const p=s=>s.hidden?'':s.innerText;return [...document.querySelectorAll('[data-pane]')].map(p).filter(Boolean).length})()"
+    denetle(pg.evaluate(son) == 1 and pg.is_visible('#res_reba'), 'kaldırma işinde yalnız REBA sonucu görünüyor')
+    ekran = re.search(r'= (\S+)', pg.inner_text('#pRisk')).group(1)
+    pg.click('[data-go="stations"]'); tr = pg.inner_text('#riskTbl tbody tr')
+    denetle('REBA' in tr and 'RULA' not in tr, 'risk tablosuna REBA girdi, RULA girmedi')
+    denetle(ekran in re.split(r'\s+', tr), f'sonuç adımındaki risk ({ekran}) tabloyla aynı')
+    with pg.expect_download() as d: pg.click('#xlSite')
+    z = zipfile.ZipFile(d.value.path()); x = z.read('xl/sharedStrings.xml').decode('utf8')
+    denetle('REBA skor' in x and 'RULA skor' not in x and 'Yük kaldırma / taşıma' in x, 'Excel yalnız kullanılan yöntemi ve iş türünü yazıyor')
+    # oturarak iş: RULA, diz açısı ve kavrama sorulmaz; ayak desteği bacak puanını değiştirir
+    pg.click('[data-go="posture"]'); pg.click('#cancelBtn'); pg.click('[data-work="sit"]'); pg.click('#noImgBtn')
+    denetle(pg.is_hidden('[data-ang="kn"]') and pg.is_visible('[data-ang="wr"]'), 'RULA’da diz açısı sorulmuyor')
+    adim(pg, 3); denetle(pg.is_disabled('#psteps [data-pgo="5"]'), 'açı girilmeden sonuca geçilmiyor')
+    acilar(pg, {'trunk': 10, 'neck': 15, 'ua': 30, 'la': 80, 'wr': 10}); adim(pg, 4)
+    denetle(pg.input_value('[data-adj="legMode"]') == 'sit' and pg.is_hidden('[data-adj="coupling"]') and pg.is_visible('[data-adj="laMidline"]'), 'oturma durumu hazır, yalnız RULA gözlemleri görünüyor')
+    bacak = "(m)=>{const D=window.__durus;return D.postureCompute({points:{},facing:1,ov:{trunk:10},adj:{...D.ADJ0,work:'sit',legMode:m}}).rula.p.legs}"
+    denetle([pg.evaluate(bacak, m) for m in ('sit', 'sit2')] == [1, 2], 'ayaklar desteksizse RULA bacak puanı 2')
+    # çok sayıda duruş: OWAS
+    pg.click('#psteps [data-pgo="1"]'); pg.click('[data-work="many"]'); adim(pg, 5)
+    denetle(pg.is_visible('#res_owas') and pg.is_hidden('#res_rula'), 'iş türü değişince yöntem OWAS’a döndü')
+    pg.click('[data-scgo]'); denetle(pg.is_visible('[data-ang="trunk"]') and pg.is_visible('.scen'), 'senaryoda değerler ve karşılaştırma birlikte görünüyor')
+    pg.click('[data-scx]'); denetle(pg.is_hidden('[data-ang="trunk"]'), 'senaryodan çıkınca adım görünümüne dönüldü')
+    # iş türü olmayan eski kayıt: sonuçları değişmez, açılınca iş türü sorulur
+    pg.evaluate("""()=>{const S=window.__durus.S,r=JSON.parse(JSON.stringify(S.records[0]));r.id='eski1';delete r.adj.work;S.records.push(r);}""")
+    pg.click('[data-go="home"]'); pg.click('#homeRecent [data-open="eski1"]')
+    denetle(pg.is_visible('#pWork'), 'eski kayıt açılınca iş türü soruluyor')
+    denetle(pg.evaluate("(()=>{const D=window.__durus,r=D.postureCompute(D.S.records.find(x=>x.id==='eski1'));return r.m})()") is None, 'eski kaydın yöntemi sessizce değiştirilmedi')
+    # telefon: yatay taşma yok
+    pg.set_viewport_size({'width': 360, 'height': 740}); pg.click('[data-work="move"]'); pg.wait_for_timeout(150)
+    denetle(pg.evaluate('document.documentElement.scrollWidth') <= 360, '360 px genişlikte yatay taşma yok')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
+    pg.context.close()
+
+def test_yontem_uyusmazligi(b, base):
+    print('Yeniden ölçüm farklı yöntemle yapılırsa önleme bağlanmaz')
+    pg = yeni_sayfa(b, base + '#posture', dil='tr-TR')
+    duruş_kaydı(pg, {'trunk': 70, 'neck': 25, 'ua': 60, 'la': 50, 'wr': 20, 'kn': 40}, istasyon='Rampa')
+    pg.click('#pTips [data-tipact="0"]'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(150)
+    pg.click('[data-go="actions"]'); pg.click('[data-arem]')
+    denetle(pg.is_visible('#pSrc'), 'yeniden ölçüm önceki iş türüyle kare adımından başlıyor')
+    adim(pg, 1); pg.click('[data-work="fixed"]'); elle_ac(pg, {'trunk': 10, 'neck': 5, 'ua': 20, 'la': 80, 'wr': 5}); pg.click('#saveBtn'); pg.wait_for_timeout(200)
+    denetle(not pg.evaluate("window.__durus.S.actions[0].ver"), 'RULA kaydı REBA önlemine bağlanmadı')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
+    pg.context.close()
 
 def test_once_sonra(b, base):
     print('Önce–sonra aynı yöntem ve yeniden ölçüm (C1, C2, C44, C45, C49, C50, C51)')
@@ -81,7 +139,7 @@ def test_once_sonra(b, base):
     ban = pg.inner_text('#remBanner')
     denetle(pg.is_visible('#remBanner') and 'Dispatch dock' in ban and 'before: REBA' in ban, 'yeniden ölçümde görev, önlem ve önceki sonuç şeritte')
     denetle(pg.is_hidden('#workCard'), 'yeniden ölçüm eski kaydı açık bırakmıyor (üzerine yazılmaz)')
-    pg.click('#noImgBtn'); acilar(pg, {'trunk': 10, 'neck': 5, 'ua': 20, 'la': 80, 'wr': 5, 'kn': 10})
+    elle_ac(pg, {'trunk': 10, 'neck': 5, 'ua': 20, 'la': 80, 'wr': 5, 'kn': 10})
     pg.click('#saveBtn'); pg.wait_for_timeout(300)
     pg.click('[data-go="actions"]'); pg.evaluate("document.querySelectorAll('details.chain').forEach(d=>d.open=true)")
     kart = pg.inner_text('#acList')
@@ -102,8 +160,11 @@ def test_ingilizce_disa_aktarma(b, base):
     duruş_kaydı(pg, {'trunk': 70, 'neck': 25, 'ua': 60, 'la': 50, 'wr': 20, 'kn': 40}, istasyon='Dispatch dock')
     pg.select_option('#pSide', 'sag'); pg.click('#saveBtn'); pg.wait_for_timeout(200)
     pg.click('#pTips [data-tipact="0"]'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
-    pg.click('[data-go="actions"]'); pg.click('[data-arem]'); pg.click('#noImgBtn')
-    acilar(pg, {'trunk': 10, 'neck': 5, 'ua': 20, 'la': 80, 'wr': 5, 'kn': 10}); pg.click('#saveBtn'); pg.wait_for_timeout(300)
+    pg.click('[data-go="actions"]'); pg.click('[data-arem]'); elle_ac(pg, {'trunk': 10, 'neck': 5, 'ua': 20, 'la': 80, 'wr': 5, 'kn': 10}); pg.click('#saveBtn'); pg.wait_for_timeout(300)
+    # duruş adımları
+    for n in (1, 3, 4, 5):
+        pg.click('[data-go="posture"]'); adim(pg, n); kalan = tr_kalan(pg.inner_text('main'))
+        denetle(not kalan, f'duruş analizi {n}. adımda Türkçe yok ' + ' '.join(kalan[:8]))
     # Liberty Mutual yüzde yeri ve saha kartı
     pg.click('[data-go="tasks"]'); pg.evaluate("window.__durus.S.adv=true")
     for sek in ['stations', 'actions', 'tasks', 'field', 'help', 'home', 'guide']:
@@ -544,7 +605,7 @@ def test_rehber_baglantisi(b, base):
             pg.click(f'#ftabs [data-ftab="{k}"]'); pg.wait_for_timeout(60)
             a = pg.evaluate("(()=>{const a=document.querySelector('#fResult .gdlink a'); return a&&{h:a.href,t:a.target,r:a.rel,m:a.innerText};})()")
             denetle(a is None if slug is None else bool(a) and a['h'] == f'{kok}{slug}/?utm_source=durus' and a['t'] == '_blank' and 'noopener' in a['r'] and metin in a['m'], f'{dil} {k}: {slug or "bağlantı yok"}')
-        pg.click('[data-go="posture"]'); pg.click('#noImgBtn'); pg.wait_for_timeout(200)   # görüntüsüz analiz: sonuç kutuları sayfada
+        pg.click('[data-go="posture"]'); pg.click('[data-work="move"]'); pg.click('#noImgBtn'); pg.wait_for_timeout(200)   # görüntüsüz analiz: sonuç kutuları sayfada
         h = pg.evaluate("['reba','rula','owas'].map(k=>{const a=document.querySelector('#res_'+k+' .gdlink a'); return a?a.href:'';})")
         for (k, slug), x in zip(durus.items(), h): denetle(x == ('' if slug is None else f'{kok}{slug}/?utm_source=durus'), f'{dil} {k}: {slug or "bağlantı yok"}')
         denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
@@ -553,7 +614,7 @@ def test_rehber_baglantisi(b, base):
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()
-        for t in (test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney, test_tarih_kaynak_yuvarlama, test_ocra_toplu_sifir, test_baua_baglanti, test_isyeri_kurallari, test_geri_bildirim, test_rehber_baglantisi):
+        for t in (test_is_turu, test_yontem_uyusmazligi, test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney, test_tarih_kaynak_yuvarlama, test_ocra_toplu_sifir, test_baua_baglanti, test_isyeri_kurallari, test_geri_bildirim, test_rehber_baglantisi):
             try: t(b, base)
             except Exception as e:
                 hatalar.append(f'{t.__name__}: {e}'); print('  ✗', t.__name__, e)
