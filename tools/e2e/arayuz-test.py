@@ -221,7 +221,7 @@ def test_aci_kilavuzu(b, base):
     fark = pg.evaluate("""()=>{const D=window.__durus, f=[], N={trunk:'trunk',neck:'neck',ua:'ua',la:'la',wr:'wr'};
       for(const M of ['reba','rula'])for(const k in N){const w=M==='reba'?'move':'fixed';
         for(let v=k==='la'?0:k==='wr'?0:-39;v<=(k==='wr'?49:k==='neck'?59:k==='trunk'?109:149);v++){
-          const svg=new DOMParser().parseFromString(D.aciSvg(k,v,M,true),'text/html'), on=[...svg.querySelectorAll('[data-az]')].map((p,i)=>p.getAttribute('stroke-width')==='1.6'?i:-1).filter(i=>i>=0);
+          const svg=new DOMParser().parseFromString(D.aciSvg(k,v,M,true),'text/html'), on=[...svg.querySelectorAll('[data-az]')].filter(p=>p.querySelector('[stroke-width="2.2"]')).map(p=>+p.dataset.b);
           const z=D.aciBolge(M,k), p=D.postureCompute({points:{},facing:1,ov:{[k]:v},adj:{...D.ADJ0,work:w}})[M].p[k==='la'?'la':N[k]];
           if(on.length!==1||+z[on[0]][2]!==p)f.push([M,k,v,on.map(i=>z[i][2]).join(),p].join(' '));}}
       return f;}""")

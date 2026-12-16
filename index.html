@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-bPr5AOoE2CkQqXXW19+avWK+mwDnZexh9G+baV5qIws=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-/9E/uWOFvhSHlhAYXGBABcskL3vQAzSJ8j6WJZZcr/4=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -2319,16 +2319,26 @@ function updateAll(){
   $$('#chips .chip').forEach(b=>b.onclick=()=>{activeKey=activeKey===b.dataset.k?null:b.dataset.k; updateAll();});
   draw(); updateScores();
 }
-/* Açı kılavuzu: özgün, kodla çizilen yandan figür. Renkli yelpaze yöntemin puan bölgeleridir, kalın çizgi ölçülen açıdır;
-   yani şekil hem açının nereden ölçüleceğini hem de hangi puana düştüğünü gösterir. Açı sıfırı ve yönü ACI_G'de: yön, ekranda
-   yukarıdan saat yönüne derece. Bölgeler REBA/RULA/OWAS hesabındaki sınırlarla aynıdır (test bunu hesapla karşılaştırır). */
-const ACI_G={
-  trunk:{c:[50,72],R:50,L:22,y:v=>v,d:'M50 72V101H57',bas:1},
-  neck:{c:[50,72],R:50,L:15,y:v=>v,d:'M50 72V104M50 76L58 92',bas:1},
-  ua:{c:[46,44],L:25,y:v=>180-v,d:'M46 44V84',kafa:[47,32]},
-  la:{c:[40,58],L:25,y:v=>180-v,d:'M40 58V24',kafa:[40,12]},
-  wr:{c:[46,55],R:52,L:24,y:v=>90+v,d:'M2 55H46'},
-  kn:{c:[66,44],L:27,y:v=>180+v,d:'M66 44V8'}};
+/* Açı kılavuzu: özgün, kodla çizilen yandan figür. Dış halka yöntemin puan bölgeleridir; mavi parça ölçülen uzuvdur, kesik çizgi
+   nötr duruştur. Açı sıfırı ve yönü ACI_G'de: yön, ekranda yukarıdan saat yönüne derece. d: sabit gövde, m: yukarı bakacak
+   biçimde çizilen hareketli parça (açıyla döndürülür), r: halkanın iç ve dış yarıçapı. Bölgeler REBA/RULA/OWAS hesabındaki
+   sınırlarla aynıdır (test bunu hesapla karşılaştırır). */
+const ACI_F=(()=>{const A='#59645f', S='#c6ceca', M='#0b67a3', c=(w,d,r=A)=>`<path d="${d}" fill="none" stroke="${r}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, dolu=(d,r=A)=>`<path d="${d}" fill="${r}"/>`;
+  // Baş: burun öne (sağa) bakar, yön buradan anlaşılır
+  const bas=(x,y,r,k)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${k}"/><path d="M${x+r*.8} ${y-r*.42}L${x+r*1.42} ${y+r*.16}L${x+r*.86} ${y+r*.46}Z" fill="${k}"/>`;
+  const ayak=(x,y)=>dolu(`M${x-6} ${y-6}H${x+6}L${x+17} ${y}Q${x+19} ${y+5} ${x+15} ${y+5}H${x-6}Z`);
+  return {A,S,M,c,dolu,bas,ayak};})();
+const ACI_G=(()=>{const {A,S,M,c,dolu,bas,ayak}=ACI_F; return {
+  trunk:{vb:[8,2,138,132],c:[66,88],r:[52,68],y:v=>v,d:c(11,'M66 88V122')+ayak(66,127),m:c(16,'M0 -3V-24',M)+c(7,'M0 -30V-34',M)+bas(0,-41,8.5,M)},
+  neck:{vb:[12,6,124,132],c:[70,88],r:[50,66],y:v=>v,d:dolu('M54 138V104Q54 88 70 88Q86 88 86 104V138Z')+c(9,'M66 106V136',S),m:c(10,'M0 0V-14',M)+bas(0,-29,14,M)},
+  ua:{vb:[2,0,152,142],c:[66,66],r:[50,66],y:v=>180-v,d:bas(68,40,10,S)+dolu('M54 70Q54 55 67 55Q80 55 80 70V110Q80 114 76 114H58Q54 114 54 110Z',S),m:c(10,'M0 0V-31',M)+c(8,'M0 -38V-42',M)},
+  la:{vb:[38,0,110,141],c:[56,70],r:[52,67],y:v=>180-v,d:bas(56,12,9,S)+dolu('M42 42Q42 27 55 27Q68 27 68 42V104Q68 108 64 108H46Q42 108 42 104Z',S)+c(11,'M56 40V70'),m:c(9,'M0 0V-28',M)+dolu('M-5 -33Q-6 -46 0 -47Q5 -46 5 -33Z',M)+c(4,'M4 -35L9 -41',M)},
+  wr:{vb:[6,6,148,128],c:[60,70],r:[56,72],y:v=>90+v,d:dolu('M0 56L52 61Q60 62 60 70Q60 78 52 79L0 84Z')+c(2,'M10 58V82','#ffffff'),
+    // El yandan: avuç, dört parmak, altta başparmak
+    m:'<g transform="scale(1.25 1.05)">'+dolu('M-8 4Q-11 -8 -10 -19L-8 -37Q-6 -50 -1 -51Q4 -50 4 -42L6 -24Q9 -10 8 4Z',M)+c(6.5,'M5 -10L14 -20L15 -28',M)+c(1.5,'M-9 -21Q-3 -24 5 -22','#ffffff')+c(1.2,'M-2 -27L-2 -46','#ffffff')+'</g>'},
+  kn:{vb:[16,1,138,136],c:[110,88],r:[62,77],y:v=>-v,d:c(2,'M74 133H150','#9aa39e')+c(11,'M110 88V122')+ayak(110,127),m:c(13,'M0 0V-30',M),
+    // Üst gövde kalçayla birlikte iner: çömelme ya da oturma gibi okunur
+    ek:(x,y)=>c(13,`M${x} ${y-4}V${y-12}`,S)+bas(x,y-25,6,S)}};})();
 function aciBolge(M,k){
   if(M==='owas')return {trunk:[[-40,-20,'2',1],[-20,20,'1',0],[20,110,'2',1]],ua:[[-40,90,'1',0],[90,150,'2',2]],kn:[[0,30,'düz',0],[30,120,'bükük',2]]}[k]||[];
   const R=M==='rula';
@@ -2339,23 +2349,27 @@ function aciBolge(M,k){
     wr:R?[[-50,-15,'3',2],[-15,-5,'2',1],[-5,5,'1',0],[5,15,'2',1],[15,50,'3',2]]:[[-50,-15,'2',2],[-15,15,'1',0],[15,50,'2',2]],
     kn:[[0,30,'+0',0],[30,60,'+1',1],[60,120,'+2',3]]}[k]||[];
 }
-const ACI_R=['#a9dcb8','#fbe08a','#f7b877','#ee9484'];
-function aciSvg(k,v,M,sec){
-  const G=ACI_G[k], Z=aciBolge(M,k), [cx,cy]=G.c, R=G.R||42, f=x=>Math.round(x*10)/10, pt=(r,a)=>{const t=G.y(a)*Math.PI/180; return [f(cx+r*Math.sin(t)),f(cy-r*Math.cos(t))];};
+const ACI_R=['#8fd0a3','#f8d664','#f3a45c','#e57a66'];
+function aciSvg(k,v,M,sec,ad){ // ad: formda çizimin üstüne “Bilek 20°” yazılır
+  const G=ACI_G[k], Z=aciBolge(M,k), [cx,cy]=G.c, [r0,R]=G.r, f=x=>Math.round(x*10)/10, pt=(r,a)=>{const t=G.y(a)*Math.PI/180; return [f(cx+r*Math.sin(t)),f(cy-r*Math.cos(t))];};
   if(!Z.length)return '';
   const lo=Z[0][0], hi=Z[Z.length-1][1], var_=v!=null&&!isNaN(v), q=var_?clamp(v,lo,hi):0, sw=G.y(1)>G.y(0)?1:0;
   // Üst sınır bölgeye dahildir (20° hâlâ “0–20”); eksi tarafta alt sınır dahildir (−20° hâlâ “−20…”); alt kolda 60 ve 100 nötre, dizde 60 “30–60”a girer.
   const ic=([a,b])=>var_&&(k==='la'?(a===60?q>=60&&q<=100:a===0?q<60:q>100):k==='kn'?(a===30?q>=30&&q<=60||M==='owas'&&q>30:a===0?q<30||M==='owas'&&q<=30:q>60):k==='ua'&&M==='owas'?(a===90?q>=90:q<90):a<0&&b<=0?(q>=a&&q<b):a<0?(q>=a&&q<=b):(q>a&&q<=b));
   const tx=(x,y,t,z,b)=>`<text x="${x}" y="${f(y+z*.36)}" font-size="${z}" text-anchor="middle" font-family="Roboto, Arial, sans-serif"${b?' font-weight="bold"':''} fill="#1b1f1d">${t}</text>`;
-  let o='';
-  Z.forEach((z,i)=>{const [a,b,t,r]=z, p=pt(R,a), e=pt(R,b), on=ic(z), m=a===lo&&a<0?b-12:b===hi?a+15:(a+b)/2;
-    o+=`<path d="M${cx} ${cy}L${p[0]} ${p[1]}A${R} ${R} 0 0 ${sw} ${e[0]} ${e[1]}Z" fill="${ACI_R[r]}" fill-opacity="${!var_||on?1:.4}" stroke="${on?'#1b1f1d':'#ffffff'}" stroke-width="${on?1.6:.8}"${sec?` data-az="${k}|${Math.round(a<=0&&b>=0&&i?0:m)}" style="cursor:pointer"`:''}/>`;});
-  // Dar bölgede rakam küçülür ve dışa yaklaşır; komşu sınıra çok yakın derece yazılmaz (bölge rengi yeter).
-  let son=-99; Z.forEach(([a,b,t])=>{const dar=b-a<16, l=pt(R-(dar?5.5:7),(a+b)/2); o+=tx(l[0],l[1],t,t.length>2?8:dar?8.5:10,1); if(b<hi&&Math.abs(b)>5&&Math.abs(b-son)>=12){const d=pt(R+8,b); o+=tx(d[0],d[1],Math.abs(b)+'°',8); son=b;}});
-  const u=pt(G.L,q), h=pt(G.L+5,q);
-  o+=`<path d="${G.d}" fill="none" stroke="#3c4642" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`+(G.kafa?`<circle cx="${G.kafa[0]}" cy="${G.kafa[1]}" r="7" fill="#3c4642"/>`:'')+
-    `<path d="M${cx} ${cy}L${u[0]} ${u[1]}" fill="none" stroke="${var_?'#0f5f8a':'#7d8783'}" stroke-width="6" stroke-linecap="round"/>`+(G.bas?`<circle cx="${h[0]}" cy="${h[1]}" r="6" fill="${var_?'#0f5f8a':'#7d8783'}"/>`:'')+`<circle cx="${cx}" cy="${cy}" r="2.6" fill="#ffffff"/>`;
-  return `<svg width="132" height="112" viewBox="-6 0 126 108" aria-hidden="true">${o}</svg>`;
+  const yay=(r,a,b,s)=>{const e=pt(r,b); return `A${r} ${r} 0 0 ${s} ${e[0]} ${e[1]}`;}, P=a=>a.join(' ');
+  let o='', ust='';
+  Z.forEach((z,i)=>{const [a,b,t,r]=z, on=ic(z), m=a===lo&&a<0?b-12:b===hi?a+15:(a+b)/2, halka=`<path d="M${P(pt(R,a))}${yay(R,a,b,sw)}L${P(pt(r0,b))}${yay(r0,b,a,1-sw)}Z" fill="${ACI_R[r]}" fill-opacity="${!var_||on?1:.45}" stroke="${on?'#1b1f1d':'#ffffff'}" stroke-width="${on?2.2:1}"/>`;
+    const dilim=`<path d="M${cx} ${cy}L${P(pt(r0,a))}${yay(r0,a,b,sw)}Z" fill="${ACI_R[r]}" fill-opacity="${on?.5:var_?0:.16}"/>`;
+    const g=sec?`<g data-b="${i}" data-az="${k}|${Math.round(a<=0&&b>=0&&i?0:m)}" style="cursor:pointer">${dilim+halka}</g>`:dilim+halka; if(on)ust=g; else o+=g;});
+  o+=ust; // seçili bölgenin çerçevesi komşunun altında kalmasın
+  // Dar bölgede rakam küçülür; komşu sınıra çok yakın derece yazılmaz (bölge rengi yeter).
+  let son=-99; Z.forEach(([a,b,t])=>{const dar=b-a<16, l=pt((r0+R)/2,(a+b)/2); o+=tx(l[0],l[1],t,t.length>3?7:t.length>2?9:dar||t.length>1?10:12,1); if(b<hi&&Math.abs(b)>5&&Math.abs(b-son)>=12){const d=pt(R+9,b); o+=tx(d[0],d[1],Math.abs(b)+'°',9); son=b;}});
+  const n=pt(r0-3,0); if(G.ek){const h=pt(30,q); o+=G.ek(h[0],h[1]);}
+  o+=G.d+(var_&&Math.abs(q)>4?`<path d="M${cx} ${cy}L${n[0]} ${n[1]}" fill="none" stroke="#1b1f1d" stroke-width="1.6" stroke-dasharray="4 3"/>`:'')
+    +`<g transform="translate(${cx} ${cy}) rotate(${f(G.y(q))})">${G.m}</g><circle cx="${cx}" cy="${cy}" r="3.4" fill="#ffffff" stroke="${ACI_F.M}" stroke-width="1.6"/>`;
+  const [x,y,w,h]=G.vb, b=ad?18:0; if(ad)o+=tx(x+w/2,y-9,ad+(var_?' '+Math.round(v)+'°':''),14,1);
+  return `<svg width="${Math.round(w*1.12)}" height="${Math.round((h+b)*1.12)}" viewBox="${x} ${y-b} ${w} ${h+b}" aria-hidden="true">${o}</svg>`;
 }
 function buildAngTable(){
   $('#angTable').innerHTML=ANG.map(d=>'<tr><td><b>'+d.n+'</b><div class="sub">'+d.h+'</div></td><td class="acz" data-acz="'+d.k+'"></td><td><input type="number" step="1" data-ang="'+d.k+'" inputmode="decimal"></td></tr>').join('');
@@ -2995,7 +3009,7 @@ function durusModel(rec,mt){
   const form=(x,r)=>{sag.push([{t:x,s:n2,f:'nav',h:'c'}]); sag.push([{t:mt.toUpperCase()+' RİSK SKORU',s:n2-2,b:1},{t:r,s:2,h:'c',b:1,f:'lv'+m.lv}]);};
   const derece=(L,q)=>{bas(sag,'RİSK DERECELENDİRMESİ'); L.forEach(([x,y],i)=>sag.push([{t:isr(i===q,x),s:mt==='reba'?1:mt==='rula'?3:2,f:i===q?'on':'',b:i===q,h:'c'},{t:y,s:n2-(mt==='reba'?1:mt==='rula'?3:2),f:i===q?'on':'',b:i===q}]));};
   // Açı kılavuzları bir satırda yan yana: [açı, kapladığı birim]
-  const cizim=(A,L)=>A.push(Object.assign(L.map(([k,n])=>({g:[aciSvg(k,a[k],mt)],key:'aci'+mt+k+a[k],s:n,H:58})),{u:6}));
+  const cizim=(A,L)=>A.push(Object.assign(L.map(([k,n])=>({g:[aciSvg(k,a[k],mt,0,ANG.find(x=>x.k===k).n.split(' (')[0])],key:'aci'+mt+k+a[k],s:n,H:88})),{u:7}));
   const foto=(A,u)=>{const src=rec.thumb||rec.img; bas(A,'ÇALIŞMA DURUŞU'); A.push(Object.assign([{t:'',img:src||null,s:A===sol?n1:n2}],{u}));};
   if(mt==='reba'){
     bas(sol,'A GRUBU','ga'); bas(sag,'B GRUBU','gb'); cizim(sol,[['trunk',5],['neck',4],['kn',4]]); cizim(sag,[['ua',1],['la',3],['wr',3]]);
@@ -3126,7 +3140,7 @@ function formModel(rec){
   return {k,m,sol,sag,ad:k==='kim19'?'BAUA FORMU · KALDIRMA, TUTMA, TAŞIMA':'İTME-ÇEKME (LMM-ZS) FORMU',tam:LIBK[k].full,kisa:F.short,yon:'landscape',LW:[9.5,...Array(13).fill(7.6)],RW:[58,11,11],PL:Array(14).fill(28.6),PR:[233,33,33],...formUst(rec)};
 }
 const svgDis=(x,w,h)=>x.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/width="\d+" height="\d+"/,`width="${w}" height="${h||w}"`).replace(/currentColor/g,'#1b1f1d').replace(' aria-hidden="true"','');
-const svgOran=x=>{const m=x.match(/viewBox="-?\d+ 0 (\d+) (\d+)"/); return m?m[1]/m[2]:1;};
+const svgOran=x=>{const m=x.match(/viewBox="-?\d+ -?\d+ (\d+) (\d+)"/); return m?m[1]/m[2]:1;};
 // Çizimi PNG'ye çevirir (Excel SVG göstermez); aynı çizim bir kez çevrilir.
 const FPNG={};
 async function figPng(key,list,H){ if(FPNG[key])return FPNG[key]; const ws=list.map(x=>Math.round(H*svgOran(x))), c=document.createElement('canvas'); c.width=ws.reduce((a,b)=>a+b,0); c.height=H; const g=c.getContext('2d'); let x=0;
