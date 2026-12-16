@@ -8,9 +8,9 @@
 
 > **English:** Duruş is an ergonomic risk analysis app (REBA, RULA, OWAS, QEC, NIOSH lifting equation, KIM, Liberty Mutual, OCRA, ROSA, Nordic questionnaire and more) with Excel/PDF reports. Use it in the browser at durus.ysfdurak.com/en/ or download the Windows app from Releases. Records stay on your device.
 
-![Duruş analizi: gerçek bir depo videosunda koliyi yerden alan çalışanın eklemleri otomatik bulunmuş; gövde 82°, 12 kg yükle REBA 10](docs/ekran/durus-analizi.webp)
+![Duruş analizi: gerçek bir depo videosunda koliyi yerden alan çalışanın eklemleri otomatik bulunmuş; gövde 73°, REBA 5](docs/ekran/durus-analizi.webp)
 
-<sub>Ekrandaki kare gerçek bir depo videosundan (Pexels, Pexels Lisansı; yüzler bulanıklaştırıldı). Kişi yandan görünmediği için açılar modelin 3B tahmininden hesaplandı.</sub>
+<sub>Ekrandaki kare gerçek bir depo videosundan (Pexels, Pexels Lisansı; yüzler bulanıklaştırıldı).</sub>
 
 
 **Kurumda kullanacaksan:** Çalışanların kişisel verisi işlenir. KVKK notları, çalışan duyurusu ve (video projelerinde) çekim öncesi onay şablonu: [docs/KVKK_VE_CALISAN_BILGILENDIRME.md](docs/KVKK_VE_CALISAN_BILGILENDIRME.md).
@@ -25,7 +25,7 @@
 - **Duruş analizi:** Video ya da fotoğraftan kare seç; eklemleri **otomatik bul** (MediaPipe Pose, görüntü cihazdan çıkmaz) ya da elle işaretle. Açılar hesaplanır, önce iş türü seçilir, kare işe uyan yöntemle puanlanır (oturarak ya da sabit istasyon → RULA, hareketli iş ve kaldırma → REBA, çok sayıda duruş → OWAS). Görüntü yoksa açılar elle girilebilir. Mesafe ölçümü (kalibrasyon) var.
 - **Nokta düzeltmesinin etkisi:** Bir noktayı sürükleyip bırakınca hangi açının (ör. Bilek 21° → 6°) ve hangi puanın (ör. REBA 5 → 4) değiştiği gösterilir; "Geri al" noktayı eski yerine koyar. **Belirsiz nokta örneği** elin koli arkasında kaldığı bir karede bunu denetir: nokta yerinin sonucu değiştirip değiştirmediği görülür.
 - **Rehber ve yorum desteği:** Hangi sonucun kullanılacağı, sınıra yakın açılar, girilmemiş yük ve yandan görünmeyen durumlar için uyarılar; kılavuzda sonuçların sınırları ile mevzuat ve sorumluluk bölümleri.
-- **Rehber:** Birkaç evet/hayır sorusuyla riskli alanları bulur; her alan için tek bir önerilen yöntemi ve nedenini gösterir.
+- **Rehber:** İşte olan durumlara (yük kaldırma, tekrarlı el işi, gürültü gibi) dokunulur; her biri için bir yöntem ve nedeni önerilir.
 - **Saha modu:** Sahada fotoğraf çek ya da videodan kare al, tehlikeleri işaretle; analizi masaya dönünce yap.
 - **İstasyonlar ve önlemler:** İşyeri, istasyon ve görev yapısı; Fine-Kinney ya da 5×5 matrisle risk değerlendirme tablosu; önlem takibi ve önlem sonrası yeniden ölçüm.
 - **Önce–sonra bağı:** Yeniden ölçüm önleme bağlanır: aynı istasyon, görev ve yöntem; aynı tutulan koşullar, önce ve sonra fotoğrafı, yeniden ölçüm tarihi. Kart ve raporlar “tahmini senaryo (ölçüm değil)” ile “sahada yeniden ölçülen iyileşme”yi ayrı etiketler ([ayrıntı](docs/GELISTIRME.md#önce–sonra-bağı-kasım-2026)).
@@ -52,7 +52,7 @@
 - Canlı adres **durus.ysfdurak.com**: Cloudflare Workers, `main` dalına her gönderimde otomatik yayın (ayarlar `wrangler.jsonc`, yayın dışı dosyalar `.assetsignore`).
 - Kendi bilgisayarında: depo kökünde `python -m http.server 8000`, sonra http://localhost:8000/ (İngilizce: /en/).
 - **Masaüstü güncellemeleri:** Uygulama açılışta yeni sürüm olup olmadığını sessizce denetler, varsa indirme sayfasını önerir (Yardım → Güncellemeleri denetle). Kendini değiştirmez; yeni kurulum dosyası kayıtları korur.
-- **Masaüstü:** `main`'e gelen her değişiklik Windows dosyalarını yalnızca derler (Actions çıktısı). Herkese açık sürüm, `desktop/package.json` sürümüyle aynı `v1.5.0` gibi yeni bir etiket gönderilince yayımlanır. Yayımlanmış bir sürümün dosyaları sonradan değiştirilmez (ayrıntı: [docs/GELISTIRME.md](docs/GELISTIRME.md)). Elle denemek için: `cd desktop && npm install && npm start`.
+- **Masaüstü web ile aynı:** Web içeriği değişince `desktop/package.json` sürümü de artırılır (artırılmazsa CI durdurur); değişiklik `main`'e gelince Windows sürümü kendiliğinden yayımlanır. Yayından önce aynı adımlar tarayıcıda ve gerçek masaüstü penceresinde yapılıp sonuçlar karşılaştırılır. Yayımlanmış bir sürümün dosyaları sonradan değiştirilmez (ayrıntı: [docs/GELISTIRME.md](docs/GELISTIRME.md)). Elle denemek için: `cd desktop && npm install && npm start`.
 
 ## Nasıl yapıldı?
 Ürünü, kapsamı ve yöntem seçimini Yusuf Durak belirledi; kod ve içerik yapay zekâ (Claude) ile geliştirildi. İlk sürüm bir claude.ai artifact'ı olarak yapıldı; bu depodaki sürüm bağımsız çalışacak şekilde uyarlandı (dosya indirme tarayıcının kendi indirmesiyle yapılır).

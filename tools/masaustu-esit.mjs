@@ -1,0 +1,30 @@
+// Masaüstü (Windows) ve tarayıcı sürümü aynı mı? Önce: node desktop/hazirla.mjs
+// 1) Pakete giren dosyalar köktekiyle birebir aynı; service worker'ın önbelleğe aldığı ya da sayfanın /lib, /ornek
+//    altından istediği hiçbir dosya paketten eksik değil.
+// 2) Web içeriği, desktop/package.json'daki sürümle yayımlanmış etiketten farklıysa sürüm artırılmalı: web main'e
+//    gelince kendiliğinden canlıya çıkar, Windows sürümü ise yalnız numara artınca yayımlanır.
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const hata = [], WEB = 'desktop/web';
+if (!existsSync(WEB)) { console.error('desktop/web yok: önce node desktop/hazirla.mjs'); process.exit(1); }
+const gez = (d) => readdirSync(join(WEB, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? gez(join(d, e.name)) : [join(d, e.name)]));
+const paket = gez('');
+for (const f of paket) if (!existsSync(f) || !readFileSync(f).equals(readFileSync(join(WEB, f)))) hata.push(`pakette farklı: ${f}`);
+
+// Yalnız tarayıcıda işe yarayanlar: kurulum bildirimi, uygulama simgesi, service worker.
+const YALNIZ_WEB = /^(sw\.js|(en\/)?manifest\.webmanifest|ikon\/.*)$/;
+const istenen = new Set();
+for (const f of ['sw.js', 'index.html', 'en/index.html'])
+  for (const m of readFileSync(f, 'utf8').matchAll(/["'`]\/?((?:lib|ornek|ikon)\/[\w./-]+\.\w+|[\w-]+\.(?:js|svg|webmanifest))["'`]/g)) if (existsSync(m[1])) istenen.add(m[1]);
+for (const f of istenen) if (!YALNIZ_WEB.test(f) && !paket.includes(f)) hata.push(`pakette yok: ${f}`);
+
+const surum = JSON.parse(readFileSync('desktop/package.json', 'utf8')).version, etiket = 'v' + surum;
+const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
+if (git('tag', '--list', etiket)) {
+  const fark = git('diff', '--name-only', etiket, '--', 'index.html', 'en/index.html', 'geri-bildirim.js', 'lib', 'ornek', 'desktop/main.js');
+  if (fark) hata.push(`${etiket} yayımlandıktan sonra şunlar değişti: ${fark.split('\n').join(', ')}. desktop/package.json (ve package-lock.json) sürümünü artır; birleştirilince Windows sürümü de kendiliğinden yayımlanır.`);
+}
+if (hata.length) { console.error(hata.map((h) => 'HATA: ' + h).join('\n')); process.exit(1); }
+console.log(`Masaüstü = web: ${paket.length} dosya birebir aynı, ${istenen.size} istenen dosya tamam, sürüm ${surum}.`);

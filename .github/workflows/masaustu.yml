@@ -1,13 +1,15 @@
 # Duruş Windows masaüstü sürümünü üretir.
 #
-# - main'e gönderim, PR ve elle çalıştırma: yalnızca derler, EXE'leri Actions çıktısı (artifact) olarak saklar.
-#   Herkese açık Release'e dokunmaz.
+# - PR ve elle çalıştırma: yalnızca derler, EXE'leri Actions çıktısı (artifact) olarak saklar. Release'e dokunmaz.
+# - main'e gönderim: desktop/package.json'daki sürüm için Release yoksa kendiliğinden yayımlar, varsa yalnız derler.
+#   Web, main'e gelince canlıya çıkar; Windows sürümü de aynı anda çıkar ki ikisi ayrışmasın.
+#   Sürümün artırılıp artırılmadığını PR'da tools/masaustu-esit.mjs denetler (Kontroller iş akışı).
 # - "v1.5.0" gibi bir etiket gönderilince: etiket desktop/package.json'daki "version" ile aynı olmalı.
 #   O sürüm için daha önce Release yoksa yeni Release oluşturulur. Release GitHub arayüzünden elle açılmışsa ve
 #   içinde dosya yoksa dosyalar o Release'e eklenir. Release'te dosya varsa iş durur: yayımlanmış bir sürümün
 #   dosyaları asla değiştirilmez (aynı sürüm numarası = aynı dosya).
 #
-# Yeni sürüm yayımlama: desktop/package.json'da "version"ı artır → main'e gönder, sonra şunlardan biri:
+# Yeni sürüm yayımlama: desktop/package.json'da "version"ı artır → main'e birleştir. Yedek yollar:
 #   a) git tag v1.5.0 && git push origin v1.5.0
 #   b) git gerekmez: Actions → "Masaüstü (Windows)" → Run workflow → "surum" kutusuna v1.5.0 yaz.
 #      Etiket, Release ile birlikte o anki main commit'ine oluşturulur. Kutu boşsa yalnızca derler.
@@ -16,10 +18,10 @@ name: Masaüstü (Windows)
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'en/**', 'lib/**', 'desktop/**', '.github/workflows/masaustu.yml']
+    paths: ['index.html', 'en/**', 'lib/**', 'ornek/**', 'geri-bildirim.js', 'desktop/**', 'tools/e2e/masaustu-test.mjs', '.github/workflows/masaustu.yml']
     tags: ['v*']
   pull_request:
-    paths: ['index.html', 'en/**', 'lib/**', 'desktop/**', '.github/workflows/masaustu.yml']
+    paths: ['index.html', 'en/**', 'lib/**', 'ornek/**', 'geri-bildirim.js', 'desktop/**', 'tools/e2e/masaustu-test.mjs', '.github/workflows/masaustu.yml']
   workflow_dispatch:
     inputs:
       surum:
@@ -30,10 +32,7 @@ permissions:
   contents: read
 concurrency:
   group: masaustu-${{ github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') && inputs.surum == '' }}
-env:
-  # Yayımlanacak etiket: etiket gönderiminde etiketin adı, elle çalıştırmada "surum" kutusu; ikisi de yoksa boş.
-  ETIKET: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.surum }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # main yayımlayabilir, yarıda kesilmez
 jobs:
   # Yayımlamada: hangi commit derlenecek ve Release'in durumu ne (yok / dosyasız / dosyalı)?
   hazirla:
@@ -41,12 +40,22 @@ jobs:
     outputs:
       ref: ${{ steps.d.outputs.ref }}
       release: ${{ steps.d.outputs.release }}
+      etiket: ${{ steps.d.outputs.etiket }}
     steps:
       - id: d
         env:
           GH_TOKEN: ${{ github.token }}
+          # Etiket gönderiminde etiketin adı, elle çalıştırmada "surum" kutusu; ikisi de yoksa boş.
+          ETIKET: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.surum }}
         run: |
           ref="$GITHUB_SHA"; release=yok
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ]; then
+            v=$(gh api "repos/$GITHUB_REPOSITORY/contents/desktop/package.json?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw' | jq -r .version)
+            # Yalnız "bulunamadı" yanıtı yayımlatır; başka bir hata (ağ, yetki) işi durdurur.
+            if yanit=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$v" 2>&1); then echo "v$v zaten yayımlanmış; yalnız derlenecek."
+            elif grep -q 'HTTP 404' <<<"$yanit"; then ETIKET="v$v"; echo "v$v yayımlanacak."
+            else echo "::error::Release sorgulanamadı: $yanit"; exit 1; fi
+          fi
           if [ -n "$ETIKET" ]; then
             if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$ETIKET" >/dev/null 2>&1; then ref="refs/tags/$ETIKET"; fi
             if adet=$(gh release view "$ETIKET" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length' 2>/dev/null); then
@@ -57,11 +66,13 @@ jobs:
               release=bos
             fi
           fi
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"; echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"; echo "release=$release" >> "$GITHUB_OUTPUT"; echo "etiket=$ETIKET" >> "$GITHUB_OUTPUT"
           echo "Derlenecek: $ref · Release: $release"
   derle:
     needs: hazirla
     runs-on: windows-latest
+    env:
+      ETIKET: ${{ needs.hazirla.outputs.etiket }}
     defaults:
       run:
         working-directory: desktop
@@ -95,6 +106,13 @@ jobs:
             echo "::error::Etiket ${ETIKET}, desktop/package.json sürümü ${SURUM}. Önce package.json'daki sürümü güncelle, sonra aynı numarayla yayımla."
             exit 1
           fi
+      - name: Masaüstü uygulaması tarayıcıyla aynı mı (gerçek Electron penceresi)
+        run: |
+          npm run hazirla
+          npm install --no-save --no-audit --no-fund playwright-core@1.63.0
+          npx playwright-core install chromium
+          node ../tools/e2e/masaustu-test.mjs
+          npm ci --no-audit --no-fund
       - run: npm run dist
       - uses: actions/upload-artifact@v4
         with:
@@ -106,8 +124,10 @@ jobs:
 
   yayimla:
     needs: [hazirla, derle]
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.surum != '' && github.ref == 'refs/heads/main')
+    if: needs.hazirla.outputs.etiket != '' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
+    env:
+      ETIKET: ${{ needs.hazirla.outputs.etiket }}
     permissions:
       contents: write
     steps:

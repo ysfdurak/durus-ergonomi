@@ -38,5 +38,7 @@ jobs:
           pip install --quiet playwright pypdf
           python -m playwright install --with-deps chromium
           python3 tools/e2e/arayuz-test.py
+      - name: Masaüstü paketi ve sürümü web ile aynı mı
+        run: node desktop/hazirla.mjs && node tools/masaustu-esit.mjs
       - name: Önbellek adı (sw.js) güncel mi
         run: node tools/sw-kontrol.mjs "${{ github.event.before || github.event.pull_request.base.sha }}"

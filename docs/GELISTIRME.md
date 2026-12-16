@@ -273,8 +273,9 @@ Electron ile yazılmış ince bir kabuk; içinde web sürümünün aynısı çal
 
 **Yeni sürüm çıkarmak:**
 
-1. `desktop/package.json` içindeki `"version"` değerini artır (ör. `1.4.0` → `1.5.0`) ve `main`'e gönder.
-2. Aynı numarayla etiket gönder:
+`desktop/package.json` içindeki `"version"` değerini artır (`cd desktop && npm version 2.1.0 --no-git-tag-version`) ve PR'ı `main`'e birleştir. Yayın kendiliğinden çıkar: web Cloudflare'den, Windows sürümü aynı commit'ten. Artırmayı unutursan `tools/masaustu-esit.mjs` PR'ı durdurur; böylece tarayıcı ile masaüstü ayrışmaz.
+
+Elle yayımlamak gerekirse aynı numarayla etiket gönder:
 
 ```bash
 git tag v1.5.0 && git push origin v1.5.0
@@ -283,7 +284,7 @@ git tag v1.5.0 && git push origin v1.5.0
 GitHub Actions Windows makinesinde paketler, yeni bir Release oluşturur ve iki `.exe` ile `SHA256SUMS.txt` dosyasını yükler.
 
 Kurallar (aynı sürüm numarası her zaman aynı dosya demek):
-- `main`'e gelen değişiklikler yalnızca derlenir; EXE'ler Actions çalıştırmasının **Artifacts** bölümünde 30 gün durur. Herkese açık Release'e dokunulmaz. Yayımlamadan önce denemek için buradan indir.
+- PR'da EXE'ler yalnızca derlenir ve gerçek Electron penceresi tarayıcıyla karşılaştırılır (`tools/e2e/masaustu-test.mjs`: aynı adımlar, aynı puanlar, Excel ve PDF); EXE'ler Actions çalıştırmasının **Artifacts** bölümünde 30 gün durur. Release yalnız `main`'de ve o sürüm yayımlanmamışsa oluşur. Yayımlamadan önce denemek için buradan indir.
 - Etiket `package.json` sürümüyle aynı değilse iş durur.
 - O etiket için Release zaten varsa iş durur; yayımlanmış dosyalar değiştirilmez. Düzeltme gerekiyorsa sürümü artırıp yeni etiket gönder.
 
