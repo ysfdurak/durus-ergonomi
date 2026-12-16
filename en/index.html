@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-Yo2VmPAZ0NBekO57Nn2mZ0Fyou1SkercIhSuoV+Q58A=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-2FxkJRHQQsIbFSR35uywfuUPb/nB460HprnjKwmS3Rk=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -607,6 +607,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
         <button id="sampleBtn">Try with a sample frame</button>
         <button id="noImgBtn">Enter angles manually</button>
       </div>
+      <p class="muted wvNot" hidden>If the gallery opens instead of the camera, open this page in your phone's browser (Chrome, Safari).</p>
       <span class="muted">The file stays on your device; nothing is uploaded.</span>
     </div>
     <div id="player" hidden>
@@ -757,8 +758,8 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
     <h2>Field record <button class="linkbtn hl" data-help="field">How?</button></h2>
     <p class="about">Capture what you see in the field quickly, analyse later at your desk. Photos stay on this device.</p>
     <div class="savebox" style="margin-top:8px"><div class="full ctxpick" id="sCtx"></div></div>
-    <div class="row" style="margin-top:10px"><button class="primary" id="sPhotoBtn">📷 Take / choose photo</button><button id="sVidBtn">🎞 Grab frame from video</button></div>
-    <input type="file" id="sPhoto" accept="image/*" capture="environment" multiple hidden><input type="file" id="sVidIn" accept="video/*" hidden>
+    <div class="row" style="margin-top:10px"><button class="primary tel" id="sCamBtn">📷 Take a photo</button><button class="primary" id="sPhotoBtn">Choose photos</button><button id="sVidBtn">🎞 Grab frame from video</button></div>
+    <p class="muted wvNot" hidden>If the gallery opens instead of the camera, open this page in your phone's browser (Chrome, Safari).</p><input type="file" id="sCam" accept="image/*" capture="environment" hidden><input type="file" id="sPhoto" accept="image/*" multiple hidden><input type="file" id="sVidIn" accept="video/*" hidden>
     <div id="sVidBox" hidden style="margin-top:10px"><video id="sVid" playsinline muted preload="auto" style="width:100%;max-height:50vh;background:#000;border-radius:10px"></video>
       <input type="range" id="sSeek" min="0" max="1" step="any" value="0" style="width:100%">
       <div class="row" style="justify-content:space-between"><span id="sT" class="mono muted">0:00</span><div class="row" style="gap:4px"><button class="small" data-sstep="-1">−1 s</button><button class="small" data-sstep="-f">−1 frame</button><button class="small" id="sPlay">▶ / ❚❚</button><button class="small" data-sstep="+f">+1 frame</button><button class="small" data-sstep="1">+1 s</button></div><button class="primary small" id="sGrab">Add this frame</button></div></div>
@@ -2032,6 +2033,8 @@ document.addEventListener('click',e=>{
    ===================================================================== */
 const vid=$('#vid'), fileIn=$('#fileIn'); let videoName='';
 $('#pickBtn').onclick=()=>fileIn.click();
+/* Uygulama içi tarayıcılar (Android WebView) capture özniteliğini yok sayıp galeriyi açabiliyor; sayfa bunu değiştiremez, yalnız söyler */
+if(/; wv\)/.test(navigator.userAgent))$$('.wvNot').forEach(e=>e.hidden=false);
 $('#camBtn').onclick=()=>$('#camIn').click(); $('#camIn').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0]); e.target.value='';};
 fileIn.onchange=()=>{if(fileIn.files[0])loadFile(fileIn.files[0]); fileIn.value='';};
 const drop=$('#drop');
@@ -4296,8 +4299,8 @@ function editCapture(c){
   renderField(); $('[data-view="field"] .card').scrollIntoView({behavior:'smooth'});
 }
 function resetFieldForm(){SF={photos:[],tags:[],editing:null}; ['#sKg','#sN','#sMin','#sNote'].forEach(s=>$(s).value=''); renderField();}
-$('#sPhotoBtn').onclick=()=>$('#sPhoto').click();
-$('#sPhoto').onchange=async e=>{const fs=[...e.target.files]; e.target.value=''; for(const f of fs){try{SF.photos.push(await storePhoto(await fileToJpeg(f)));}catch(err){toast('A photo couldn’t be opened.');}} renderField();};
+$('#sPhotoBtn').onclick=()=>$('#sPhoto').click(); $('#sCamBtn').onclick=()=>$('#sCam').click();
+$('#sPhoto').onchange=$('#sCam').onchange=async e=>{const fs=[...e.target.files]; e.target.value=''; for(const f of fs){try{SF.photos.push(await storePhoto(await fileToJpeg(f)));}catch(err){toast('A photo couldn’t be opened.');}} renderField();};
 $('#sVidBtn').onclick=()=>$('#sVidIn').click();
 $('#sVidIn').onchange=e=>{const f=e.target.files[0]; e.target.value=''; if(!f)return; const v=$('#sVid'); if(v.src)URL.revokeObjectURL(v.src); v.src=URL.createObjectURL(f); sVidName=f.name; $('#sVidBox').hidden=false;};
 $('#sVid').addEventListener('loadedmetadata',()=>{$('#sSeek').max=$('#sVid').duration||1; $('#sT').textContent=fmt(0)+' / '+fmt($('#sVid').duration);});

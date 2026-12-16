@@ -389,6 +389,11 @@ def test_telefon(b, base):
     pg.evaluate("window.__durus.S.field.push({id:'sahaX',created:new Date().toISOString(),tags:[],recs:[],photos:[{id:'fotoX',th:'data:image/png;base64,AAAA',src:'data:image/png;base64,' + 'QUJD'.repeat(20)}]})")
     pg.click('#mnav [data-mgo="stations"]'); denetle(pg.locator('#riskTbl').is_hidden() and pg.locator('#stList .group').count() == 1, 'Kayıtlar yalın: risk tablosu Rapor sayfasında')
     denetle(pg.locator('#nav button:visible').all_inner_texts() == ['İstasyonlar', 'Önlemler'], 'telefonda Kayıtlar altında İstasyonlar ve Önlemler var')
+    git(pg, 'field'); denetle(pg.is_visible('#sCamBtn') and pg.evaluate("$=>{const c=document.querySelector('#sCam'),s=document.querySelector('#sPhoto');return c.hasAttribute('capture')&&!c.multiple&&!s.hasAttribute('capture')&&s.multiple}"), 'saha kaydında çek kamerayı, seç galeriyi açıyor')
+    for dgm, sec in (('#sCamBtn', 'environment'), ('#sPhotoBtn', None)):
+        with pg.expect_file_chooser() as fc: pg.click(dgm)
+        denetle(fc.value.element.get_attribute('capture') == sec, f'{dgm} doğru alanı açıyor')
+    denetle(pg.locator('.wvNot:visible').count() == 0, 'normal tarayıcıda kamera notu yok'); git(pg, 'stations')
     pg.click('#stList ~ .tel [data-mgo="report"]'); denetle(pg.is_visible('#riskTbl') and pg.is_visible('#wipeBtn'), 'risk tablosu, yedek ve silme bağlantıyla açılıyor')
     pg.evaluate("(()=>{const S=window.__durus.S, s=S.stations[0].id; S.actions.push({id:'o1',st:s,title:'A',status:'plan',due:'2020-01-01',created:new Date().toISOString()},{id:'o2',st:s,title:'B',status:'prog',created:new Date().toISOString()},{id:'o3',st:s,title:'C',status:'done',due:'2020-01-01',created:new Date().toISOString()});})()")
     pg.click('#mnav [data-mgo="home"]'); denetle([x.replace('›', '').strip() for x in pg.locator('#anaUyari button').all_inner_texts()] == ['1 saha kaydı analiz bekliyor', '1 önlem gecikmiş'], 'başlangıçta bekleyen saha kaydı ve geciken önlem görünüyor')

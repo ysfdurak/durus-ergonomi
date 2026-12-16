@@ -600,6 +600,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
         <button id="sampleBtn">Örnek kareyle dene</button>
         <button id="noImgBtn">Açıları elle gir</button>
       </div>
+      <p class="muted wvNot" hidden>Kamera yerine galeri açılıyorsa sayfayı telefonun tarayıcısında (Chrome, Safari) aç.</p>
       <span class="muted">Dosya cihazında kalır, hiçbir yere yüklenmez.</span>
     </div>
     <div id="player" hidden>
@@ -750,8 +751,8 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
     <h2>Saha kaydı <button class="linkbtn hl" data-help="field">Nasıl?</button></h2>
     <p class="about">Sahada gördüğünü hızlıca topla, analizi sonra masada yap. Fotoğraflar bu cihazda kalır.</p>
     <div class="savebox" style="margin-top:8px"><div class="full ctxpick" id="sCtx"></div></div>
-    <div class="row" style="margin-top:10px"><button class="primary" id="sPhotoBtn">📷 Fotoğraf çek / seç</button><button id="sVidBtn">🎞 Videodan kare al</button></div>
-    <input type="file" id="sPhoto" accept="image/*" capture="environment" multiple hidden><input type="file" id="sVidIn" accept="video/*" hidden>
+    <div class="row" style="margin-top:10px"><button class="primary tel" id="sCamBtn">📷 Fotoğraf çek</button><button class="primary" id="sPhotoBtn">Fotoğraf seç</button><button id="sVidBtn">🎞 Videodan kare al</button></div>
+    <p class="muted wvNot" hidden>Kamera yerine galeri açılıyorsa sayfayı telefonun tarayıcısında (Chrome, Safari) aç.</p><input type="file" id="sCam" accept="image/*" capture="environment" hidden><input type="file" id="sPhoto" accept="image/*" multiple hidden><input type="file" id="sVidIn" accept="video/*" hidden>
     <div id="sVidBox" hidden style="margin-top:10px"><video id="sVid" playsinline muted preload="auto" style="width:100%;max-height:50vh;background:#000;border-radius:10px"></video>
       <input type="range" id="sSeek" min="0" max="1" step="any" value="0" style="width:100%">
       <div class="row" style="justify-content:space-between"><span id="sT" class="mono muted">0:00</span><div class="row" style="gap:4px"><button class="small" data-sstep="-1">−1 sn</button><button class="small" data-sstep="-f">−1 kare</button><button class="small" id="sPlay">▶ / ❚❚</button><button class="small" data-sstep="+f">+1 kare</button><button class="small" data-sstep="1">+1 sn</button></div><button class="primary small" id="sGrab">Bu kareyi ekle</button></div></div>
@@ -2025,6 +2026,8 @@ document.addEventListener('click',e=>{
    ===================================================================== */
 const vid=$('#vid'), fileIn=$('#fileIn'); let videoName='';
 $('#pickBtn').onclick=()=>fileIn.click();
+/* Uygulama içi tarayıcılar (Android WebView) capture özniteliğini yok sayıp galeriyi açabiliyor; sayfa bunu değiştiremez, yalnız söyler */
+if(/; wv\)/.test(navigator.userAgent))$$('.wvNot').forEach(e=>e.hidden=false);
 $('#camBtn').onclick=()=>$('#camIn').click(); $('#camIn').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0]); e.target.value='';};
 fileIn.onchange=()=>{if(fileIn.files[0])loadFile(fileIn.files[0]); fileIn.value='';};
 const drop=$('#drop');
@@ -4289,8 +4292,8 @@ function editCapture(c){
   renderField(); $('[data-view="field"] .card').scrollIntoView({behavior:'smooth'});
 }
 function resetFieldForm(){SF={photos:[],tags:[],editing:null}; ['#sKg','#sN','#sMin','#sNote'].forEach(s=>$(s).value=''); renderField();}
-$('#sPhotoBtn').onclick=()=>$('#sPhoto').click();
-$('#sPhoto').onchange=async e=>{const fs=[...e.target.files]; e.target.value=''; for(const f of fs){try{SF.photos.push(await storePhoto(await fileToJpeg(f)));}catch(err){toast('Bir fotoğraf açılamadı.');}} renderField();};
+$('#sPhotoBtn').onclick=()=>$('#sPhoto').click(); $('#sCamBtn').onclick=()=>$('#sCam').click();
+$('#sPhoto').onchange=$('#sCam').onchange=async e=>{const fs=[...e.target.files]; e.target.value=''; for(const f of fs){try{SF.photos.push(await storePhoto(await fileToJpeg(f)));}catch(err){toast('Bir fotoğraf açılamadı.');}} renderField();};
 $('#sVidBtn').onclick=()=>$('#sVidIn').click();
 $('#sVidIn').onchange=e=>{const f=e.target.files[0]; e.target.value=''; if(!f)return; const v=$('#sVid'); if(v.src)URL.revokeObjectURL(v.src); v.src=URL.createObjectURL(f); sVidName=f.name; $('#sVidBox').hidden=false;};
 $('#sVid').addEventListener('loadedmetadata',()=>{$('#sSeek').max=$('#sVid').duration||1; $('#sT').textContent=fmt(0)+' / '+fmt($('#sVid').duration);});
