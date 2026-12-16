@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-WuWq/nSCDqy2AieXVHP+WHSoWrE0fW2MHjP++Puza3M=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-sGKi+UJbblEytle9sNUzcgzJCXJSdXDUq0h+u7KpcNM=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -1867,7 +1867,7 @@ function itemCard(rec,actions=true){
   const when=rec.type==='posture'&&rec.time!=null?'t = '+fmt(rec.time):new Date(rec.created).toLocaleDateString('en-GB',DTF);
   return `<div class="item">${img}<div class="meta"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(typeName(rec.type))}</b><span class="mono muted" style="font-size:12px">${when}</span></div>
     <div class="badges">${badges||'<span class="muted">No result</span>'}</div>
-    <div style="font-size:13px">${esc(rec.note)||'<span class="muted">No note</span>'}${rec.side?` <span class="muted">· ${rec.side==='sag'?'right side':'left side'}</span>`:''}</div>
+    <div style="font-size:13px">${recUyari(rec)?`<b style="color:#9a3412">${esc(recUyari(rec))}</b><br>`:''}${esc(rec.note)||'<span class="muted">No note</span>'}${rec.side?` <span class="muted">· ${rec.side==='sag'?'right side':'left side'}</span>`:''}</div>
     ${actions?`<div class="acts"><button data-open="${esc(rec.id)}">Open</button><button data-kopya="${esc(rec.id)}">Measure again</button>${rec.type==='posture'&&rec.time!=null?`<button data-seek="${esc(rec.id)}">Go to video</button>`:''}<button class="xl" data-xl="${esc(rec.id)}">Report</button><button class="danger" data-del="${esc(rec.id)}">Delete</button></div>`:`<div class="acts"><button data-open="${esc(rec.id)}">Open</button><button data-kopya="${esc(rec.id)}">Measure again</button></div>`}
   </div></div>`;
 }
@@ -2616,16 +2616,19 @@ $('#fExample').onclick=()=>{const k=S.ftab, d=fdraft[k], ex=exampleOf(k), set=FE
   delete FMISS[k]; renderForm();
   toast(n?'Example values filled in (yellow fields). For a real assessment, replace them with your own measurements.':'No empty fields; no example values were added.');};
 $('#fNew').onclick=()=>{const k=S.ftab; fstep[k]=0; delete FEX[k]; delete FMISS[k]; delete SC['f:'+k]; fdraft[k]=defaults(k); fedit[k]=null; $('#fNote').value=''; renderForm(); window.scrollTo({top:0});};
+// Sağ ve sol ayrı değerlendirilir: kayıtlı formda kol değişirse öbür kolun kaydı ezilmez, yeni kayıt açılır.
+const F_EL=k=>FORMS[k].fields.some(f=>f.id==='hand');
 function kaydetForm(){
+  let elYeni=false;
   { const k=S.ftab; if(missingReq(k,fdraft[k]).length){if(kartOn(k)){kartGit(KART[k].length); return null;} FMISS[k]='Required field: enter a value.'; const ms=markMissing(k); const el=ms.length&&$('#fFields '+ms[0].q); if(el)el.focus();
     toast('Empty required fields: '+ms.length+'. Fill in the marked fields and save again; to try it out, use “Fill example values”.'); return null;} }
   if(badField('#fFields'))return null; const k=S.ftab, tk=ctxTask(); if(!tk)return null; const task=tkLabel(tk.id);
   const m=FORMS[k].calc(fdraft[k]); if(m.v==null){toast('Fill in the form before saving.');return null;}
-  const rec={id:fedit[k]||uid(),type:k,task,taskId:tk.id,note:$('#fNote').value.trim(),created:new Date().toISOString(),data:jclone(fdraft[k])};
-  if(fedit[k]){const i=S.records.findIndex(x=>x.id===fedit[k]); if(i>=0){rec.created=S.records[i].created; S.records[i]=rec;}} else S.records.push(rec);
+  const rec={id:fedit[k]||uid(),type:k,task,taskId:tk.id,note:$('#fNote').value.trim(),created:new Date().toISOString(),data:jclone(fdraft[k])}; if(FEX[k]&&FEX[k].size)rec.ornek=[...FEX[k]];
+  if(fedit[k]){const i=S.records.findIndex(x=>x.id===fedit[k]); const e=S.records[i]; if(e&&F_EL(k)&&e.data&&e.data.hand!==rec.data.hand){rec.id=uid(); S.records.push(rec); elYeni=true;} else if(e){rec.created=e.created; S.records[i]=rec;}} else S.records.push(rec);
   linkPending(k,rec.id,rec); linkRemeasure(k,rec);
-  const exN=FEX[k]?FEX[k].size:0; delete FEX[k]; delete FMISS[k];
-  fedit[k]=rec.id; persist(); toast('Saved · '+FORMS[k].short+' '+m.txt+' ('+m.nm.toLowerCase()+').'+(exN?` Note: ${exN} field(s) were saved with an example value instead of a field measurement.`:k==='nmq'?' Continue with “Next worker”.':' You can create actions from the suggestions; for a new record, use “New / clear”.'));
+  const exN=FEX[k]?FEX[k].size:0; delete FMISS[k];
+  fedit[k]=rec.id; persist(); toast((elYeni?'The other arm was added as a separate record · ':'Saved · ')+FORMS[k].short+' '+m.txt+' ('+m.nm.toLowerCase()+').'+(exN?` Note: ${exN} field(s) were saved with an example value instead of a field measurement.`:k==='nmq'?' Continue with “Next worker”.':' You can create actions from the suggestions; for a new record, use “New / clear”.'));
   renderForm();
   return rec;
 }
@@ -2767,7 +2770,7 @@ function openRecord(id){
     if(!cur.img&&cur.time!=null&&vid.videoWidth){vid.pause(); const f=()=>{vid.removeEventListener('seeked',f); cur.img=frameFrom(vid,vid.videoWidth,vid.videoHeight); openCur(5);}; vid.addEventListener('seeked',f); vid.currentTime=cur.time; return;}
     openCur(5);
   } else {
-    delete SC['f:'+r.type]; if(KART[r.type])fstep[r.type]=KART[r.type].length; fdraft[r.type]={...defaults(r.type),...JSON.parse(JSON.stringify(r.data||{}))}; fedit[r.type]=r.id; delete FEX[r.type]; delete FMISS[r.type];
+    delete SC['f:'+r.type]; if(KART[r.type])fstep[r.type]=KART[r.type].length; fdraft[r.type]={...defaults(r.type),...JSON.parse(JSON.stringify(r.data||{}))}; fedit[r.type]=r.id; FEX[r.type]=new Set(r.ornek||[]); delete FMISS[r.type];
     if(r.type==='nmq')fdraft.nmq.yok=!Object.values(fdraft.nmq.g||{}).some(gridVar);
     setCtxFromRec(r); $('#fNote').value=r.note||''; go('tasks',r.type);
   }
@@ -2951,7 +2954,7 @@ function addResultsSheet(wb,recs){
   const cols=[['Task',30],['Record no',14],['Date',12],['Type',14],['Method',16],['Score',10],['Score (text)',14],['Level (0–4)',11],['Level',12],['Assessment',32],['Video time (s)',12],['Side',8],['Note',28]];
   ws.columns=cols.map(([h,w])=>({header:h,width:w})); styleHeader(ws.getRow(1));
   recs.forEach(rec=>results(rec).forEach(([n,m])=>{
-    const row=ws.addRow([rec.task,rec.id,rec.created?new Date(rec.created):null,typeName(rec.type),n,numOf(m),m.txt,m.lv,LVN[m.lv],m.nm,rec.time!=null?Math.round(rec.time*100)/100:null,sideN(rec.side),rec.note||'']);
+    const row=ws.addRow([rec.task,rec.id,rec.created?new Date(rec.created):null,typeName(rec.type),n,numOf(m),m.txt,m.lv,LVN[m.lv],m.nm,rec.time!=null?Math.round(rec.time*100)/100:null,sideN(rec.side),recNot(rec)]);
     row.getCell(3).numFmt='d mmm yyyy'; const c=row.getCell(9); c.fill=lvFill(m.lv); c.font={color:{argb:XC.white},bold:true};}));
   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:cols.length}};
   return ws;
@@ -2966,7 +2969,7 @@ function addTypeSheet(wb,type,recs){
   styleHeader(ws.getRow(1));
   recs.forEach(rec=>{
     const inp=Object.fromEntries(recInputs(rec).filter(x=>!x.sec).map(x=>[x.l,x.v])), rs=results(rec), rm=Object.fromEntries(rs);
-    const row=ws.addRow([rec.task,rec.created?new Date(rec.created):null,rec.note||'',...(post?[rec.time!=null?fmt(rec.time):'',sideN(rec.side)]:[]),
+    const row=ws.addRow([rec.task,rec.created?new Date(rec.created):null,recNot(rec),...(post?[rec.time!=null?fmt(rec.time):'',sideN(rec.side)]:[]),
       ...labels.map(l=>inp[l]??''),...rn.flatMap(n=>rm[n]?[rm[n].txt,rm[n].nm]:['','']),rs.map(([n,m])=>(rs.length>1?n+': ':'')+plain(m.bd)).join('\n'),recTips(rec).map(([h,t])=>'• '+h+': '+t).join('\n')]);
     row.getCell(2).numFmt='d mmm yyyy'; row.alignment={wrapText:true,vertical:'top'};
     const base=3+(post?2:0)+labels.length; rn.forEach((n,i)=>{const m=rm[n]; if(!m)return; const c=row.getCell(base+1+i*2); c.fill=lvFill(m.lv); c.font={bold:true,color:{argb:XC.white}};});
@@ -3009,10 +3012,17 @@ function exportTask(task){
    elle yazılır (KVKK). Sol sütun 14, sağ sütun 3 birimlik ızgaradır; hücre {t:metin, s:birim, h:hizalama, f:dolgu, b:kalın, g:çizimler}. */
 const KIM_BANT=[['< 20','Low load: physical overload is unlikely.'],['20 – < 50','Slightly increased load: overload is possible for less resilient persons; workplace redesign is helpful.'],['50 – < 100','Substantially increased load: overload is also possible for normally resilient persons; consider workplace redesign.'],['≥ 100','High load: overload is likely; workplace redesign is necessary.']];
 const VEH_K={wb:'Barrow',ht:'Sack truck',bin:'Waste bin',sw:'Cage cart',cont:'Large container',fx4:'Fixed + swivel castors',fx6:'6 wheels',drw:'Pallet truck',rail:'Monorail',crane:'Overhead crane'};
+// Çıktı tek başına okunur: örnek değerle ya da eksik açıyla hesaplanan kayıt bunu formun başlığında ve listelerde söyler.
+function recUyari(rec){
+  const o=[]; if(rec.type==='posture'){const r=postureCompute(rec); if(rec.sample)o.push('EXAMPLE FRAME, not a real measurement'); if(r.miss.length&&!r.none)o.push('MISSING ANGLES: '+r.miss.join(', ')+' (counted as neutral; the score may be too low)');}
+  else if((rec.ornek||[]).length)o.push('CONTAINS EXAMPLE VALUES, not a real measurement');
+  return o.join(' · ');
+}
+const recNot=rec=>[recUyari(rec),rec.note].filter(Boolean).join(' · ');
 function formUst(rec){
   const t=tkOf(rec.taskId), st=t&&stOf(t.st), site=S.sites.find(x=>x.id===(st?st.site:curSite()))||{};
   const kare=rec.type==='posture'?[rec.time!=null?fmt(rec.time)+(rec.src?' '+rec.src:''):'',rec.side==='sag'?'right side':rec.side==='sol'?'left side':'']:[];
-  return {bas:[['Worker name / ID','','Evaluator name / ID',site.assessor||''],['Worker department',st&&st.dept||'','Evaluator department',''],['Worker role','','Evaluator role',''],
+  return {uy:recUyari(rec),bas:[['Worker name / ID','','Evaluator name / ID',site.assessor||''],['Worker department',st&&st.dept||'','Evaluator department',''],['Worker role','','Evaluator role',''],
     ['Description of the work',[t?t.name:rec.task,...kare,rec.note].filter(Boolean).join(' · '),'Date',new Date(rec.created||Date.now()).toLocaleDateString('en-GB',DTF)]],lok:[siteAd(site),st&&st.name].filter(Boolean).join(' · ')};
 }
 const isr=(on,x)=>(on?'● ':'')+x;
@@ -3182,7 +3192,7 @@ async function addModelSheet(wb,rec,M){
       let off=(cw-w)/2, cc=c1; while(off>px(ws.getColumn(cc).width)&&cc<c2){off-=px(ws.getColumn(cc).width); cc++;}
       ws.addImage(id,{tl:{nativeCol:cc-1,nativeColOff:Math.round(off*9525),nativeRow:r1-1,nativeRowOff:Math.round((ch-h)/2*9525)},ext:{width:w,height:h},editAs:'oneCell'});}};
   const nL=SW.length, TC=nL+1+RW.length, kac=(W,en)=>{let q=0,i=0; while(i<W.length-1&&q<en){q+=W[i]; i++;} return Math.max(1,i);}, a1=kac(SW,24), a2=RC+kac(RW,dik?30:34)-1, orta=a1+Math.max(1,Math.ceil((nL-a1)*.42));
-  await hucre(1,1,1,TC,{t:M.ad,h:'c',b:1,z:18}); ws.getRow(1).height=28; let r=2;
+  await hucre(1,1,1,TC,{t:M.ad+(M.uy?'\n'+M.uy:''),h:'c',b:1,z:M.uy?13:18}); ws.getRow(1).height=M.uy?38:28; let r=2;
   for(const [a,b,x,e] of M.bas){await hucre(r,1,r,a1,{t:a,f:'gr',b:1}); await hucre(r,a1+1,r,nL+1,{t:b}); await hucre(r,RC,r,a2,{t:x,f:'gr',b:1}); await hucre(r,a2+1,r,TC,{t:e}); ws.getRow(r).height=estLines(b,SW.slice(a1).reduce((p,q)=>p+q,0))>1?30:17; r++;}
   await hucre(r,1,r,a1,{t:'Signature',f:'gr',b:1}); await hucre(r,a1+1,r,orta,{t:''}); await hucre(r,orta+1,r,nL+1,{t:'Location: '+M.lok}); await hucre(r,RC,r,a2,{t:'Signature',f:'gr',b:1}); await hucre(r,a2+1,r,TC,{t:''}); ws.getRow(r).height=28; r++;
   ws.getRow(r).height=6; r++; const R0=r;
@@ -3199,7 +3209,7 @@ function modelPdfDoc(rec,Ms,fk=1,yk=1){
     return {text:c.t||' ',bold:!!c.b||acik(c.f),color:acik(c.f)?'#ffffff':undefined,fontSize:(c.k?5.8:c.f&&c.f.startsWith('lv')?11:dik?6.7:7.3)*yk,margin:u>1&&c.s===1&&!c.k?[0,6,0,0]:undefined,...o};};
   const tb=(rows,W)=>({table:{widths:[...W],dontBreakRows:true,body:rows.map(row=>{let i=0; return row.flatMap(c=>{let w=0; for(let q=0;q<c.s;q++)w+=W[i+q]+5.5; i+=c.s; return [hc(c,w,row.u),...Array(c.s-1).fill({})];});})},layout:L});
   const e=(t,x={})=>({text:t||' ',...x}), g=t=>({text:t,bold:true,fillColor:DOLGU.gr});
-  const sayfa=(M,i)=>[{text:M.ad,fontSize:14,bold:true,alignment:'center',margin:[0,0,0,3],pageBreak:i?'before':undefined},
+  const sayfa=(M,i)=>[{text:M.ad,fontSize:14,bold:true,alignment:'center',margin:[0,0,0,3],pageBreak:i?'before':undefined}, ...(M.uy?[{text:M.uy,fontSize:9,bold:true,color:'#9a3412',alignment:'center',margin:[0,0,0,3]}]:[]),
       {table:{widths:dik?[74,'*',60,106,98]:[92,'*',70,132,170],body:[...M.bas.map(([a,b,x,y])=>[g(a),e(b,{colSpan:2}),{},g(x),e(y)]),[{...g('Signature'),margin:[0,4,0,4]},e(''),e('Location: '+M.lok,{margin:[0,4,0,4]}),{...g('Signature'),margin:[0,4,0,4]},e('')]]},layout:L,margin:[0,0,0,4]},
       {columns:[{width:'auto',...tb(M.sol,M.PL)},{width:'auto',...tb(M.sag,M.PR)}],columnGap:dik?6:8}];
   return {pageSize:'A4',pageOrientation:Ms[0].yon,pageMargins:[20,14,20,16],info:{title:Ms[0].ad},defaultStyle:{font:'Roboto',fontSize:(dik?6.7:7.3)*yk,lineHeight:1},
@@ -3698,7 +3708,7 @@ $('#acAdd').onclick=()=>openActionDlg(null,{});
 // Güncel durum: her görev × yöntem için son ölçüm (duruşta son günün kareleri); geçmiş önce-sonra bölümünde kalır.
 // Son gün önleme bağlı bir yeniden ölçüm varsa o önlemden önceki kareler güncel durum sayılmaz: yeniden ölçüm yeni durumdur
 // (risk haritası, risk tablosu, vücut bölgeleri, maruziyet ve PDF aynı fonksiyonu kullanır).
-function currentRecs(recs){const g={}; recs.forEach(r=>{const k=r.taskId+'|'+r.type; (g[k]=g[k]||[]).push(r);});
+function currentRecs(recs){const g={}; recs.forEach(r=>{const k=r.taskId+'|'+r.type+(r.data&&r.data.hand?'|'+r.data.hand:''); (g[k]=g[k]||[]).push(r);}); /* sağ ve sol kol birbirinin yerine geçmez */
   return Object.values(g).flatMap(rs=>{rs.sort((a,b)=>a.created.localeCompare(b.created)); if(rs[0].type==='posture'){const d=rs.at(-1).created.slice(0,10); let day=rs.filter(r=>r.created.slice(0,10)===d);
       const ids=new Set(day.map(r=>r.id)), cut=S.actions.filter(a=>a.tk===rs[0].taskId&&a.ver&&ids.has(a.ver.after)).map(a=>a.created).sort().at(-1);
       if(cut){const after=day.filter(r=>r.created>cut); if(after.length)day=after;}
@@ -4056,7 +4066,7 @@ function pdfReport(stIds){
       content.push(H(s.name,2),{text:[s.dept?`Department: ${s.dept} · `:'',`Workers: ${s.workers||'—'} · Shift: ${fmtN(+s.shiftH||8)} hours`,s.women?' · Women work here':''].join(''),fontSize:9,color:'#67706b'});
       if(s.desc)content.push({text:s.desc,fontSize:9,margin:[0,2,0,2]});
       const body=tks.flatMap(t=>{const tr=rs.filter(r=>r.taskId===t.id); const g={}; tr.forEach(r=>{const p=primary(r); if(!p)return; const k=r.type; if(!g[k]||p.m.lv>g[k].m.lv||(p.m.lv===g[k].m.lv&&p.m.v>g[k].m.v))g[k]={...p,r};});
-        const v=Object.values(g); return v.length?v.map((x,i)=>[cell(i?'':t.name+(t.min?`\n${t.min} min/shift`:'')),cell(typeName(x.type)+(x.type==='posture'?` (${cnt(tr.filter(r=>r.type==='posture').length,'frames')}, worst)`:'')),lvCell(x.m.lv,`${x.n} ${x.m.txt}`),cell(x.m.nm+(x.r.type!=='posture'&&bulkSecs(x.r.type,x.r.data).length?'\n'+bulkTxt(x.r.type,x.r.data):''))]):[[cell(t.name),cell('No records',{color:'#999'}),cell(''),cell('')]];});
+        const v=Object.values(g); return v.length?v.map((x,i)=>[cell(i?'':t.name+(t.min?`\n${t.min} min/shift`:'')),cell(typeName(x.type)+(x.type==='posture'?` (${cnt(tr.filter(r=>r.type==='posture').length,'frames')}, worst)`:'')),lvCell(x.m.lv,`${x.n} ${x.m.txt}`),cell(x.m.nm+(x.r.type!=='posture'&&bulkSecs(x.r.type,x.r.data).length?'\n'+bulkTxt(x.r.type,x.r.data):'')+(recUyari(x.r)?'\n'+recUyari(x.r):''))]):[[cell(t.name),cell('No records',{color:'#999'}),cell(''),cell('')]];});
       content.push(tbl([110,'*',70,'*'],['Task','Method','Result','Assessment'],body));
       Object.entries(E.pos).forEach(([M,P])=>{const hi=P.tot[3]+P.tot[4]; content.push({text:`Posture exposure (${M.toUpperCase()}, ${P.useMin?'time-weighted':'equally weighted'}): ${M==='owas'?'AC3–AC4':'high/very high'} share ${Math.round(hi*100)}%${P.anMin&&hi>0?`, about ${Math.round(hi*P.anMin)} min/shift`:''}.`,fontSize:9});});
       const nr=nmqRate(recsOfStation(s.id),s.workers,site.id); if(nr)content.push({text:`Nordic questionnaire: ${cnt(nr.n,'respondents')}${nr.w?` (${cnt(nr.w,'workers')}, participation ${Math.round(nr.cov*100)}%)`:''}; reporting complaints: ${cnt(nr.any,'people')} (${Math.round(nr.p*100)}%).${nr.low?` Participation is low; the share may not represent the workstation (${nmqRuleLine(nr.R)}).`:''}`,fontSize:9});

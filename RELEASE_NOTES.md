@@ -2,6 +2,12 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-17 (web ve masaüstü 2.0.3) · Sessiz kalan üç hata
+
+- **Sağ ve sol kol:** OCRA, HAL, DUET ve Revize Strain Index'te kol değiştirip kaydedince önceki kolun kaydı siliniyordu. Artık iki ayrı kayıt olur; risk haritası ikisinin yükseğini alır.
+- **Eksik açı:** Bir açıyla alınan duruş formunda, eksik açıların nötr sayıldığı Excel ve PDF'te de yazar.
+- **Örnek değer:** Örnek değerle ya da örnek kareyle alınan form ve listelerde bunun gerçek ölçüm olmadığı yazar.
+
 # 2026-12-17 (web ve masaüstü 2.0.2) · KIM rehberleri ve İngilizce düzeltmeleri
 
 - **“Nasıl hesaplanır?”:** KIM kaldırma-taşıma ve itme-çekme sonucunda da var; İngilizcede RULA, OWAS, ROSA ve gürültü için de çıkıyor.

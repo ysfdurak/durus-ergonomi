@@ -408,6 +408,28 @@ def test_excel_sayi(b, base):
     denetle(not kotu, 'metin olarak yazılmış sayı yok ' + '; '.join(kotu[:6]))
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_cikti_uyarisi(b, base):
+    print('Çıktı tek başına okunur: örnek değer ve eksik açı formun başlığında; sağ ve sol kol ayrı kayıt')
+    def metin(pg, y):
+        with pg.expect_download() as d: rap(pg, y, 'xl')
+        return re.sub(r'<[^>]+>', ' ', zipfile.ZipFile(d.value.path()).read('xl/sharedStrings.xml').decode('utf8'))
+    for dil, yol, ornek, eksik in (('tr-TR', '', 'ÖRNEK DEĞER', 'EKSİK AÇI'), ('en-GB', 'en/', 'EXAMPLE VALUES', 'MISSING ANGLES')):
+        pg = yeni_sayfa(b, base + yol + '#tasks', 1280, 900, dil)
+        yontem(pg, 'ocra'); pg.click('#fExample'); x = metin(pg, 'f')
+        denetle(ornek in x, f'{dil}: örnek değerli OCRA formunda uyarı var')
+        n = pg.evaluate('window.__durus.S.records.length')
+        pg.evaluate("()=>{const e=document.querySelector('[data-ff=hand]'); e.value='l'; e.dispatchEvent(new Event('change',{bubbles:true}));}")
+        pg.evaluate("document.querySelector('#fSave').click()"); pg.wait_for_timeout(150)
+        denetle(pg.evaluate("window.__durus.S.records.map(r=>r.data.hand).sort().join('')") == 'lr' and n == 1, f'{dil}: sol kol, sağ kolun kaydını ezmiyor')
+        pg.evaluate("document.querySelector('#fSave').click()"); pg.wait_for_timeout(150)
+        denetle(pg.evaluate('window.__durus.S.records.length') == 2, f'{dil}: aynı kol yeniden kaydedilince kayıt çoğalmıyor')
+        pg.evaluate("()=>{const r=window.__durus.S.records; r[0].data.hand='r';}")
+        git(pg, 'posture'); elle_ac(pg, {'trunk': 40}, 'move'); x = metin(pg, 'p')
+        denetle(eksik in x, f'{dil}: tek açıyla alınan REBA formunda eksik açı yazıyor')
+        git(pg, 'posture'); acilar(pg, {'neck': 10, 'ua': 10, 'la': 80, 'wr': 5, 'kn': 0}) if pg.is_visible('[data-ang="neck"]') else (adim(pg, 3), acilar(pg, {'neck': 10, 'ua': 10, 'la': 80, 'wr': 5, 'kn': 0}), adim(pg, 5)); x = metin(pg, 'p')
+        denetle(eksik not in x, f'{dil}: açılar tamamlanınca uyarı kalkıyor')
+        denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_telefon(b, base):
     print('Telefon görünümü: iki sekme, sade başlangıç, bilgisayara aktarım')
     pg = yeni_sayfa(b, base + '#home', 390, 844, 'tr-TR')
