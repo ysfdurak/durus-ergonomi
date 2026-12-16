@@ -135,6 +135,45 @@ def test_is_turu(b, base):
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
     pg.context.close()
 
+def test_is_turu_degisimi(b, base):
+    print('İş türü değişince: “Oturarak”ın oturma bilgisi “Çok sayıda duruş”a taşınmaz; sonuç sayısı bölünmez')
+    pg = yeni_sayfa(b, base + '#posture', 1200, 900, 'tr-TR')
+    elle_ac(pg, {'trunk': 73, 'neck': 0, 'ua': 53, 'la': 39, 'wr': 0}, 'sit')
+    adim(pg, 1); pg.click('[data-work="many"]'); adim(pg, 3); acilar(pg, {'kn': 47}); adim(pg, 4); pg.fill('[data-adj="loadKg"]', '12'); adim(pg, 5)
+    denetle('2-1-4-2' in pg.locator('[data-view="posture"] .result:visible').first.text_content(), 'OWAS kodu 2-1-4-2: iki diz bükük, oturuyor değil')
+    git(pg, 'tasks'); pg.click('#advT'); yontem(pg, 'noise'); pg.click('#fExample')
+    denetle(pg.evaluate("(()=>{const n=document.querySelector('#fResult .num');return n.getBoundingClientRect().height<=parseFloat(getComputedStyle(n).fontSize)*1.3})()"), 'gürültü sonucu tek satırda')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
+def test_uzun_yer_adi(b, base):
+    print('PDF form: yer adı uzun olsa da tek sayfa, fotoğraf ve çizimler yerinde')
+    try: import pypdf
+    except ImportError: print('  (pypdf yok, atlandı)'); return
+    metin = {}
+    for yer_adi in ('Rampa', 'Yükleme alanı 3 numaralı kapının önü, akşam vardiyası'):
+        pg = yeni_sayfa(b, base + '#posture', 1200, 900, 'tr-TR'); pg.click('[data-work="lift"]'); pg.wait_for_timeout(200); pg.click('#sampleBtn')
+        pg.wait_for_selector('#pWork', state='hidden'); pg.wait_for_timeout(600); pg.click('#autoBtn')
+        pg.wait_for_function("!document.querySelector('#psteps [data-pgo=\"4\"]').disabled", timeout=60000)
+        adim(pg, 4); pg.fill('[data-adj="loadKg"]', '12'); adim(pg, 5); pg.fill('[data-yer]:visible', yer_adi)
+        with pg.expect_download(timeout=60000) as d: rap(pg, 'p', 'pdf')
+        r = pypdf.PdfReader(d.value.path()); denetle(len(r.pages) == 1, f'“{yer_adi[:20]}”: tek sayfa ({len(r.pages)})')
+        denetle(len(r.pages[0].images) == 1, 'çalışma duruşu fotoğrafı sayfada')
+        x = []; r.pages[0].extract_text(visitor_text=lambda t, cm, tm, *_: x.append((t.strip(), cm[4] + tm[4] * cm[0])) if t.strip() else None)
+        yerler = [round(k) for t, k in x if t.startswith(('Gövde 73', 'Boyun 0', 'Diz 47', 'Üst kol 53', 'Ön kol 39', 'Bilek 0'))]
+        denetle(len(yerler) == 6 and all(abs(p - q) > 30 for i, p in enumerate(yerler) for q in yerler[:i]), f'altı açı çizimi yan yana, üst üste binmiyor {yerler}')
+        denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
+def test_video_tarama(b, base):
+    print('Videoyu tara: ilk kez gelen kullanıcı yer adını aynı yerde yazıp taramayı bitirebiliyor (gerçek video, gerçek model)')
+    pg = yeni_sayfa(b, base + '#posture', 390, 844, 'tr-TR'); pg.click('[data-work="lift"]')
+    pg.set_input_files('#fileIn', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kisa-video.webm')); pg.wait_for_selector('#player:not([hidden])')
+    pg.wait_for_function("document.querySelector('#vid').videoWidth>0"); pg.click('details.scanbox summary'); pg.select_option('#scanStep', '1')
+    pg.click('#scanBtn'); denetle(pg.locator('[data-yer].need:visible').count() == 1, 'yer yazılmadan taranınca görünen bir yer alanı işaretleniyor')
+    pg.fill('[data-yer]:visible', 'Rampa'); pg.click('#scanBtn'); pg.wait_for_selector('#scanGo', timeout=180000)
+    n = pg.evaluate("window.__durus.S.records.filter(r=>r.scan).length"); denetle(n >= 2, f'{n} kare kaydedildi')
+    pg.click('#scanGo'); pg.wait_for_timeout(200); denetle('Rampa' in pg.inner_text('#stList'), 'sonuçlar Rampa istasyonunda')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_yontem_uyusmazligi(b, base):
     print('Yeniden ölçüm farklı yöntemle yapılırsa önleme bağlanmaz')
     pg = yeni_sayfa(b, base + '#posture', dil='tr-TR')
