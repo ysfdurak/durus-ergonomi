@@ -139,26 +139,31 @@ def test_kartli_kim(b, base):
     # Varsayılan görünüm resmî form düzeni: sol blok 0–9, sağ blok 10–20, aynı sıra
     denetle(pg.evaluate("[...document.querySelectorAll('.pwb')].map(b=>[...b.querySelectorAll('[data-v]')].map(x=>x.dataset.v).join()).join('|')") == '0,3,5,7,9|10,13,15,18,20', 'duruş tablosu resmî formun blok ve satır sırasında')
     pg.click('.pwb [data-v="13"]'); denetle(pg.input_value('[data-ff="pw"]') == '13' and pg.get_attribute('.pwb [data-v="13"]', 'aria-pressed') == 'true', 'satıra dokununca puan seçiliyor')
-    pg.click('[data-pwv="iki"]'); denetle(pg.locator('[data-kp][aria-pressed=true]').count() == 2, 'iki soruluk görünüm aynı seçimi gösteriyor')
-    # Resmî form V12.5 duruş tablosu: 0 dik, 1 hafif eğik/kollar yukarıda, 2 derin eğilme, 3 çömelme; yön fark etmez
-    tablo = {(0,0):0,(0,1):3,(1,1):5,(0,2):7,(0,3):9,(1,2):10,(1,3):13,(2,2):15,(2,3):18,(3,3):20}; yanlis = []
-    for (x, y), p in tablo.items():
-        for a_, b_ in ((x, y), (y, x)):
-            pg.click(f'[data-kp="a.{a_}"]'); pg.click(f'[data-kp="b.{b_}"]')
-            if pg.evaluate("document.querySelector('[data-ff=pw]').value") != str(p): yanlis.append((a_, b_))
-            if pg.get_attribute(f'[data-kp="a.{a_}"]', 'aria-pressed') != 'true' or pg.get_attribute(f'[data-kp="b.{b_}"]', 'aria-pressed') != 'true': yanlis.append(('işaret', a_, b_))
-    denetle(not yanlis, f'alma-bırakma çifti resmî duruş puanını veriyor (16 sıra) {yanlis}')
-    pg.click('[data-kp="a.2"]'); pg.click('[data-kp="b.0"]'); pg.click('#fSteps [data-fgo="3"]')
+    yanlis = [v for v in (0, 3, 5, 7, 9, 10, 13, 15, 18, 20) if not (pg.click(f'.pwb [data-v="{v}"]') or pg.input_value('[data-ff="pw"]') == str(v))]
+    denetle(not yanlis, f'10 duruş satırının hepsi kendi puanını veriyor {yanlis}')
+    pg.click('.pwb [data-v="7"]'); pg.click('#fSteps [data-fgo="3"]')
     denetle(pg.is_hidden('#fResult') and pg.is_visible('[data-kv="tw"][data-v="0"]'), 'eksik alanla sonuca gidilmiyor, eksik adım açılıyor')
-    pg.click('[data-fzero^="tw"]'); pg.click('[data-kv="tw"][data-v="1"]'); pg.click('#fFwd'); pg.click('[data-fzero^="rom"]'); pg.click('[data-kv="org"][data-v="2"]')
+    pg.click('[data-fzero^="tw"]'); pg.click('[data-kv="tw"][data-v="1"]'); pg.click('#fFwd'); pg.click('[data-kyok]'); pg.click('[data-kv="org"][data-v="2"]')
     denetle('77' in pg.inner_text('#fLive'), 'canlı puan 77: 3,5 × (12 + 0 + 8 + 0 + 2)')
     pg.click('#fFwd'); denetle(pg.inner_text('#fResult .num') == '77' and 'Fine-Kinney' in pg.inner_text('#fRisk'), 'sonuç adımında puan ve risk satırı')
     pg.click('#fSave'); pg.wait_for_selector('#editDlg:not([hidden])'); pg.fill('#editBody [data-df="name"]', 'Rampa'); pg.fill('#editBody [data-df="workers"]', '4'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(250)
+    denetle(pg.locator('#fResult .iki > div').count() == 2 and '63' in pg.inner_text('#fResult .iki'), 'erkek (63) ve kadın (77) puanı yan yana')
+    # çıktılar: form başlığı, bütün bölümler, seçili satırlar, iki puan; çalışan adı uygulamada tutulmaz
+    with pg.expect_download() as d: pg.click('#fXl')
+    z = zipfile.ZipFile(d.value.path()); x = z.read('xl/sharedStrings.xml').decode('utf8'); n_res = sum('media/' in n for n in z.namelist())
+    denetle(all(t in x for t in ('Çalışanın adı / sicili', 'Lokasyon', 'Değerlendirenin imzası', 'Puan hesabı', '● 7', '● İki elle, simetrik', '● Yok: bu bölümde')) and n_res >= 4, f'Excel formu: başlık, işaretli satırlar ve duruş çizimleri ({n_res} resim)')
+    sh = z.read('xl/worksheets/sheet1.xml').decode('utf8'); denetle('<v>63</v>' in sh and '<v>77</v>' in sh, 'Excel: 63 ve 77 sayı olarak yazılı')
+    try:
+        import pypdf
+        with pg.expect_download(timeout=30000) as d: pg.click('#fPdf')
+        rd = pypdf.PdfReader(d.value.path()); t = ' '.join(p_.extract_text() for p_ in rd.pages)
+        denetle(len(rd.pages) == 2 and all(w in t for w in ('Çalışanın adı / sicili', 'Vücut duruşu', 'Risk bölgesi', '63', '77')), f'PDF formu 2 sayfa, başlık ve puanlar var ({len(rd.pages)})')
+    except ImportError: print('  - pypdf yok, PDF formu atlandı')
     r_ = re.search(r'= (\S+)', pg.inner_text('#fRisk')).group(1)
     pg.click('[data-go="stations"]'); denetle(r_ in re.split(r'\s+', pg.inner_text('#riskTbl tbody tr')), f'sonuçtaki risk ({r_}) tabloyla aynı')
     # kayıt açılınca sonuç adımı, duruş çifti geri gelir
     pg.click('[data-go="home"]'); pg.click('#homeRecent [data-open]'); denetle(pg.is_visible('#fResult'), 'kayıt sonuç adımında açılıyor')
-    pg.click('#fSteps [data-fgo="1"]'); denetle(pg.locator('[data-kp][aria-pressed=true]').count() == 2, 'kayıttan duruş çifti işaretli geldi')
+    pg.click('#fSteps [data-fgo="1"]'); denetle(pg.get_attribute('.pwb [data-v="7"]', 'aria-pressed') == 'true', 'kayıttan duruş satırı işaretli geldi')
     # senaryo: bütün alanlar ve karşılaştırma birlikte
     pg.click('#fSteps [data-fgo="3"]'); pg.click('[data-scgo]'); denetle(pg.is_visible('[data-ff="kg"]') and pg.is_visible('.scen') and pg.is_hidden('#fNav'), 'senaryoda bütün adımlar ve karşılaştırma görünüyor')
     pg.click('[data-scx]'); denetle(pg.is_hidden('[data-ff="kg"]'), 'senaryodan çıkınca adım görünümü')
@@ -168,7 +173,7 @@ def test_kartli_kim(b, base):
     denetle(pg.evaluate(f, {'kg': '2'})[1] and not pg.evaluate(f, {'kg': '3'})[1], '3 kg altında kapsam uyarısı')
     # itme-çekme
     pg.click('[data-go="tasks"]'); yontem(pg, 'kimpp'); pg.click('[data-kv="veh"][data-v="drw"]'); pg.fill('[data-ff="kg"]', '450'); pg.click('[data-kv="tm"][data-v="dist"]'); pg.fill('[data-ff="dist"]', '1200'); pg.click('#fFwd')
-    pg.click('[data-kv="way"][data-v="1"]'); pg.click('[data-kv="slope"][data-v="0"]'); pg.click('#fFwd'); pg.click('[data-kv="stop"][data-v="1"]'); pg.click('#fFwd')
+    pg.click('[data-kv="way"][data-v="1"]'); pg.click('[data-kv="slope"][data-v="0"]'); pg.click('#fFwd'); pg.click('[data-kl="stop|1"]'); pg.click('[data-kl="turn|1"]'); pg.click('[data-kl="turn|1"]'); pg.click('#fFwd')
     for k, v in (('pos', 5), ('org', 0), ('sex', 'm')): pg.click(f'[data-kv="{k}"][data-v="{v}"]')
     denetle('33' in pg.inner_text('#fLive'), 'itme-çekme 33: 3 × (4 + 1 + 1 + 0 + 5 + 0)')
     denetle(pg.evaluate('document.documentElement.scrollWidth') <= 390, 'telefonda yatay taşma yok')
@@ -452,7 +457,7 @@ def test_tarih_kaynak_yuvarlama(b, base):
     pg.click('#fSave'); pg.wait_for_selector('#editDlg:not([hidden])')
     pg.fill('#editBody [data-df="name"]', 'Dock'); pg.fill('#editBody [data-df="workers"]', '6'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(200)
     # C28: KIM-LHC duruş satırları için yazılı kaynak olmadığı ekranda; sağ blokta KIM-ABP notu
-    yontem(pg, 'kim19'); pg.click('#fExample'); pg.click('#fSteps [data-fgo="1"]'); pg.wait_for_timeout(60)
+    yontem(pg, 'kim19'); pg.click('#fExample'); pg.click('#fSteps [data-fgo="1"]'); pg.evaluate("document.querySelectorAll('.khelp').forEach(d=>d.open=true)"); pg.wait_for_timeout(60)
     alanlar = pg.inner_text('#fFields')
     denetle('No written source' in alanlar and 'pictograms are not copied' in alanlar, 'KIM-LHC duruş seçiminde yazılı kaynağın olmadığı ve piktogramların kopyalanmadığı yazıyor (C28)')
     pg.click('.pwb [data-v="13"]'); pg.click('#fSteps [data-fgo="3"]')
