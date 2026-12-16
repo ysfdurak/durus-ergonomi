@@ -65,6 +65,8 @@ Bilerek alınmayanlar: çok kullanıcılı bulut veritabanı ve kullanıcı giri
 
 **Masaüstü güncelleme denetimi:** `main.js` içindeki `guncellemeDenetle`, GitHub API'den son sürümü alır ve `app.getVersion()` ile karşılaştırır. Yeni sürüm varsa indirme sayfasını önerir; “Bu sürümü atla” seçimi `ayar.json`'a yazılır. Kendini otomatik güncellemez, çünkü imzasız uygulamalarda otomatik güncelleme Windows uyarılarıyla sorun çıkarır.
 
+**Rehber (Aralık 2026):** `AREAS` tablosu: her alan ya doğrudan yöntem (`rec`) ya da tek soru (`q`, `o`) verir; ortam alanı `multi`. Alt soru yalnız cevap yöntemi değiştiriyorsa sorulur. `planList` aynı yönteme giden alanları birleştirir. `test_rehber` 16 yolun hepsini dener.
+
 **Yöntem seçme kuralı (Aralık 2026):** Bir yöntem, başka hiçbirinin cevaplamadığı bir soruya cevap veriyorsa durur. Bu yüzden KIM 2001 ve ilk Strain Index (yeni sürümleri var) ile ofis kontrol listesi (ROSA aynı işi puanlı yapar) kaldırıldı. `CORE` dışında kalan RSI, HAL, DUET ve LiFFT “Uzman yöntemleri” altında kapalı gelir. Programda olmayan yöntemle yapılmış kayıt açılışta ve içe aktarmada atlanır.
 
 **Kaldırılanlar (Aralık 2026):** CSV ve JSON kopyalama (Excel ve yedek dosyası yeter), kayıt sayısı kutuları, “Değerlendirmeden sonra” kartları. İşyeri kuralları “İşyeri bilgileri” penceresinden açılır. İş rotasyonu planı ile maliyet ve geri ödeme hesabı, araç analize odaklansın diye çıkarıldı. Eski yedekteki `rot` ve `roi` alanları okunmaz, hata vermez. Önlemdeki “Tahmini maliyet” alanı duruyor.

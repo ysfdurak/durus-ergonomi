@@ -8,6 +8,7 @@ Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yay
 - **Bekleyen işler:** Başlangıçta analiz bekleyen saha kaydı ve geciken önlem, Kayıtlar'ın üstünde açık önlem sayısı yalnız varsa görünür.
 - **Diğer yöntemler:** Nordik, QEC, ROSA ve Liberty Mutual adım adım ve dokunarak doldurulur. Nordik'te ek sorular yalnız işaretlenen bölge için çıkar; kayıttan sonra “Sıradaki çalışan” aynı yerde yeni anket açar.
 - **Düzeltme:** Sayı alanları fare tekerleği ve yukarı/aşağı okla sessizce değişmez; satırlı tabloda oklar satır değiştirir. Gürültü ve titreşimde 24 saatten uzun süre, gürültüde 140 dB(A) üstü kabul edilmez.
+- **Rehber:** Evet/hayır soruları ve üç kat alt soru yerine dokunarak seçilen 8 alan ve en çok bir kısa soru; telefonda taşan yöntem tablosu düz listeye döndü.
 - **Ölçekler:** Borg, HAL ve OMNI ölçeklerinin her değerinde açıklama var.
 - **İşyeri:** Tek işyeri varken seçici görünmez, ad verilmediyse “İşyerim” rapora yazılmaz.
 - **Düzeltme:** Boş Nordik anketi artık “şikâyet yok” sayılmaz; “Hiçbirinde yok” seçilmelidir. QEC'te “yük taşıma yok” seçilince sabit duruş sorusu hemen gelir.

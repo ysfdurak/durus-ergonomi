@@ -303,6 +303,32 @@ def test_sayi_alani(b, base):
     denetle(pg.is_visible('#siteSel'), 'ikinci işyeri eklenince seçici geliyor')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_rehber(b, base):
+    print('Rehber: her seçim doğru yöntemi öneriyor, Başlat doğru formu açıyor, telefonda taşma yok')
+    pg = yeni_sayfa(b, base + '#guide', 390, 844, 'tr-TR')
+    beklenen = {('mmh', 0): 'niosh', ('mmh', 1): 'cli', ('mmh', 2): 'kim19', ('tas', None): 'kim19', ('itc', 0): 'lmm', ('itc', 1): 'kimpp', ('rep', None): 'ocra', ('pos', 0): 'reba', ('pos', 1): 'rula',
+                ('pos', 2): 'owas', ('off', None): 'rosa', ('env', 'noise'): 'noise', ('env', 'vib'): 'vib', ('env', 'heat'): 'heat', ('env', 'light'): 'light', ('cmp', None): 'nmq'}
+    kotu = []
+    for (alan, i), y in beklenen.items():
+        git(pg, 'guide'); pg.click('#gReset'); pg.click(f'#gAreas [data-gans="{alan}"]')
+        if isinstance(i, int): pg.click(f'#gSoru [data-gpick="{alan}"][data-i="{i}"]')
+        elif i: pg.click(f'#gSoru [data-gans="env_{i}"]')
+        on = pg.evaluate("[...document.querySelectorAll('#gPlan [data-start]')].map(b=>b.dataset.start)")
+        if on != [y]: kotu.append(f'{alan}/{i}: {on} ≠ {y}'); continue
+        pg.click('#gPlan [data-start]'); pg.wait_for_timeout(60)
+        if y in ('reba', 'rula', 'owas'): ok = pg.is_visible('#pWork') and pg.locator({'reba': '[data-work="move"].on', 'rula': '[data-work="fixed"].on', 'owas': '[data-work="many"].on'}[y]).count() == 1
+        else: ok = pg.evaluate("window.__durus.S.ftab") == y and pg.is_visible('#fFields')
+        if not ok: kotu.append(f'{alan}/{i}: Başlat {y} formunu açmadı')
+    denetle(not kotu, f'{len(beklenen)} yolun hepsi doğru yönteme gidiyor ' + '; '.join(kotu))
+    git(pg, 'guide'); pg.click('#gReset'); denetle(pg.is_hidden('#gPlanK') and pg.locator('#gSoru .card').count() == 0, 'seçim yokken soru ve plan yok')
+    for x in ('mmh', 'tas', 'itc', 'rep', 'pos', 'off', 'env', 'cmp'): pg.click(f'#gAreas [data-gans="{x}"]')
+    for x in ('noise', 'vib', 'heat', 'light'): pg.click(f'#gSoru [data-gans="env_{x}"]')
+    pg.click('#gSoru [data-gpick="mmh"][data-i="2"]'); pg.evaluate("document.querySelectorAll('[data-view=guide] details').forEach(d=>d.open=true)")
+    denetle(pg.locator('#gPlan [data-start="kim19"]').count() == 1 and 'Yük kaldırma, Taşıma, tutma' in pg.inner_text('#gPlan'), 'iki alan aynı yönteme gidince tek satır')
+    tas = pg.evaluate("[...document.querySelectorAll('[data-view=guide] *')].filter(e=>e.offsetParent&&(e.getBoundingClientRect().right>391||e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline')).map(e=>e.tagName+':'+e.innerText.slice(0,30))")
+    denetle(not tas, 'hiçbir yazı taşmıyor ya da kesilmiyor ' + '; '.join(tas[:4]))
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_telefon(b, base):
     print('Telefon görünümü: iki sekme, sade başlangıç, bilgisayara aktarım')
     pg = yeni_sayfa(b, base + '#home', 390, 844, 'tr-TR')

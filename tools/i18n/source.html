@@ -44,7 +44,6 @@ main{max-width:1280px;margin:0 auto;padding:14px 12px 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 h2{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 h3{margin:18px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
-.step{width:26px;height:26px;border-radius:50%;background:var(--acc2);color:var(--acc);display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
 button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;min-height:38px}
 button:hover{border-color:#c9cec8}
 button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
@@ -228,7 +227,6 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=num
 .fchips button{min-height:34px;padding:5px 12px;font-size:14px;border-radius:99px}
 .fchips button.on{background:var(--acc);border-color:var(--acc);color:#fff}.yeni .fchips button.on{background:#fff;border-color:var(--line);color:var(--ink)}
 @media(max-width:600px){.fgroup>span{min-width:0;width:100%}}
-.libcat{grid-column:1/-1;margin:14px 0 0}
 .nmqsum{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
 .nbar{display:grid;grid-template-columns:130px 1fr auto;gap:8px;align-items:center;font-size:13px;margin-top:6px}
 .bar{height:8px;background:#eef0ec;border-radius:99px;overflow:hidden}
@@ -238,34 +236,8 @@ body:not(.dl-on) .xl{display:none!important}
 .xl-off{display:none} body.dl-checked:not(.dl-on) .xl-off{display:inline}
 /* rehber */
 .lvl{color:#fff;border-radius:6px;padding:1px 7px;font-size:12.5px;font-weight:600;vertical-align:middle;white-space:nowrap}
-.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.flow div{background:#f6f7f5;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
-.flow span{font-size:13px;color:var(--muted)}
-@media(max-width:700px){.flow{grid-template-columns:1fr 1fr}}
-.gareas{display:flex;flex-direction:column;gap:10px}
-.garea{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
-.garea.on{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
-.garea.off{background:#f6f7f5;border-style:dashed}.garea.off .ghd b{color:var(--muted)}
-.ghd{display:flex;gap:10px;align-items:center;margin-bottom:2px}
-.gnum{width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
-.yn2{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}
-.yn2 button{border:0;border-radius:0;min-height:34px;padding:4px 12px}
-.yn2 button.on[data-v=yes]{background:var(--acc);color:#fff}
-.yn2 button.on[data-v=no]{background:#4b5563;color:#fff}
-.gstep{margin-top:10px}
-.gstep.done{margin-top:6px;font-size:13.5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.gopts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-.gopts button{text-align:left}
-.gopts button:hover{border-color:var(--acc);background:var(--acc2)}
-.chipsel{min-height:28px;padding:2px 10px;border-radius:99px;font-size:13px;background:var(--acc2);border-color:#cfe5df}
-.grec{margin-top:10px;border:2px solid var(--acc);border-radius:12px;padding:12px;background:#fbfdfc}
 .gnote{margin-top:8px;background:#fff8e6;border:1px solid #f3e1b0;border-radius:10px;padding:8px 10px;font-size:13.5px}
-.galt{margin-top:8px;font-size:13.5px;display:flex;flex-direction:column;gap:4px}
 .linkbtn{border:0;background:none;padding:0;min-height:0;color:var(--acc);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-size:inherit}
-.envq{border-top:1px solid var(--line);padding:9px 0}
-.envq:first-of-type{border-top:0}
-.envrec{margin-top:6px;font-size:13.5px}
-.plan{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
 .tblwrap{overflow-x:auto}
 table.cmp{width:100%;border-collapse:collapse;font-size:13.5px;min-width:680px}
 table.cmp th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px;border-bottom:1px solid var(--line)}
@@ -295,7 +267,6 @@ button.mzf{min-height:30px;padding:2px 8px;margin-left:6px}
 .tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
 .scale{display:flex;gap:3px;flex-wrap:wrap}
 .scale span{font-size:12.5px;color:#fff;border-radius:6px;padding:2px 6px}
-.libcat{margin:16px 0 6px}
 .fmeta{margin:-2px 0 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 /* istasyonlar & önlemler */
 .ctxpick{display:grid;gap:8px}.ctxpick .yer input{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);background:#fff}.ctxpick .yer input.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
@@ -487,6 +458,10 @@ a.btnlink:hover{border-color:#c9cec8}
 .kcards button>span{flex:1;min-width:0}.kcards.seg3 button>span,.kcards.ikon button>span{flex:none;max-width:100%}
 .kcards button>em{font-style:normal;font-weight:700;color:var(--acc);white-space:nowrap}
 .kcards svg{flex:none;color:var(--ink)}
+#gAreas button.on,#gSoru button.on{border-color:var(--acc);background:var(--acc2);box-shadow:inset 0 0 0 1px var(--acc)}#gSoru h2{margin-bottom:4px}#gSoru{display:grid;gap:14px}#gSoru:empty{display:none}
+.chipsel{min-height:28px;padding:2px 10px;border-radius:99px;font-size:13px;background:var(--acc2);border-color:#cfe5df}
+.gsat{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;border-top:1px solid var(--line);padding:12px 0;line-height:1.5}.gsat:first-child{border-top:0;padding-top:4px}.gsat>div{min-width:0}.gsat>button{flex:none}.gsat details{font-size:14px;margin-top:4px}.gsat summary{cursor:pointer;color:var(--muted)}
+.glist{border-top:1px solid var(--line);padding:9px 0;display:grid;grid-template-columns:minmax(110px,170px) 1fr;gap:2px 12px;font-size:14px}.glist .linkbtn{text-align:left;justify-self:start}@media (max-width:600px){.glist{grid-template-columns:1fr}}
 .kcards.bolge{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.kcards .tam{grid-column:1/-1}
 .gek{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.gek b{font-weight:600;font-size:14px}.gek button{min-height:44px;font-size:13px;padding:6px 10px}.gek button.on{border-color:var(--acc);background:var(--acc2);box-shadow:inset 0 0 0 1px var(--acc)}
 .fld select.ksel{position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:0;border:0;opacity:0;overflow:hidden;clip-path:inset(50%)}
@@ -584,13 +559,13 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
 <!-- ============ REHBER ============ -->
 <section class="view" data-view="guide" hidden>
   <div class="card">
-    <h2>Rehber: hangi yöntemi ne zaman kullanmalı?</h2>
-    <details class="ack"><summary>Açıklama</summary><p class="about">Bir iş istasyonunu dört adımda değerlendir. Anahtar sorular ISO/TR 12295’teki ön tarama yaklaşımına dayanır; ortam soruları yaygın saha kurallarıdır.</p>
-    <div class="flow"><div><b>1. Tara</b><span>Anahtar soruları evet/hayır yanıtla</span></div><div><b>2. Yöntemi seç</b><span>Evet dediğin alanda 1–3 kısa soru</span></div><div><b>3. Ölç ve hesapla</b><span>Önerilen yöntemi uygula, aynı görev adıyla kaydet</span></div><div><b>4. Önlem al, tekrar ölç</b><span>Önce-sonra karşılaştır, Excel raporu al</span></div></div></details>
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">İşte hangileri var?</h2><button class="small ghost" id="gReset">Sıfırla</button></div>
+    <p class="muted" style="margin:4px 0 0">Uyanların hepsine dokun; her biri için bir yöntem önerilir.</p>
+    <div id="gAreas" class="telis"></div>
   </div>
-  <div class="card"><h2><span class="step">1</span> Anahtar sorular <button class="small ghost" id="gReset" style="margin-left:auto">Sıfırla</button></h2><div id="gAreas" class="gareas"></div></div>
-  <div class="card"><h2><span class="step">2</span> Değerlendirme planın</h2><div id="gPlan"></div></div>
-  <div class="card"><h2>Yöntemler <button class="small ghost" id="gAdv" style="margin-left:auto"></button></h2><details class="ack"><summary>Açıklama</summary><p class="about">Listede en yaygın kullanılan yöntemler var; özel durumlar için uzman yöntemleri açılabilir. Düzeyler: <b>Tarama</b> az veriyle hızlı sonuç, <b>Ayrıntılı</b> ölçüm gerektirir, <b>Ölçüm</b> cihazla yapılır. Yöntem adına dokunarak kartını aç.</p></details><div id="gTable"></div></div>
+  <div id="gSoru"></div>
+  <div class="card" id="gPlanK" hidden><h2>Sana uygun yöntemler</h2><div id="gPlan"></div></div>
+  <div class="card"><details class="ack" style="margin:0"><summary>Bütün yöntemler</summary><div id="gTable"></div></details></div>
 </section>
 
 <!-- ============ DURUŞ ANALİZİ ============ -->
@@ -1864,7 +1839,7 @@ function go(v,opt){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b){e.preventDefault(); go(b.dataset.go);}});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(h!==view&&(VIEWS.includes(h)||h==='wizard'||h==='library'||h==='records'))go(h);});
-function startMethod(k){const g=LIBK[k].go; if(g[0]==='tasks')go('tasks',g[1]); else {if(!cur)workSel={reba:'move',rula:'fixed',owas:'many'}[k]||''; pstep=cur?pstep:1; go('posture'); toast('İş türünü onayla; yöntem ona göre seçilir.');}}
+function startMethod(k){const g=LIBK[k].go; if(g[0]==='tasks')go('tasks',g[1]); else {if(cur&&cur.id)$('#cancelBtn').click(); if(!cur)workSel={reba:'move',rula:'fixed',owas:'many'}[k]||''; pstep=cur?pstep:1; go('posture'); toast('İş türünü onayla; yöntem ona göre seçilir.');}}
 
 /* =====================================================================
    6) BAŞLANGIÇ
@@ -1939,84 +1914,49 @@ const lvlBadge=l=>`<span class="lvl" style="background:${esc(LVL_C[l]||'#64748b'
 
 const CORE=new Set(['reba','rula','owas','qec','niosh','cli','kim19','kimpp','lmm','ocra','rosa','nmq','height','noise','vib','heat','light']); // dışında kalan RSI, DUET, HAL, LiFFT: “Uzman yöntemleri”
 const visM=k=>CORE.has(k)||S.adv;
+// Alanlar ISO/TR 12295'teki ön tarama sorularına dayanır (3 kg, 1 saat eşikleri); ortam soruları yaygın saha kurallarıdır.
+// tree: {rec,why,alt} ya da tek soru {q,o:[[metin,{rec…}]]}. Alt soru yalnız cevap yöntemi değiştiriyorsa sorulur.
 const AREAS=[
- {k:'mmh',n:'Elle taşıma',q:'3 kg veya daha ağır bir yük elle kaldırılıyor, taşınıyor, tutuluyor, itiliyor ya da çekiliyor mu?',tree:{q:'İşin türü ne?',o:[
-  ['Kaldırma veya indirme',{q:'Yük ve yükseklikler her seferinde aynı mı?',o:[
-    ['Evet, tek tip kaldırma',{q:'Mesafeleri şerit metreyle ölçebilir misin?',o:[
-      ['Evet',{rec:'niosh',why:'Tek tip kaldırma için önerilen ağırlık sınırını doğrudan verir; sahada en yaygın kaldırma yöntemi.',alt:[['kim19','Ölçüm yapamadığında veya BAuA formatında rapor istendiğinde'],['lifft','Günün birikimli bel yükünü görmek için']]}],
-      ['Hayır, gözlemle yetineceğim',{rec:'kim19',why:'BAuA’nın yöntemi; ölçüm gerektirmeden günlük kaldırma yükünü kadın ve erkek için ayrı puanlar.',alt:[['niosh','Ölçüm yapabildiğinde kesin ağırlık sınırı için']]}]]}],
-    ['Hayır, farklı yükler veya raf seviyeleri',{q:'Mesafeleri şerit metreyle ölçebilir misin?',o:[
-      ['Evet',{rec:'cli',why:'NIOSH’un çok görevli hâli; farklı kaldırmaları tek indekste birleştirir.',alt:[['kim19','Ölçüm yapamadığında'],['lifft','Birikimli hasarı ve iyileştirme senaryolarını karşılaştırmak için']]}],
-      ['Hayır, gözlemle yetineceğim',{rec:'kim19',why:'Her farklı yük için ayrı kayıtla gözleme dayalı puan verir.',alt:[]}]]}]]}],
-  ['Taşıma (birkaç metreden uzun)',{q:'El yüksekliğini, mesafeyi ve sıklığı ölçebilir misin?',o:[
-    ['Evet',{rec:'lmm',why:'Taşınan ağırlığı çalışanların yüzde kaçının kabul edebileceğini hesaplar (Snook tablolarının güncel hâli).',alt:[['kim19','Tutma ve taşımayı gözlemle puanlamak için']]}],
-    ['Hayır',{rec:'kim19',why:'Taşıma mesafesini ve süresini gözlemle puanlar.',alt:[]}]]}],
-  ['İtme veya çekme (araba, transpalet, kasa)',{q:'Elinde dijital kuvvet ölçer var mı?',o:[
-    ['Evet',{rec:'lmm',why:'Ölçülen kuvveti çalışan nüfusunun kabul edebileceği sınırla karşılaştırır (Snook tablolarının güncel hâli).',alt:[['kimpp','Araç, zemin ve günlük mesafeyi de hesaba katan BAuA puanı için; ikisi birlikte en sağlam sonucu verir']]}],
-    ['Hayır',{rec:'kimpp',why:'BAuA’nın yöntemi; kuvvet ölçmeden araç tipi, toplam ağırlık, günlük mesafe, zemin ve araç durumundan puan verir.',alt:[['lmm','Kuvvet ölçer edindiğinde nüfusa göre kesin sınır için'],['reba','İtme sırasındaki duruşu da görmek için']]}]]}],
-  ['Yükü uzun süre tutma',{rec:'kim19',why:'BAuA 2019 sürümü tutma süresini koşullar bölümünde puanlar.',alt:[]}]]}},
- {k:'rep',n:'Tekrarlı el-kol işi',q:'El ve kollar kısa bir hareket döngüsünü tekrarlıyor ve bu iş vardiyada toplam 1 saat veya daha uzun sürüyor mu?',tree:{q:'Neyi değerlendirmek istiyorsun?',o:[
-  ['Tekrar, kuvvet, duruş ve molaları birlikte (önerilen yol)',{rec:'ocra',why:'ISO 11228-3’ün önerdiği yaklaşım; mola düzenini de hesaba katan, sahada en yaygın tekrarlı iş yöntemi.',alt:[['rula','Kol-bilek duruşunu videodan ayrıca görmek için'],['rsi','Kuvvet ve süre ölçümün varsa sayısal ikinci görüş için'],['duet','Az veriyle hızlı ön sonuç için']]}],
-  ['Yalnız kol, bilek ve boyun duruşu',{rec:'rula',why:'Duruş açılarını videodan puanlar.',alt:[['ocra','Tekrar, kuvvet ve molaları da katmak için']]}]]}},
- {k:'pos',n:'Zorlayıcı duruş',q:'Gövde, boyun veya kollar belirgin eğik ya da kalkık; bu duruş birkaç saniyeden uzun sürüyor veya sık tekrarlanıyor mu?',tree:{q:'İşin karakteri hangisine daha yakın?',o:[
-  ['Tüm vücut kullanılıyor, duruşlar değişken (depo, bakım, sağlık)',{rec:'reba',why:'REBA bacakları ve değişen duruşları da puanlar.',alt:[['owas','Vardiya boyunca çok sayıda duruşu sınıflamak için']]}],
-  ['Sabit istasyon, kol-bilek-boyun ağırlıklı (montaj, masa başı, kasa)',{rec:'rula',why:'RULA üst ekstremiteyi daha ayrıntılı puanlar.',alt:[['reba','Bacak ve gövde de önemliyse; aynı kareden otomatik hesaplanır']]}],
-  ['Vardiya boyunca çok sayıda duruşu hızla sınıflamak',{rec:'owas',why:'OWAS hızlı kodlama için geliştirildi; duruşların dağılımını gösterir.',alt:[['reba','Kritik kareleri ayrıntılı değerlendirmek için']]}]]}},
- {k:'off',n:'Ofis ve bilgisayar işi',q:'Çalışan günün önemli bir kısmını bilgisayar başında geçiriyor mu?',tree:{rec:'rosa',why:'Ofis için yayımlanmış puanlı yöntem; sandalye, ekran, fare ve klavyeyi birlikte değerlendirir. 5 ve üstü eylem gerektirir.',alt:[['height','Masa yüksekliğine karar vermek için']]}},
- {k:'env',n:'Ortam koşulları',multi:[
-  ['noise','Yaklaşık 2 m uzaktaki biriyle konuşmak için sesini yükseltmek gerekiyor mu?','Gürültü ölçümüyle günlük maruziyeti yönetmelik değerleriyle karşılaştır.'],
-  ['vib','Titreşimli el aleti (taşlama, kırıcı, matkap) veya titreşen araç (forklift, iş makinesi) düzenli kullanılıyor mu?','Günlük titreşim maruziyetini A(8) ile hesapla.'],
-  ['heat','Sıcak ortamda (fırın, döküm, yazın depo veya dış saha) fiziksel iş yapılıyor mu?','WBGT ölçümüyle ısı stresini iş yüküne göre değerlendir.'],
-  ['light','Okumakta veya ayrıntıyı görmekte zorlanılıyor, göz yorgunluğu şikâyeti var mı?','Aydınlık düzeyini lüksmetreyle ölç.']]},
- {k:'cmp',n:'Çalışan şikâyetleri',q:'Çalışanlar ağrı, sızı veya rahatsızlık bildiriyor mu?',tree:{rec:'nmq',why:'Şikâyetin hangi bölgede ve ne kadar yaygın olduğunu sistematik toplar; ardından o bölgeye uygun yöntemi seçersin.',alt:[]}}
+ {k:'mmh',n:'Yük kaldırma',q:'3 kg ve üstü yük elle kaldırılıyor ya da indiriliyor',tree:{q:'Mesafeleri şerit metreyle ölçebilir misin?',o:[
+  ['Evet, yük ve yükseklik hep aynı',{rec:'niosh',why:'Önerilen ağırlık sınırını kg olarak verir.',alt:[['kim19','Ölçüm yapamadığında'],['lifft','Günün birikimli bel yükünü görmek için']]}],
+  ['Evet, yükler ya da yükseklikler farklı',{rec:'cli',why:'NIOSH’un çok görevli hâli; farklı kaldırmaları tek indekste birleştirir.',alt:[['kim19','Ölçüm yapamadığında'],['lifft','Birikimli bel yükünü görmek için']]}],
+  ['Hayır',{rec:'kim19',why:'Ölçüm istemez; ağırlık, günlük sayı ve duruştan puan verir.',alt:[['niosh','Ölçüm yapabildiğinde kesin ağırlık sınırı için']]}]]}},
+ {k:'tas',n:'Taşıma, tutma',q:'3 kg ve üstü yük elde taşınıyor ya da uzun süre tutuluyor',tree:{rec:'kim19',why:'Taşıma ve tutmayı ölçüm istemeden puanlar.',alt:[['lmm','Taşımada mesafe, el yüksekliği ve sıklığı ölçebiliyorsan']]}},
+ {k:'itc',n:'İtme, çekme',q:'Araba, transpalet ya da tekerlekli kap elle hareket ettiriliyor',tree:{q:'Elinde dijital kuvvet ölçer var mı?',o:[
+  ['Evet',{rec:'lmm',why:'Ölçülen kuvveti, çalışanların yüzde kaçının kabul edebileceğiyle karşılaştırır.',alt:[['kimpp','Zemin, araç ve günlük mesafeyi de katmak için']]}],
+  ['Hayır',{rec:'kimpp',why:'Kuvvet ölçmeden araç, ağırlık, mesafe ve zeminden puan verir.',alt:[['lmm','Kuvvet ölçer edindiğinde'],['reba','İtme sırasındaki duruşu da görmek için']]}]]}},
+ {k:'rep',n:'Tekrarlı el işi',q:'El ve kol aynı hareketi vardiyada toplam 1 saatten uzun tekrarlıyor',tree:{rec:'ocra',why:'Tekrar, kuvvet, duruş ve molaları birlikte puanlar.',alt:[['rula','Yalnız kol, bilek ve boyun duruşu için'],['rsi','Kuvvet ve süre ölçümün varsa ikinci görüş için'],['duet','Az veriyle hızlı ön sonuç için']]}},
+ {k:'pos',n:'Zorlayıcı duruş',q:'Gövde, boyun ya da kollar eğik veya kalkık çalışılıyor',tree:{q:'İş hangisine daha yakın?',o:[
+  ['Tüm vücut çalışıyor, duruş değişken',{rec:'reba',why:'Bacakları ve değişen duruşları da puanlar.',alt:[['owas','Vardiya boyunca çok sayıda duruşu sınıflamak için']]}],
+  ['Sabit yerde; kol, bilek ve boyun ağırlıklı',{rec:'rula',why:'Kol, bilek ve boynu daha ayrıntılı puanlar.',alt:[['reba','Bacak ve gövde de önemliyse']]}],
+  ['Vardiya boyunca çok sayıda duruşu sınıflamak istiyorum',{rec:'owas',why:'Hızlı kodlanır; duruşların dağılımını gösterir.',alt:[['reba','Kritik kareleri ayrıntılı değerlendirmek için']]}]]}},
+ {k:'off',n:'Bilgisayar işi',q:'Günün önemli kısmı ekran başında geçiyor',tree:{rec:'rosa',why:'Sandalye, ekran, fare ve klavyeyi birlikte puanlar.',alt:[['height','Masa yüksekliğine karar vermek için']]}},
+ {k:'env',n:'Gürültü, titreşim, sıcaklık, ışık',q:'Ortam çalışanı rahatsız ediyor ya da zorluyor',multi:[
+  ['noise','2 m uzaktakiyle konuşmak için ses yükseltiliyor','Günlük maruziyeti yönetmelik değerleriyle karşılaştırır; ses ölçümü gerekir.'],
+  ['vib','Titreşimli el aleti ya da titreşen araç kullanılıyor','Günlük maruziyeti A(8) hesaplar; ivme ölçümü ya da üretici beyanı gerekir.'],
+  ['heat','Sıcak ortamda fiziksel iş yapılıyor','Isı stresini iş yüküne göre değerlendirir; WBGT ölçümü gerekir.'],
+  ['light','Ayrıntıyı görmekte zorlanılıyor, göz yoruluyor','Aydınlığı işin gerektirdiği düzeyle karşılaştırır; lüksmetre gerekir.']]},
+ {k:'cmp',n:'Ağrı şikâyeti',q:'Çalışanlar ağrı ya da sızı bildiriyor',tree:{rec:'nmq',why:'Şikâyetin hangi bölgede ve ne kadar yaygın olduğunu gösterir.',alt:[]}}
 ];
 S.guide=S.guide||{ans:{},path:{}};
-function walk(a){const path=S.guide.path[a.k]||[]; let n=a.tree; const steps=[]; for(const i of path){ if(!n||!n.o||!n.o[i])break; steps.push({n,i}); n=n.o[i][1]; } return {steps,cur:n};}
-function recHTML(r,ak){const L=LIBK[r.rec];
-  return `<div class="grec"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><span class="muted" style="font-size:12px">Önerilen yöntem</span><div style="font-size:18px;font-weight:700">${L.n} ${lvlBadge(L.lvl)}</div><div style="margin-top:4px">${r.why}</div></div><div class="row"><button class="small" data-card="${esc(L.k)}">Yöntem kartı</button><button class="primary small" data-start="${esc(L.k)}">Başlat</button></div></div>
-  <div class="muted" style="margin-top:6px">Gereken: ${L.tools} · Süre: ${L.time}</div>
-  ${r.note?`<div class="gnote">${r.note}</div>`:''}
-  ${(()=>{const al=(r.alt||[]).filter(([k])=>visM(k)); return al.length?`<div class="galt"><b>Ne zaman başka yöntem?</b>${al.map(([k,w])=>`<div><button class="linkbtn" data-card="${esc(k)}">${LIBK[k].n}</button>${CORE.has(k)?'':' <span class="lvl" style="background:#64748b">Uzman</span>'} — ${w}</div>`).join('')}</div>`:'';})()}</div>`;}
-function areaHTML(a,idx){
-  const ans=S.guide.ans[a.k];
-  let body='';
-  if(a.multi){
-    body=a.multi.map(([k,q,why])=>{const v=S.guide.ans['env_'+k]; return `<div class="envq"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:10px"><span>${q}</span>${ynBtns('env_'+k,v)}</div>${v==='yes'?`<div class="envrec">→ <b>${LIBK[k].n}</b> ${lvlBadge(LIBK[k].lvl)} · ${why} <button class="linkbtn" data-card="${esc(k)}">Kart</button> <button class="primary small" data-start="${esc(k)}">Başlat</button></div>`:''}</div>`;}).join('');
-    return `<div class="garea${esc(a.multi.some(([k])=>S.guide.ans['env_'+k]==='yes')?' on':'')}"><div class="ghd"><span class="gnum">${idx+1}</span><b>${a.n}</b></div>${body}</div>`;
-  }
-  if(ans==='yes'){
-    const {steps,cur}=walk(a);
-    body=steps.map(({n,i},d)=>`<div class="gstep done"><span class="muted">${n.q}</span> <button class="chipsel" data-gback="${esc(a.k)}" data-depth="${esc(d)}">${n.o[i][0]} ✎</button></div>`).join('');
-    if(cur&&cur.o) body+=`<div class="gstep"><b>${cur.q}</b><div class="gopts">${cur.o.map((o,i)=>`<button data-gpick="${esc(a.k)}" data-i="${esc(i)}">${o[0]}</button>`).join('')}</div></div>`;
-    else if(cur&&cur.rec) body+=recHTML(cur,a.k);
-  } else if(ans==='no') body='<div class="muted">Bu alan için değerlendirme gerekmiyor.</div>';
-  return `<div class="garea${esc(ans==='yes'?' on':ans==='no'?' off':'')}"><div class="ghd"><span class="gnum">${idx+1}</span><b>${a.n}</b></div><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:10px;margin:6px 0 4px"><span>${a.q}</span>${ynBtns(a.k,ans)}</div>${body}</div>`;
-}
-const ynBtns=(k,v)=>`<span class="yn2"><button data-gans="${esc(k)}" data-v="yes" class="${esc(v==='yes'?'on':'')}">Evet</button><button data-gans="${esc(k)}" data-v="no" class="${esc(v==='no'?'on':'')}">Hayır</button></span>`;
-function planList(){
-  const out=[];
-  AREAS.forEach(a=>{
-    if(a.multi){a.multi.forEach(([k])=>{if(S.guide.ans['env_'+k]==='yes')out.push({k,area:a.n});});return;}
-    if(S.guide.ans[a.k]!=='yes')return; const {cur}=walk(a); if(cur&&cur.rec)out.push({k:cur.rec,area:a.n});
-  });
-  return out;
-}
+const gVar=k=>S.guide.ans[k]==='yes';
+// Seçili alanın sonucu: {rec…} ya da cevap bekleyen soru {q,o}
+function gDal(a){const i=(S.guide.path[a.k]||[])[0], o=a.tree.o&&a.tree.o[i]; return a.tree.o?(o?o[1]:a.tree):a.tree;}
+function planList(){const out=[], ekle=(k,n,r)=>{const v=out.find(x=>x.k===k); if(v)v.n.push(n); else out.push({k,n:[n],why:r.why,alt:r.alt||[]});};
+  AREAS.filter(a=>gVar(a.k)).forEach(a=>{if(a.multi)a.multi.forEach(([k,,why])=>{if(gVar('env_'+k))ekle(k,LIBK[k].n,{why});}); else {const r=gDal(a); if(r.rec)ekle(r.rec,a.n,r);}});
+  return out;}
 function renderGuide(){
-  $('#gAreas').innerHTML=AREAS.map(areaHTML).join('');
-  const pl=planList(), answered=AREAS.filter(a=>a.multi?a.multi.some(([k])=>S.guide.ans['env_'+k]):S.guide.ans[a.k]).length;
-  $('#gPlan').innerHTML=pl.length?`<ol class="plan">${pl.map((p,i)=>`<li><div class="row" style="justify-content:space-between"><span><b>${LIBK[p.k].n}</b> <span class="muted">· ${p.area}</span> ${lvlBadge(LIBK[p.k].lvl)}</span><span class="row"><button class="small" data-card="${esc(p.k)}">Kart</button><button class="primary small" data-start="${esc(p.k)}">Başlat</button></span></div></li>`).join('')}</ol><p class="muted" style="margin:8px 0 0">Hepsini aynı görev adıyla kaydet; İstasyonlar sayfasında birlikte görünür ve tek Excel raporunda toplanır.</p>`
-    :`<div class="muted">${answered?'Evet dediğin alanlarda soruları tamamladıkça önerilen yöntemler burada listelenir.':'Yukarıdaki anahtar soruları yanıtladıkça değerlendirme planın burada oluşur.'}</div>`;
-  $('#gTable').innerHTML=CATS.map(c=>{const ls=LIB.filter(L=>L.cat===c&&visM(L.k)); if(!ls.length)return '';
-    return `<h3 class="libcat">${c}</h3><div class="tblwrap"><table class="cmp"><thead><tr><th>Yöntem</th><th>Düzey</th><th>Ne zaman</th><th>Gereken</th><th>Süre</th></tr></thead><tbody>${ls.map(L=>`<tr><td><button class="linkbtn" data-card="${esc(L.k)}"><b>${L.n}</b></button></td><td>${lvlBadge(L.lvl)}</td><td>${L.when}</td><td>${L.tools}</td><td style="white-space:nowrap">${L.time}</td></tr>`).join('')}</tbody></table></div>`;}).join('');
-  $('#gAdv').textContent=S.adv?'Uzman yöntemlerini gizle':'Uzman yöntemlerini de göster';
-  bindGuide($('[data-view="guide"]'));
+  const sec=(k,t,q)=>`<button data-gans="${esc(k)}" aria-pressed="${gVar(k)}" class="${gVar(k)?'on':''}"><b>${t}</b><span>${q}</span></button>`;
+  $('#gAreas').innerHTML=AREAS.map(a=>sec(a.k,a.n,a.q)).join('');
+  $('#gSoru').innerHTML=AREAS.filter(a=>gVar(a.k)&&(a.multi||a.tree.o)).map(a=>`<div class="card"><h2>${a.n}</h2>${a.multi?`<p class="muted" style="margin:0">Hangileri var?</p><div class="telis">${a.multi.map(([k,q])=>sec('env_'+k,LIBK[k].n,q)).join('')}</div>`
+    :`<p style="margin:0 0 8px">${a.tree.q}</p><div class="kcards">${a.tree.o.map(([t],i)=>{const on=(S.guide.path[a.k]||[])[0]===i; return `<button data-gpick="${esc(a.k)}" data-i="${esc(i)}" aria-pressed="${on}" class="${on?'on':''}"><span>${t}</span></button>`;}).join('')}</div>`}</div>`).join('');
+  const pl=planList(); $('#gPlanK').hidden=!pl.length;
+  $('#gPlan').innerHTML=pl.map(p=>{const L=LIBK[p.k]; return `<div class="gsat"><div><b>${L.n}</b> <span class="muted">· ${p.n.join(', ')}</span><div>${p.why}</div><button class="linkbtn" data-card="${esc(p.k)}">Nasıl uygulanır?</button>${p.alt.length?`<details><summary>Başka seçenek</summary>${p.alt.map(([k,w])=>`<div><button class="linkbtn" data-card="${esc(k)}">${LIBK[k].n}</button> · ${w}</div>`).join('')}</details>`:''}</div><button class="primary" data-start="${esc(p.k)}">Başlat</button></div>`;}).join('');
+  const sat=ls=>ls.map(L=>`<div class="glist"><button class="linkbtn" data-card="${esc(L.k)}"><b>${L.n}</b></button><span>${L.when}</span></div>`).join('');
+  $('#gTable').innerHTML=CATS.map(c=>{const ls=LIB.filter(L=>L.cat===c&&CORE.has(L.k)); return ls.length?`<h3>${c}</h3>${sat(ls)}`:'';}).join('')+`<h3>Uzman yöntemleri</h3>${sat(LIB.filter(L=>!CORE.has(L.k)))}`;
+  const g=S.guide; $$('[data-view="guide"] [data-gans]').forEach(b=>b.onclick=()=>{const k=b.dataset.gans; if(gVar(k)){delete g.ans[k]; delete g.path[k];} else g.ans[k]='yes'; persist(); renderGuide();});
+  $$('[data-view="guide"] [data-gpick]').forEach(b=>b.onclick=()=>{g.path[b.dataset.gpick]=[+b.dataset.i]; persist(); renderGuide();});
 }
-function bindGuide(root){
-  root.querySelectorAll('[data-gans]').forEach(b=>b.onclick=()=>{const k=b.dataset.gans; S.guide.ans[k]=S.guide.ans[k]===b.dataset.v?undefined:b.dataset.v; if(S.guide.ans[k]!=='yes')delete S.guide.path[k]; persist(); renderGuide();});
-  root.querySelectorAll('[data-gpick]').forEach(b=>b.onclick=()=>{const k=b.dataset.gpick; (S.guide.path[k]=S.guide.path[k]||[]).push(+b.dataset.i); persist(); renderGuide();});
-  root.querySelectorAll('[data-gback]').forEach(b=>b.onclick=()=>{const k=b.dataset.gback; S.guide.path[k]=(S.guide.path[k]||[]).slice(0,+b.dataset.depth); persist(); renderGuide();});
-}
-$('#gAdv').onclick=()=>{S.adv=!S.adv; persist(); renderGuide(); buildFtabs();};
 $('#gReset').onclick=()=>{S.guide={ans:{},path:{}}; persist(); renderGuide();};
 
 // Yöntem kartı (açılır pencere)
@@ -4360,7 +4300,7 @@ const HELP=[
   <li><b>Raporu al.</b> Sonuç ekranında, kayıtta, istasyonda ya da işyerinde “Rapor oluştur”a dokun; PDF ya da Excel seç.</li></ol>`},
  {id:'pages',t:'Sayfalar ne işe yarar?',b:`<table class="cmp"><tbody>
   <tr><td><b>Başlangıç</b></td><td>Son kayıtlar ve hızlı giriş noktaları.</td></tr>
-  <tr><td><b>Rehber</b></td><td>Hangi yöntemi ne zaman kullanacağını soran karar ağacı ve yöntem kartları.</td></tr>
+  <tr><td><b>Rehber</b></td><td>Hangi yöntemi ne zaman kullanacağını bulan kısa sorular ve yöntem kartları.</td></tr>
   <tr><td><b>Saha</b></td><td>Sahada fotoğraf, video karesi ve kısa bilgi toplama; analizi sonra masada yaparsın.</td></tr>
   <tr><td><b>İstasyonlar</b></td><td>İşyeri → istasyon → görev yapısı, risk haritası, kayıtlar ve günlük maruziyet. Telefondaki kayıtlar buraya aktarılır.</td></tr>
   <tr><td><b>Risk tablosu</b></td><td>Risk değerlendirme tablosu, vücut bölgeleri, dışa aktarma ve yedek.</td></tr>
