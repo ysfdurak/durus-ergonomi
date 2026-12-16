@@ -169,12 +169,12 @@ def test_kartli_kim(b, base):
     with pg.expect_download() as d: rap(pg, 'f', 'xl')
     z = zipfile.ZipFile(d.value.path()); x = z.read('xl/sharedStrings.xml').decode('utf8')
     denetle(all(t in x for t in ('Çalışanın Adı/Sicili', 'Lokasyon: ', 'Değerlendirmeyi Yapanın Görevi', 'ZAMAN AĞIRLIĞI', 'YÜK AĞIRLIĞI', 'KONUM AĞIRLIĞI', 'UYGULAMA AĞIRLIĞI', 'RİSK SKORU = ', '● 7', '● İki elle, simetrik', '● Yok')), 'Excel formu basılı formun başlıkları ve bölümleriyle, seçilen satırlar işaretli')
-    # her duruş hücresinde doğru çizim: 20 resmin sırası resmî tablodaki dik/hafif/derin/çömelme gruplarıyla aynı olmalı
+    # her duruş hücresinde doğru çizim: ilk 4 resim açıklama satırı, kalan 20'nin sırası resmî tablodaki dik/hafif/derin/çömelme gruplarıyla aynı olmalı
     import hashlib
     rel = dict(re.findall(r'Id="(\w+)"[^>]*Target="\.\./media/([^"]+)"', z.read('xl/drawings/_rels/drawing1.xml.rels').decode()) or [(a, b) for b, a in re.findall(r'Target="\.\./media/([^"]+)"[^>]*Id="(\w+)"', z.read('xl/drawings/_rels/drawing1.xml.rels').decode())])
     sira = [hashlib.md5(z.read('xl/media/' + rel[e])).hexdigest() for e in re.findall(r'r:embed="(\w+)"', z.read('xl/drawings/drawing1.xml').decode())]
-    bek = [0,0,1,2, 0,1,1,3, 1,1,2,2, 0,2,2,3, 0,3,3,3]; es = {}
-    denetle(len(sira) == 20 and all(es.setdefault(g, h) == h for g, h in zip(bek, sira)) and len(set(es.values())) == 4, f'Excel: 20 duruş çizimi doğru hücrede ({len(sira)})')
+    bek = [0,1,2,3, 0,0,1,2, 0,1,1,3, 1,1,2,2, 0,2,2,3, 0,3,3,3]; es = {}
+    denetle(len(sira) == 24 and all(es.setdefault(g, h) == h for g, h in zip(bek, sira)) and len(set(es.values())) == 4, f'Excel: 4 açıklama ve 20 duruş çizimi doğru hücrede ({len(sira)})')
     sh = z.read('xl/worksheets/sheet1.xml').decode('utf8'); denetle('<v>63</v>' in sh and '<v>77</v>' in sh, 'Excel: 63 ve 77 sayı olarak yazılı')
     try:
         import pypdf
@@ -328,6 +328,30 @@ def test_rehber(b, base):
     tas = pg.evaluate("[...document.querySelectorAll('[data-view=guide] *')].filter(e=>e.offsetParent&&(e.getBoundingClientRect().right>391||e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline')).map(e=>e.tagName+':'+e.innerText.slice(0,30))")
     denetle(not tas, 'hiçbir yazı taşmıyor ya da kesilmiyor ' + '; '.join(tas[:4]))
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
+def test_tasma(b, base):
+    print('Taşma taraması: 360 piksel telefonda bütün formların bütün adımları ve sayfalar, iki dilde')
+    T = """()=>[...document.querySelectorAll('main *')].filter(e=>e.offsetParent&&!e.closest('svg')&&(e.getBoundingClientRect().right>innerWidth+1||(e.scrollWidth>e.clientWidth+2&&e.clientWidth>0&&!e.matches('input,select,.tblwrap,.mhead span')&&getComputedStyle(e).display!=='inline'))).map(e=>e.tagName+' '+e.scrollWidth+'/'+e.clientWidth+' '+e.innerText.slice(0,24)).slice(0,2)"""
+    for dil, yol in (('tr-TR', ''), ('en-GB', 'en/')):
+        pg = yeni_sayfa(b, base + yol + '#posture', 360, 780, dil); kotu = []
+        def bak(ad):
+            pg.evaluate("document.querySelectorAll('main details').forEach(d=>d.open=true)"); pg.wait_for_timeout(40)
+            r = pg.evaluate(T)
+            if r: kotu.append(f'{ad}: {r[-1]}')
+        elle_ac(pg, {'trunk': 42, 'neck': 25, 'ua': 60, 'la': 40, 'wr': 20, 'kn': 45}, 'lift')
+        for i in (1, 3, 4): adim(pg, i); bak(f'duruş {i}')
+        git(pg, 'tasks'); pg.click('#advT')
+        for k in pg.evaluate("Object.keys(window.__durus.FORMS)"):
+            git(pg, 'tasks'); yontem(pg, 'niosh' if k == 'cli' else k)
+            if k == 'cli': pg.click('#fSteps [data-fgo="0"]'); pg.click('#fMeta [data-mode="cli"]')
+            if pg.is_visible('#fExample'): pg.click('#fExample')
+            n = pg.locator('#fSteps button:visible').count()
+            for i in range(max(n, 1)):
+                if n: pg.click(f'#fSteps [data-fgo="{i}"]')
+                bak(f'{k} {i + 1}')
+        for v in ('home', 'guide', 'stations', 'actions', 'report', 'field', 'help'): git(pg, v); bak(v)
+        denetle(not kotu, f'{yol or "tr"}: hiçbir ekranda yazı taşmıyor ' + '; '.join(kotu[:6]))
+        denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
 def test_telefon(b, base):
     print('Telefon görünümü: iki sekme, sade başlangıç, bilgisayara aktarım')

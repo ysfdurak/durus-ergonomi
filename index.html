@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-/9E/uWOFvhSHlhAYXGBABcskL3vQAzSJ8j6WJZZcr/4=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-Fpk34zGF8CEFzUnpqpkHwnDljJwg/ToADj/6J+oEMbM=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -152,7 +152,8 @@ canvas#cv{width:100%;border-radius:12px;background:#222;touch-action:none;displa
 .nogor #cv,.nogor #facingSeg,.nogor #autoBtn,.nogor #undoBtn,.nogor #clearBtn,.nogor #mzBtn,.nogor #nextHint{display:none!important}
 table.angles{width:100%;border-collapse:collapse;font-size:14px}
 table.angles td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
-table.angles td:last-child{text-align:right}
+table.angles td:last-child{text-align:right}table.angles .acz{width:54%}.acz svg{max-width:100%;height:auto;display:block;margin:auto}
+@media (max-width:600px){table.angles input{width:64px}}
 table.angles input{width:78px;border:1px solid var(--line);border-radius:8px;padding:5px 6px;text-align:right}
 table.angles input.ov{border-color:var(--warn);background:#fff7ed}
 .sub{font-size:12px;color:var(--muted)}
@@ -323,7 +324,7 @@ table.rmap td{padding:6px 8px;border-radius:8px;background:#f6f7f5;vertical-alig
 .stat span{font-size:12px;color:var(--muted)}
 .chart svg{width:100%;height:auto;display:block;margin-top:8px}
 textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:10px;padding:8px;font:12px "IBM Plex Mono",monospace}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b1f1d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b1f1d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;width:max-content;max-width:calc(100vw - 24px)}.ncz{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}.ncz svg{width:100%;height:auto}@media (max-width:560px){.ncz{grid-template-columns:1fr 1fr}}.sectam{font-size:13px;color:var(--muted);font-weight:400;line-height:1.35;margin-top:4px;text-align:left}
 #toast.on{opacity:1}
 
 /* ===== Kullanılabilirlik iyileştirmeleri (Kas 2026) ===== */
@@ -342,7 +343,7 @@ select{border:1px solid var(--line);border-radius:10px;padding:7px 9px;backgroun
 .datanote{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
 .datanote b{color:var(--ink)}
 #fMini{position:fixed;left:12px;right:12px;bottom:12px;z-index:45;border:0;border-radius:14px;color:#fff;padding:10px 14px;display:none;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-weight:600;text-align:left}
-#fMini.on{display:flex}
+#fMini.on{display:flex}@media (max-width:900px){#fMini{bottom:78px}}
 .pwarn{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .pwarn div{font-size:13px;background:#fff8e6;border:1px solid #f3e1b0;border-radius:10px;padding:7px 10px}
 .corr{margin-top:8px;font-size:13.5px;background:#eef6ff;border:1px solid #c7dcf5;border-radius:10px;padding:9px 11px}
@@ -465,6 +466,12 @@ a.btnlink:hover{border-color:#c9cec8}
 .kcards button>span{flex:1;min-width:0}.kcards.seg3 button>span,.kcards.ikon button>span{flex:none;max-width:100%}
 .kcards button>em{font-style:normal;font-weight:700;color:var(--acc);white-space:nowrap}
 .kcards svg{flex:none;color:var(--ink)}
+/* Dar ekran: hiçbir form, sonuç ya da yardım tablosu sayfayı genişletmez (tarama: test_tasma) */
+.fwrap>*,.stickyRes,.result{min-width:0}.result,.tips,.fld{overflow-wrap:anywhere}.result sub,.result sup{white-space:nowrap}
+.fld .lab{flex-wrap:wrap}.fld .lab>span:first-child{min-width:0;flex:1 1 130px}.fld .lab>span+span{flex:none}
+.result .big>div{min-width:0}.result .lvl{overflow-wrap:break-word}.result,.result .lvl,.result .act{word-break:normal;hyphens:auto}
+@media (max-width:560px){.result .big{flex-wrap:wrap;gap:4px 12px}.result .num{font-size:38px;white-space:nowrap}.mhead{font-size:11px;gap:0 2px}.mhead span{white-space:nowrap;justify-self:center}}
+.hbody table.cmp{min-width:0}.hbody table.cmp td:first-child{min-width:90px}
 #gAreas button.on,#gSoru button.on{border-color:var(--acc);background:var(--acc2);box-shadow:inset 0 0 0 1px var(--acc)}#gSoru h2{margin-bottom:4px}#gSoru{display:grid;gap:14px}#gSoru:empty{display:none}
 .chipsel{min-height:28px;padding:2px 10px;border-radius:99px;font-size:13px;background:var(--acc2);border-color:#cfe5df}
 .gsat{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;border-top:1px solid var(--line);padding:12px 0;line-height:1.5}.gsat:first-child{border-top:0;padding-top:4px}.gsat>div{min-width:0}.gsat>button{flex:none}.gsat details{font-size:14px;margin-top:4px}.gsat summary{cursor:pointer;color:var(--muted)}
@@ -483,8 +490,8 @@ a.btnlink:hover{border-color:#c9cec8}
 .pwh{font-size:12px;font-weight:600;color:var(--muted);background:#fafbf9;text-align:center;padding:6px 0}
 .pwb button{border:0;border-top:1px solid var(--line);border-radius:0;padding:0;min-height:64px}.pwb button>*{border-left:1px solid var(--line);height:100%;display:flex;align-items:center;justify-content:center}.pwb button>:first-child{border-left:0}
 .pwb button>em{font-style:normal;font-weight:700;font-size:17px}.pwb button.on{background:var(--acc2);box-shadow:inset 0 0 0 2px var(--acc)}.pwb button.on em{color:var(--acc)}
-.pwc{display:flex;flex-wrap:wrap;justify-content:center;gap:0 2px;padding:3px}.pwc svg{width:38px;height:38px;color:var(--ink)}.kcards button>.pwc{flex:none;max-width:90px}
-@media (max-width:700px){.pwt{grid-template-columns:1fr}.pwb .pwc:has(svg:nth-child(4)){padding-inline:calc(50% - 40px)}}
+.pwc{display:flex;flex-wrap:wrap;justify-content:center;gap:0 2px;padding:3px}.pwc svg{width:44px;height:44px;color:var(--ink)}.pwc small{width:100%;text-align:center;font-size:12px;font-weight:500;line-height:1.25;padding-bottom:3px}.kcards button>.pwc{flex:none;max-width:90px}
+@media (max-width:700px){.pwt{grid-template-columns:1fr}.pwb .pwc:has(svg:nth-child(4)){padding-inline:calc(50% - 47px)}}
 .mhead,.fld.mrow{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,64px);gap:0 6px;align-items:center}.mhead{font-size:12px;font-weight:600;color:var(--muted);text-align:center;padding:0 12px 4px}
 .fld.mrow{border-radius:0;margin:0;border-top-width:0;padding:6px 12px}.mhead+.fld.mrow{border-top-width:1px;border-radius:12px 12px 0 0}.fld.mrow:last-child{border-radius:0 0 12px 12px}
 .mbtn{display:contents}.mbtn button{padding:0;min-height:44px;font-weight:600}.mbtn button.on,.kliste button.on{border-color:var(--acc);background:var(--acc2);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
@@ -2131,17 +2138,21 @@ function workAdj(j,k){j.work=k; if(k==='sit'&&!sitting(j))j.legMode='sit'; else 
 // Gözlem simgeleri (özgün): gri figür, turuncu hareketin yönü
 const GCIZ=(()=>{const g=d=>`<path d="${d}" fill="none" stroke="#3c4642" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`, t=d=>`<path d="${d}" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`, b=(x,y,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#3c4642"/>`;
   const bac='M30 38L24 56M30 38L36 56', omuz='M19 36V23H41V36', sol='M19 36V23H41';
+  // Üstten görünen açık el (bilek 0,0; parmaklar yukarı) ve önden yüz: yön yalnız çubuktan anlaşılmıyordu
+  const el=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-7.5" y="-17" width="15" height="18" rx="4" fill="#3c4642"/><path d="M-5.7 -17V-26M-1.9 -17V-29M1.9 -17V-28.5M5.7 -17V-25" stroke="#3c4642" stroke-width="3.1" stroke-linecap="round"/><path d="M6 -5L12.5 -13" stroke="#3c4642" stroke-width="4" stroke-linecap="round"/></g>`, kol=d=>`<path d="${d}" fill="none" stroke="#3c4642" stroke-width="10"/>`, kes=d=>`<path d="${d}" stroke="#7d8783" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/>`;
+  const om=g('M9 56C13 45 47 45 51 56')+kol('M30 46V38'), goz=(...p)=>p.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.7" fill="#ffffff"/>`).join(''), agiz=d=>`<path d="${d}" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" fill="none"/>`;
   return {trunkTwist:g('M30 22V38'+bac+omuz)+b(30,12)+t('M14 40C18 48 42 48 46 40M46 40L38 41M46 40L48 48'),trunkSide:g('M42 25L28 40L24 56M28 40L35 56M31 19L52 30M31 19L28 32M52 30L50 42')+b(47,14)+t('M28 8C36 4 46 4 55 12M55 12L47 11M55 12L55 4'),
-    neckTwist:g('M10 54C16 42 44 42 50 54M30 42V34')+b(30,24,11)+g('M40 24H45')+t('M14 12C20 3 40 3 46 12M46 12L38 11M46 12L47 4'),neckSide:g('M10 54C16 42 44 42 50 54M30 42L34 34')+b(40,24,11)+t('M18 14C22 6 30 4 38 7M38 7L31 10M38 7L33 1'),
+    neckTwist:om+'<ellipse cx="30" cy="27" rx="11" ry="13" fill="#3c4642"/><path d="M39 24L46 30L39 32Z" fill="#3c4642"/>'+goz([32,24],[38,24])+agiz('M34 34H38')+t('M13 12C20 3 40 3 47 11M47 11L39 10M47 11L48 3'),
+    neckSide:om+kes('M30 38V10')+'<g transform="rotate(28 30 42)"><ellipse cx="30" cy="27" rx="11" ry="13" fill="#3c4642"/>'+goz([26,25],[34,25])+agiz('M27 33H33')+'</g>'+t('M14 14C18 5 28 2 37 5M37 5L30 9M37 5L32 -1'),
     uaAbd:g('M30 22V38'+bac+sol+'L56 23')+b(30,12)+t('M44 42C51 40 55 36 56 30M56 30L50 33M56 30L59 37'),uaRaised:g('M30 24V38'+bac+'M19 34V18L30 23L41 18V34')+b(30,12)+t('M10 30V14M10 14L6 20M10 14L14 20M50 30V14M50 14L46 20M50 14L54 20'),
-    uaSupported:g('M20 22V40L18 56M20 40L34 42V56M20 26L30 34H44')+b(22,12)+t('M32 40H56M52 40V56'),wristDev:g('M22 56V32M22 32L38 12')+b(22,32,4)+t('M14 18C18 8 26 4 36 6M36 6L29 2M36 6L30 11'),
-    laMidline:g('M30 22V38'+bac+sol+'V32L20 34')+b(30,12)+`<path d="M30 2V58" stroke="#c2410c" stroke-width="2" stroke-dasharray="4 4"/>`,wristTwistEnd:g('M6 32H40M40 26L54 28M40 38L54 36M40 26V38')+t('M24 18C32 12 32 52 24 46M24 46L31 47M24 46L27 39'),
+    uaSupported:g('M20 22V40L18 56M20 40L34 42V56M20 26L30 34H44')+b(22,12)+t('M32 40H56M52 40V56'),wristDev:kol('M26 60V40')+kes('M26 38V6')+el(26,39,34)+t('M8 20C11 10 18 5 28 5M28 5L21 1M28 5L22 10'),
+    laMidline:g('M30 22V38'+bac+sol+'V32L20 34')+b(30,12)+`<path d="M30 2V58" stroke="#c2410c" stroke-width="2" stroke-dasharray="4 4"/>`,wristTwistEnd:kol('M0 32H26')+el(26,32,90)+t('M10 17C21 10 21 54 10 47M10 47L18 49M10 47L14 40'),
     actStatic:`<circle cx="30" cy="30" r="20" fill="none" stroke="#3c4642" stroke-width="4"/>`+t('M30 18V30L39 35'),actRepeat:t('M14 26C18 12 40 10 46 24M46 24L37 23M46 24L49 15M46 34C42 48 20 50 14 36M14 36L23 37M14 36L11 45'),
     actRapid:g('M16 20V36L12 54M16 36L22 54M46 30L36 38L34 54M36 38L42 54')+b(16,12)+b(51,26)+t('M22 12H36M36 12L30 8M36 12L30 16'),shock:t('M34 6L18 32H30L24 54L44 26H31Z')};})();
-$$('[data-g]').forEach(e=>e.insertAdjacentHTML('afterbegin',`<svg width="56" height="56" viewBox="0 0 60 60" aria-hidden="true">${GCIZ[e.dataset.g]}</svg>`));
+$$('[data-g]').forEach(e=>e.insertAdjacentHTML('afterbegin',`<svg width="64" height="64" viewBox="0 0 60 60" aria-hidden="true">${GCIZ[e.dataset.g]}</svg>`));
 /* Yük sorulmadan geçilmez: boş alan “0 kg” sayılıp sonuçta uyarılmak yerine burada “Yük yok” ya da kg seçilir (cur.yukOk). */
 function yukSync(){const z=!(+cur.adj.loadKg>0); $('#yukYok').classList.toggle('on',z&&!!cur.yukOk); $('#yukYok').setAttribute('aria-pressed',z&&!!cur.yukOk); $('[data-adj="coupling"]').hidden=workM(cur.adj)!=='reba'||z&&!(+cur.adj.coupling>0); if(!z||cur.yukOk)$('#fsYuk').classList.remove('need');}
-function syncAdj(){$$('[data-adj]').forEach(el=>{const v=cur.adj[el.dataset.adj]; if(el.type==='checkbox')el.checked=!!v; else el.value=el.dataset.adj==='loadKg'&&!(+v>0)?'':v;}); yukSync();}
+function syncAdj(){$$('[data-adj]').forEach(el=>{const v=cur.adj[el.dataset.adj]; if(el.type==='checkbox')el.checked=!!v; else el.value=el.dataset.adj==='loadKg'&&!(+v>0)?'':v;}); yukSync(); secTam('#workCard');}
 $('#yukYok').onclick=()=>{if(!cur)return; cur.adj.loadKg=0; cur.adj.shock=false; cur.yukOk=1; syncAdj(); updateScores();};
 $('#gozYok').onclick=()=>{if(!cur)return; $$('.gts input').forEach(x=>{cur.adj[x.dataset.adj]=false;}); syncAdj(); updateScores(); ileri();};
 function ileri(){if(badField('#workCard'))return; if(pstep===4&&cur&&!(+cur.adj.loadKg>0)&&!cur.yukOk&&cur.adj.work!=='sit'){const f=$('#fsYuk'); f.classList.add('need'); f.scrollIntoView({behavior:'smooth',block:'center'}); toast('Yükü yaz ya da “Yük yok”a dokun.'); return;} goStep(pstep+1);}
@@ -2540,7 +2551,7 @@ function fieldHTML(f,d){
   if(f.t==='chk')return `<div class="fld"><label class="lab" style="justify-content:flex-start;gap:10px;font-weight:500;cursor:pointer"><input type="checkbox" data-fc="${esc(f.id)}" ${d[f.id]?'checked':''} style="width:18px;height:18px;accent-color:var(--acc);flex:none">${f.l}</label>${help}</div>`;
   if(f.t==='yn')return `<div class="fld"><div class="lab"><span style="font-weight:500">${f.l}</span><span class="yn" data-yn="${esc(f.id)}">${[['1','Evet'],['0','Hayır'],['-','—']].map(([v,l])=>`<button data-v="${esc(v)}" class="${esc(d[f.id]===v?'on':'')}" title="${esc(v==='-'?'Uygulanmaz':l)}">${l}</button>`).join('')}</span></div></div>`;
   if(f.t==='rows'){const rows=d[f.id]||[];
-    return `<div class="fld"><div class="lab">${f.l}</div>${help}<div class="rows">${rows.map((r,i)=>`<div class="rowc"><div class="rowh"><b>${f.rl||'Satır'} ${i+1}</b>${rows.length>(f.min||1)?`<button class="small ghost danger" data-rdel="${esc(f.id)}.${i}">Kaldır</button>`:''}</div><div class="rgrid">${f.cols.map(c=>c.t==='sel'
+    return `<div class="fld"><div class="lab">${f.l}</div>${help}${S.ftab==='cli'?`<div class="ncz">${['H','V','D','A'].map(x=>NCIZ[x]).join('')}</div>`:''}<div class="rows">${rows.map((r,i)=>`<div class="rowc"><div class="rowh"><b>${f.rl||'Satır'} ${i+1}</b>${rows.length>(f.min||1)?`<button class="small ghost danger" data-rdel="${esc(f.id)}.${i}">Kaldır</button>`:''}</div><div class="rgrid">${f.cols.map(c=>c.t==='sel'
       ?`<label>${c.l}<select data-rf="${esc(f.id)}.${i}.${c.id}">${isBlank(r[c.id])?SEL0:''}${c.o.map(([v,l])=>`<option value="${esc(v)}"${String(r[c.id])===v?' selected':''}>${l}</option>`).join('')}</select></label>`
       :`<label><span>${c.l}${c.u?` <span class="unit">${c.u}</span>`:''}</span><input type="number" min="0"${c.max?` max="${esc(c.max)}"`:''} step="any" inputmode="decimal" data-rf="${esc(f.id)}.${i}.${c.id}" value="${esc(r[c.id])}"></label>`).join('')}</div></div>`).join('')}</div>${rows.length<(f.max||8)?`<button class="small" data-radd="${esc(f.id)}" style="margin-top:8px">+ ${f.rl||'Satır'} ekle</button>`:''}</div>`;}
   // Nordik: ağrıyan bölgeye dokunulur; iki ek soru yalnız o bölge için açılır. Hiç dokunulmadan sonuç çıkmaz (d.yok).
@@ -2582,11 +2593,15 @@ function renderForm(){
   $('#fSave').textContent=fedit[k]?'Değişiklikleri kaydet':'Kaydet';
   updateForm();
 }
+// Dar ekranda açılır listede yarıda kesilen seçim altına tam yazılır
+const secOl=document.createElement('canvas').getContext('2d');
+function secTam(kok){$$(kok+' select:not(.ksel)').forEach(e=>{const g=getComputedStyle(e), t=e.selectedOptions[0]; let n=e.nextElementSibling; if(!n||n.className!=='sectam')n=null; secOl.font=g.fontWeight+' '+g.fontSize+' '+g.fontFamily;
+  if(t&&e.value!==''&&e.offsetParent&&secOl.measureText(t.text).width>e.clientWidth-parseFloat(g.paddingLeft)-parseFloat(g.paddingRight)-18){if(!n){n=document.createElement('div'); n.className='sectam'; e.after(n);} n.textContent=t.text;} else if(n)n.remove();});}
 function updateForm(){
   const k=S.ftab, m=FORMS[k].calc(fdraft[k]);
   $('#fResult').style.background=LV[m.lv]; $('#fResult').innerHTML=resultHTML(m,null,KART[k]?FORMS[k].short:'')+guideHTML(S.ftab);
   $('#fTips').innerHTML=tipsHTML(m.tips||[],m.v==null?'Sonuç oluşunca öneriler burada görünür.':'Belirgin bir iyileştirme noktası görünmüyor.',fedit[k]);
-  renderScen('form'); kartSync();
+  renderScen('form'); kartSync(); secTam('#fFields');
 }
 $('#fExample').onclick=()=>{const k=S.ftab, d=fdraft[k], ex=exampleOf(k), set=FEX[k]||(FEX[k]=new Set()); let n=0;
   // Yalnız boş alanlar doldurulur: kullanıcının ya da saha kaydının girdiği değerler ezilmez.
@@ -2627,11 +2642,11 @@ const KART={
 FORMS.ocra.fields.forEach(f=>{if(f.t!=='sel'||f.id==='hand')return; if(f.id!=='ovh')f.puan=1; if(f.id!=='rec'&&f.id!=='dyn')f.dd=1;});
 /* NIOSH ölçüleri nereden alınır: özgün yandan (H, V, D) ve üstten (A) çizimler. Turuncu ok ölçülecek mesafedir. */
 const NCIZ=(()=>{const ok=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1), p=(x,y,b)=>`M${x} ${y}L${(x-6*Math.cos(b-.5)).toFixed(1)} ${(y-6*Math.sin(b-.5)).toFixed(1)}M${x} ${y}L${(x-6*Math.cos(b+.5)).toFixed(1)} ${(y-6*Math.sin(b+.5)).toFixed(1)}`; return `<path d="M${x1} ${y1}L${x2} ${y2}${p(x2,y2,a)}${p(x1,y1,a+Math.PI)}" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round"/>`;};
-  const kes=d=>`<path d="${d}" fill="none" stroke="#9aa39e" stroke-width="1.5" stroke-dasharray="4 3"/>`, hf=(x,y,t)=>`<text x="${x}" y="${y}" font-size="15" font-weight="700" fill="#c2410c" font-family="Arial, sans-serif">${t}</text>`;
+  const kes=d=>`<path d="${d}" fill="none" stroke="#9aa39e" stroke-width="1.5" stroke-dasharray="4 3"/>`, hf=(x,y,t)=>`<text x="${x}" y="${y}" font-size="15" font-weight="700" fill="#c2410c" font-family="Roboto, Arial, sans-serif">${t}</text>`;
   const ins='<path d="M6 104H114" stroke="#9aa39e" stroke-width="2"/><path d="M34 32V64L30 102H40M34 64L38 102M34 38L50 54L70 54" fill="none" stroke="#3c4642" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="20" r="8" fill="#3c4642"/>', kt=(y,o=1)=>`<rect x="68" y="${y}" width="24" height="18" rx="2" fill="#b45309" fill-opacity="${o}"/>`, sv=x=>`<svg width="132" height="112" viewBox="0 0 124 110" aria-hidden="true">${x}</svg>`;
   return {H:sv(ins+kt(45)+kes('M36 102V82M80 63V82')+ok(38,82,78,82)+hf(53,78,'H')),V:sv(ins+kt(45)+kes('M80 54H108')+ok(102,57,102,101)+hf(108,84,'V')),
     D:sv(ins+kt(45)+kt(8,.35)+kes('M92 17H108M92 54H108')+ok(102,20,102,51)+hf(108,40,'D')),
-    A:sv('<ellipse cx="62" cy="82" rx="26" ry="11" fill="#3c4642"/><circle cx="62" cy="80" r="9" fill="#7d8783"/>'+kes('M62 70V12M62 70L102 28')+'<rect x="50" y="18" width="24" height="18" rx="2" fill="#b45309" fill-opacity=".35"/><rect x="88" y="24" width="24" height="18" rx="2" fill="#b45309"/><path d="M62 38A32 32 0 0 1 84 47M84 47L76 47M84 47L82 39" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round"/>'+hf(84,64,'A'))};})();
+    A:sv('<ellipse cx="62" cy="84" rx="25" ry="10" fill="#7d8783"/><path d="M40 82L53 40M84 82L71 40" stroke="#7d8783" stroke-width="6" stroke-linecap="round"/><circle cx="62" cy="80" r="10" fill="#3c4642"/><path d="M56 72L62 64L68 72Z" fill="#3c4642"/>'+kes('M62 62V10M62 78L104 30')+'<rect x="50" y="18" width="24" height="18" rx="2" fill="#b45309" fill-opacity=".35"/><rect x="90" y="24" width="24" height="18" rx="2" fill="#b45309" transform="rotate(42 102 33)"/><path d="M62 44A34 34 0 0 1 85 53M85 53L77 53M85 53L83 45" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round"/>'+hf(88,66,'A')+'<text x="62" y="106" font-size="11" text-anchor="middle" fill="#59645f" font-family="Roboto, Arial, sans-serif">üstten bakış</text>')};})();
 FORMS.niosh.fields.forEach(f=>{if(NCIZ[f.id])f.ciz=NCIZ[f.id];});
 const fstep={}; let fTabsOpen=false, fDon=false; // fDon: liste açık bir formdan geldi, “Forma dön” gösterilir
 // Resmî formdaki 10 duruş satırı, dört duruşun alma ve bırakma eşleşmesidir (yön fark etmez): satır/sütun dik, hafif, derin, çömelme.
@@ -2657,7 +2672,8 @@ const FIG={
     sw:cz('M14 8V46H46V8M14 20H46M14 33H46M24 8V46M36 8V46')+teker([18,53,3],[42,53,3]),cont:cz('M8 16H52L48 44H12ZM6 16H54')+teker([17,51,4],[43,51,4]),
     fx4:cz('M10 12V44H52M10 12H4')+kutu_(22,33)+kutu_(35,33)+teker([18,51,4],[44,51,3]),fx6:cz('M6 14V44H54V14M6 29H54')+teker([12,51,3],[30,51,3],[48,51,3]),
     drw:cz('M8 8L16 34V44H54M16 44H54')+teker([16,50,4],[48,50,3]),rail:cz('M4 10H56M30 10V24M18 24H42V44H18Z')+teker([24,13,2],[36,13,2]),crane:cz('M4 8H56M30 8V30M30 30C38 32 34 44 27 38')}};
-const pwCell=i=>`<span class="pwc">${FIG.pw[i].join('')}</span>`;
+const PW_AD=['Dik','Hafif eğik ya da kol yukarıda','Derin eğik','Çömelme, diz çökme'];
+const pwCell=i=>`<span class="pwc">${FIG.pw[i].join('')}<small>${PW_AD[i]}</small></span>`;
 const vehSvg=k=>`<svg width="46" height="46" viewBox="0 0 60 60" aria-hidden="true">${FIG.veh[k]}</svg>`;
 // "3 · metin" ya da "metin +3" biçimindeki puanı metinden ayırır; puan kartın sağında durur.
 const KOD=/^[A-Z]\d · /; // QEC seçenek kodu (A1, H3) yalnız raporda yazar
@@ -3067,7 +3083,7 @@ function genelModel(rec){
   // OCRA seçeneklerinin değeri puanın kendisidir; metinde yazmadığı için sütuna buradan konur.
   const met=(f,o,l)=>f.puan?[l,fmtN(+o)]:(y=>y?[y[2],y[1]]:kartMetin(f,o,l))(l.match(/^([−+][\d,]+) · (.*)$/));
   const kur=kisa=>{bl.length=0; let b=null; const yeni=x=>{b=[[{t:x.toLocaleUpperCase(document.documentElement.lang==='en'?'en':'tr'),s:N,f:'blk'}]]; bl.push(b);};
-    F.fields.forEach(f=>{ if(f.sec){yeni(f.sec);return;} if(f.show&&!f.show(d))return; if(!b)yeni('Genel'); const v=d[f.id], dg=x=>b.push([{t:f.l||f.id,s:6},{t:x,s:4,h:'c',b:1,f:'on'}]);
+    F.fields.forEach(f=>{ if(f.sec){yeni(f.sec); if(f.sec==='Konum ölçüleri'||k==='cli'&&f.sec==='Kaldırma görevleri')b.push(Object.assign(['H','V','D','A'].map((x,i)=>({g:[NCIZ[x]],s:[3,2,3,2][i],key:'nc'+x,H:72})),{u:6})); return;} if(f.show&&!f.show(d))return; if(!b)yeni('Genel'); const v=d[f.id], dg=x=>b.push([{t:f.l||f.id,s:6},{t:x,s:4,h:'c',b:1,f:'on'}]);
       if(f.t==='num')dg(v===''||v==null?'—':fmtN(+v)+(f.u?' '+f.u:''));
       else if(f.t==='yn')dg({'1':'Evet','0':'Hayır','-':'Uygulanmaz'}[v]||'—');
       else if(f.t==='chk'){const [x,q]=kartMetin(f,'',f.l), f2=v?'on':''; b.push([{t:isr(v,x),s:9,f:f2,b:!!v},{t:q,s:1,h:'c',b:1,f:f2}]);}
@@ -3088,7 +3104,7 @@ function genelModel(rec){
   const sol=[], sag=[], yari=Math.ceil((n+son.length)/2);
   let sagda=false; bl.forEach(b=>{if(!sagda&&sol.length&&sol.length+b.length/2>yari)sagda=true; (sagda?sag:sol).push(...b);}); sag.push(...son);
   const W=Array(10).fill(dik?8.4:10), Q=Array(10).fill(dik?21.9:34.2);
-  return {k,m,sol,sag,yon:dik?'portrait':'landscape',LW:W,RW:W,PL:Q,PR:Q,ad:F.n.toLocaleUpperCase(document.documentElement.lang==='en'?'en':'tr')+' DEĞERLENDİRME FORMU',kisa:F.short,tam:(LIBK[k]||{}).full||F.n,...formUst(rec)};
+  return {k,m,sol,sag,yon:dik?'portrait':'landscape',LW:W,RW:W,PL:Q,PR:Q,ad:F.n.toLocaleUpperCase(document.documentElement.lang==='en'?'en':'tr').replace(/LİFFT/,'LiFFT').replace(/LİBERTY/,'LIBERTY')+' DEĞERLENDİRME FORMU',kisa:F.short,tam:(LIBK[k]||{}).full||F.n,...formUst(rec)};
 }
 function formModels(rec){
   if(rec.type==='posture')return results(rec).map(([n])=>durusModel(rec,n.toLowerCase()));
@@ -3106,7 +3122,7 @@ function formModel(rec){
   const yok=ids=>{const on=ids.every(i=>fld(i).t==='chk'?!d[i]:String(d[i])==='0'); sag.push([{t:isr(on,'Yok'),s:2,f:on?'on':'',b:on},{t:'0',s:1,h:'c',f:on?'on':'',b:1}]);};
   if(k==='kim19'){
     bas(sol,14,'ZAMAN AĞIRLIĞI · günde kaldırma, tutma, taşıma sayısı: '+num(+d.n)); zaman('…’e kadar',KIM19_T,+d.n); zpuan(KIM19_T);
-    bas(sol,14,'KONUM AĞIRLIĞI · vücut duruşu'); sol.push([3,3,1,3,3,1].map((w,i)=>({t:['Alma / bırakma','Bırakma / alma','Ağ.'][i%3],s:w,f:'gr',b:1,h:'c'})));
+    bas(sol,14,'KONUM AĞIRLIĞI · vücut duruşu'); sol.push(Object.assign([3,4,3,4].map((w,i)=>({g:FIG.pw[i],s:w,key:'pwl'+i})),{u:2})); sol.push([3,4,3,4].map((w,i)=>({t:PW_AD[i],s:w,h:'c',k:1}))); sol.push([3,3,1,3,3,1].map((w,i)=>({t:['Alma / bırakma','Bırakma / alma','Ağ.'][i%3],s:w,f:'gr',b:1,h:'c'})));
     for(let i=0;i<5;i++)sol.push(Object.assign([0,1].flatMap(b=>{const v=PWB[b][i], on=v===String(d.pw), [x,y]=pwPair(v), f=on?'on':''; return [{g:FIG.pw[x],s:3,f,key:'pw'+x},{g:FIG.pw[y],s:3,f,key:'pw'+y},{t:isr(on,v+(+v>=9?'*':'')),s:1,h:'c',b:1,f}];}),{u:2}));
     sol.push([{t:'Ek duruş ağırlığı (toplam en fazla 6)',s:8,f:'gr',b:1},...['Yok','Ara sıra','Sık'].map(x=>({t:x,s:2,f:'gr',b:1,h:'c'}))]);
     ['tw','far','ra','os'].forEach(id=>{const f=fld(id); sol.push([{t:f.l,s:8},...f.o.map(([v,l])=>{const on=String(d[id])===v; return {t:isr(on,kartMetin(f,v,l)[1]||'0'),s:2,h:'c',f:on?'on':'',b:on};})]);});
