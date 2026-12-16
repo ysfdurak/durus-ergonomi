@@ -7,9 +7,12 @@ Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yay
 - **İki bölüm:** Menüde yalnız Analiz ve Kayıtlar var; yardım ve dil sağ üstte. Yöntemler, rehber ve fotoğraf toplama başlangıç ekranından açılır.
 - **Bekleyen işler:** Başlangıçta analiz bekleyen saha kaydı ve geciken önlem, Kayıtlar'ın üstünde açık önlem sayısı yalnız varsa görünür.
 - **Diğer yöntemler:** Nordik, QEC, ROSA ve Liberty Mutual adım adım ve dokunarak doldurulur. Nordik'te ek sorular yalnız işaretlenen bölge için çıkar; kayıttan sonra “Sıradaki çalışan” aynı yerde yeni anket açar.
+- **Düzeltme:** Sayı alanları fare tekerleği ve yukarı/aşağı okla sessizce değişmez; satırlı tabloda oklar satır değiştirir. Gürültü ve titreşimde 24 saatten uzun süre, gürültüde 140 dB(A) üstü kabul edilmez.
+- **Ölçekler:** Borg, HAL ve OMNI ölçeklerinin her değerinde açıklama var.
+- **İşyeri:** Tek işyeri varken seçici görünmez, ad verilmediyse “İşyerim” rapora yazılmaz.
 - **Düzeltme:** Boş Nordik anketi artık “şikâyet yok” sayılmaz; “Hiçbirinde yok” seçilmelidir. QEC'te “yük taşıma yok” seçilince sabit duruş sorusu hemen gelir.
 - **Kaldırılan yöntemler:** KIM 2001, ilk Strain Index ve ofis kontrol listesi; bunlarla yapılmış kayıtlar açılmaz. Çalışma yüksekliği ve ortam ölçümleri öne alındı; RSI, HAL, DUET ve LiFFT “Uzman yöntemleri” altında.
-- **Sadeleşen sayfalar:** Sayı kutuları, “Değerlendirmeden sonra” kartları, CSV ve JSON kopyalama kalktı; işyeri kuralları “İşyerini düzenle” içinde.
+- **Sadeleşen sayfalar:** Sayı kutuları, “Değerlendirmeden sonra” kartları, CSV ve JSON kopyalama kalktı; işyeri kuralları “İşyeri bilgileri” içinde.
 - **Kaldırıldı:** İş rotasyonu planı ile maliyet ve geri ödeme hesabı (ekran, Excel, PDF). Eski yedekler sorunsuz açılır; bu iki bölümün verisi alınmaz.
 
 # 2026-12-15 · Sonuçtan rehbere bağlantı (web)

@@ -67,7 +67,7 @@ Bilerek alınmayanlar: çok kullanıcılı bulut veritabanı ve kullanıcı giri
 
 **Yöntem seçme kuralı (Aralık 2026):** Bir yöntem, başka hiçbirinin cevaplamadığı bir soruya cevap veriyorsa durur. Bu yüzden KIM 2001 ve ilk Strain Index (yeni sürümleri var) ile ofis kontrol listesi (ROSA aynı işi puanlı yapar) kaldırıldı. `CORE` dışında kalan RSI, HAL, DUET ve LiFFT “Uzman yöntemleri” altında kapalı gelir. Programda olmayan yöntemle yapılmış kayıt açılışta ve içe aktarmada atlanır.
 
-**Kaldırılanlar (Aralık 2026):** CSV ve JSON kopyalama (Excel ve yedek dosyası yeter), kayıt sayısı kutuları, “Değerlendirmeden sonra” kartları. İşyeri kuralları “İşyerini düzenle” penceresinden açılır. İş rotasyonu planı ile maliyet ve geri ödeme hesabı, araç analize odaklansın diye çıkarıldı. Eski yedekteki `rot` ve `roi` alanları okunmaz, hata vermez. Önlemdeki “Tahmini maliyet” alanı duruyor.
+**Kaldırılanlar (Aralık 2026):** CSV ve JSON kopyalama (Excel ve yedek dosyası yeter), kayıt sayısı kutuları, “Değerlendirmeden sonra” kartları. İşyeri kuralları “İşyeri bilgileri” penceresinden açılır. İş rotasyonu planı ile maliyet ve geri ödeme hesabı, araç analize odaklansın diye çıkarıldı. Eski yedekteki `rot` ve `roi` alanları okunmaz, hata vermez. Önlemdeki “Tahmini maliyet” alanı duruyor.
 
 ### Önce–sonra bağı (Kasım 2026)
 

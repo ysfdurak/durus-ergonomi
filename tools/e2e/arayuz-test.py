@@ -287,6 +287,22 @@ def test_diger_yontemler(b, base):
     pg.click('[data-kv="mode"][data-v="static"]'); denetle(pg.is_visible('[data-kv="Bs"][data-v="1"]') and pg.locator('[data-kv="Bm"]').count() == 0, 'QEC: durağan iş seçilince sabit duruş sorusu geliyor')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_sayi_alani(b, base):
+    print('Sayı alanları: tekerlek ve ok tuşu değeri değiştirmez; ölçeklerin her değerinde yazı; tek işyeri sade')
+    pg = yeni_sayfa(b, base + '#tasks', 1280, 800, 'tr-TR'); pg.click('#ftabs [data-ftab="noise"]')
+    L = lambda i, c: f'[data-rf="rows.{i}.{c}"]'
+    pg.click(L(0, 'L')); pg.keyboard.type('88'); pg.mouse.wheel(0, 120); pg.wait_for_timeout(80)
+    denetle(pg.input_value(L(0, 'L')) == '88', 'tekerlek ses düzeyini değiştirmiyor')
+    pg.click('[data-radd]'); denetle(pg.evaluate("document.activeElement.dataset.rf") == 'rows.1.L', 'yeni satır eklenince ilk hücresine geçiyor')
+    pg.keyboard.press('ArrowUp'); denetle(pg.evaluate("document.activeElement.dataset.rf") == 'rows.0.L' and pg.input_value(L(0, 'L')) == '88', 'yukarı ok üst satıra geçiyor, değer aynı')
+    pg.fill(L(0, 'T'), '30'); denetle('0–24' in pg.inner_text('#fFields'), '30 saat işaretlendi')
+    bos = pg.evaluate("(()=>{const o=[],F=window.__durus.FORMS; for(const k in F)F[k].fields.forEach(f=>[f,...(f.cols||[])].forEach(c=>{if(c.o&&c.id!=='F')c.o.forEach(([v,l])=>{if(/^[\\d,.]+$/.test(l))o.push(k+'.'+c.id+':'+l);});})); return o;})()")
+    denetle(not bos, 'yazısız ölçek değeri yok ' + ', '.join(bos[:6]))
+    git(pg, 'stations'); denetle(pg.is_hidden('#siteSel'), 'tek işyerinde seçici yok')
+    pg.click('#siteEdit'); pg.click('#siteYeni'); pg.fill('#editBody [data-df="name"]', 'Şube'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(120)
+    denetle(pg.is_visible('#siteSel'), 'ikinci işyeri eklenince seçici geliyor')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_telefon(b, base):
     print('Telefon görünümü: iki sekme, sade başlangıç, bilgisayara aktarım')
     pg = yeni_sayfa(b, base + '#home', 390, 844, 'tr-TR')
