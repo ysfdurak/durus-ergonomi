@@ -2389,7 +2389,7 @@ function buildAngTable(){
 }
 // Sonucun altında yöntemin portföy sitesindeki rehberi: tablolar, elle hesap ve örnek. İngilizcesi olmayan rehber İngilizce sürümde gösterilmez.
 const GUIDE_URL='https://ysfdurak.com/';
-const GUIDES={reba:['reba-nasil-hesaplanir','reba-assessment'],rula:['rula-nedir-reba-farki'],owas:['owas-nedir'],niosh:['niosh-kaldirma-denklemi','niosh-lifting-equation'],cli:['niosh-kaldirma-denklemi','niosh-lifting-equation'],rosa:['ofis-ergonomisi-rosa'],noise:['gurultu-maruziyeti-hesaplama'],heat:['isi-stresi-wbgt','wbgt-heat-stress']};
+const GUIDES={reba:['reba-nasil-hesaplanir','reba-assessment'],rula:['rula-nedir-reba-farki','rula-assessment'],owas:['owas-nedir','owas-method'],kim19:['kim-yontemi-kaldirma-tasima','kim-lifting-holding-carrying'],kimpp:['kim-itme-cekme','kim-pushing-pulling'],niosh:['niosh-kaldirma-denklemi','niosh-lifting-equation'],cli:['niosh-kaldirma-denklemi','niosh-lifting-equation'],rosa:['ofis-ergonomisi-rosa','rosa-office-ergonomics'],noise:['gurultu-maruziyeti-hesaplama','noise-exposure-calculation'],heat:['isi-stresi-wbgt','wbgt-heat-stress']};
 function guideHTML(k){
   const g=GUIDES[k]||[], en=document.documentElement.lang==='en', slug=g[en?1:0]; if(!slug)return '';
   return `<div class="gdlink"><a href="${GUIDE_URL}${en?'en/guides/':'tr/rehber/'}${slug}/?utm_source=durus" target="_blank" rel="noopener">Nasıl hesaplanır? ↗</a></div>`;
@@ -3132,7 +3132,7 @@ function formModel(rec){
     secenek('org',{bas:'İş organizasyonu'});
   }else{
     const sure=d.tm==='dur', wc=(KPP_VEH.find(v=>v[0]===d.veh)||[,,0])[2], vi=KPP_VEH.findIndex(v=>v[0]===d.veh), bi=KPP_LB.findIndex(x=>+d.kg<=x);
-    bas(sol,14,'ZAMAN AĞIRLIĞI · '+(sure?'günlük süre: '+num(+d.dur)+' dk':'günlük mesafe: '+num(+d.dist)+' m')); zaman('m',KPP_DIST,sure?null:+d.dist); zaman('dk',KPP_DUR,sure?+d.dur:null); zpuan(KPP_DIST);
+    bas(sol,14,'ZAMAN AĞIRLIĞI · '+(sure?'günlük süre: '+num(+d.dur)+' dk':'günlük mesafe: '+num(+d.dist)+' m')); zaman('m',KPP_DIST,sure?null:+d.dist); zaman(' dk'.trim(),KPP_DUR,sure?+d.dur:null); zpuan(KPP_DIST);
     bas(sol,14,'YARDIMCI ARAÇ GEREÇLER AĞIRLIĞI · toplam ağırlık: '+num(+d.kg)+' kg');
     sol.push(Object.assign([{t:'Ağırlık (araç dahil)',s:4,f:'gr',b:1},...KPP_VEH.map((v,i)=>({g:[vehSvg(v[0])],key:'veh'+v[0],s:1,f:i===vi?'on':''}))],{u:2}));
     sol.push(Object.assign([{t:'',s:4,f:'gr'},...KPP_VEH.map((v,i)=>({t:VEH_K[v[0]],s:1,k:1,h:'c',f:i===vi?'on':'gr'}))],{u:2}));

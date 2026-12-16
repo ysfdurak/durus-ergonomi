@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-2PfpvYiprBWtHtmQxBLPQxzJPrX2Xa/GIudfGFL3BHE=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-WuWq/nSCDqy2AieXVHP+WHSoWrE0fW2MHjP++Puza3M=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -2081,7 +2081,7 @@ async function scanVideo(){
   const th=document.createElement('canvas'); th.width=160; th.height=Math.round(c.height*160/c.width); const tg=th.getContext('2d');
   const scanId=uid(), base=Date.now(), made=[]; let miss=0; scanStop=false; vid.pause();
   const btn=$('#scanBtn'), pr=$('#scanProg'); btn.disabled=true;
-  const show=i=>{pr.innerHTML=`<div class="sbar" style="margin-top:8px"><i style="width:${esc(Math.round(i/times.length*100))}%;background:var(--acc)"></i></div><div class="row" style="justify-content:space-between;margin-top:4px;font-size:13px"><span>${i} / ${times.length} frames · ${made.length} records${miss?` · ${miss} frames with no person found`:''}</span><button class="small ghost" id="scanCancel">Stop</button></div>`; $('#scanCancel').onclick=()=>{scanStop=true;};};
+  const show=i=>{pr.innerHTML=`<div class="sbar" style="margin-top:8px"><i style="width:${esc(Math.round(i/times.length*100))}%;background:var(--acc)"></i></div><div class="row" style="justify-content:space-between;margin-top:4px;font-size:13px"><span>${i} / ${times.length} frames · ${made.length} saved${miss?` · ${miss} frames with no person found`:''}</span><button class="small ghost" id="scanCancel">Stop</button></div>`; $('#scanCancel').onclick=()=>{scanStop=true;};};
   show(0);
   try{
     for(let i=0;i<times.length&&!scanStop;i++){
@@ -2396,7 +2396,7 @@ function buildAngTable(){
 }
 // Sonucun altında yöntemin portföy sitesindeki rehberi: tablolar, elle hesap ve örnek. İngilizcesi olmayan rehber İngilizce sürümde gösterilmez.
 const GUIDE_URL='https://ysfdurak.com/';
-const GUIDES={reba:['reba-nasil-hesaplanir','reba-assessment'],rula:['rula-nedir-reba-farki'],owas:['owas-nedir'],niosh:['niosh-kaldirma-denklemi','niosh-lifting-equation'],cli:['niosh-kaldirma-denklemi','niosh-lifting-equation'],rosa:['ofis-ergonomisi-rosa'],noise:['gurultu-maruziyeti-hesaplama'],heat:['isi-stresi-wbgt','wbgt-heat-stress']};
+const GUIDES={reba:['reba-nasil-hesaplanir','reba-assessment'],rula:['rula-nedir-reba-farki','rula-assessment'],owas:['owas-nedir','owas-method'],kim19:['kim-yontemi-kaldirma-tasima','kim-lifting-holding-carrying'],kimpp:['kim-itme-cekme','kim-pushing-pulling'],niosh:['niosh-kaldirma-denklemi','niosh-lifting-equation'],cli:['niosh-kaldirma-denklemi','niosh-lifting-equation'],rosa:['ofis-ergonomisi-rosa','rosa-office-ergonomics'],noise:['gurultu-maruziyeti-hesaplama','noise-exposure-calculation'],heat:['isi-stresi-wbgt','wbgt-heat-stress']};
 function guideHTML(k){
   const g=GUIDES[k]||[], en=document.documentElement.lang==='en', slug=g[en?1:0]; if(!slug)return '';
   return `<div class="gdlink"><a href="${GUIDE_URL}${en?'en/guides/':'tr/rehber/'}${slug}/?utm_source=durus" target="_blank" rel="noopener">How is it calculated? ↗</a></div>`;
@@ -3008,7 +3008,7 @@ function exportTask(task){
    satırları basar. Seçilen hücre ● ile işaretlenir (siyah-beyaz baskıda da okunur). Çalışanın adı uygulamada tutulmaz, çıktıda
    elle yazılır (KVKK). Sol sütun 14, sağ sütun 3 birimlik ızgaradır; hücre {t:metin, s:birim, h:hizalama, f:dolgu, b:kalın, g:çizimler}. */
 const KIM_BANT=[['< 20','Low load: physical overload is unlikely.'],['20 – < 50','Slightly increased load: overload is possible for less resilient persons; workplace redesign is helpful.'],['50 – < 100','Substantially increased load: overload is also possible for normally resilient persons; consider workplace redesign.'],['≥ 100','High load: overload is likely; workplace redesign is necessary.']];
-const VEH_K={wb:'Wheelbarrow',ht:'Sack truck',bin:'Waste bin',sw:'Cage cart',cont:'Large container',fx4:'Fixed + swivel castors',fx6:'6 wheels',drw:'Pallet truck',rail:'Monorail',crane:'Overhead crane'};
+const VEH_K={wb:'Barrow',ht:'Sack truck',bin:'Waste bin',sw:'Cage cart',cont:'Large container',fx4:'Fixed + swivel castors',fx6:'6 wheels',drw:'Pallet truck',rail:'Monorail',crane:'Overhead crane'};
 function formUst(rec){
   const t=tkOf(rec.taskId), st=t&&stOf(t.st), site=S.sites.find(x=>x.id===(st?st.site:curSite()))||{};
   const kare=rec.type==='posture'?[rec.time!=null?fmt(rec.time)+(rec.src?' '+rec.src:''):'',rec.side==='sag'?'right side':rec.side==='sol'?'left side':'']:[];
@@ -3139,7 +3139,7 @@ function formModel(rec){
     secenek('org',{bas:'Work organisation'});
   }else{
     const sure=d.tm==='dur', wc=(KPP_VEH.find(v=>v[0]===d.veh)||[,,0])[2], vi=KPP_VEH.findIndex(v=>v[0]===d.veh), bi=KPP_LB.findIndex(x=>+d.kg<=x);
-    bas(sol,14,'TIME RATING · '+(sure?'daily duration: '+num(+d.dur)+' min':'daily distance: '+num(+d.dist)+' m')); zaman('m',KPP_DIST,sure?null:+d.dist); zaman('dk',KPP_DUR,sure?+d.dur:null); zpuan(KPP_DIST);
+    bas(sol,14,'TIME RATING · '+(sure?'daily duration: '+num(+d.dur)+' min':'daily distance: '+num(+d.dist)+' m')); zaman('m',KPP_DIST,sure?null:+d.dist); zaman(' min'.trim(),KPP_DUR,sure?+d.dur:null); zpuan(KPP_DIST);
     bas(sol,14,'TRANSPORT DEVICE RATING · total weight: '+num(+d.kg)+' kg');
     sol.push(Object.assign([{t:'Weight (incl. device)',s:4,f:'gr',b:1},...KPP_VEH.map((v,i)=>({g:[vehSvg(v[0])],key:'veh'+v[0],s:1,f:i===vi?'on':''}))],{u:2}));
     sol.push(Object.assign([{t:'',s:4,f:'gr'},...KPP_VEH.map((v,i)=>({t:VEH_K[v[0]],s:1,k:1,h:'c',f:i===vi?'on':'gr'}))],{u:2}));

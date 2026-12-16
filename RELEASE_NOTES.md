@@ -2,6 +2,11 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-17 (web ve masaüstü 2.0.2) · KIM rehberleri ve İngilizce düzeltmeleri
+
+- **“Nasıl hesaplanır?”:** KIM kaldırma-taşıma ve itme-çekme sonucunda da var; İngilizcede RULA, OWAS, ROSA ve gürültü için de çıkıyor.
+- **İngilizce:** KIM itme-çekme formunda süre birimi “dk” kalmıştı, “min” oldu; araç adı dar sütunda bölünmüyor; video taramasında “1 records” yazmıyor.
+
 # 2026-12-16 (web ve masaüstü 2.0.1) · Dört düzeltme
 
 - **Videoyu tara:** 2.0.0'da yeni kullanıcı taramayı başlatamıyordu: uygulama yer adı istiyor, ama o adımda yazılacak alan yoktu. “Nerede?” artık tarama kutusunda.
