@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-AgGBaygTxhEoej119O+Nu1SKdx+n3YzzNvV1HyXabWc=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-UKPqVN8acRORmscPuDZsPQNvVx0SRKd2xZDUKsyTwO0=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -179,7 +179,7 @@ table.angles input.ov{border-color:var(--warn);background:#fff7ed}
 .pane{padding-top:12px}
 .result{margin-top:12px;border-radius:14px;padding:14px;color:#fff}
 .result .big{display:flex;align-items:baseline;gap:12px}
-.result .num{font-size:44px;font-weight:700;line-height:1}
+.result .num{font-size:44px;font-weight:700;line-height:1;white-space:nowrap}
 .result .lvl{font-size:17px;font-weight:600}
 .result .act{font-size:14px;opacity:.95;margin-top:2px}
 .result .bd{margin-top:10px;font-size:13px;background:rgba(0,0,0,.16);border-radius:10px;padding:8px 10px;line-height:1.65}
@@ -2137,7 +2137,8 @@ const WORKS=[['sit','Oturarak','Masa başı, kasa, oturarak montaj'],['fixed','A
 const workN=k=>(WORKS.find(w=>w[0]===k)||[,'—'])[1];
 const PT={3:'Noktaları ve açıları kontrol et',4:'Gözlemleri gir',5:'Sonuç, risk ve önlem'};
 // İş türünü gözlemlere yazar; oturma durumu iş türüyle çelişmesin.
-function workAdj(j,k){j.work=k; if(k==='sit'&&!sitting(j))j.legMode='sit'; else if(k&&k!=='sit'&&k!=='many'&&sitting(j))j.legMode='stand2'; return j;}
+/* “Oturarak”ın kendi koyduğu oturma bilgisi başka işe taşınmaz; “Çok sayıda duruş”ta kullanıcının seçtiği oturma kalır. */
+function workAdj(j,k){const o=j.work; j.work=k; if(k==='sit'&&!sitting(j))j.legMode='sit'; else if(k&&k!=='sit'&&(k!=='many'||o==='sit')&&sitting(j))j.legMode='stand2'; return j;}
 // Gözlem simgeleri (özgün): gri figür, turuncu hareketin yönü
 const GCIZ=(()=>{const g=d=>`<path d="${d}" fill="none" stroke="#3c4642" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`, t=d=>`<path d="${d}" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`, b=(x,y,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#3c4642"/>`;
   const bac='M30 38L24 56M30 38L36 56', omuz='M19 36V23H41V36', sol='M19 36V23H41';

@@ -2,6 +2,11 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-16 (web ve masaüstü 2.0.1) · İki düzeltme
+
+- **OWAS:** Önce “Oturarak”, sonra “Çok sayıda duruş” seçilince bacaklar sessizce “oturuyor” kalıyor ve kategori düşük çıkabiliyordu; artık ayakta başlar.
+- **Sonuç sayısı:** Gürültü ve ısı stresinde büyük sonuç sayısı dar kartta iki satıra bölünmez.
+
 # 2026-12-16 (web ve masaüstü 2.0.0) · Sade menü
 
 - **İki bölüm:** Menüde yalnız Analiz ve Kayıtlar var; yardım ve dil sağ üstte. Yöntemler, rehber ve fotoğraf toplama başlangıç ekranından açılır.

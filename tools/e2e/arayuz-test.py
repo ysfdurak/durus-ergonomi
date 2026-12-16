@@ -135,6 +135,16 @@ def test_is_turu(b, base):
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
     pg.context.close()
 
+def test_is_turu_degisimi(b, base):
+    print('İş türü değişince: “Oturarak”ın oturma bilgisi “Çok sayıda duruş”a taşınmaz; sonuç sayısı bölünmez')
+    pg = yeni_sayfa(b, base + '#posture', 1200, 900, 'tr-TR')
+    elle_ac(pg, {'trunk': 73, 'neck': 0, 'ua': 53, 'la': 39, 'wr': 0}, 'sit')
+    adim(pg, 1); pg.click('[data-work="many"]'); adim(pg, 3); acilar(pg, {'kn': 47}); adim(pg, 4); pg.fill('[data-adj="loadKg"]', '12'); adim(pg, 5)
+    denetle('2-1-4-2' in pg.locator('[data-view="posture"] .result:visible').first.text_content(), 'OWAS kodu 2-1-4-2: iki diz bükük, oturuyor değil')
+    git(pg, 'tasks'); pg.click('#advT'); yontem(pg, 'noise'); pg.click('#fExample')
+    denetle(pg.evaluate("(()=>{const n=document.querySelector('#fResult .num');return n.getBoundingClientRect().height<=parseFloat(getComputedStyle(n).fontSize)*1.3})()"), 'gürültü sonucu tek satırda')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_yontem_uyusmazligi(b, base):
     print('Yeniden ölçüm farklı yöntemle yapılırsa önleme bağlanmaz')
     pg = yeni_sayfa(b, base + '#posture', dil='tr-TR')
