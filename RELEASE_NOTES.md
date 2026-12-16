@@ -8,6 +8,7 @@ Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yay
 - **Bekleyen işler:** Başlangıçta analiz bekleyen saha kaydı ve geciken önlem, Kayıtlar'ın üstünde açık önlem sayısı yalnız varsa görünür.
 - **Diğer yöntemler:** Nordik, QEC, ROSA ve Liberty Mutual adım adım ve dokunarak doldurulur. Nordik'te ek sorular yalnız işaretlenen bölge için çıkar; kayıttan sonra “Sıradaki çalışan” aynı yerde yeni anket açar.
 - **Düzeltme:** Sayı alanları fare tekerleği ve yukarı/aşağı okla sessizce değişmez; satırlı tabloda oklar satır değiştirir. Gürültü ve titreşimde 24 saatten uzun süre, gürültüde 140 dB(A) üstü kabul edilmez.
+- **Düzeltme:** Excel formlarında sayılar sayı olarak yazılır; NIOSH sıklığı ve görev numaralarında çıkan yeşil uyarı üçgeni kalktı.
 - **Açı çizimleri:** Baştan çizildi: parmaklı el, ayağı yere basan ve dizini büken insan, yönü belli baş. Puan bölgeleri dış halkada, ölçülen uzuv mavi, nötr duruş kesik çizgi. Formda her çizimin üstünde adı ve açısı yazar.
 - **Simgeler:** Bilek ve boyun gözlem simgeleri el ve yüzle yeniden çizildi; KIM duruş figürlerinin altında adları yazar; NIOSH ölçü çizimleri forma ve çok görevli ekrana da girdi.
 - **Dar ekran:** Gürültü, titreşim, ısı stresi, çalışma yüksekliği, HAL, Liberty Mutual ve ROSA ekranları ile yardım sayfası telefonda sağa taşmıyor.

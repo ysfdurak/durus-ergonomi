@@ -353,6 +353,22 @@ def test_tasma(b, base):
         denetle(not kotu, f'{yol or "tr"}: hiçbir ekranda yazı taşmıyor ' + '; '.join(kotu[:6]))
         denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_excel_sayi(b, base):
+    print('Excel: sayılar metin olarak yazılmaz (gerçek Excel köşeye yeşil uyarı üçgeni koyuyordu)')
+    pg = yeni_sayfa(b, base + '#tasks', 1200, 900, 'tr-TR'); kotu = []
+    for k in ('niosh', 'cli', 'ocra', 'qec'):
+        git(pg, 'tasks')
+        if not pg.locator(f'#ftabs [data-ftab="{k}"]').count() and k != 'cli': pg.click('#advT')
+        yontem(pg, 'niosh' if k == 'cli' else k)
+        if k == 'cli': pg.click('#fSteps [data-fgo="0"]'); pg.click('#fMeta [data-mode="cli"]')
+        pg.click('#fExample')
+        with pg.expect_download() as d: rap(pg, 'f', 'xl')
+        z = zipfile.ZipFile(d.value.path()); sh = z.read('xl/worksheets/sheet1.xml').decode('utf8')
+        ss = [''.join(re.findall(r'<t[^>]*>([^<]*)</t>', x)) for x in re.findall(r'<si>(.*?)</si>', z.read('xl/sharedStrings.xml').decode('utf8'), re.S)]
+        kotu += [f'{k} {r}={ss[int(v)]}' for r, v in re.findall(r'<c r="(\w+)"[^>]*t="s"[^>]*><v>(\d+)</v>', sh) if re.fullmatch(r'[-+]?\d+(,\d+)?', ss[int(v)].strip())]
+    denetle(not kotu, 'metin olarak yazılmış sayı yok ' + '; '.join(kotu[:6]))
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_telefon(b, base):
     print('Telefon görünümü: iki sekme, sade başlangıç, bilgisayara aktarım')
     pg = yeni_sayfa(b, base + '#home', 390, 844, 'tr-TR')
