@@ -92,7 +92,7 @@ js = js
   .replace(/'%'\+(Math\.round\([^()]*(?:\([^()]*\))?[^()]*\))/g, "$1+'%'")
   .replace("'durus-yedek-'", "'durus-backup-'")
   // Sayı + ad (cnt): İngilizcede 1 için tekil ad. Anahtarlar sözlükteki çoğul çevirilerdir.
-  .replace('const PL1={};', "const PL1={actions:'action',tasks:'task',records:'record',regions:'region',respondents:'respondent',workers:'worker',workstations:'workstation','posture records':'posture record',people:'person',frames:'frame','risk rows':'risk row'};")                   // yedek dosya adı (kod gibi göründüğü için sözlüğe girmez)
+  .replace('const PL1={};', "const PL1={actions:'action','field records':'field record',tasks:'task',records:'record',regions:'region',respondents:'respondent',workers:'worker',workstations:'workstation','posture records':'posture record',people:'person',frames:'frame','risk rows':'risk row'};")                   // yedek dosya adı (kod gibi göründüğü için sözlüğe girmez)
   .replace(/%\$\{((?:[^{}]|\{[^{}]*\})*)\}/g, '${$1}%');             // "%42" → "42%"
 head = head
   .replace('<html lang="tr">', '<html lang="en">')
