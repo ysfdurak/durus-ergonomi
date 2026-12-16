@@ -19,8 +19,9 @@
 **Projeyi anlatırken:** Mülakatta sorulabilecek 10 soru, kısa cevaplar ve verilen kararlar (sorun → karar → bedel): [docs/MULAKAT.md](docs/MULAKAT.md).
 
 ## Neler var?
-- **Sahada en yaygın 11 yöntem tek yerde:** REBA, RULA, OWAS, QEC (Quick Exposure Check — sırt, omuz-kol, el-bilek ve boyun için hızlı tüm vücut taraması), NIOSH kaldırma denklemi, KIM kaldırma-tutma-taşıma ve KIM itme-çekme (BAuA), Liberty Mutual (Snook) itme-çekme-taşıma, OCRA kontrol listesi, ROSA (ofis) ve Nordik kas-iskelet anketi.
-- **İleri düzey yöntemler:** LiFFT, DUET, ACGIH el aktivite düzeyi (HAL), Revize Strain Index, ofis iş istasyonu ve çalışma yüksekliği; ortam koşulları için gürültü, titreşim, ısı stresi (WBGT) ve aydınlatma.
+- **En yaygın yöntemler tek yerde:** REBA, RULA, OWAS, QEC (Quick Exposure Check — sırt, omuz-kol, el-bilek ve boyun için hızlı tüm vücut taraması), NIOSH kaldırma denklemi, KIM kaldırma-tutma-taşıma ve KIM itme-çekme (BAuA), Liberty Mutual (Snook) itme-çekme-taşıma, OCRA kontrol listesi, ROSA (ofis) ve Nordik kas-iskelet anketi.
+- **Çalışma yüksekliği ve ortam ölçümü:** Masa ya da tezgâh yüksekliği; gürültü, titreşim, ısı stresi (WBGT) ve aydınlatma.
+- **Uzman yöntemleri:** Revize Strain Index, ACGIH el aktivite düzeyi (HAL), DUET ve LiFFT; listede kapalı gelir.
 - **Duruş analizi:** Video ya da fotoğraftan kare seç; eklemleri **otomatik bul** (MediaPipe Pose, görüntü cihazdan çıkmaz) ya da elle işaretle. Açılar hesaplanır, önce iş türü seçilir, kare işe uyan yöntemle puanlanır (oturarak ya da sabit istasyon → RULA, hareketli iş ve kaldırma → REBA, çok sayıda duruş → OWAS). Görüntü yoksa açılar elle girilebilir. Mesafe ölçümü (kalibrasyon) var.
 - **Nokta düzeltmesinin etkisi:** Bir noktayı sürükleyip bırakınca hangi açının (ör. Bilek 21° → 6°) ve hangi puanın (ör. REBA 5 → 4) değiştiği gösterilir; "Geri al" noktayı eski yerine koyar. **Belirsiz nokta örneği** elin koli arkasında kaldığı bir karede bunu denetir: nokta yerinin sonucu değiştirip değiştirmediği görülür.
 - **Rehber ve yorum desteği:** Hangi sonucun kullanılacağı, sınıra yakın açılar, girilmemiş yük ve yandan görünmeyen durumlar için uyarılar; kılavuzda sonuçların sınırları ile mevzuat ve sorumluluk bölümleri.
@@ -31,7 +32,7 @@
 - **Videoyu otomatik tara:** Videonun tamamından belirli aralıklarla kare alıp noktaları otomatik bulur, her kareyi göreve kaydeder; vardiyadaki yüksek riskli süre payı ve zaman grafiği bu karelerden çıkar.
 - **Senaryo dene:** Mevcut durumu sabitleyip değerleri değiştir (ör. yük 25 → 15 kg); sonuçlar yan yana karşılaştırılır, beğenilen senaryo tek tıkla önleme dönüşür ve yeniden ölçümde beklenenle karşılaştırılır.
 - **Vücut bölgeleri:** Her görevin boyun, sırt-bel, omuz, dirsek, el-bilek ve bacak bölgelerini ne düzeyde zorladığı vücut figürü ve tabloyla.
-- **Raporlar ve yedek:** Excel (tüm kayıtlar, görev raporu, tek kayıt değerlendirme formu; vücut bölgeleri sayfası), PDF rapor (aynı bölümlerle; önlem planında senaryoda beklenen sonuç), CSV; yedek alınmadıysa başlangıçta hatırlatma; tüm kayıtları tek .json dosyasına indirip başka cihazda geri yükleme.
+- **Raporlar ve yedek:** Excel (tüm kayıtlar, görev raporu, tek kayıt değerlendirme formu; vücut bölgeleri sayfası), PDF rapor (aynı bölümlerle; önlem planında senaryoda beklenen sonuç); yedek alınmadıysa başlangıçta hatırlatma; tüm kayıtları tek .json dosyasına indirip başka cihazda geri yükleme.
 
 | Başlangıç | Formlar (NIOSH) | Rehber |
 |---|---|---|

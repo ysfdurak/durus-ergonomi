@@ -5,8 +5,8 @@
 # “Örnek değerleri doldur” (C24), saha kaydından forma geçişte örnek değer karışmaması (C25), Fine-Kinney frekansının
 # kaydın süresinden, şiddetin yöntemin en üst risk bandından önerilmesi ve şiddet 1/3 tanımlarının ayrışması (C14–C16),
 # İngilizcede tarih biçimi (C46), raporda iç geliştirme notu kalmaması (C18), KIM-LHC duruş satırlarında yazılı kaynağın
-# olmadığının ekranda yazması (C28), OCRA puanının ekranda ve CSV'de aynı yuvarlanması (C36).
-# Kullanıcı kararları (14 Aralık 2026): OCRA “Bu bölümde sorun yok (tümü 0)” ve “toplu seçildi” işareti (kayıt, CSV, PDF),
+# olmadığının ekranda yazması (C28), OCRA puanının tek ondalığa yuvarlanması (C36).
+# Kullanıcı kararları (14 Aralık 2026): OCRA “Bu bölümde sorun yok (tümü 0)” ve “toplu seçildi” işareti (kayıt, PDF),
 # KIM-LHC “Piktogramı resmî BAuA formunda gör” (yalnız BAuA adresine yeni sekme; dil, sayfa, gömme ve kaynak yükleme yok),
 # “İşyeri kuralları” (Nordik az katılım ve Fine-Kinney F 10 eşiği; varsayılan etiketi, “İşyeri kuralı” metni, yedekle taşınma).
 # Geri bildirim bölümü: iki dilde doğru adres, GitHub bağlantısı, açılırken dış istek yok (uzman geri bildirimi, 14 Aralık 2026).
@@ -206,8 +206,7 @@ def test_kartli_kim(b, base):
     yontem(pg, 'kim19'); pg.click('#fSteps [data-fgo="3"]'); pg.click('#fNew')
     pg.evaluate("location.hash='posture'"); elle_ac(pg, {'trunk': 70, 'neck': 10, 'ua': 50, 'la': 50, 'wr': 10, 'kn': 20}, 'lift'); adim(pg, 4); pg.fill('[data-adj="loadKg"]', '14'); adim(pg, 5); pg.click('[data-pf="kim19"]')
     denetle(pg.is_visible('[data-ff="kg"]') and pg.input_value('[data-ff="kg"]') == '14', 'duruş analizindeki yük KIM formuna taşındı')
-    if 'göster' in pg.text_content('#advT'): pg.click('#fTabsT') if pg.is_hidden('#ftabs') else None; pg.click('#advT')
-    yontem(pg, 'si'); denetle(pg.is_visible('#fResult') and pg.is_hidden('#fFwd') and pg.is_visible('#fRap') and pg.is_hidden('#ftabs'), 'adımsız formda sonuç yanda, yöntem listesi kapalı')
+    yontem(pg, 'noise'); denetle(pg.is_visible('#fResult') and pg.is_hidden('#fFwd') and pg.is_visible('#fRap') and pg.is_hidden('#ftabs'), 'adımsız formda sonuç yanda, yöntem listesi kapalı')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
     pg.context.close()
 
@@ -264,7 +263,7 @@ def test_diger_yontemler(b, base):
     print('Diğer yöntemler: sade liste, dokunarak doldurma, çalışan anketi')
     pg = yeni_sayfa(b, base + '#home', 390, 844, 'tr-TR')
     pg.click('#telAna [data-mgo="tasks"]')
-    denetle(pg.locator('#ftabs .telis button:visible').count() == 4 and pg.is_hidden('#fTabsT'), 'dört düğme var, açık form yokken “Forma dön” yok')
+    denetle(pg.locator('#ftabs .telis button:visible').count() == 5 and pg.locator('#ftabs [data-ftab="noise"]').is_visible() and pg.locator('#ftabs [data-ftab="rsi"]').count() == 0 and pg.is_hidden('#fTabsT'), 'beş düğme ve ortam ölçümü var, uzman yöntemleri kapalı, açık form yokken “Forma dön” yok')
     pg.click('#ftabs [data-ftab="nmq"]'); pg.click('#fFwd')
     denetle(pg.is_visible('[data-gr="neck"]') and 'Zorunlu' in pg.inner_text('#fFields'), 'boş anketle ilerlenmiyor')
     pg.evaluate("document.querySelector('#fSave').click()")
@@ -347,7 +346,7 @@ def test_formlar_basili(b, base):
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
     for dil, yol in (('tr-TR', ''), ('en-GB', 'en/')):
         pg = yeni_sayfa(b, base + yol + '#tasks', dil=dil); hepsi(pg); pg.click('#advT'); kotu = []; turkce = []
-        for k in ['niosh', 'ocra', 'qec', 'rosa', 'lmm', 'kim', 'si', 'rsi', 'noise', 'nmq']:
+        for k in ['niosh', 'ocra', 'qec', 'rosa', 'lmm', 'lifft', 'heat', 'rsi', 'noise', 'nmq']:
             yontem(pg, k); pg.click('#fExample') if pg.is_visible('#fExample') else None
             if k == 'nmq': pg.click('[data-gyok]')
             n, t = pdf(pg, ('f', 'pdf'))
@@ -408,13 +407,8 @@ def test_ingilizce_disa_aktarma(b, base):
     # ekran okuyucu adlarında Türkçe yok (ör. "Kapat")
     adlar = pg.evaluate("[...document.querySelectorAll('[aria-label],[title]')].map(e=>(e.getAttribute('aria-label')||'')+' '+(e.getAttribute('title')||'')).join(' | ')")
     denetle(not tr_kalan(adlar), 'aria-label/title içinde Türkçe yok ' + ' '.join(tr_kalan(adlar)[:6]))
-    # CSV
-    pg.context.grant_permissions(['clipboard-read', 'clipboard-write'])
-    git(pg, 'report'); pg.click('#csvBtn'); pg.wait_for_timeout(200)
-    csv = pg.evaluate("navigator.clipboard.readText()")
-    denetle(csv.startswith('task;record_id;date;type;method;score'), 'CSV sütun adları İngilizce')
-    denetle(';Right;' in csv and ';sag;' not in csv, 'CSV taraf değeri "Right"')
     # yedek dosya adı
+    git(pg, 'report')
     with pg.expect_download() as d: pg.click('#jsonDl')
     denetle(d.value.suggested_filename.startswith('durus-backup-'), 'yedek dosyası adı İngilizce: ' + d.value.suggested_filename)
     # Excel
@@ -497,20 +491,19 @@ def test_bos_form(b, base):
     print('Formlar boş açılır, örnek değer yalnız düğmeyle gelir, boş zorunlu alanda kayıt yok (C24, C25)')
     pg = yeni_sayfa(b, base + 'en/#tasks')
     hepsi(pg)
-    pg.click('#advT')   # ileri düzey yöntemler (KIM 2001, NIOSH çok görevli) de görünsün
+    pg.click('#advT')   # uzman yöntemleri de görünsün
     def sec(k):   # NIOSH çok görevli, NIOSH formundaki geçiş düğmesiyle açılır
         if k == 'cli': yontem(pg, 'niosh'); pg.click('#fMeta [data-mode="cli"]')
         else: yontem(pg, k)
         pg.wait_for_timeout(60)
     secimler = "[...document.querySelectorAll('#fFields select')].filter(e=>e.offsetParent).map(e=>e.value)"
     sayilar = "[...document.querySelectorAll('#fFields input[type=number]')].filter(e=>e.offsetParent).map(e=>e.value)"
-    for k in ['niosh', 'kim19', 'kimpp', 'lmm', 'ocra', 'kim', 'cli', 'si', 'rsi', 'heat', 'noise', 'vib', 'lifft', 'duet', 'height', 'hal']:
+    for k in ['niosh', 'kim19', 'kimpp', 'lmm', 'ocra', 'cli', 'rsi', 'heat', 'noise', 'vib', 'lifft', 'duet', 'height', 'hal']:
         sec(k); v = pg.evaluate(sayilar); se = pg.evaluate(secimler)
         denetle((v or se) and all(x == '' for x in v + se), f'{k}: form boş açıldı ({len(v)} sayı, {len(se)} seçim alanı) ' + ','.join(x for x in v + se if x)[:60])
         denetle('Information missing' in pg.inner_text('#fResult'), f'{k}: boş formda uydurma puan yok, "Information missing"')
         denetle(pg.is_visible('#fExample') and pg.inner_text('#fExample') == 'Fill example values', f'{k}: "Fill example values" düğmesi görünüyor')
-    yontem(pg, 'office')
-    denetle(pg.is_hidden('#fExample'), 'örnek değeri olmayan formda (Ofis kontrol listesi) düğme gizli')
+    denetle(pg.evaluate("['kim','si','office'].every(k=>!window.__durus.FORMS[k]) && Object.keys(window.__durus.FORMS).length") == 18, 'kaldırılan üç yöntem yok, 18 form var')
     # Her yöntemde “Örnek değerleri doldur” eski örnek sonucu aynen verir (hesap değişmedi)
     beklenen = pg.evaluate("""(()=>{const F=window.__durus.FORMS, o={}; Object.keys(F).forEach(k=>{
       const ex=Object.fromEntries(F[k].fields.filter(f=>f.id).map(f=>[f.id,JSON.parse(JSON.stringify(f.def??null))]));
@@ -520,7 +513,7 @@ def test_bos_form(b, base):
         sec(k); pg.click('#fExample'); pg.wait_for_timeout(40)
         if pg.inner_text('#fResult .num') != txt: farkli.append(f'{k}: {pg.inner_text("#fResult .num")} ≠ {txt}')
         pg.evaluate("document.querySelector('#fNew').click()")   # kartlı formda düğme sonuç adımında
-    denetle(len(beklenen) >= 18 and not farkli, f'{len(beklenen)} yöntemde örnek değerlerle sonuç beklenenle aynı ' + '; '.join(farkli))
+    denetle(len(beklenen) == 17 and not farkli, f'{len(beklenen)} yöntemde örnek değerlerle sonuç beklenenle aynı ' + '; '.join(farkli))
     # NIOSH: boşken kaydet → alan altı uyarılar, kayıt yok
     sec('niosh'); pg.click('#fSave'); pg.wait_for_timeout(100)
     uy = pg.locator('#fFields .ferr')
@@ -615,8 +608,8 @@ def test_tarih_kaynak_yuvarlama(b, base):
     GGAA = re.compile(r'\b\d{2}/\d{2}/\d{4}\b')   # 01/12/2026: ABD okuru 12 Ocak anlar
     pg = yeni_sayfa(b, base + 'en/#tasks')
     hepsi(pg)
-    pg.click('#advT')   # ileri düzey yöntemler (LiFFT) de görünsün
-    # C36: OCRA puanı ekranda, bantta ve CSV'de aynı sayı (6,65 → 6,7)
+    pg.click('#advT')   # uzman yöntemleri (LiFFT) de görünsün
+    # C36: OCRA puanı ekranda ve bantta aynı sayı (6,65 → 6,7)
     yontem(pg, 'ocra'); pg.click('#fExample'); pg.wait_for_timeout(60)
     ekran = pg.inner_text('#fResult .num')
     yer(pg, 'Dock', 6)
@@ -631,10 +624,7 @@ def test_tarih_kaynak_yuvarlama(b, base):
     pg.click('#fSave'); pg.wait_for_timeout(150)
     for k in ['rosa', 'lifft']:
         yontem(pg, k); pg.click('#fExample'); pg.click('#fSave'); pg.wait_for_timeout(150)
-    pg.context.grant_permissions(['clipboard-read', 'clipboard-write'])
-    git(pg, 'report'); pg.click('#csvBtn'); pg.wait_for_timeout(200)
-    csv = [l for l in pg.evaluate("navigator.clipboard.readText()").splitlines() if ';OCRA;' in l]
-    denetle(csv and csv[0].split(';')[5] == ekran, f'OCRA CSV puanı ekrandakiyle aynı ({ekran}) (C36): {csv[0].split(";")[5] if csv else "-"}')
+    denetle(ekran == '6.7', f'OCRA puanı tek ondalıkla ({ekran}) (C36)')
     # C46: termin tarihi İngilizcede "1 Dec 2026"
     git(pg, 'actions'); pg.click('#acAdd'); pg.fill('#editBody [data-df="title"]', 'Lift table')
     pg.select_option('#editBody [data-df="tk"]', index=1); pg.fill('#editBody [data-df="due"]', '2026-12-01'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(150)
@@ -672,7 +662,7 @@ BAUA_EN = 'https://www.baua.de/EN/Topics/Work-design/Risk-assessment/Key-indicat
 BAUA_DE = 'https://www.baua.de/DE/Themen/Arbeitsgestaltung/Gefaehrdungsbeurteilung/Leitmerkmalmethode/pdf/LMM-Heben-Halten-Tragen.pdf?__blob=publicationFile&v=1#page=2'
 
 def test_ocra_toplu_sifir(b, base):
-    print('OCRA: “Bu bölümde sorun yok (tümü 0)”, toplu seçildi işareti kayıtta, CSV ve PDF’te; form yine boş açılır (karar 1)')
+    print('OCRA: “Bu bölümde sorun yok (tümü 0)”, toplu seçildi işareti kayıtta ve PDF’te; form yine boş açılır (karar 1)')
     pg = yeni_sayfa(b, base + 'en/#tasks')
     hepsi(pg)
     yontem(pg, 'ocra'); pg.wait_for_timeout(60)
@@ -699,11 +689,6 @@ def test_ocra_toplu_sifir(b, base):
     denetle(sorted(b0) == sorted(['fm','fi','fx','ovh','wri','grp','ste','phy','org']), f'işaret kayıtta saklandı (data.bulk0, dirsek ve omuz yok): {b0}')
     # Kayıt yeniden açılınca işaret görünür
     pg.click('#fNew'); denetle(pg.locator('#fFields .bulkv').count() == 0, '“New / clear” sonrası işaret yok, form boş')
-    git(pg, 'report')
-    pg.context.grant_permissions(['clipboard-read', 'clipboard-write'])
-    pg.click('#csvBtn'); pg.wait_for_timeout(200)
-    csv = pg.evaluate("navigator.clipboard.readText()").splitlines()
-    denetle(csv[0].endswith(';set_in_bulk') and csv[1].endswith(';"Force (Borg CR-10), Posture, Additional factors"'), f'CSV’de set_in_bulk sütunu: {csv[1][-70:]}')
     try:
         import pypdf
         with pg.expect_download(timeout=30000) as d: rap(pg, 'site', 'pdf')
@@ -749,7 +734,7 @@ def test_isyeri_kurallari(b, base):
     denetle('low participation: the share is not representative' in ana and 'low participation: respondents < 5 and participation < 50% · app rule (not from the method)' in ana,
             'varsayılan: 1/6 yanıt az katılım, haritada kural “app rule” etiketli')
     # Pencere: Ş 15 gerekçesi görünür, geçersiz değer reddedilir
-    git(pg, 'stations'); pg.click('#siteRules'); pg.wait_for_selector('#editDlg:not([hidden])')
+    git(pg, 'stations'); pg.click('#siteEdit'); pg.click('#siteRules'); pg.wait_for_selector('#editDlg:not([hidden])')
     not_ = pg.inner_text('#editBody p.about')
     denetle('severity 15 (information, not a setting)' in not_ and 'occupational disease or permanent damage' in not_ and 'OHS specialist should confirm' in not_, 'pencerede Ş 15 eşlemesi gerekçesiyle yazıyor')
     denetle([pg.input_value(f'#editBody [data-df="{k}"]') for k in ['nmqN', 'nmqPct', 'fkMin']] == ['5', '50', '120'], 'pencere varsayılanlarla açılıyor (5, %50, 120 dk)')
@@ -776,8 +761,8 @@ def test_isyeri_kurallari(b, base):
     except ImportError:
         print('  - pypdf yok, PDF denetimi atlandı')
     # Yedekte taşınır: başka tarayıcıya içe aktar
-    pg.context.grant_permissions(['clipboard-read', 'clipboard-write'])
-    pg.click('#jsonBtn'); pg.wait_for_timeout(150); yedek = pg.evaluate("navigator.clipboard.readText()")
+    with pg.expect_download() as d: pg.click('#jsonDl')
+    yedek = open(d.value.path(), encoding='utf8').read()
     denetle('"rules":{"nmqN":1,"fkMin":400}' in yedek, 'JSON yedeğinde işyeri kuralları var')
     pg.context.close()
     pg = yeni_sayfa(b, base + 'en/#stations')
@@ -785,7 +770,7 @@ def test_isyeri_kurallari(b, base):
     denetle(pg.evaluate("JSON.stringify(window.__durus.S.sites.map(s=>s.rules||null))") == '[{"nmqN":1,"fkMin":400}]', 'içe aktarılan yedekle kurallar geldi')
     denetle('Site rule: Fine-Kinney F 10 threshold 400 min' in pg.inner_text('#riskTbl'), 'içe aktarma sonrası risk tablosu işyeri kuralını kullanıyor')
     # Varsayılanlara dön
-    git(pg, 'stations'); pg.click('#siteRules'); pg.wait_for_selector('#editDlg:not([hidden])'); pg.click('#editBody [data-ddel]'); pg.click('#editBody [data-ddel]'); pg.wait_for_timeout(150)
+    git(pg, 'stations'); pg.click('#siteEdit'); pg.click('#siteRules'); pg.wait_for_selector('#editDlg:not([hidden])'); pg.click('#editBody [data-ddel]'); pg.click('#editBody [data-ddel]'); pg.wait_for_timeout(150)
     denetle(pg.evaluate("!window.__durus.S.sites[0].rules") and 'Site rule:' not in pg.inner_text('#riskTbl'), '“Back to defaults” kuralları kaldırdı')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
     pg.context.close()
@@ -824,7 +809,7 @@ def test_rehber_baglantisi(b, base):
     for url, dil, kok, formlar, durus, metin in [
         (base + '#tasks', 'tr-TR', 'https://ysfdurak.com/tr/rehber/', {'niosh': 'niosh-kaldirma-denklemi', 'heat': 'isi-stresi-wbgt', 'noise': 'gurultu-maruziyeti-hesaplama', 'rosa': 'ofis-ergonomisi-rosa', 'kim19': None}, {'reba': 'reba-nasil-hesaplanir', 'rula': 'rula-nedir-reba-farki', 'owas': 'owas-nedir'}, 'Nasıl hesaplanır?'),
         (base + 'en/#tasks', 'en-GB', 'https://ysfdurak.com/en/guides/', {'niosh': 'niosh-lifting-equation', 'heat': 'wbgt-heat-stress', 'noise': None, 'kim19': None}, {'reba': 'reba-assessment', 'rula': None, 'owas': None}, 'How is it calculated?')]:
-        pg = yeni_sayfa(b, url, dil=dil); pg.click('#advT')   # ısı, gürültü ve ROSA ileri düzey yöntemlerde
+        pg = yeni_sayfa(b, url, dil=dil); pg.click('#advT')   # ısı, gürültü ve ROSA
         for k, slug in formlar.items():
             yontem(pg, k); pg.wait_for_timeout(60)
             a = pg.evaluate("(()=>{const a=document.querySelector('#fResult .gdlink a'); return a&&{h:a.href,t:a.target,r:a.rel,m:a.innerText};})()")

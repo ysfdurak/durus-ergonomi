@@ -296,10 +296,6 @@ button.mzf{min-height:30px;padding:2px 8px;margin-left:6px}
 .scale span{font-size:12.5px;color:#fff;border-radius:6px;padding:2px 6px}
 .libcat{margin:16px 0 6px}
 .fmeta{margin:-2px 0 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.fchips button small{font-size:12px;margin-left:5px}
-.fchips button.old{color:var(--muted);border-style:dashed}
-.fadv{border:1px dashed #cfd4ce;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-.fadv>b{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 /* istasyonlar & önlemler */
 .ctxpick{display:grid;gap:8px}.ctxpick .yer input{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);background:#fff}.ctxpick .yer input.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
 .ctxpick label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
@@ -389,7 +385,6 @@ footer.disc{max-width:1280px;margin:0 auto;padding:0 18px 90px;color:var(--muted
 .scentop{margin:-2px 0 10px}
 .scentop.on,#pScenTop.on{background:#fffbea;border-color:#ecd98a}
 .datanote.warn{border-color:#ecd98a;background:#fffbea}
-.nextgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .scanbox{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfcfb}
 .scanbox label{display:flex;flex-direction:column;gap:3px;font-size:12.5px}
 .scanres{margin-top:8px}
@@ -569,21 +564,19 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
     <h2>Ne değerlendiriyorsun?</h2>
     <div class="telis">
       <button class="primary" data-mgo="posture"><b>Çalışma duruşu</b><i translate="no">REBA · RULA · OWAS</i><span>Fotoğraf, video ya da göz kararı açı</span></button>
-      <button data-mf="kim19"><b>Kaldırma, tutma, taşıma</b><i translate="no">KIM · BAuA</i><span>Koli, kasa, çuval</span></button>
-      <button data-mf="kimpp"><b>İtme, çekme</b><i translate="no">KIM · BAuA</i><span>Transpalet, araba</span></button>
+      <button data-mf="kim19"><b>Kaldırma, tutma, taşıma</b><i translate="no">KIM · BAuA</i><span>Koli, parça, malzeme</span></button>
+      <button data-mf="kimpp"><b>İtme, çekme</b><i translate="no">KIM · BAuA</i><span>Araba, transpalet, tekerlekli kap</span></button>
       <button data-mf="niosh"><b>Kaldırılabilir ağırlık sınırı</b><i translate="no">NIOSH</i><span>Bu koşulda en çok kaç kg?</span></button>
-      <button data-mf="ocra"><b>Tekrarlı el işi</b><i translate="no">OCRA</i><span>Toplama, paketleme, montaj</span></button>
-      <button data-mgo="tasks"><b>Diğer yöntemler</b><span>Çalışan anketi, ofis, genel tarama ve ileri düzey</span></button>
+      <button data-mf="ocra"><b>Tekrarlı el işi</b><i translate="no">OCRA</i><span>Montaj, paketleme, dikiş</span></button>
+      <button data-mgo="tasks"><b>Diğer yöntemler</b><span>Çalışan anketi, ofis, genel tarama, ortam ölçümü</span></button>
       <button data-mgo="field"><b>Yalnız fotoğraf topla</b><span>Analizi sonra bilgisayarda yap</span></button>
     </div>
     <div class="row" style="margin-top:12px"><button class="linkbtn" data-mgo="guide">Hangi yöntemi seçeceğimi bilmiyorum</button><button class="linkbtn" data-demo>1 dakikada örnekle dene</button></div>
   </div>
   <div class="card">
     <h2>Son kayıtlar</h2>
-    <div id="homeStats"></div>
     <div class="mini" id="homeRecent" style="margin-top:10px"></div>
   </div>
-  <div id="homeNext" class="pc"></div>
   <div class="datanote" id="dataNote"></div>
 </section>
 
@@ -596,7 +589,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
   </div>
   <div class="card"><h2><span class="step">1</span> Anahtar sorular <button class="small ghost" id="gReset" style="margin-left:auto">Sıfırla</button></h2><div id="gAreas" class="gareas"></div></div>
   <div class="card"><h2><span class="step">2</span> Değerlendirme planın</h2><div id="gPlan"></div></div>
-  <div class="card"><h2>Yöntemler <button class="small ghost" id="gAdv" style="margin-left:auto"></button></h2><details class="ack"><summary>Açıklama</summary><p class="about">Listede sahada en yaygın kullanılan 11 temel yöntem var; daha özel durumlar için ileri düzey yöntemler açılabilir. Düzeyler: <b>Tarama</b> az veriyle hızlı sonuç, <b>Ayrıntılı</b> ölçüm gerektirir, <b>Ölçüm</b> cihazla yapılır, <b>Eski sürüm</b> yalnız eski raporlarla karşılaştırma için. Yöntem adına dokunarak kartını aç.</p></details><div id="gTable"></div></div>
+  <div class="card"><h2>Yöntemler <button class="small ghost" id="gAdv" style="margin-left:auto"></button></h2><details class="ack"><summary>Açıklama</summary><p class="about">Listede en yaygın kullanılan yöntemler var; özel durumlar için uzman yöntemleri açılabilir. Düzeyler: <b>Tarama</b> az veriyle hızlı sonuç, <b>Ayrıntılı</b> ölçüm gerektirir, <b>Ölçüm</b> cihazla yapılır. Yöntem adına dokunarak kartını aç.</p></details><div id="gTable"></div></div>
 </section>
 
 <!-- ============ DURUŞ ANALİZİ ============ -->
@@ -803,11 +796,10 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
 <section class="view" data-view="stations" hidden>
   <div class="uyari" id="onlemOzet"></div>
   <div class="card">
-    <div class="row" style="justify-content:space-between"><h2 style="margin:0">İstasyonlar <button class="linkbtn hl" data-help="start">Nasıl?</button></h2><div class="row"><select id="siteSel" class="sitesel"></select><button class="small" id="siteEdit">İşyerini düzenle</button><button class="small" id="siteRules">İşyeri kuralları</button><button id="stAdd">+ İstasyon</button><button class="primary xl" id="siteRap">Rapor oluştur</button></div></div>
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">İstasyonlar <button class="linkbtn hl" data-help="start">Nasıl?</button></h2><div class="row"><select id="siteSel" class="sitesel"></select><button class="small" id="siteEdit">İşyerini düzenle</button><button id="stAdd">+ İstasyon</button><button class="primary xl" id="siteRap">Rapor oluştur</button></div></div>
     <div class="tel" style="margin-top:10px"><button class="primary wide" id="aktarBtn">Bilgisayara aktar</button><p class="muted" style="margin:6px 0 0">Kayıtları ve fotoğrafları tek dosya yapar. Dosyayı kendine gönder, bilgisayarda İstasyonlar sayfasındaki “Telefondan al” ile aç.</p></div>
     <div class="pc" style="margin-top:10px"><button id="alBtn">Telefondan al</button></div>
     <details class="ack"><summary>Açıklama</summary><p class="about">Yapı: İşyeri → İstasyon → Görev. Analizler göreve kaydedilir; istasyonun riski, görevlerindeki güncel ölçümlerin en kötüsüdür.</p></details>
-    <div id="recStats"></div>
     <h3 class="pc">Risk haritası</h3><div id="riskMap" class="pc"></div>
   </div>
   <div id="stList" class="view"></div>
@@ -839,10 +831,10 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
   </div>
   <div class="card">
     <h2>Dışa / içe aktar</h2>
-    <details class="ack"><summary>Açıklama</summary><p class="about"><b>Excel raporu</b> özet, sonuçlar ve her yöntem için ayrı sayfa içerir; bir görevin kendi raporunu görev başlığından, tek bir kaydın değerlendirme formunu kayıt kartından indirebilirsin. CSV uzun formattadır (her satır bir yöntem sonucu), Excel veya Power BI pivotuna doğrudan girer. JSON tam yedektir.</p></details>
+    <details class="ack"><summary>Açıklama</summary><p class="about"><b>Excel raporu</b> özet, sonuçlar ve her yöntem için ayrı sayfa içerir; bir görevin kendi raporunu görev başlığından, tek bir kaydın değerlendirme formunu kayıt kartından indirebilirsin. “Yedeği indir” tam yedektir.</p></details>
     <div class="row">
-      <button class="primary xl" id="xlAll">Excel raporu indir</button><span class="muted xl-off">Excel indirme bu görünümde kullanılamıyor; CSV kopyala’yı kullanabilirsin.</span>
-      <button id="csvBtn">CSV kopyala</button><button id="jsonDl" data-backup>Yedeği indir (.json)</button><button id="jsonBtn">JSON kopyala</button><button id="importBtn">Yedekten / JSON’dan içe aktar</button><input type="file" id="jsonFile" accept=".json,.txt,application/json,text/plain" hidden><button id="wipeBtn" class="ghost danger">Tümünü sil</button>
+      <button class="primary xl" id="xlAll">Excel raporu indir</button><span class="muted xl-off">Excel indirme bu görünümde kullanılamıyor.</span>
+      <button id="jsonDl" data-backup>Yedeği indir (.json)</button><button id="importBtn">Yedekten / JSON’dan içe aktar</button><input type="file" id="jsonFile" accept=".json,.txt,application/json,text/plain" hidden><button id="wipeBtn" class="ghost danger">Tümünü sil</button>
     </div>
     <div id="ioBox" hidden style="margin-top:10px">
       <div class="muted" id="ioLabel" style="margin-bottom:6px"></div>
@@ -1048,32 +1040,11 @@ function postureTips(r,j){
 }
 
 /* =====================================================================
-   2) GÖREV FORMLARI: NIOSH, KIM-KTT, Strain Index, Ofis kontrol listesi
+   2) GÖREV FORMLARI
    Her form: alan tanımları + calc(d) → {v,txt,lv,nm,ac,bd,tips}
    ===================================================================== */
 const NF_KEYS=['0.2','0.5','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16'];
 const NF={'0.2':[1,1,.95,.95,.85,.85],'0.5':[.97,.97,.92,.92,.81,.81],'1':[.94,.94,.88,.88,.75,.75],'2':[.91,.91,.84,.84,.65,.65],'3':[.88,.88,.79,.79,.55,.55],'4':[.84,.84,.72,.72,.45,.45],'5':[.8,.8,.6,.6,.35,.35],'6':[.75,.75,.5,.5,.27,.27],'7':[.7,.7,.42,.42,.22,.22],'8':[.6,.6,.35,.35,.18,.18],'9':[.52,.52,.3,.3,0,.15],'10':[.45,.45,.26,.26,0,.13],'11':[.41,.41,0,.23,0,0],'12':[.37,.37,0,.21,0,0],'13':[0,.34,0,0,0,0],'14':[0,.31,0,0,0,0],'15':[0,.28,0,0,0,0],'16':[0,0,0,0,0,0]};
-
-const OFFICE=[
-  ['Sandalye',[
-    ['ch1','Oturma yüksekliği ayarlı; ayaklar yere tam basıyor (veya ayak desteği var)','Sandalyeyi dizler kalçayla aynı hizada olacak şekilde ayarla; ayaklar yere basmıyorsa ayak desteği ver.'],
-    ['ch2','Oturma derinliği uygun: diz arkası ile koltuk ucu arasında 2–3 parmak boşluk','Derinlik ayarı olan sandalye kullan veya bel yastığıyla derinliği kısalt.'],
-    ['ch3','Bel desteği var ve bel boşluğuna denk geliyor','Bel desteğini yükseklik olarak ayarla veya ayrı bel yastığı ekle.'],
-    ['ch4','Kolçaklar omuzları kaldırmıyor, dirsekler rahat destekleniyor','Kolçakları alçalt veya çıkar; masayla aynı seviyeye getir.']]],
-  ['Ekran',[
-    ['mo1','Ekranın üst kenarı göz hizasında veya biraz altında','Ekranı monitör kolu/yükseltici ile ayarla. Dizüstü bilgisayarda yükseltici + harici klavye/fare kullan.'],
-    ['mo2','Ekran yaklaşık kol boyu uzaklıkta (50–75 cm)','Ekranı uzanınca parmak uçları dokunacak mesafeye getir; yazı boyutunu büyüt.'],
-    ['mo3','Ekran tam karşıda, boyun dönmüyor','Ana ekranı tam karşıya al; çift ekranda en çok kullanılanı ortala.'],
-    ['mo4','Ekranda yansıma veya parlama yok, belgeler ekran hizasında','Ekranı pencereye dik konumla, belge tutucu kullan.']]],
-  ['Klavye, fare, telefon',[
-    ['kb1','Klavyede dirsekler yaklaşık 90°, omuzlar gevşek','Masa veya sandalye yüksekliğini ayarla; klavye tablası düşün.'],
-    ['kb2','Fare klavyeyle aynı seviyede ve yakın','Fareyi klavyenin hemen yanına al; kompakt (numerik tuşsuz) klavye uzanmayı azaltır.'],
-    ['kb3','Bilekler düz, avuç içi sert kenara dayanmıyor','Bilek desteğini sadece duraklarken kullan; klavye ayaklarını kapat.'],
-    ['ph1','Telefon görüşmesinde ahize boyunla omuz arasına sıkıştırılmıyor','Kulaklık veya hoparlör kullan.']]],
-  ['Çalışma düzeni',[
-    ['wk1','30–60 dakikada bir kısa ara veya pozisyon değişikliği yapılıyor','Hatırlatıcı kur; ayakta çalışma ve kısa yürüyüşlerle sabit oturmayı böl.'],
-    ['wk2','Sık kullanılan malzeme kol boyu içinde','Telefon, belge ve malzemeleri uzanmadan ulaşılacak alana taşı.'],
-    ['wk3','Bacak altında yeterli boşluk var, masa altı engelsiz','Masa altındaki kutu ve kabloları kaldır.']]]];
 
 function nioshParts(t){
   const H=+t.H,V=+t.V,D=+t.D,A=+t.A;
@@ -1108,7 +1079,7 @@ const CP_OPTS=[['0','İyi: tutamaklı kasa veya kolay kavranan nesne'],['1','Ort
 const DUR_OPTS=[['0','1 saate kadar (ardından en az aynı süre hafif iş)'],['1','1–2 saat'],['2','2–8 saat']];
 const BORG=[['0','0 · Hiç'],['1','1 · Çok hafif'],['2','2 · Hafif'],['3','3 · Orta'],['4','4 · Biraz güçlü'],['5','5 · Güçlü'],['6','6'],['7','7 · Çok güçlü'],['8','8'],['9','9'],['10','10 · Maksimum']];
 const REG=[['neck','Boyun'],['sh','Omuzlar'],['ub','Sırt (üst)'],['elb','Dirsekler'],['hw','El / bilek'],['lb','Bel (alt sırt)'],['hip','Kalça / uyluk'],['knee','Dizler'],['ft','Ayak bileği / ayak']];
-const REG_TIP={neck:'RULA (boyun skoru) ve ofis kontrol listesiyle ekran veya iş parçası yüksekliğini incele.',sh:'REBA/RULA üst kol skoruna ve uzanma mesafelerine bak; HAL ile kuvvet sıklığını kontrol et.',ub:'REBA/RULA gövde ve boyun skorlarını; ofiste sandalye ve ekranı incele.',elb:'Strain Index ve HAL ile kuvvet ve tekrarı, RULA ile ön kol duruşunu incele.',hw:'Strain Index, HAL TLV ve RULA bilek skoruyla tekrarlı işi değerlendir.',lb:'NIOSH (karışık kaldırmada CLI) ve KIM ile kaldırma-taşımayı, REBA ile gövde eğilmesini incele.',hip:'Oturma düzenini (ofis listesi) ve REBA bacak skorunu incele.',knee:'Çömelme ve diz çökme gerektiren işleri REBA/OWAS ile incele; çalışma yüksekliğini kontrol et.',ft:'Uzun süre ayakta durma, zemin ve ayakkabıyı değerlendir; OWAS ile bacak duruşlarını incele.'};
+const REG_TIP={neck:'RULA (boyun skoru) ve ofiste ROSA ile ekran veya iş parçası yüksekliğini incele.',sh:'REBA/RULA üst kol skoruna ve uzanma mesafelerine bak; HAL ile kuvvet sıklığını kontrol et.',ub:'REBA/RULA gövde ve boyun skorlarını; ofiste sandalye ve ekranı incele.',elb:'Revize Strain Index ve HAL ile kuvvet ve tekrarı, RULA ile ön kol duruşunu incele.',hw:'Revize Strain Index, HAL TLV ve RULA bilek skoruyla tekrarlı işi değerlendir.',lb:'NIOSH (karışık kaldırmada CLI) ve KIM ile kaldırma-taşımayı, REBA ile gövde eğilmesini incele.',hip:'Oturma düzenini (ofiste ROSA) ve REBA bacak skorunu incele.',knee:'Çömelme ve diz çökme gerektiren işleri REBA/OWAS ile incele; çalışma yüksekliğini kontrol et.',ft:'Uzun süre ayakta durma, zemin ve ayakkabıyı değerlendir; OWAS ile bacak duruşlarını incele.'};
 const LUX=[['corr','Koridor, geçiş alanı',100,.4],['store','Depo, stok alanı',100,.4],['pick','Depo: toplama, paketleme, sevkiyat',300,.6],['coarse','Kaba montaj, yükleme-boşaltma',200,.4],['med','Orta hassasiyetli montaj, makine başı',300,.6],['office','Ofis: yazma, okuma, bilgisayar',500,.6],['fine','İnce montaj, kalite kontrol',750,.7],['vfine','Çok hassas montaj, renk kontrolü',1000,.7]];
 const HT={stand:{prec:['Hassas iş',5,10],light:['Hafif iş',-15,-10],heavy:['Kuvvet gerektiren iş',-40,-15]},
           sit:{prec:['Hassas iş (ön kol destekli)',5,10],light:['Hafif iş, klavye, yazma',-5,0],heavy:['Kuvvet gerektiren iş',-15,-5]}};
@@ -1162,64 +1133,8 @@ const FORMS={
       return {v:isFinite(cli)?cli:99,txt:fx(cli),lv,nm:LI_NM[lv],ac:LI_AC[lv],tips,warn:kgWarn(Math.max(0,...(d.rows||[]).map(r=>+r.kg||0))),
         bd:parts.join('<br>')+`<br>CLI = <b>${fx(cli)}</b> · toplam sıklık ${f2(cum)}/dk`};
     }},
-  kim:{g:'Elle taşıma',n:'KIM kaldırma-tutma-taşıma (2001)',short:'KIM-KTT',
-    intro:'Anahtar Göstergeler Yöntemi (Key Indicator Method, BAuA 2001 sürümü). Gün içinde tekrarlanan kaldırma, tutma veya taşıma işinin toplam yükünü puanlar. NIOSH’un kapsamadığı taşıma ve tutma işleri için de uygundur. Farklı yükler veya duruşlar varsa her biri için ayrı kayıt aç.',
-    fields:[
-      {sec:'Zaman'},
-      {id:'mode',t:'sel',l:'İşin türü',def:'lift',o:[['lift','Kaldırma / indirme (5 saniyeden kısa)'],['hold','Tutma (5 saniyeden uzun)'],['carry','Taşıma (5 metreden uzun)']],re:1},
-      {id:'cnt',t:'num',l:'Günlük kaldırma/indirme sayısı',u:'adet',def:120,show:d=>d.mode==='lift'},
-      {id:'holdMin',t:'num',l:'Günlük toplam tutma süresi',u:'dakika',def:30,show:d=>d.mode==='hold'},
-      {id:'distM',t:'num',l:'Günlük toplam taşıma mesafesi',u:'metre',def:800,show:d=>d.mode==='carry'},
-      {sec:'Yük'},
-      {id:'sex',t:'sel',l:'Çalışan',def:'m',o:[['m','Erkek'],['f','Kadın']],h:'Yük puanı tabloları cinsiyete göre farklıdır.'},
-      {id:'kg',t:'num',l:'Etkin yük',u:'kg',def:12,h:'Çalışana gerçekten binen ağırlık. Devirme veya sürüklemede yükün bir kısmı; iki kişilik taşımada kabaca yarısı.'},
-      {sec:'Duruş ve koşullar'},
-      {id:'pos',t:'sel',l:'Duruş ve yükün konumu',def:'2',o:[['1','1 · Gövde dik, dönmüyor; yük vücuda yakın'],['2','2 · Hafif öne eğilme veya dönme; yük yakın veya orta mesafede'],['4','4 · Derin eğilme veya eğilme+dönme; yük uzakta veya omuz üstünde'],['8','8 · Derin eğilme+dönme, yük uzakta; çömelme, diz çökme, dengesiz duruş']]},
-      {id:'cond',t:'sel',l:'Çalışma koşulları',def:'0',o:[['0','0 · İyi: yeterli alan, düz zemin, iyi aydınlatma, iyi kavrama'],['1','1 · Hareket alanı kısıtlı veya koşullar elverişsiz (engebeli zemin vb.)'],['2','2 · Alan çok kısıtlı ve/veya yükün ağırlık merkezi dengesiz']]}],
-    calc(d){
-      let T;
-      if(d.mode==='lift'){const c=+d.cnt; T=c<10?1:c<40?2:c<200?4:c<500?6:c<1000?8:10;}
-      else if(d.mode==='hold'){const m=+d.holdMin; T=m<5?1:m<15?2:m<60?4:m<120?6:m<240?8:10;}
-      else {const m=+d.distM; T=m<300?1:m<1000?2:m<4000?4:m<8000?6:m<16000?8:10;}
-      const kg=+d.kg, L=d.sex==='f'?(kg<5?1:kg<10?2:kg<15?4:kg<25?7:25):(kg<10?1:kg<20?2:kg<30?4:kg<40?7:25);
-      const P=+d.pos, C=+d.cond, s=T*(L+P+C), lv=s<10?1:s<25?2:s<50?3:4, tips=[];
-      if(L>=4) tips.push(['Yük puanı yüksek ('+L+')','Yükü küçült veya böl; kaldırma yardımcısı, araba veya konveyör kullan.']);
-      if(P>=4) tips.push(['Duruş puanı yüksek ('+P+')','Alım/bırakma yüksekliğini bel hizasına getir, yükü vücuda yaklaştır, dönmeyi kaldır.']);
-      if(C>=1) tips.push(['Koşullar elverişsiz','Hareket alanını genişlet, zemini düzelt, yükün dengesini sağlayan ambalaj kullan.']);
-      if(T>=6) tips.push(['Zaman puanı yüksek ('+T+')','Günlük tekrar sayısını veya mesafeyi azalt: iş rotasyonu, toplu taşıma araçları, yerleşimi kısalt.']);
-      return {v:s,txt:String(s),lv,tips,
-        nm:['','Düşük yük','Artmış yük','Belirgin artmış yük','Yüksek yük'][lv],
-        ac:['','Fiziksel aşırı yüklenme olası değil.','Dayanıklılığı düşük kişiler için aşırı yüklenme olası; bu kişiler için iş düzenlemesi yararlı.','Normal dayanıklılıktaki kişiler için de aşırı yüklenme olası; iş düzenlemesi önerilir.','Aşırı yüklenme muhtemel; iş düzenlemesi gerekli.'][lv],
-        bd:`Zaman puanı ${T} × (yük ${L} + duruş ${P} + koşullar ${C}) = <b>${s}</b><br>Eşikler: 10 altı düşük · 10–24 artmış · 25–49 belirgin artmış · 50+ yüksek`};
-    }},
 
   /* ------------------------------ TEKRARLI İŞ ------------------------------ */
-  si:{g:'Tekrarlı iş',n:'Strain Index (el-bilek)',short:'Strain Index',
-    intro:'Moore ve Garg Strain Index (1995). Tekrarlı el ve bilek işlerinde (montaj, paketleme, kesme, sıkma) el-bilek-dirsek rahatsızlığı riskini tahmin eder. Her el için ayrı değerlendir.',
-    fields:[
-      {id:'hand',t:'sel',l:'Değerlendirilen el',def:'r',o:[['r','Sağ el'],['l','Sol el']]},
-      {sec:'Kuvvet'},
-      {id:'ie',t:'sel',l:'Kuvvet yoğunluğu',def:'3',o:[['1','Hafif: zahmetsiz, belirgin çaba yok'],['3','Biraz zor: belirgin çaba'],['6','Zor: belirgin çaba, yüz ifadesi değişmiyor'],['9','Çok zor: yüz ifadesi değişiyor'],['13','Maksimuma yakın: omuz veya gövde de devreye giriyor']],h:'Gözlemci değerlendirmesi veya çalışanın Borg CR-10 yanıtına göre.'},
-      {id:'de',t:'sel',l:'Kuvvet süresi (çevrimin yüzdesi)',def:'1',o:[['0.5','%10’dan az'],['1','%10–29'],['1.5','%30–49'],['2','%50–79'],['3','%80 veya fazla']],h:'Bir çevrimde kuvvet uygulanan toplam süre ÷ çevrim süresi.'},
-      {id:'em',t:'sel',l:'Dakikadaki kuvvet uygulama sayısı',def:'1',o:[['0.5','4’ten az'],['1','4–8'],['1.5','9–14'],['2','15–19'],['3','20 veya fazla']]},
-      {sec:'Duruş ve tempo'},
-      {id:'hwp',t:'sel',l:'El-bilek duruşu',def:'1',o:[['1','Çok iyi / iyi: nötr veya nötre yakın'],['1.5','Orta: belirgin ama uç olmayan sapma'],['2','Kötü: belirgin sapma'],['3','Çok kötü: hareket sınırına yakın']]},
-      {id:'sw',t:'sel',l:'Çalışma hızı',def:'1',o:[['1','Çok yavaş – normal tempo'],['1.5','Hızlı: tempoya yetişmek için acele ediyor'],['2','Çok hızlı: tempoya zor yetişiyor veya yetişemiyor']]},
-      {id:'dd',t:'sel',l:'Günlük görev süresi',def:'1',o:[['0.25','1 saate kadar'],['0.5','1–2 saat'],['0.75','2–4 saat'],['1','4–8 saat'],['1.5','8 saatten fazla']]}],
-    calc(d){
-      const m=[['Kuvvet yoğunluğu',+d.ie,'Gereken kuvveti azalt: alet bakımı, keskin bıçak, güç destekli alet, daha hafif parça.'],
-        ['Kuvvet süresi',+d.de,'Kuvvetli tutma süresini kısalt: fikstür, mengene, alet askısı.'],
-        ['Tekrar sayısı',+d.em,'Tekrar sayısını azalt: işi böl, rotasyon, otomasyon.'],
-        ['El-bilek duruşu',+d.hwp,'Bileği düz tutacak alet ve yerleşim: bükük saplı alet, iş parçasını eğ veya döndür.'],
-        ['Çalışma hızı',+d.sw,'Hat hızını ve tempo baskısını gözden geçir; tampon stok ekle.'],
-        ['Günlük süre',+d.dd,'Bu göreve ayrılan günlük süreyi rotasyonla azalt.']];
-      const s=m.reduce((a,x)=>a*x[1],1), lv=s<=3?1:s<=5?2:s<=7?3:4;
-      const tips=m.filter(x=>(x[0]==='Kuvvet yoğunluğu'&&x[1]>=6)||(x[0]!=='Kuvvet yoğunluğu'&&x[0]!=='Günlük süre'&&x[1]>=1.5)).map(x=>[x[0]+' çarpanı '+String(x[1]).replace('.',','),x[2]]);
-      return {v:s,txt:s.toFixed(1).replace('.',','),lv,tips,
-        nm:['','Güvenli','Belirsiz','Muhtemelen riskli','Tehlikeli'][lv],
-        ac:['','Rahatsızlık riski düşük.','Sınırda; izlenmeli.','Rahatsızlık riski artmış; iyileştirme önerilir.','Rahatsızlıkla ilişkili; iş yeniden tasarlanmalı.'][lv],
-        bd:m.map(x=>x[0]+' '+String(x[1]).replace('.',',')).join(' × ')+' = <b>'+s.toFixed(2).replace('.',',')+'</b><br>Eşikler: 3 ve altı güvenli · 3–5 belirsiz · 5–7 muhtemelen riskli · 7 üzeri tehlikeli'};
-    }},
   hal:{g:'Tekrarlı iş',n:'ACGIH el aktivite düzeyi (HAL)',short:'HAL TLV',
     intro:'ACGIH el aktivite düzeyi eşik değeri. El aktivite düzeyi (HAL, 0–10) ile işteki en yüksek kuvveti (normalize tepe kuvvet, NPF, 0–10) birlikte değerlendirir ve eşik değer (TLV) ile eylem sınırıyla (AL) karşılaştırır. Günde 4 saat ve üzeri süren tek tip el işleri için geliştirilmiştir. HAL’i gözlem puanıyla ya da sıklık ve görev döngüsünden hesaplayabilirsin.',
     fields:[
@@ -1249,18 +1164,6 @@ const FORMS={
     }},
 
   /* ---------------------------- İSTASYON TASARIMI ---------------------------- */
-  office:{g:'İstasyon tasarımı',n:'Ofis iş istasyonu',short:'Ofis',
-    intro:'Masa başı ve bilgisayar işleri için kontrol listesi. Puanlı bir bilimsel yöntem değil; yaygın ergonomi kılavuzlarına dayanan uygunluk kontrolüdür. Her maddeyi Evet / Hayır / Uygulanmaz olarak işaretle; “Hayır” olan her madde için öneri çıkar.',
-    fields:OFFICE.flatMap(([s,its])=>[{sec:s},...its.map(([id,l,tip])=>({id,t:'yn',l,tip,def:''}))]),
-    calc(d){
-      const its=OFFICE.flatMap(g=>g[1]); let y=0,n=0,blank=0; const tips=[];
-      its.forEach(([id,l,tip])=>{const v=d[id]; if(v==='1')y++; else if(v==='0'){n++; tips.push([l,tip]);} else if(v!=='-')blank++;});
-      const tot=y+n; if(!tot)return nul('Henüz işaretlenmedi','Maddeleri Evet / Hayır olarak işaretle.');
-      const pct=Math.round(y/tot*100), lv=pct>=85?1:pct>=65?2:pct>=45?3:4;
-      return {v:pct,txt:'%'+pct,lv,tips,nm:['','İyi düzen','İyileştirme önerilir','İyileştirme gerekli','Öncelikli düzenleme'][lv],
-        ac:n?n+' madde uygun değil.':'Tüm işaretli maddeler uygun.',
-        bd:`Uygun ${y} · Uygun değil ${n}${blank?' · İşaretlenmemiş '+blank:''}<br>Uygunluk oranı = ${y} ÷ ${tot} = <b>%${pct}</b>`};
-    }},
   height:{g:'İstasyon tasarımı',n:'Çalışma yüksekliği',short:'Çalışma yüksekliği',
     intro:'Çalışma yüzeyi yüksekliği hesaplayıcı. Önerilen yükseklik dirsek yüksekliğine ve işin türüne göre belirlenir: hassas işte dirseğin biraz üstü, hafif işte biraz altı, kuvvet gerektiren işte daha aşağısı. Mevcut yüksekliği girersen farkı gösterir.',
     fields:[
@@ -1647,7 +1550,7 @@ Object.assign(FORMS,{
       if(lvOf('wr',R.wr)>=2) tips.push(['El-bilek','Tekrarı ve kuvveti azalt: aparat, uygun saplı alet, iş paylaşımı; bileği düz tutacak yerleşim.']);
       if(lvOf('nk',R.nk)>=2) tips.push(['Boyun','İşi ve ekranı göz hizasına getir; ince iş için aydınlatma ve büyütme sağla.']);
       if(oth.wp>=4||oth.stv>=9) tips.push(['İş temposu ve stres','Temponun ve stresin kaynağını çalışanla konuş: hedefler, molalar, iş dağılımı.']);
-      if(oth.vb>=4) tips.push(['Titreşim','Titreşimli alet süresini ölç; düşük titreşimli alet, rotasyon. İleri düzey “Titreşim” hesaplayıcısıyla A(8) hesapla.']);
+      if(oth.vb>=4) tips.push(['Titreşim','Titreşimli alet süresini ölç; düşük titreşimli alet, rotasyon. “Titreşim” hesaplayıcısıyla A(8) hesapla.']);
       if(oth.dr>=4) tips.push(['Araç kullanma','Koltuk ayarı, mola düzeni ve süreyi gözden geçir.']);
       return {v:Math.round(100*R[worst]/MX[worst]),txt:String(R[worst]),lv,tips,
         reg:{back:lvOf('back',R.back),sh:lvOf('sh',R.sh),wr:lvOf('wr',R.wr),neck:lvOf('nk',R.nk)},
@@ -1659,7 +1562,7 @@ Object.assign(FORMS,{
           `<br><span style="opacity:.85">Düzey sınırları QEC kılavuzundan: sırt (sabit) 8–15 / 16–22 / 23–29 / 30+, sırt (hareketli), omuz-kol ve el-bilek 10–20 / 21–30 / 31–40 / 41+, boyun 4–6 / 8–10 / 12–14 / 16–18. Bölgeler birbirine eklenmez; her biri ayrı yorumlanır.</span>`};
     }},
   rosa:{g:'İstasyon tasarımı',n:'ROSA (ofis)',short:'ROSA',
-    intro:'Hızlı Ofis Zorlanma Değerlendirmesi (ROSA; Sonne, Villalta, Andrews, 2012). Sandalye, ekran, telefon, fare ve klavyeyi puanlar; her bölüm için kullanım süresi eklenir. Sonuç 1–10; 5 ve üstü ek değerlendirme veya değişiklik gerektirir. Ofis kontrol listesinden farklı olarak puanlı, yayımlanmış bir yöntemdir.',
+    intro:'Hızlı Ofis Zorlanma Değerlendirmesi (ROSA; Sonne, Villalta, Andrews, 2012). Sandalye, ekran, telefon, fare ve klavyeyi puanlar; her bölüm için kullanım süresi eklenir. Sonuç 1–10; 5 ve üstü ek değerlendirme veya değişiklik gerektirir.',
     fields:[
       {sec:'Sandalye · oturma yüksekliği'},
       {id:'sh',t:'sel',l:'Oturma yüksekliği',def:'1',o:[['1','Dizler yaklaşık 90°'],['2a','Çok alçak (diz açısı 90°’den küçük)'],['2b','Çok yüksek (diz açısı 90°’den büyük)'],['3','Ayaklar yere basmıyor']]},
@@ -1857,10 +1760,7 @@ const LIB=[
   {k:'owas',cat:'Duruş analizi',tag:'Video / fotoğraf',n:'OWAS',full:'Ovako Working Posture Analysing System',what:'Sırt, kol, bacak ve yük kodundan eylem kategorisi.',when:'Çok sayıda duruşu hızla sınıflamak; vardiya boyunca örnekleme gözlemi.',need:'Kaba duruş sınıfı yeterli; açı ölçümü şart değil.',scale:[['AC1',1],['AC2',2],['AC3',3],['AC4',4]],lim:'Boyun, bilek ve dirsek değerlendirilmez; kaba sınıflama.',go:['posture','owas']},
   {k:'niosh',cat:'Elle taşıma',tag:'Ölçüm',n:'NIOSH',full:'Revize NIOSH Kaldırma Denklemi',what:'Kaldırma koşullarına göre önerilen ağırlık sınırı ve kaldırma indeksi.',when:'Tek tip, iki elle kaldırma/indirme: koli, kasa, çuval, parça yükleme.',need:'Yük kg, yatay ve dikey mesafeler (cm), dönme açısı, sıklık, süre, kavrama.',scale:[['LI ≤1',1],['1–2',2],['2–3',3],['>3',4]],lim:'Tek elle, oturarak, itme-çekme, taşıma ve dengesiz zeminde geçerli değil.',go:['tasks','niosh']},
   {k:'cli',cat:'Elle taşıma',tag:'Ölçüm',n:'NIOSH çok görevli',full:'Bileşik Kaldırma İndeksi',what:'Farklı yük, yükseklik ve sıklıktaki kaldırmaların birleşik indeksi.',when:'Aynı kişinin farklı raf seviyeleri veya farklı kolilerle karışık kaldırma yaptığı işler: palet dizme, raf yükleme.',need:'Her alt görev için NIOSH ölçüleri ve dakikadaki sıklığı.',scale:[['≤1',1],['1–2',2],['2–3',3],['>3',4]],lim:'Görevler aynı süre kategorisinde olmalı; ara sıklıklarda FM enterpolasyonla bulunur.',go:['tasks','cli']},
-  {k:'kim',cat:'Elle taşıma',tag:'Gözlem',n:'KIM-KTT',full:'Anahtar Göstergeler Yöntemi – Kaldırma, Tutma, Taşıma',what:'Günlük tekrar/süre/mesafe ile yük, duruş ve koşullardan yük puanı.',when:'Taşıma ve tutma dahil elle taşıma; ölçüm yapılamadığında hızlı tahmin.',need:'Günlük adet, süre veya mesafe; etkin yük; duruş ve koşul sınıfı.',scale:[['<10',1],['10–24',2],['25–49',3],['50+',4]],lim:'2001 sürümü; BAuA 2019’da genişletilmiş sürüm yayımladı. Kaba tarama aracıdır.',go:['tasks','kim']},
-  {k:'si',cat:'Tekrarlı iş',tag:'Gözlem',n:'Strain Index',full:'Moore-Garg Strain Index',what:'Kuvvet, süre, tekrar, bilek duruşu, hız ve günlük süreden el-bilek risk indeksi.',when:'Tekrarlı el ve bilek işleri: montaj, paketleme, kesme, vida sıkma, et işleme.',need:'Her çarpan için gözlem; çevrim süresi ve kuvvet süresi tahmini.',scale:[['≤3',1],['3–5',2],['5–7',3],['>7',4]],lim:'Sadece el, bilek, dirsek bölgesi; tek görev için.',go:['tasks','si']},
-  {k:'hal',cat:'Tekrarlı iş',tag:'Gözlem / ölçüm',n:'HAL TLV',full:'ACGIH El Aktivite Düzeyi Eşik Değeri',what:'El aktivite düzeyi ve tepe kuvveti eşik değer (TLV) ve eylem sınırıyla karşılaştırır.',when:'Tekrarlı el işleri; Strain Index’e ikinci görüş.',need:'Dakikadaki kuvvet sayısı ve görev döngüsü ya da HAL puanı; 0–10 tepe kuvvet değerlendirmesi.',scale:[['≤AL',1],['AL–TLV',2],['>TLV',3],['>1,5 TLV',4]],lim:'Günde 4 saat ve üzeri tek tip el işleri için; omuz ve dirsek dışı.',go:['tasks','hal']},
-  {k:'office',cat:'İstasyon tasarımı',tag:'Kontrol listesi',n:'Ofis iş istasyonu',full:'Masa başı ve bilgisayar işi kontrol listesi',what:'Sandalye, ekran, klavye-fare ve çalışma düzeninin uygunluk oranı.',when:'Ofis, çağrı merkezi, kontrol odası, evden çalışma.',need:'İstasyona bakarak Evet / Hayır işaretlemesi.',scale:[['%85+',1],['%65–84',2],['%45–64',3],['<%45',4]],lim:'Bilimsel puanlama yöntemi değil; kılavuza dayalı kontrol.',go:['tasks','office']},
+  {k:'hal',cat:'Tekrarlı iş',tag:'Gözlem / ölçüm',n:'HAL TLV',full:'ACGIH El Aktivite Düzeyi Eşik Değeri',what:'El aktivite düzeyi ve tepe kuvveti eşik değer (TLV) ve eylem sınırıyla karşılaştırır.',when:'Tekrarlı el işleri; Revize Strain Index’e ikinci görüş.',need:'Dakikadaki kuvvet sayısı ve görev döngüsü ya da HAL puanı; 0–10 tepe kuvvet değerlendirmesi.',scale:[['≤AL',1],['AL–TLV',2],['>TLV',3],['>1,5 TLV',4]],lim:'Günde 4 saat ve üzeri tek tip el işleri için; omuz ve dirsek dışı.',go:['tasks','hal']},
   {k:'height',cat:'İstasyon tasarımı',tag:'Hesaplayıcı',n:'Çalışma yüksekliği',full:'Çalışma yüzeyi yüksekliği',what:'Dirsek yüksekliğine ve işin türüne göre önerilen yüzey yüksekliği ve mevcut yüzeyle farkı.',when:'Yeni istasyon tasarımı, mevcut tezgâhın kontrolü, ayarlanabilir masa kararı.',need:'Dirsek yüksekliği (veya boy) ve mevcut yüzey yüksekliği.',scale:[['Aralıkta',1],['≤5 cm',2],['≤10 cm',3],['>10 cm',4]],lim:'Boydan tahmin yaklaşıktır; farklı boydaki çalışanlar için ayarlanabilir yüzey en iyi çözüm.',go:['tasks','height']},
   {k:'noise',cat:'Ortam koşulları',tag:'Ölçüm',n:'Gürültü',full:'Günlük gürültü maruziyeti LEX,8h',what:'Farklı düzey ve sürelerden 8 saatlik eşdeğer maruziyet ve yönetmelik eşikleri.',when:'Pres, kompresör, kesim, montaj hattı gibi gürültülü alanlar.',need:'Her iş veya bölge için dB(A) ölçümü ve süresi; varsa tepe dB(C).',scale:[['<80',1],['80–85',2],['85–87',3],['≥87',4]],lim:'Ölçüm kalibre cihazla yapılmalı; sınır değer kulak koruyucu etkisiyle değerlendirilir.',go:['tasks','noise']},
   {k:'vib',cat:'Ortam koşulları',tag:'Ölçüm / beyan',n:'Titreşim',full:'El-kol ve tüm vücut titreşimi A(8)',what:'Kaynakların ivme ve sürelerinden günlük maruziyet ve eylem/sınır değerleri.',when:'Taşlama, kırıcı, matkap; forklift, iş makinesi, araç kullanımı.',need:'Her alet veya araç için m/s² değeri ve günlük kullanım süresi.',scale:[['<0,8 EAV',1],['<EAV',2],['EAV–ELV',3],['≥ELV',4]],lim:'Üretici beyan değerleri sahadaki değerden farklı olabilir; mümkünse ölçüm kullan.',go:['tasks','vib']},
@@ -1872,7 +1772,7 @@ const LIB=[
   {k:'kimpp',cat:'Elle taşıma',tag:'Gözlem',n:'KIM itme-çekme (BAuA)',full:'Anahtar Göstergeler Yöntemi – İtme ve Çekme (BAuA LMM-ZS, 2019)',what:'Araç tipi ve toplam ağırlık, günlük mesafe, zemin, koşullar, araç durumu, duruş ve organizasyondan itme-çekme yük puanı.',when:'Araba, transpalet, çuval arabası, konteyner, raylı askı sistemi veya askılı vinçle elle itme-çekme; kuvvet ölçer olmadan.',need:'Araç tipi, araçla birlikte toplam ağırlık, günlük mesafe veya süre, zemin ve araç gözlemi.',scale:[['<20',1],['20–49',2],['50–99',3],['100+',4]],lim:'Araç olmadan yuvarlama veya sürükleme, motorlu araçlar ve destek tekerlekli özel arabalar kapsam dışıdır. Askılı sistemlerde zemin puanı 0 alındı.',go:['tasks','kimpp']},
   {k:'lifft',cat:'Elle taşıma',tag:'Ölçüm',n:'LiFFT',full:'Kaldırma Yorulma Hasarı Aracı',what:'Gün içindeki tüm kaldırmaların bel üzerinde biriktirdiği yorulma hasarından yüksek riskli iş olasılığı.',when:'Farklı ağırlık ve mesafelerde çok sayıda kaldırma; iyileştirme etkisini karşılaştırma.',need:'Her kaldırma türü için yük, omurgadan yüke yatay mesafe ve günlük sayı.',scale:[['<%25',1],['%25–50',2],['>%50',4]],lim:'Moment 100 N·m üzerinde dikkatli yorumlanmalı. Olasılık makalede yayımlanan katsayılarla hesaplanır; makaledeki bir örnek değer (%25) bu katsayılarla birebir çıkmaz, sınıra yakın sonuçları dikkatle yorumla.',go:['tasks','lifft']},
   {k:'duet',cat:'Tekrarlı iş',tag:'Gözlem',n:'DUET',full:'El-Kol Yorulma Aracı (Distal Upper Extremity Tool)',what:'Kuvvet zorluğu (OMNI-RES) ve günlük tekrardan el-bilek-dirsek için birikimli hasar ve rahatsızlık olasılığı.',when:'Tekrarlı el işleri; farklı zorlukta birden çok hareket.',need:'Her hareket türü için 0–10 zorluk puanı ve günlük sayı.',scale:[['<%25',1],['%25–50',2],['>%50',4]],lim:'Aracın web sürümü sonraki versiyonlarda katsayıları güncellemiş olabilir; yayımlanmış makale değerleri kullanıldı.',go:['tasks','duet']},
-  {k:'rsi',cat:'Tekrarlı iş',tag:'Ölçüm / gözlem',n:'Revize Strain Index',full:'Revised Strain Index (2017)',what:'Kuvvet (%MVC), sıklık, kuvvet süresi, bilek açısı ve günlük süreden sürekli bir risk indeksi.',when:'Tekrarlı el işleri; orijinal Strain Index’ten daha hassas, sayısal ölçüm varsa.',need:'%MVC (veya Borg × 10), dakikadaki kuvvet, kuvvet başına saniye, bilek açısı, günlük saat.',scale:[['≤10',1],['>10',4]],lim:'Tek görev için; çok görevli bileşik (COSI/CUSI) kurallar eklenmedi.',go:['tasks','rsi']},
+  {k:'rsi',cat:'Tekrarlı iş',tag:'Ölçüm / gözlem',n:'Revize Strain Index',full:'Revised Strain Index (2017)',what:'Kuvvet (%MVC), sıklık, kuvvet süresi, bilek açısı ve günlük süreden sürekli bir risk indeksi.',when:'Tekrarlı el işleri; sayısal ölçüm varsa.',need:'%MVC (veya Borg × 10), dakikadaki kuvvet, kuvvet başına saniye, bilek açısı, günlük saat.',scale:[['≤10',1],['>10',4]],lim:'Tek görev için; çok görevli bileşik (COSI/CUSI) kurallar eklenmedi.',go:['tasks','rsi']},
   {k:'ocra',cat:'Tekrarlı iş',tag:'Gözlem',n:'OCRA',full:'OCRA kontrol listesi (klasik sürüm)',what:'Toparlanma, sıklık, kuvvet, duruş ve ek faktör puanlarını süre çarpanıyla birleştirir.',when:'Montaj ve paketleme hatlarında tekrarlı üst ekstremite işleri; ISO 11228-3 yaklaşımı.',need:'Mola düzeni, hareket sıklığı, kuvvet süreleri, omuz-dirsek-bilek-kavrama gözlemi, net tekrarlı süre.',scale:[['≤7,5',1],['≤11',2],['≤14',3],['>14',4]],lim:'Klasik sürüm uygulanır; 2011 revize sürüm (ISO TR 12295) bu araçta yoktur, onunla yapılan değerlendirmelerin puanları farklı çıkabilir.',go:['tasks','ocra']},
   {k:'qec',cat:'Tüm vücut taraması',tag:'Gözlem + çalışan',n:'QEC',full:'Quick Exposure Check (Hızlı Maruziyet Kontrolü)',what:'Gözlemci ve çalışan yanıtlarından sırt, omuz-kol, el-bilek ve boyun için ayrı maruziyet düzeyi; araç kullanma, titreşim, iş temposu ve stres de sorulur.',when:'Bir işin hangi bölgeyi zorladığını hızlıca görmek; önlem öncesi ve sonrası karşılaştırma; çalışanın görüşünü değerlendirmeye katmak.',need:'İşi birkaç çevrim gözlemlemek ve çalışana 8 kısa soru sormak.',scale:[['Düşük',1],['Orta',2],['Yüksek',3],['Çok yüksek',4]],lim:'Bölge puanları birbirine eklenmez; tek bir genel puan yoktur. Sırt (sabit) çok yüksek alt sınırı kılavuzun bazı kopyalarında farklı basılmıştır; burada 30 alınmıştır.',go:['tasks','qec']},
   {k:'rosa',cat:'İstasyon tasarımı',tag:'Gözlem',n:'ROSA',full:'Hızlı Ofis Zorlanma Değerlendirmesi',what:'Sandalye, ekran, telefon, fare ve klavyeden 1–10 arası ofis risk puanı.',when:'Bilgisayar başında çalışma; puanlı ve karşılaştırılabilir ofis değerlendirmesi.',need:'İstasyona bakarak her öğe için seçim ve günlük kullanım süreleri.',scale:[['1–2',1],['3–4',2],['5–7',3],['8–10',4]],lim:'Yalnızca 5 eylem düzeyi yayımlanmıştır; oturma derinliği ayarlanamıyor ek puanı resmî formda yer alır, yöntemin yazılı açıklamasında geçmez.',go:['tasks','rosa']},
@@ -1884,7 +1784,7 @@ const LIBK=Object.fromEntries(LIB.map(x=>[x.k,x]));
 
 /* =====================================================================
    4) DEPOLAMA
-   Kayıt: {id,type:'posture'|'niosh'|'kim'|'si'|'office',task,note,created, ...}
+   Kayıt: {id,type:'posture'|FORMS anahtarı,task,note,created, ...}
    Duruş kaydı ek alanları: time,src,img,thumb,points,facing,ov,adj,side
    Form kaydı ek alanı: data
    ===================================================================== */
@@ -1989,11 +1889,6 @@ function dropRecord(id){const r=S.records.find(x=>x.id===id); S.records=S.record
   (S.actions||[]).forEach(a=>{const v=a.ver; if(!v)return; if(v.after===id){delete v.after; delete v.phA;}
     if(r&&r.thumb){if(v.phB===r.thumb)delete v.phB; if(v.phA===r.thumb)delete v.phA;}});
   (S.field||[]).forEach(c=>{if(c.recs)c.recs=c.recs.filter(x=>x!==id);});}
-function statsHTML(recs){
-  const all=recs.flatMap(r=>results(r).map(([,m])=>m)).filter(m=>m.v!=null);
-  const hi=recs.filter(r=>results(r).some(([,m])=>m.lv>=3)).length;
-  return `<div class="stats"><div class="stat"><b>${recs.length}</b><span>kayıt</span></div><div class="stat"><b>${new Set(recs.map(r=>r.task)).size}</b><span>görev / istasyon</span></div><div class="stat"><b style="color:${esc(hi?LV[3]:LV[1])}">${hi}</b><span>önlem gereken kayıt</span></div><div class="stat"><b>${new Set(recs.map(r=>r.type)).size}</b><span>kullanılan yöntem türü</span></div></div>`;
-}
 // Bekleyen iş: yalnız varsa görünür. Başlangıçta analiz bekleyen saha kaydı ve geciken önlem; Kayıtlar'ın üstünde önlem özeti.
 function renderUyari(){const site=curSite(), w=S.field.filter(c=>!c.done&&(!c.taskId||siteOfTask(c.taskId)===site)).length, A=S.actions.filter(a=>{const x=stOf(a.st); return x&&x.site===site;}), acik=A.filter(a=>a.status==='plan'||a.status==='prog').length, gec=A.filter(overdue).length;
   const b=(v,c,t)=>`<button type="button" class="${esc(c)}" data-mgo="${esc(v)}"><span>${t}</span><span aria-hidden="true">›</span></button>`;
@@ -2002,22 +1897,11 @@ function renderUyari(){const site=curSite(), w=S.field.filter(c=>!c.done&&(!c.ta
 function renderHome(){
   renderUyari();
   const recs=[...S.records].sort((a,b)=>b.created.localeCompare(a.created));
-  $('#homeStats').innerHTML=recs.length?statsHTML(recs):'';
   $('#homeRecent').innerHTML=recs.length?recs.slice(0,4).map(r=>itemCard(r,false)).join(''):'<div class="empty" style="grid-column:1/-1">Henüz kayıt yok. Yukarıdaki seçeneklerden biriyle başla.</div>';
   bindItemActions($('#homeRecent'));
   const desk=location.protocol==='app:', bk=S.lastBk?Math.floor((Date.now()-new Date(S.lastBk))/864e5):null, need=recs.length>=3&&(bk==null||bk>=14);
   const dn=$('#dataNote'); dn.classList.toggle('warn',need);
   dn.innerHTML=`<span>🔒 <b>${desk?'Kayıtların yalnızca bu bilgisayarda saklanır':'Kayıtların yalnızca bu tarayıcıda saklanır'}</b>; hiçbir sunucuya gönderilmez. ${desk?'Bilgisayar değişirse ya da uygulama verisi silinirse kaybolur':'Tarayıcı verisi silinirse kaybolur'}, ara sıra yedek al.${recs.length?` <b>${bk==null?'Henüz yedek alınmadı.':bk===0?'Son yedek bugün alındı.':'Son yedek '+bk+' gün önce alındı.'}</b>`:''}</span><button class="small${esc(need?' primary':'')}" data-backup>Yedeği indir</button>`;
-  const NX=[['bodyMap','Hangi vücut bölgesi zorlanıyor?','Görevlerin bölge profilini gör, en çok zorlanan bölgeden başla.','Risk tablosu → Vücut bölgeleri'],
-    ['scen','Bu önlem işe yarar mı?','Formda ya da duruş analizinde “Senaryo dene” ile değerleri değiştir, sonucu mevcut durumla karşılaştır.','Formlara git'],
-    ['scan','Videonun tamamını taramak','Duruş analizinde “Videoyu tara” belirli aralıklarla kare alıp noktaları otomatik bulur; vardiyadaki riskli süre payını çıkarır.','Duruş analizine git'],
-    ['rapor','Yönetime ne sunarım?','Kayıtlar’da “Rapor oluştur” ile risk tablosunu ve önlem planını PDF ya da Excel al.','Kayıtlara git']];
-  $('#homeNext').innerHTML=recs.length?`<div class="card"><h2>Değerlendirmeden sonra</h2><div class="actions nextgrid">${NX.map(([k,t,d,go])=>`<button class="action" data-next="${esc(k)}"><b>${t}</b><span>${d}</span><em>${go} →</em></button>`).join('')}</div></div>`:'';
-  $$('#homeNext [data-next]').forEach(b=>b.onclick=()=>{const k=b.dataset.next;
-    if(k==='bodyMap'){go('report'); setTimeout(()=>$('#bodyMap').scrollIntoView({behavior:'smooth',block:'start'}),60);}
-    else if(k==='scen'){go('tasks',S.ftab); setTimeout(()=>{const x=$('#fScen'); if(x)x.scrollIntoView({behavior:'smooth',block:'center'});},60);}
-    else if(k==='scan'){go('posture'); setTimeout(()=>{const x=$('#scanBtn'); if(x)x.scrollIntoView({behavior:'smooth',block:'center'});},60);}
-    else go('stations');});
 }
 
 /* =====================================================================
@@ -2032,17 +1916,14 @@ const META={
   cli:{lvl:'Ayrıntılı',time:'20–40 dk',tools:'Şerit metre, tartı, kronometre',not:'Tek tip kaldırmada (NIOSH yeterli); 8’den fazla farklı alt görevde.',sim:['niosh','lifft'],vs:'NIOSH’un çok görevli hâli. Aynı işi LiFFT ile de hesaplayıp iyileştirme senaryolarını karşılaştırabilirsin.',steps:['Her farklı kaldırmayı (yük, raf seviyesi) ayrı alt görev olarak tanımla','Her biri için NIOSH ölçülerini ve dakikadaki sıklığı gir','Toplam süre kategorisini seç','En yüksek tek görev indeksinden (STLI) başlayarak iyileştir']},
   lifft:{lvl:'Ayrıntılı',time:'~10 dk',tools:'Şerit metre, tartı, günlük adet bilgisi',not:'Tek bir kaldırmanın kabul edilebilir olup olmadığı sorulduğunda (NIOSH).',sim:['niosh','cli'],vs:'İyileştirme senaryolarını karşılaştırmak için çok uygun: yatay mesafe kısaldıkça hasar üstel olarak düşer.',steps:['Kaldırmaları yük ve mesafeye göre türlere ayır','Her tür için yükü tart, omurgadan yüke yatay mesafeyi ölç','Günlük adetleri gir','Hasarın en büyük kısmını yapan kaldırmayı iyileştir, yeniden hesapla']},
   lmm:{lvl:'Ayrıntılı',time:'15–20 dk',tools:'Dijital kuvvet ölçer (itme-çekme), şerit metre, kronometre',not:'Kuvvet ölçülemiyorsa (KIM itme-çekme kullan) veya mesafe/yükseklik geçerlilik aralığı dışındaysa.',sim:['kimpp','kim19','niosh'],vs:'Ölçülen kuvveti nüfusa göre değerlendiren tek yöntem; kuvvet ölçer yoksa KIM itme-çekme kullanılır. Taşımada KIM’e göre daha ayrıntılıdır.',steps:['Tutamak yüksekliğini ölç','Kuvvet ölçeri tutamağa takıp başlangıç ve sürdürme kuvvetini 3 kez ölç, ortalamasını al','Mesafeyi ve sıklığı belirle','Karışık iş gücünde kadın değerleriyle değerlendir (hedef %75)']},
-  kim19:{lvl:'Tarama',time:'~10 dk',tools:'Tartı, günlük adet bilgisi, resmî BAuA formu (duruş piktogramları)',not:'Kesin ağırlık sınırı gerektiğinde (NIOSH) veya itme-çekmede.',sim:['niosh','lmm','kim'],vs:'KIM 2001’in yerini alan sürüm; kadın ve erkek için ayrı sonuç verir, tutma ve taşımayı da kapsar.',steps:['Alt faaliyetleri ayır (her farklı yük ayrı)','Günlük adet ve etkin yükü gir','Resmî formdaki piktograma bakarak duruş ağırlığını seç','Koşulları ve iş organizasyonunu işaretle','Kadın ve erkek sonucunun kötüsüne göre önlem planla']},
+  kim19:{lvl:'Tarama',time:'~10 dk',tools:'Tartı, günlük adet bilgisi, resmî BAuA formu (duruş piktogramları)',not:'Kesin ağırlık sınırı gerektiğinde (NIOSH) veya itme-çekmede.',sim:['niosh','lmm'],vs:'Kadın ve erkek için ayrı sonuç verir, tutma ve taşımayı da kapsar.',steps:['Alt faaliyetleri ayır (her farklı yük ayrı)','Günlük adet ve etkin yükü gir','Resmî formdaki piktograma bakarak duruş ağırlığını seç','Koşulları ve iş organizasyonunu işaretle','Kadın ve erkek sonucunun kötüsüne göre önlem planla']},
   kimpp:{lvl:'Tarama',time:'~10 dk',tools:'Tartı veya araç-yük ağırlık bilgisi, günlük mesafe (adım sayar veya sefer × mesafe)',not:'Kuvvet ölçümün varsa ve nüfusa göre kesin sınır istiyorsan (Liberty Mutual); araçsız yuvarlama/sürüklemede.',sim:['lmm','kim19'],vs:'Liberty Mutual ölçülen kuvveti değerlendirir; KIM itme-çekme kuvvet ölçmeden araç tipi, ağırlık ve koşullardan puan verir. Ölçüm varsa ikisini birlikte kullanmak en sağlam sonucu verir.',steps:['Araç tipini ve araçla birlikte toplam ağırlığı belirle','Günlük toplam mesafeyi (yüklü + boş) veya süreyi bul','Zemin, eğim, çalışma koşulları ve araç durumunu işaretle','Tipik duruşu ve iş organizasyonunu seç','Kadın çalışan veya iki kişilik iş varsa belirt; en yüksek puanlı göstergeden başlayarak iyileştir']},
-  kim:{lvl:'Eski sürüm',time:'~5 dk',tools:'Tartı, günlük adet bilgisi',not:'Yeni değerlendirmelerde; 2019 sürümünü kullan.',sim:['kim19'],vs:'Yalnız eski raporlarla karşılaştırma için tutuldu.',steps:['Yalnız eski raporlarla karşılaştırma gerekiyorsa kullan','Zaman, yük, duruş ve koşul puanlarını seç']},
   ocra:{lvl:'Tarama',time:'15–30 dk',tools:'Video, kronometre, mola çizelgesi',not:'Tekrarlı olmayan veya vardiyada 1 saatten kısa süren işlerde.',sim:['rsi','duet','hal'],vs:'ISO 11228-3 yaklaşımı; mola düzenini hesaba katan tek yöntem.',steps:['Mola düzenini ve net tekrarlı süreyi vardiya planından çıkar','Videoda dakikadaki teknik hareketleri say','Kuvvet sürelerini çalışana Borg ölçeğiyle sor','Omuz, dirsek, bilek, kavrama duruşlarının süre oranlarını işaretle','Her kol için ayrı kayıt aç']},
-  rsi:{lvl:'Ayrıntılı',time:'10–15 dk',tools:'Kuvvet ölçer veya Borg CR-10, kronometre, açıölçer',not:'Kuvvet ve süre tahmin bile edilemiyorsa (OCRA veya DUET).',sim:['si','ocra','hal'],vs:'Orijinal Strain Index’in güncel hâli; sayısal girdilerle iyileştirmenin etkisini daha hassas gösterir.',steps:['Kuvveti %MVC olarak ölç ya da Borg CR-10 × 10 ile tahmin et','Dakikadaki kuvvet sayısını ve kuvvet başına süreyi kronometreyle bul','Bilek açısını açıölçerle veya videodan belirle','Günlük görev süresini gir; her el için ayrı kayıt aç']},
+  rsi:{lvl:'Ayrıntılı',time:'10–15 dk',tools:'Kuvvet ölçer veya Borg CR-10, kronometre, açıölçer',not:'Kuvvet ve süre tahmin bile edilemiyorsa (OCRA veya DUET).',sim:['ocra','hal'],vs:'Sayısal girdilerle iyileştirmenin etkisini daha hassas gösterir.',steps:['Kuvveti %MVC olarak ölç ya da Borg CR-10 × 10 ile tahmin et','Dakikadaki kuvvet sayısını ve kuvvet başına süreyi kronometreyle bul','Bilek açısını açıölçerle veya videodan belirle','Günlük görev süresini gir; her el için ayrı kayıt aç']},
   duet:{lvl:'Tarama',time:'~5 dk',tools:'Çalışana sorulan 0–10 zorluk puanı, günlük adet',not:'Mola düzeninin ve duruşun ayrıntılı etkisi gerektiğinde (OCRA).',sim:['ocra','rsi'],vs:'En az veriyle çalışır; farklı zorluktaki hareketleri tek sonuçta toplar.',steps:['Görevdeki farklı kuvvet uygulamalarını listele','Her biri için çalışana “ne kadar zor?” diye sor (0–10)','Günlük tekrar sayılarını gir','En büyük hasarı yapan hareketin zorluğunu düşür']},
   hal:{lvl:'Tarama',time:'~10 dk',tools:'Kronometre, 0–10 kuvvet değerlendirmesi',not:'Günde 4 saatten kısa veya birbirinden çok farklı görevlerden oluşan işlerde.',sim:['rsi','ocra'],vs:'ABD’de yaygın eşik değer yaklaşımı; RSI veya OCRA’ya ikinci görüş olarak kullan.',steps:['Dakikadaki kuvvet sayısını ve görev döngüsünü ölç ya da HAL ölçeğiyle puanla','En yüksek kuvveti 0–10 değerlendir','NPF/TLV oranı 1’in üstündeyse sıklığı veya kuvveti azalt']},
-  si:{lvl:'Eski sürüm',time:'~10 dk',tools:'Gözlem, kronometre',not:'Yeni değerlendirmelerde; Revize Strain Index’i kullan.',sim:['rsi'],vs:'Revize sürüm sayısal girdilerle daha hassastır; bu sürüm eski raporlarla karşılaştırma için.',steps:['Yeni değerlendirmelerde Revize Strain Index önerilir','Altı çarpanı gözlemle seç']},
   qec:{lvl:'Tarama',time:'~10 dk',tools:'Gözlem, çalışanla kısa görüşme',not:'Tek bir duruşun ayrıntılı puanı gerektiğinde (REBA, RULA) veya kaldırma sınırı hesaplanacaksa (NIOSH).',sim:['reba','rula','nmq'],vs:'REBA ve RULA tek bir anın duruşunu puanlar; QEC sıklık, süre ve çalışanın algısını da katarak bölge bazında maruziyet verir.',steps:['İşi birkaç çevrim gözlemle; en zorlayıcı anı not et','Gözlemci sorularını (A–G) işaretle','Çalışan sorularını (H–Q) çalışana sor, yanıtını olduğu gibi işaretle','En yüksek bölgeden ve 8 ve üzeri puan alan etkileşimlerden başlayarak önlem aç']},
-  rosa:{lvl:'Ayrıntılı',time:'5–10 dk',tools:'Gözlem, kullanım süresi bilgisi',not:'Bilgisayar dışı masa/tezgâh işlerinde (RULA, çalışma yüksekliği).',sim:['office','height'],vs:'Ofis kontrol listesi yapılacaklar listesi verir; ROSA karşılaştırılabilir bir puan verir.',steps:['Çalışanı normal çalışırken gözlemle','Sandalye, ekran, telefon, fare ve klavye seçeneklerini işaretle','Her biri için günlük kullanım süresini seç','5 ve üzeri sonuçta en yüksek bölümden başlayarak düzenle']},
-  office:{lvl:'Tarama',time:'~5 dk',tools:'Gözlem',not:'Puanlı, karşılaştırılabilir sonuç gerektiğinde (ROSA).',sim:['rosa','height'],vs:'Her “Hayır” maddesi doğrudan bir önlemdir; puan için ROSA’yı kullan.',steps:['İstasyona bakarak her maddeyi Evet / Hayır işaretle','“Hayır” maddeleri yapılacaklar listesidir','Puanlı sonuç gerekiyorsa ROSA uygula']},
+  rosa:{lvl:'Ayrıntılı',time:'5–10 dk',tools:'Gözlem, kullanım süresi bilgisi',not:'Bilgisayar dışı masa/tezgâh işlerinde (RULA, çalışma yüksekliği).',sim:['height'],vs:'Düzenleme öncesi ve sonrası karşılaştırılabilir bir puan verir.',steps:['Çalışanı normal çalışırken gözlemle','Sandalye, ekran, telefon, fare ve klavye seçeneklerini işaretle','Her biri için günlük kullanım süresini seç','5 ve üzeri sonuçta en yüksek bölümden başlayarak düzenle']},
   height:{lvl:'Hesaplayıcı',time:'~3 dk',tools:'Şerit metre',not:'Risk puanı gerektiğinde (RULA, ROSA).',sim:['rula','rosa'],vs:'Risk ölçmez, tasarım önerir; düzenleme sonrası duruşu RULA ile doğrula.',steps:['Çalışanın dirsek yüksekliğini ölç (veya boyu gir)','İşin türünü seç','Mevcut yüzey yüksekliğini ölç; farka göre yükselt veya alçalt']},
   noise:{lvl:'Ölçüm',time:'Ölçüm süresine bağlı',tools:'Kalibre ses düzeyi ölçer veya dozimetre',not:'Ölçüm yoksa; tahmini desibelle yasal değerlendirme yapılamaz.',sim:['vib'],vs:'Yönetmelikteki 80 / 85 / 87 dB(A) değerleriyle doğrudan karşılaştırır.',steps:['Kalibre ses ölçerle her iş veya bölgede LAeq ölç','Her düzeyde geçen günlük süreyi belirle','Darbeli gürültü varsa tepe değeri ölç','Kaynakta azaltma, süre ve kulak koruyucu önlemlerini planla']},
   vib:{lvl:'Ölçüm',time:'~10 dk',tools:'Titreşim ölçer veya üretici beyanı, kronometre',not:'Kullanım süresi bilinmiyorsa.',sim:['noise'],vs:'El-kol ve tüm vücut titreşimini yönetmelik değerleriyle karşılaştırır.',steps:['Alet veya aracın ivme değerini ölç ya da üretici beyanından al','Günlük gerçek kullanım (tetik) süresini belirle','Eylem değeri aşılıyorsa alet, bakım ve süre önlemlerini planla']},
@@ -2051,10 +1932,10 @@ const META={
   nmq:{lvl:'Anket',time:'Çalışan başına ~5 dk',tools:'Görüşme',not:'Teşhis amacıyla; anket yalnız şikâyetin yerini ve yaygınlığını gösterir.',sim:[],vs:'Hangi bölgede sorun olduğunu gösterir; ardından o bölgeye uygun yöntemle analiz yapılır.',steps:['Her çalışanla 5 dakikalık görüşme yap; isim yerine kod kullan','9 bölge için 12 ay, işi engelleme ve 7 gün sorularını işaretle','Aynı görev adıyla kaydet; İstasyonlar sayfasındaki bölge özetine bak','Şikâyetin yoğun olduğu bölgeye uygun yöntemle analiz yap']}
 };
 LIB.forEach(L=>Object.assign(L,META[L.k]||{}));
-const LVL_C={'Tarama':'#2563eb','Ayrıntılı':'#0f6b5f','Hesaplayıcı':'#7c3aed','Ölçüm':'#0e7490','Anket':'#b45309','Eski sürüm':'#64748b'};
+const LVL_C={'Tarama':'#2563eb','Ayrıntılı':'#0f6b5f','Hesaplayıcı':'#7c3aed','Ölçüm':'#0e7490','Anket':'#b45309'};
 const lvlBadge=l=>`<span class="lvl" style="background:${esc(LVL_C[l]||'#64748b')}">${l}</span>`;
 
-const CORE=new Set(['reba','rula','owas','qec','niosh','cli','kim19','kimpp','lmm','ocra','rosa','nmq']);
+const CORE=new Set(['reba','rula','owas','qec','niosh','cli','kim19','kimpp','lmm','ocra','rosa','nmq','height','noise','vib','heat','light']); // dışında kalan RSI, DUET, HAL, LiFFT: “Uzman yöntemleri”
 const visM=k=>CORE.has(k)||S.adv;
 const AREAS=[
  {k:'mmh',n:'Elle taşıma',q:'3 kg veya daha ağır bir yük elle kaldırılıyor, taşınıyor, tutuluyor, itiliyor ya da çekiliyor mu?',tree:{q:'İşin türü ne?',o:[
@@ -2079,8 +1960,8 @@ const AREAS=[
   ['Tüm vücut kullanılıyor, duruşlar değişken (depo, bakım, sağlık)',{rec:'reba',why:'REBA bacakları ve değişen duruşları da puanlar.',alt:[['owas','Vardiya boyunca çok sayıda duruşu sınıflamak için']]}],
   ['Sabit istasyon, kol-bilek-boyun ağırlıklı (montaj, masa başı, kasa)',{rec:'rula',why:'RULA üst ekstremiteyi daha ayrıntılı puanlar.',alt:[['reba','Bacak ve gövde de önemliyse; aynı kareden otomatik hesaplanır']]}],
   ['Vardiya boyunca çok sayıda duruşu hızla sınıflamak',{rec:'owas',why:'OWAS hızlı kodlama için geliştirildi; duruşların dağılımını gösterir.',alt:[['reba','Kritik kareleri ayrıntılı değerlendirmek için']]}]]}},
- {k:'off',n:'Ofis ve bilgisayar işi',q:'Çalışan günün önemli bir kısmını bilgisayar başında geçiriyor mu?',tree:{rec:'rosa',why:'Ofis için yayımlanmış puanlı yöntem; sandalye, ekran, fare ve klavyeyi birlikte değerlendirir. 5 ve üstü eylem gerektirir.',alt:[['office','Yalnız yapılacaklar listesi istiyorsan'],['height','Masa yüksekliğine karar vermek için']]}},
- {k:'env',n:'Ortam koşulları',adv:true,multi:[
+ {k:'off',n:'Ofis ve bilgisayar işi',q:'Çalışan günün önemli bir kısmını bilgisayar başında geçiriyor mu?',tree:{rec:'rosa',why:'Ofis için yayımlanmış puanlı yöntem; sandalye, ekran, fare ve klavyeyi birlikte değerlendirir. 5 ve üstü eylem gerektirir.',alt:[['height','Masa yüksekliğine karar vermek için']]}},
+ {k:'env',n:'Ortam koşulları',multi:[
   ['noise','Yaklaşık 2 m uzaktaki biriyle konuşmak için sesini yükseltmek gerekiyor mu?','Gürültü ölçümüyle günlük maruziyeti yönetmelik değerleriyle karşılaştır.'],
   ['vib','Titreşimli el aleti (taşlama, kırıcı, matkap) veya titreşen araç (forklift, iş makinesi) düzenli kullanılıyor mu?','Günlük titreşim maruziyetini A(8) ile hesapla.'],
   ['heat','Sıcak ortamda (fırın, döküm, yazın depo veya dış saha) fiziksel iş yapılıyor mu?','WBGT ölçümüyle ısı stresini iş yüküne göre değerlendir.'],
@@ -2093,11 +1974,10 @@ function recHTML(r,ak){const L=LIBK[r.rec];
   return `<div class="grec"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><span class="muted" style="font-size:12px">Önerilen yöntem</span><div style="font-size:18px;font-weight:700">${L.n} ${lvlBadge(L.lvl)}</div><div style="margin-top:4px">${r.why}</div></div><div class="row"><button class="small" data-card="${esc(L.k)}">Yöntem kartı</button><button class="primary small" data-start="${esc(L.k)}">Başlat</button></div></div>
   <div class="muted" style="margin-top:6px">Gereken: ${L.tools} · Süre: ${L.time}</div>
   ${r.note?`<div class="gnote">${r.note}</div>`:''}
-  ${(()=>{const al=(r.alt||[]).filter(([k])=>visM(k)); return al.length?`<div class="galt"><b>Ne zaman başka yöntem?</b>${al.map(([k,w])=>`<div><button class="linkbtn" data-card="${esc(k)}">${LIBK[k].n}</button>${CORE.has(k)?'':' <span class="lvl" style="background:#64748b">İleri düzey</span>'} — ${w}</div>`).join('')}</div>`:'';})()}</div>`;}
+  ${(()=>{const al=(r.alt||[]).filter(([k])=>visM(k)); return al.length?`<div class="galt"><b>Ne zaman başka yöntem?</b>${al.map(([k,w])=>`<div><button class="linkbtn" data-card="${esc(k)}">${LIBK[k].n}</button>${CORE.has(k)?'':' <span class="lvl" style="background:#64748b">Uzman</span>'} — ${w}</div>`).join('')}</div>`:'';})()}</div>`;}
 function areaHTML(a,idx){
   const ans=S.guide.ans[a.k];
   let body='';
-  if(a.multi&&!S.adv) return `<div class="garea off"><div class="ghd"><span class="gnum">${idx+1}</span><b>${a.n}</b></div><div class="muted" style="margin-top:4px">Gürültü, titreşim, ısı ve aydınlatma çoğunlukla akredite ölçüm raporlarıyla değerlendirilir. Hesaplayıcıları görmek için <button class="linkbtn" data-advon="1">ileri düzey yöntemleri aç</button>.</div></div>`;
   if(a.multi){
     body=a.multi.map(([k,q,why])=>{const v=S.guide.ans['env_'+k]; return `<div class="envq"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:10px"><span>${q}</span>${ynBtns('env_'+k,v)}</div>${v==='yes'?`<div class="envrec">→ <b>${LIBK[k].n}</b> ${lvlBadge(LIBK[k].lvl)} · ${why} <button class="linkbtn" data-card="${esc(k)}">Kart</button> <button class="primary small" data-start="${esc(k)}">Başlat</button></div>`:''}</div>`;}).join('');
     return `<div class="garea${esc(a.multi.some(([k])=>S.guide.ans['env_'+k]==='yes')?' on':'')}"><div class="ghd"><span class="gnum">${idx+1}</span><b>${a.n}</b></div>${body}</div>`;
@@ -2114,7 +1994,7 @@ const ynBtns=(k,v)=>`<span class="yn2"><button data-gans="${esc(k)}" data-v="yes
 function planList(){
   const out=[];
   AREAS.forEach(a=>{
-    if(a.multi){if(S.adv)a.multi.forEach(([k])=>{if(S.guide.ans['env_'+k]==='yes')out.push({k,area:a.n});});return;}
+    if(a.multi){a.multi.forEach(([k])=>{if(S.guide.ans['env_'+k]==='yes')out.push({k,area:a.n});});return;}
     if(S.guide.ans[a.k]!=='yes')return; const {cur}=walk(a); if(cur&&cur.rec)out.push({k:cur.rec,area:a.n});
   });
   return out;
@@ -2124,9 +2004,9 @@ function renderGuide(){
   const pl=planList(), answered=AREAS.filter(a=>a.multi?a.multi.some(([k])=>S.guide.ans['env_'+k]):S.guide.ans[a.k]).length;
   $('#gPlan').innerHTML=pl.length?`<ol class="plan">${pl.map((p,i)=>`<li><div class="row" style="justify-content:space-between"><span><b>${LIBK[p.k].n}</b> <span class="muted">· ${p.area}</span> ${lvlBadge(LIBK[p.k].lvl)}</span><span class="row"><button class="small" data-card="${esc(p.k)}">Kart</button><button class="primary small" data-start="${esc(p.k)}">Başlat</button></span></div></li>`).join('')}</ol><p class="muted" style="margin:8px 0 0">Hepsini aynı görev adıyla kaydet; İstasyonlar sayfasında birlikte görünür ve tek Excel raporunda toplanır.</p>`
     :`<div class="muted">${answered?'Evet dediğin alanlarda soruları tamamladıkça önerilen yöntemler burada listelenir.':'Yukarıdaki anahtar soruları yanıtladıkça değerlendirme planın burada oluşur.'}</div>`;
-  $('#gTable').innerHTML=CATS.map(c=>{const ls=LIB.filter(L=>L.cat===c&&visM(L.k)).sort((x,y)=>(x.lvl==='Eski sürüm')-(y.lvl==='Eski sürüm')); if(!ls.length)return '';
-    return `<h3 class="libcat">${c}</h3><div class="tblwrap"><table class="cmp"><thead><tr><th>Yöntem</th><th>Düzey</th><th>Ne zaman</th><th>Gereken</th><th>Süre</th></tr></thead><tbody>${ls.map(L=>`<tr class="${esc(L.lvl==='Eski sürüm'?'old':'')}"><td><button class="linkbtn" data-card="${esc(L.k)}"><b>${L.n}</b></button></td><td>${lvlBadge(L.lvl)}</td><td>${L.when}</td><td>${L.tools}</td><td style="white-space:nowrap">${L.time}</td></tr>`).join('')}</tbody></table></div>`;}).join('');
-  $('#gAdv').textContent=S.adv?'İleri düzey yöntemleri gizle':'İleri düzey yöntemleri de göster (12)';
+  $('#gTable').innerHTML=CATS.map(c=>{const ls=LIB.filter(L=>L.cat===c&&visM(L.k)); if(!ls.length)return '';
+    return `<h3 class="libcat">${c}</h3><div class="tblwrap"><table class="cmp"><thead><tr><th>Yöntem</th><th>Düzey</th><th>Ne zaman</th><th>Gereken</th><th>Süre</th></tr></thead><tbody>${ls.map(L=>`<tr><td><button class="linkbtn" data-card="${esc(L.k)}"><b>${L.n}</b></button></td><td>${lvlBadge(L.lvl)}</td><td>${L.when}</td><td>${L.tools}</td><td style="white-space:nowrap">${L.time}</td></tr>`).join('')}</tbody></table></div>`;}).join('');
+  $('#gAdv').textContent=S.adv?'Uzman yöntemlerini gizle':'Uzman yöntemlerini de göster';
   bindGuide($('[data-view="guide"]'));
 }
 function bindGuide(root){
@@ -2182,7 +2062,7 @@ document.addEventListener('change',e=>{const el=e.target; if(!ranged(el))return;
 
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-card]'); if(c){e.preventDefault(); openCard(c.dataset.card); return;}
-  const av=e.target.closest('[data-advon]'); if(av){S.adv=true; persist(); renderGuide(); buildFtabs(); return;}
+
   const st=e.target.closest('[data-start]'); if(st){e.preventDefault(); closeCard(); startMethod(st.dataset.start);}
 });
 
@@ -2659,7 +2539,7 @@ Object.keys(FORMS).forEach(k=>{const F=FORMS[k], c0=F.calc; F.calc=function(d){d
   const m=c0.call(F,o), bt=bulkTxt(k,d); if(bt&&m.v!=null)m.bd=(m.bd?m.bd+'<br>':'')+esc(bt); return m;};});
 /* “Bu bölümde sorun yok (tümü 0)” (OCRA, Aralık 2026 kullanıcı kararı): bölüm tanımındaki zero:[...] alanlarından boş olanlar
    (ve örnek değerle doldurulanlar) tek tıkla 0 olur. Hangi alanların toplu seçildiği kayıtta data.bulk0 olarak saklanır;
-   hesap dökümünde, Excel girdilerinde, CSV'de ve PDF'te görünür. Alan tek tek değiştirilince işaret kalkar. Süre, kol ve
+   hesap dökümünde, Excel girdilerinde ve PDF'te görünür. Alan tek tek değiştirilince işaret kalkar. Süre, kol ve
    sıklık bölümlerinde zero yoktur: onlar her zaman bilerek seçilir. Form yine boş açılır (C24 kuralı bozulmaz). */
 function bulkIds(d){d=d||{}; return (Array.isArray(d.bulk0)?d.bulk0:[]).filter(id=>String(d[id])==='0');}
 function bulkSecs(k,d){const ids=new Set(bulkIds(d)), out=[]; let sec=null; if(!ids.size||!FORMS[k])return out;
@@ -2671,14 +2551,13 @@ function markMissing(k){const msg=FMISS[k]; if(!msg)return []; const ms=missingR
   ms.forEach(x=>{const el=$('#fFields '+x.q); if(el)markRange(el,msg);}); return ms;}
 Object.keys(FORMS).forEach(k=>{fdraft[k]=defaults(k); fedit[k]=null;});
 function buildFtabs(){
-  const chip=k=>{const F=FORMS[k], old=LIBK[k]&&LIBK[k].lvl==='Eski sürüm'; return `<button data-ftab="${esc(k)}" class="${esc(old?'old':'')}">${F.n.replace(/ \((2001)\)$/,'')}${old?'<small>eski</small>':''}</button>`;};
-  const advKs=Object.keys(FORMS).filter(k=>!CORE.has(k));
-  const oldLast=(a,b)=>(LIBK[a]&&LIBK[a].lvl==='Eski sürüm')-(LIBK[b]&&LIBK[b].lvl==='Eski sürüm');
+  const chip=k=>`<button data-ftab="${esc(k)}">${FORMS[k].n}</button>`, grup=(t,ks)=>`<div class="fgroup"><span>${t}</span><div class="fchips">${ks.map(chip).join('')}</div></div>`;
+  const uz=Object.keys(FORMS).filter(k=>!CORE.has(k));
   // Önce ana ekranda düğmesi olmayanlar; ana ekrandakiler altta küçük düğme olarak kalır ("Başka yöntem"den gelen için).
-  const one=[['nmq','Çalışan anketi','Nordik','Nerede ağrı var? Kişi kişi sorulur'],['qec','Hızlı genel tarama','QEC','Gözlem ve çalışana kısa sorular'],['rosa','Ofis, bilgisayar işi','ROSA','Sandalye, ekran, fare, klavye'],['lmm','Kuvvet ölçerle itme, çekme, taşıma','Liberty Mutual','Ölçülen kuvvet kabul edilebilir mi?']];
-  const core=`<div class="telis">${one.map(([k,t,y,a])=>`<button data-ftab="${esc(k)}"><b>${t}</b><i translate="no">${y}</i><span>${a}</span></button>`).join('')}</div><div class="fgroup"><span>Ana ekrandakiler</span><div class="fchips"><button data-go="posture">REBA · RULA · OWAS</button>${['kim19','kimpp','niosh','ocra'].map(chip).join('')}</div></div>`;
-  const adv=S.adv?`<div class="fadv"><b>İleri düzey yöntemler</b>`+FG.map(g=>{const ks=advKs.filter(k=>FORMS[k].g===g).sort(oldLast); return ks.length?`<div class="fgroup"><span>${g}</span><div class="fchips">${ks.map(chip).join('')}</div></div>`:'';}).join('')+`</div>`:'';
-  $('#ftabs').innerHTML=core+adv+`<div class="row"><button class="small ghost" id="advT">${S.adv?'İleri düzey yöntemleri gizle':'İleri düzey yöntemleri göster ('+advKs.length+')'}</button></div>`;
+  const one=[['nmq','Çalışan anketi','Nordik','Nerede ağrı var? Kişi kişi sorulur'],['qec','Hızlı genel tarama','QEC','Gözlem ve çalışana kısa sorular'],['rosa','Ofis, bilgisayar işi','ROSA','Sandalye, ekran, fare, klavye'],['height','Çalışma yüksekliği','Hesap','Masa ya da tezgâh kaç cm olmalı?'],['lmm','Kuvvet ölçerle itme, çekme, taşıma','Liberty Mutual','Ölçülen kuvvet kabul edilebilir mi?']];
+  const core=`<div class="telis">${one.map(([k,t,y,a])=>`<button data-ftab="${esc(k)}"><b>${t}</b><i translate="no">${y}</i><span>${a}</span></button>`).join('')}</div>${grup('Ortam ölçümü',['noise','vib','heat','light'])}<div class="fgroup"><span>Ana ekrandakiler</span><div class="fchips"><button data-go="posture">REBA · RULA · OWAS</button>${['kim19','kimpp','niosh','ocra'].map(chip).join('')}</div></div>`;
+  const adv=S.adv?grup('Uzman yöntemleri',uz):'';
+  $('#ftabs').innerHTML=core+adv+`<div class="row"><button class="small ghost" id="advT">${S.adv?'Uzman yöntemlerini gizle':'Uzman yöntemlerini göster ('+uz.length+')'}</button></div>`;
   $$('#ftabs [data-ftab]').forEach(b=>b.onclick=()=>{setFtab(b.dataset.ftab); if(innerWidth<900)setTimeout(()=>$('#fIntro').scrollIntoView({behavior:'smooth',block:'start'}),30);});
   $('#advT').onclick=()=>{S.adv=!S.adv; persist(); buildFtabs(); renderForm();};
   $$('#ftabs button[data-ftab]').forEach(b=>b.classList.toggle('on',b.dataset.ftab===S.ftab||(S.ftab==='cli'&&b.dataset.ftab==='niosh')));
@@ -2705,7 +2584,7 @@ function renderForm(){
   const k=S.ftab, F=FORMS[k], d=fdraft[k];
   $$('#ftabs button[data-ftab]').forEach(b=>b.classList.toggle('on',b.dataset.ftab===k||(k==='cli'&&b.dataset.ftab==='niosh')));
   $('#fIntro').textContent=F.intro;
-  { const L=LIBK[k]; $('#fMeta').innerHTML=(k==='niosh'||k==='cli'?`<div class="seg" style="margin-bottom:4px"><button data-mode="niosh" class="${esc(k==='niosh'?'on':'')}">Tek tip kaldırma</button><button data-mode="cli" class="${esc(k==='cli'?'on':'')}">Farklı yükler / yükseklikler (çok görevli)</button></div><div style="width:100%"></div>`:'')+(L?`${lvlBadge(L.lvl)} <span class="muted">${L.time} · ${L.tools}</span> <button class="small" data-card="${esc(k)}">Yöntem kartı</button>`+(L.lvl==='Eski sürüm'?`<div class="gnote" style="width:100%">Eski sürüm: yeni değerlendirmelerde ${L.sim.map(x=>LIBK[x].n).join(', ')} önerilir.</div>`:'')+(L.sim&&L.sim.length?`<div class="muted" style="width:100%">Benzerleri: ${L.sim.map(x=>`<button class="linkbtn" data-card="${esc(x)}">${LIBK[x].n}</button>`).join(' · ')}</div>`:''):''); $$('#fMeta [data-mode]').forEach(b=>b.onclick=()=>setFtab(b.dataset.mode)); }
+  { const L=LIBK[k]; $('#fMeta').innerHTML=(k==='niosh'||k==='cli'?`<div class="seg" style="margin-bottom:4px"><button data-mode="niosh" class="${esc(k==='niosh'?'on':'')}">Tek tip kaldırma</button><button data-mode="cli" class="${esc(k==='cli'?'on':'')}">Farklı yükler / yükseklikler (çok görevli)</button></div><div style="width:100%"></div>`:'')+(L?`${lvlBadge(L.lvl)} <span class="muted">${L.time} · ${L.tools}</span> <button class="small" data-card="${esc(k)}">Yöntem kartı</button>`+(L.sim&&L.sim.length?`<div class="muted" style="width:100%">Benzerleri: ${L.sim.map(x=>`<button class="linkbtn" data-card="${esc(x)}">${LIBK[x].n}</button>`).join(' · ')}</div>`:''):''); $$('#fMeta [data-mode]').forEach(b=>b.onclick=()=>setFtab(b.dataset.mode)); }
   $('#fFields').innerHTML=kartOn(k)?kartFields(k,d):F.fields.map(f=>fieldHTML(f,d)).join(''); if(kartOn(k))kartBagla(k,d);
   (FEX[k]||new Set()).forEach(id=>{const el=$(`#fFields [data-ff="${id}"]`), box=el&&el.closest('.fld'); if(!box)return; el.classList.add('exv');
     box.insertAdjacentHTML('beforeend','<div class="exnote">Örnek değer: kendi ölçünü gir.</div>');
@@ -2937,29 +2816,14 @@ async function copyText(txt,label){
   catch(e){$('#ioBox').hidden=false; $('#ioLabel').textContent=label+' aşağıda; seçip kopyalayabilirsin.'; $('#ioLoad').hidden=true; $('#ioText').value=txt; $('#ioText').select();}
 }
 const n1=v=>v==null||!isFinite(v)?'':(Math.round(v*100)/100).toString().replace('.',',');
-const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
 // Kayıtta taraf kod olarak tutulur (sag/sol); dışa aktarmada görünen ad yazılır.
 const sideN=x=>x==='sag'?'Sağ':x==='sol'?'Sol':'';
-$('#csvBtn').onclick=()=>{
-  if(!S.records.length){toast('Kopyalanacak kayıt yok.');return;}
-  // Sütun adları tek dizede: İngilizce sürümde sözlükten çevrilir.
-  const hd='gorev;kayit_id;tarih;tur;yontem;skor;seviye_0_4;degerlendirme;zaman_sn;taraf;not;govde_derece;boyun_derece;ust_kol_derece;on_kol_derece;bilek_derece;diz_derece;yuk_kg;toplu_secilen';
-  const rows=[];
-  S.records.forEach(r=>{
-    let ang=['','','','','',''], kg='';
-    if(r.type==='posture'){const pc=postureCompute(r); ang=['trunk','neck','ua','la','wr','kn'].map(k=>n1(pc.a[k])); kg=n1(+r.adj.loadKg||0);}
-    else if(r.data&&r.data.kg!=null)kg=n1(+r.data.kg);
-    results(r).forEach(([n,m])=>rows.push([q(r.task),r.id,r.created.slice(0,10),typeName(r.type),n,m.v==null?'':n1(m.v),m.lv,q(m.nm),r.time!=null?n1(r.time):'',sideN(r.side),q(r.note),...ang,kg,q(bulkSecs(r.type,r.data).join(', '))].join(';')));
-  });
-  copyText([hd,...rows].join('\n'),'CSV');
-};
 function backupJSON(){return JSON.stringify({app:'durus',v:4,records:S.records,sites:S.sites,stations:S.stations,tasks:S.tasks,actions:S.actions,riskOv:S.riskOv,field:S.field.map(c=>({...c,photos:c.photos.map(p=>({id:p.id,th:p.th,t:p.t,vname:p.vname}))}))});}
-$('#jsonBtn').onclick=()=>{if(!S.records.length){toast('Kopyalanacak kayıt yok.');return;} copyText(backupJSON(),'JSON');};
 async function downloadBackup(){
   if(!S.records.length&&!S.field.length&&!S.stations.length){toast('Yedeklenecek kayıt yok.');return;}
   const d=new Date(), name='durus-yedek-'+d.toISOString().slice(0,10)+'.json';
   try{await DL.save({filename:name,data:new Blob([backupJSON()],{type:'application/json'})}); S.lastBk=new Date().toISOString(); persist(); if(view==='home')renderHome(); toast('Yedek indirildi: '+name+'. Başka cihazda “İçe aktar” ile yükleyebilirsin.');}
-  catch(e){toast('İndirme başarısız; “JSON kopyala” ile yedek alabilirsin.');}
+  catch(e){go('report'); copyText(backupJSON(),'Yedek');}
 }
 /* Telefon → bilgisayar: yedekle aynı dosya, saha fotoğraflarının tam boyu da içinde (foto: {id: veri}). Sunucu yok; dosyayı
    kullanıcı kendi yoluyla gönderir. Paylaşım menüsü .json kabul etmediği için dosya adı .txt'dir, içe aktarma ikisini de okur. */
@@ -2979,6 +2843,7 @@ $('#importBtn').onclick=()=>{$('#ioBox').hidden=false; $('#ioLoad').hidden=false
 $('#ioClose').onclick=()=>$('#ioBox').hidden=true;
 $('#ioLoad').onclick=()=>{
   try{const d=JSON.parse($('#ioText').value); const ids=new Set(S.records.map(i=>i.id)); let k=0;
+    if(Array.isArray(d.records))d.records=d.records.filter(r=>r&&(r.type==='posture'||FORMS[r.type])); // programda olmayan yöntem alınmaz
     // Yedekte işyeri varsa, “Tümünü sil”den sonra kendiliğinden açılan boş varsayılan işyerini at; yoksa geri yüklemede iki işyeri olur.
     if(Array.isArray(d.sites)&&d.sites.length) S.sites=S.sites.filter(s=>S.stations.some(st=>st.site===s.id)||S.records.length||s.addr||s.assessor||s.name!=='İşyerim');
     // Telefon ile bilgisayardaki aynı adlı işyeri tek işyerinde, aynı adlı istasyon ve görev de tek yerde birleşir.
@@ -3374,7 +3239,7 @@ $('#pRap').onclick=()=>{const r=kaydetDurus(); if(r)raporKayit(r,true);};
    S.sites [{id,name,addr,assessor}] · S.stations [{id,site,name,dept,workers,shiftH,shifts,women,desc}]
    S.tasks [{id,st,name,min,desc}] · kayıt.taskId → görev · S.actions [{id,st,tk,rec,before,title,detail,ctrl,owner,due,status,done,note,created}]
    ===================================================================== */
-const AREA_OF={reba:'pos',rula:'pos',owas:'pos',posture:'pos',qec:'pos',niosh:'mmh',cli:'mmh',kim19:'mmh',kim:'mmh',kimpp:'mmh',lmm:'mmh',lifft:'mmh',ocra:'rep',rsi:'rep',si:'rep',hal:'rep',duet:'rep',rosa:'off',office:'off',height:'off',noise:'noise',vib:'vib',heat:'heat',light:'light',nmq:'nmq'};
+const AREA_OF={reba:'pos',rula:'pos',owas:'pos',posture:'pos',qec:'pos',niosh:'mmh',cli:'mmh',kim19:'mmh',kimpp:'mmh',lmm:'mmh',lifft:'mmh',ocra:'rep',rsi:'rep',hal:'rep',duet:'rep',rosa:'off',height:'off',noise:'noise',vib:'vib',heat:'heat',light:'light',nmq:'nmq'};
 const AREA_N={pos:'Vücut duruşu',mmh:'Elle taşıma',rep:'Tekrarlı iş',off:'Ofis',noise:'Gürültü',vib:'Titreşim',heat:'Isı',light:'Aydınlatma',nmq:'Şikâyet'};
 const LVT=['—','Düşük','Orta','Yüksek','Çok yüksek'];
 const CTRL=[['elim','Ortadan kaldırma / ikame'],['eng','Teknik (mühendislik) önlem'],['adm','İdari / organizasyonel önlem'],['ppe','Kişisel koruyucu donanım'],['trn','Eğitim / bilgilendirme']];
@@ -3446,6 +3311,7 @@ function openSiteDlg(id){
      if(s)Object.assign(s,v,{name:v.name.trim()}); else {const n={id:uid(),...v,name:v.name.trim()}; S.sites.push(n); S.ctx={site:n.id};}
      persist(); refreshViews();},
    onDelete:s&&S.sites.length>1?()=>{if(S.stations.some(x=>x.site===s.id)){toast('Bu işyerinde istasyon var; önce istasyonları sil.');return false;} S.sites=S.sites.filter(x=>x.id!==s.id); S.ctx={}; persist(); refreshViews();}:null});
+  if(s){$('#editBody>.row:last-child').insertAdjacentHTML('beforebegin','<button class="linkbtn" id="siteRules" style="margin:10px 0">İşyeri kuralları (risk eşikleri)</button>'); $('#siteRules').onclick=()=>openRulesDlg(s.id);}
 }
 // İşyeri kuralları: yöntemlerde olmayan, Duruş'un koyduğu eşikler tek yerde. Boş bırakılan alan varsayılana döner.
 function openRulesDlg(id){
@@ -3518,7 +3384,7 @@ function renderCtx(el){
   if(el.contains(document.activeElement)&&document.activeElement.matches('[data-yer]'))return;
   const t=tkOf(S.ctx.tk), sts=new Set(S.stations.filter(s=>s.site===curSite()).map(s=>s.id)), tks=S.tasks.filter(x=>sts.has(x.st));
   const son=[...new Set([...S.records].sort((a,b)=>b.created.localeCompare(a.created)).map(r=>r.taskId).filter(x=>tks.some(q=>q.id===x)))].slice(0,4).map(tkOf), id='yer_'+el.id;
-  el.innerHTML=`<label class="yer">Nerede?<input data-yer list="${esc(id)}" autocomplete="off" placeholder="ör. Sevkiyat rampası" value="${esc(yerYeni||(t?yerAd(t):''))}"></label><datalist id="${esc(id)}">${tks.map(x=>`<option value="${esc(yerAd(x))}"></option>`).join('')}</datalist>`
+  el.innerHTML=`<label class="yer">Nerede?<input data-yer list="${esc(id)}" autocomplete="off" placeholder="ör. Montaj hattı 2" value="${esc(yerYeni||(t?yerAd(t):''))}"></label><datalist id="${esc(id)}">${tks.map(x=>`<option value="${esc(yerAd(x))}"></option>`).join('')}</datalist>`
     +(son.length>1||son.length&&!t?`<div class="chips">${son.map(x=>`<button type="button" class="chip${esc(t&&x.id===t.id&&!yerYeni?' sel':'')}" data-yerc="${esc(x.id)}">${esc(yerAd(x))}</button>`).join('')}</div>`:'');
   const sec=x=>{yerYeni=''; S.ctx.st=x.st; S.ctx.tk=x.id; persist();};
   el.querySelector('[data-yer]').oninput=e=>{const v=e.target.value, x=v.trim()?yerCoz(v):null; if(x)sec(x); else {yerYeni=v.trim()?v:''; S.ctx.st=''; S.ctx.tk=''; persist();} e.target.classList.remove('need');};
@@ -3870,7 +3736,6 @@ function renderStations(){
   const site=curSite(), sts=S.stations.filter(s=>s.site===site).sort((a,b)=>a.name.localeCompare(b.name,'tr'));
   $('#siteSel').innerHTML=S.sites.map(s=>`<option value="${esc(s.id)}"${s.id===site?' selected':''}>${esc(s.name)}</option>`).join('')+'<option value="__new">＋ Yeni işyeri…</option>';
   const recs=sts.flatMap(s=>recsOfStation(s.id));
-  $('#recStats').innerHTML=recs.length?statsHTML(recs):'';
   const cols=MAP_COLS.filter(c=>c in AREA_N&&(['pos','mmh','rep','off'].includes(c)||recs.some(r=>AREA_OF[r.type]===c)));
   $('#riskMap').innerHTML=sts.length?`<div class="tblwrap"><table class="rmap"><thead><tr><th>İstasyon</th>${cols.map(c=>`<th>${AREA_N[c]}</th>`).join('')}<th>Şikâyet</th><th>Çalışan</th><th>Açık önlem</th></tr></thead><tbody>${sts.map(s=>{
       const rs=recsOfStation(s.id), w=areaWorst(rs), nr=nmqRate(rs,s.workers,s.site), ao=S.actions.filter(a=>a.st===s.id&&(a.status==='plan'||a.status==='prog')).length;
@@ -3918,7 +3783,7 @@ function exposureHTML(s){
       <div style="font-size:13.5px;margin-top:4px">${M==='owas'?'AC3–AC4 (en kısa sürede / hemen önlem) payı':'Yüksek veya çok yüksek riskli süre payı'}: <b>%${Math.round(hi*100)}</b>${P.anMin?` · yaklaşık <b>${Math.round(hi*P.anMin)} dk/vardiya</b>`:''}</div>
       <div class="muted" style="font-size:12.5px">${P.rows.map(x=>`${esc(x.t.name)}: ${cnt(x.ps.n,'kare')}`).join(' · ')}. Kareler görevin duruşlarını temsil etmeli; düzenli aralıklarla kare almak (OWAS örnekleme yaklaşımı) sonucu güçlendirir.</div></div>`;}).join('');
   const subH=E.subs.length?`<div class="exrow"><b>Alt faaliyetler</b> <span class="muted">· elle taşıma, tekrarlı iş ve diğer formlar</span><div class="tblwrap"><table class="cmp" style="min-width:520px"><thead><tr><th>Görev</th><th>Yöntem</th><th>Sonuç</th><th>Görev süresi</th></tr></thead><tbody>${E.subs.map(x=>`<tr><td>${esc(x.t.name)}</td><td>${esc(typeName(x.r.type))}</td><td><span class="badge" style="background:${esc(LV[x.p.m.lv])}">${x.p.m.txt}</span> ${esc(x.p.m.nm)}</td><td>${+x.t.min>0?`${x.t.min} dk (%${Math.round(x.t.min/E.shiftMin*100)})`:'—'}</td></tr>`).join('')}</tbody></table></div>
-    ${E.subs.some(x=>['kim19','kimpp','kim'].includes(x.r.type))?'<div class="muted" style="font-size:12.5px">KIM puanları her alt faaliyet için ayrıdır; BAuA günlük toplam için ayrı bir birleştirme algoritması (LMM-E) kullanır, uygulamada bu toplama yapılmaz. En yüksek puanlı alt faaliyet önceliklidir.</div>':''}</div>`:'';
+    ${E.subs.some(x=>['kim19','kimpp'].includes(x.r.type))?'<div class="muted" style="font-size:12.5px">KIM puanları her alt faaliyet için ayrıdır; BAuA günlük toplam için ayrı bir birleştirme algoritması (LMM-E) kullanır, uygulamada bu toplama yapılmaz. En yüksek puanlı alt faaliyet önceliklidir.</div>':''}</div>`:'';
   return `<h3>Günlük maruziyet</h3><div class="expanel">${prof}${posH||'<div class="muted">Duruş maruziyeti için görevlere duruş analizi kaydet.</div>'}${subH}</div>`;
 }
 
@@ -3928,7 +3793,7 @@ function exposureHTML(s){
 const BR=[['neck','Boyun'],['back','Sırt / bel'],['sh','Omuz / üst kol'],['elb','Dirsek / ön kol'],['wr','El / bilek'],['leg','Bacak / diz']];
 const BR_K=BR.map(b=>b[0]), BR_N=Object.fromEntries(BR);
 const NMQ_BR={neck:'neck',sh:'sh',ub:'back',lb:'back',elb:'elb',hw:'wr',hip:'leg',knee:'leg',ft:'leg'};
-const REG_OF={niosh:['back'],cli:['back'],kim19:['back'],kim:['back'],lifft:['back'],kimpp:['back','sh'],ocra:['sh','elb','wr'],duet:['elb','wr'],rsi:['wr'],si:['wr'],hal:['wr'],rosa:['neck','back','wr'],office:['neck','back'],height:['back','sh']};
+const REG_OF={niosh:['back'],cli:['back'],kim19:['back'],lifft:['back'],kimpp:['back','sh'],ocra:['sh','elb','wr'],duet:['elb','wr'],rsi:['wr'],hal:['wr'],rosa:['neck','back','wr'],height:['back','sh']};
 function regionLv(rec){
   const o={}, put=(k,l)=>{if(l>0&&(o[k]==null||l>o[k]))o[k]=l;};
   if(rec.type==='posture'){const r=postureCompute(rec), p=r.reba.p, a=r.a;
@@ -4007,7 +3872,6 @@ function bindStations(root){
 }
 $('#siteSel').onchange=e=>{const v=e.target.value; if(v==='__new'){openSiteDlg(null);return;} S.ctx={site:v}; persist(); refreshViews();};
 $('#siteEdit').onclick=()=>openSiteDlg(curSite());
-$('#siteRules').onclick=()=>openRulesDlg(curSite());
 $('#stAdd').onclick=()=>openStationDlg(null,id=>{S.openSt=S.openSt||{}; S.openSt[id]=true;});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tipact]'); if(b){e.preventDefault(); actionFromTip(b.dataset.src,+b.dataset.tipact);} const o=e.target.closest('[data-tipopen]'); if(o){e.preventDefault(); openActionDlg(o.dataset.tipopen);}});
 function exportStation(stId){
@@ -4045,8 +3909,8 @@ const fkBand=(m,R)=>fkBands(R).find(([lo])=>m>=lo);
 const fkFreqTxt=siteId=>{const R=siteId===undefined?{...RULE0}:siteRules(siteId); return (R.fkOwn?'İşyeri kuralı: ':'')+fkBands(R).map(b=>b[2]).join('; ')+'; '+FK_FREQ_NONE+(R.fkOwn?'':' · '+RULE_DEF);};
 const FK_NOTE='Frekans ve şiddet eşlemeleri uygulamanın önerisidir; İSG uzmanı onaylamalıdır.';
 // Yöntemin kendi süre alanı: k = dakikaya çarpan, c = seçimin alt sınırı (dk), rows = satırlardaki süre toplamı.
-const DUR_SRC={ocra:{id:'min',k:1},rsi:{id:'H',k:60},kim:{id:'holdMin',k:1,on:d=>d.mode==='hold'},kimpp:{id:'dur',k:1,on:d=>d.tm==='dur'},
-  niosh:{id:'dur',c:{0:1,1:60,2:120}},cli:{id:'dur',c:{0:1,1:60,2:120}},si:{id:'dd',c:{'0.25':1,'0.5':60,'0.75':120,'1':240,'1.5':480}},qec:{id:'J',c:{1:1,2:120,3:240}},
+const DUR_SRC={ocra:{id:'min',k:1},rsi:{id:'H',k:60},kimpp:{id:'dur',k:1,on:d=>d.tm==='dur'},
+  niosh:{id:'dur',c:{0:1,1:60,2:120}},cli:{id:'dur',c:{0:1,1:60,2:120}},qec:{id:'J',c:{1:1,2:120,3:240}},
   noise:{id:'rows',col:'T',k:60},vib:{id:'rows',col:'T',k:60}};
 function recDur(rec){
   const D=DUR_SRC[rec.type], F=FORMS[rec.type], d=rec.data||{}; if(!D||!F||(D.on&&!D.on(d)))return null;
@@ -4064,9 +3928,9 @@ function fkDur(rec,t){
 function fkFreq(rec,t,siteId){const d=fkDur(rec,t); if(!d)return {F:6,why:FK_FREQ_NONE}; const R=siteRules(siteId), b=fkBand(d.m,R); return {F:b[1],why:`${d.txt} · ${R.fkOwn?'İşyeri kuralı: ':''}${b[2]}`};}
 // Kas-iskelet tehlikelerinde şiddet: varsayılan 7 (5×5'te 3); kayıt yöntemin kendi en üst risk bandındaysa 15 (5×5'te 4) (C15).
 const SEV_HI={reba:'REBA 11 ve üstü (çok yüksek risk)',rula:'RULA 7 (hemen değişiklik gerekir)',owas:'OWAS AC4 (hemen önlem)',qec:'QEC çok yüksek maruziyet',
-  niosh:'kaldırma indeksi LI 3’ün üstünde',cli:'bileşik kaldırma indeksi CLI 3’ün üstünde',kim:'KIM puanı 50 ve üstü',kim19:'KIM puanı 100 ve üstü',kimpp:'KIM puanı 100 ve üstü',
+  niosh:'kaldırma indeksi LI 3’ün üstünde',cli:'bileşik kaldırma indeksi CLI 3’ün üstünde',kim19:'KIM puanı 100 ve üstü',kimpp:'KIM puanı 100 ve üstü',
   lmm:'çalışanların dörtte birinden azı bu işi yapabilir',lifft:'yorulma hasarı olasılığı en az yarı yarıya',duet:'yorulma hasarı olasılığı en az yarı yarıya',
-  ocra:'OCRA 14’ün üstünde (kırmızı / mor bölge)',si:'Strain Index 7’nin üstünde (tehlikeli)',rsi:'RSI 10’un üstünde (tehlikeli)',hal:'tepe kuvvet TLV’nin 1,5 katından fazla'};
+  ocra:'OCRA 14’ün üstünde (kırmızı / mor bölge)',rsi:'RSI 10’un üstünde (tehlikeli)',hal:'tepe kuvvet TLV’nin 1,5 katından fazla'};
 const MSD_AR=['pos','mmh','rep','off'];
 function sevSug(ar,x,fk){
   const base=fk?SEV_FK[ar]:SEV_L5[ar]; if(!MSD_AR.includes(ar))return {S:base,why:'',hi:false};
@@ -4479,7 +4343,7 @@ $('#sSave').onclick=()=>{
 const HELP=[
  {id:'start',t:'Hızlı başlangıç: ilk değerlendirme 10 dakikada',b:`<ol>
   <li><b>İşyerini tanımla.</b> İstasyonlar sayfasında “İşyerini düzenle” ile işyeri adını, adresini ve değerlendiren kişiyi yaz. Bunlar Excel ve PDF raporun kapağında çıkar.</li>
-  <li><b>İstasyon ve görev ekle.</b> “+ İstasyon” ile istasyonu (ör. Sevkiyat rampası), istasyon kartındaki “+ Görev” ile görevi (ör. Palet dizme) ekle. Görevin vardiyadaki süresini (dk) yazarsan günlük maruziyet ve risk tablosu daha doğru olur.</li>
+  <li><b>İstasyon ve görev ekle.</b> “+ İstasyon” ile istasyonu (ör. Montaj hattı 2), istasyon kartındaki “+ Görev” ile görevi (ör. Palet dizme) ekle. Görevin vardiyadaki süresini (dk) yazarsan günlük maruziyet ve risk tablosu daha doğru olur.</li>
   <li><b>Yöntemi seç.</b> Emin değilsen <a href="#" data-go="guide">Rehber</a>’deki birkaç soruyu cevapla; her risk alanı için önerilen yöntemi ve nedenini gösterir.</li>
   <li><b>Analizi yap ve kaydet.</b> Video veya fotoğraf varsa Duruş analizi, ölçüm veya gözlem varsa Formlar sayfasını kullan. Kaydederken “Nerede?” alanına istasyon adını yaz; yeni ad istasyonu kendiliğinden oluşturur.</li>
   <li><b>Önlem aç.</b> Kaydettikten sonra sonucun altındaki her önerinin yanında “+ Önlem” çıkar. Sorumlu ve termin ver.</li>
@@ -4525,9 +4389,9 @@ const HELP=[
   <li>Alanları doldur; sonuç ve öneriler siz yazarken anında güncellenir. Her alanın altında nasıl ölçüleceği yazar.</li>
   <li>Görevi seç, “Kaydet”. Kaydettikten sonra önerilerden “+ Önlem” açabilirsin; aynı kaydı düzeltmek için değiştir ve “Değişiklikleri kaydet”.</li>
   <li>“Yeni / temizle” formu sıfırlar. “Rapor oluştur” o kaydın A4 değerlendirme formunu PDF ya da Excel olarak indirir.</li></ol>
-  <p><b>OCRA’da “Bu bölümde sorun yok (tümü 0)”:</b> Kuvvet, Vücut duruşu ve Ek faktörler bölümlerinin başındaki düğme o bölümün boş alanlarını tek tıkla 0 yapar. Bu alanlar “toplu seçildi” diye işaretlenir; işaret kayıtta saklanır, hesap ayrıntısında, Excel formunda, CSV’de (toplu_secilen sütunu) ve PDF raporda görünür. Daha önce seçtiğin değerler değişmez; bir alanı sonradan tek tek değiştirirsen işareti kalkar. Süre, kol ve sıklık her zaman tek tek seçilir. Form yine boş açılır: 0 da bir seçimdir ve OCRA’da en düşük risk demektir.</p>
+  <p><b>OCRA’da “Bu bölümde sorun yok (tümü 0)”:</b> Kuvvet, Vücut duruşu ve Ek faktörler bölümlerinin başındaki düğme o bölümün boş alanlarını tek tıkla 0 yapar. Bu alanlar “toplu seçildi” diye işaretlenir; işaret kayıtta saklanır, hesap ayrıntısında, Excel formunda ve PDF raporda görünür. Daha önce seçtiğin değerler değişmez; bir alanı sonradan tek tek değiştirirsen işareti kalkar. Süre, kol ve sıklık her zaman tek tek seçilir. Form yine boş açılır: 0 da bir seçimdir ve OCRA’da en düşük risk demektir.</p>
   <p><b>KIM-LHC duruş ağırlığı:</b> Resmî form duruş satırlarını yalnız piktogramla verir. Alanın altındaki “Piktogramı resmî BAuA formunda gör” düğmesi formu BAuA’nın kendi sitesinde, duruş bölümünün bulunduğu 2. sayfada yeni sekmede açar (Türkçe arayüzde Almanca asıl form, İngilizcede İngilizce form). Duruş piktogramları kopyalamaz ve göstermez; telif BAuA’dadır.</p>
-  <p>Az kullanılan veya eski yöntemler (KIM 2001, Strain Index, HAL, gürültü, titreşim, sıcaklık, aydınlatma…) “İleri düzey yöntemleri göster” açıkken görünür.</p>
+  <p>Revize Strain Index, DUET, HAL ve LiFFT “Uzman yöntemlerini göster” ile açılır.</p>
   <p><b>EAWS neden yok?</b> Avrupa Montaj Çalışma Sayfası (EAWS) puan tablolarıyla birlikte lisanslı bir yöntemdir ve resmî formu açık kaynaklarda yayımlanmaz. Doğrulanamayan bir kopyayla yanlış sonuç vermemek için eklenmedi; montaj hatlarında OCRA, RULA ve KIM birlikte kullanılabilir.</p>`},
  {id:'actions',t:'Önlem takibi ve yeniden ölçüm',b:`<ol>
   <li>Kaydedilmiş bir analizin önerisindeki “+ Önlem” ile önlem aç; başlık ve açıklama öneriden gelir, mevcut sonuç “önce” olarak saklanır.</li>
@@ -4572,8 +4436,8 @@ const HELP=[
 `},
  {id:'risk',t:'Risk değerlendirme tablosu (Fine-Kinney / 5×5)',b:`<p>Risk tablosu sayfasındaki tablo, her istasyonun her risk alanını bir satır yapar. Üstteki düğmeyle Fine-Kinney veya 5×5 matris seçilir.</p><ul>
   <li><b>Olasılık</b> yöntemin risk düzeyinden önerilir.</li>
-  <li><b>Frekans</b> görev süresinden: ${fkFreqTxt()}. Süre önce yöntemin kendi alanından (OCRA net tekrarlı iş süresi, RSI günlük süre, KIM tutma veya itme-çekme süresi, NIOSH toplam iş süresi, QEC ve Strain Index günlük süre, gürültü ve titreşim süreleri), yoksa saha kaydından, yoksa görevin süresinden alınır.</li>
-  <li><b>Şiddet:</b> Kas-iskelet tehlikelerinde (duruş, elle taşıma, tekrarlı iş, ofis) 7 “iş günü kaybı” önerilir. Kayıt yöntemin kendi en üst risk bandındaysa 15 “meslek hastalığı / kalıcı hasar” önerilir: REBA 11 ve üstü, RULA 7, OWAS AC4, QEC çok yüksek, NIOSH LI veya CLI 3’ün üstünde, KIM 2001 50 ve üstü, KIM 2019 100 ve üstü, OCRA 14’ün üstünde, Strain Index 7’nin üstünde, RSI 10’un üstünde, LiFFT/DUET olasılık yarı yarıya ve üstü. Ofis yöntemlerinde 15 önerilmez. Düzenle penceresi her önerinin gerekçesini yazar. 5×5 matriste aynı kural 3 ve 4 ile uygulanır.</li>
+  <li><b>Frekans</b> görev süresinden: ${fkFreqTxt()}. Süre önce yöntemin kendi alanından (OCRA net tekrarlı iş süresi, RSI günlük süre, KIM itme-çekme süresi, NIOSH toplam iş süresi, QEC günlük süre, gürültü ve titreşim süreleri), yoksa saha kaydından, yoksa görevin süresinden alınır.</li>
+  <li><b>Şiddet:</b> Kas-iskelet tehlikelerinde (duruş, elle taşıma, tekrarlı iş, ofis) 7 “iş günü kaybı” önerilir. Kayıt yöntemin kendi en üst risk bandındaysa 15 “meslek hastalığı / kalıcı hasar” önerilir: REBA 11 ve üstü, RULA 7, OWAS AC4, QEC çok yüksek, NIOSH LI veya CLI 3’ün üstünde, KIM 100 ve üstü, OCRA 14’ün üstünde, RSI 10’un üstünde, LiFFT/DUET olasılık yarı yarıya ve üstü. Ofis yöntemlerinde 15 önerilmez. Düzenle penceresi her önerinin gerekçesini yazar. 5×5 matriste aynı kural 3 ve 4 ile uygulanır.</li>
   <li><b>${FK_NOTE}</b></li>
   <li><b>İşyeri kuralları:</b> Frekans eşiği (varsayılan ${RULE0.fkMin} dk) ve Nordik anketinin “az katılım” eşiği (varsayılan ${RULE0.nmqN} yanıtlayan ve %${RULE0.nmqPct}) yöntemlerden değil, Duruş’tan gelir; varsayılanlar “${RULE_DEF}” diye yazılır. İstasyonlar › “İşyeri kuralları” ile işyerinin kendi prosedürüne göre değiştirilir; değiştirilince risk tablosunda, Excel ve PDF raporda “İşyeri kuralı: …” yazar ve yedekle taşınır. Şiddet 15 eşlemesi ayar değildir; gerekçesi aynı pencerede yazar.</li>
   <li><b>Düzelt:</b> “Düzenle” ile tehlike, olası zarar, olasılık, frekans ve şiddeti işyerine göre değiştir. Değiştirilen satır “elle düzeltildi” olarak işaretlenir; “Önerilen değerlere dön” ile geri alınır.</li>
@@ -4598,7 +4462,6 @@ const HELP=[
  {id:'reports',t:'Raporlar: PDF ve Excel',b:`<ul>
   <li><b>PDF rapor</b> (Kayıtlar’da işyeri ya da istasyon için “Rapor oluştur”): kapak, yönetici özeti, risk haritası, risk tablosu, istasyon ayrıntıları, önlem planı, yöntemler ve imza alanları.</li>
   <li><b>Excel</b>: özet, risk tablosu, önlem planı, sonuçlar ve yöntem sayfaları; istasyon dosyasında her kaydın A4 formu (fotoğraflı).</li>
-  <li><b>CSV</b>: her satır bir yöntem sonucu; Power BI veya pivot için.</li>
   <li>İlk PDF/Excel’de kütüphane internetten bir kez yüklenir; bağlantı yoksa indirme çalışmaz.</li></ul>`},
  {id:'data',t:'Veriler nerede, nasıl yedeklenir?',b:`<ul>
   <li>Tüm kayıtlar bu cihazdaki tarayıcıda saklanır; sunucuya gönderilmez. Tarayıcı verilerini silersen kayıtlar da silinir.</li>
@@ -4621,7 +4484,7 @@ const HELP=[
   <dt>Skor beklediğimden düşük çıktı.</dt><dd>Eksik açı varsa nötr sayılır ve uyarı çıkar. Tüm noktaları koy, gözlem kutularını (yük, dönme, tekrar) işaretle.</dd>
   <dt>Kaydet düğmesi “istasyon ve görevi seç” diyor.</dt><dd>Kaydetme kutusundaki seçiciden istasyon ve görev seç; listede yoksa “＋ Yeni” ile oluştur.</dd>
   <dt>Önceki bir analizi nasıl düzeltirim?</dt><dd>İstasyon kartındaki kayda bas; analiz açılır, değiştir ve “Değişiklikleri kaydet”.</dd>
-  <dt>İndirme çalışmıyor.</dt><dd>Bazı görünümlerde dosya indirme kapalıdır; uygulamayı tam sayfa aç. CSV ve JSON kopyalama her yerde çalışır.</dd>
+  <dt>İndirme çalışmıyor.</dt><dd>Bazı görünümlerde dosya indirme kapalıdır; uygulamayı tam sayfa aç. “Yedeği indir” bu durumda yedeği kopyalaman için ekrana yazar.</dd>
   <dt>Hangi yöntemi seçeceğimi bilmiyorum.</dt><dd>Rehber sayfası riskli alanları sorar ve her alan için tek bir yöntem önerir; yöntem kartında ne zaman kullanılmayacağı da yazar.</dd></dl>`},
  {id:'keys',t:'Kısayollar',b:`<table class="cmp"><tbody><tr><td>← / →</td><td>Bir kare geri / ileri (Duruş analizi)</td></tr><tr><td>Shift + ← / →</td><td>Bir saniye geri / ileri</td></tr><tr><td>Boşluk</td><td>Oynat / durdur</td></tr><tr><td>A</td><td>Bu kareyi analiz et</td></tr></tbody></table>`}];
 function renderHelp(){
@@ -4642,7 +4505,7 @@ $$('#rmSeg button').forEach(b=>b.onclick=()=>{S.rm=b.dataset.rm; persist(); rend
 $('#siteRap').onclick=()=>{const t=S.sites.find(x=>x.id===curSite()), st=S.stations.filter(x=>x.site===t.id); if(!st.some(x=>recsOfStation(x.id).length)){toast('Bu işyerinde kayıt yok.');return;} raporSec(t.name+' · '+cnt(st.length,'istasyon'),()=>pdfReport(null),()=>exportSite());};
 function exportSite(){const site=curSite(), sts=S.stations.filter(s=>s.site===site), recs=sts.flatMap(s=>recsOfStation(s.id)).sort((a,b)=>(a.task||'').localeCompare(b.task||'','tr')||a.created.localeCompare(b.created)); if(!recs.length){toast('Bu işyerinde kayıt yok.');return;} const sn=S.sites.find(x=>x.id===site).name;
   withExcel(async wb=>{addSummarySheet(wb,recs,sn+' · ergonomi değerlendirmesi'); addRiskSheet(wb,site,null); addActionsSheet(wb,site,null); addBodySheet(wb,site,null); addResultsSheet(wb,recs); [...new Set(recs.map(r=>r.type))].forEach(t=>addTypeSheet(wb,t,recs.filter(r=>r.type===t))); await saveWorkbook(wb,`Durus_${slug(sn)}_${today()}.xlsx`);});}
-load(); ensureStructure(); persist(); S.guide=S.guide||{ans:{},path:{}}; S.adv=!!S.adv; if(!S.adv&&!CORE.has(S.ftab))S.ftab='niosh'; buildFtabs(); $('#fps').value=S.fps; refreshTaskList();
+load(); S.records=S.records.filter(r=>r.type==='posture'||FORMS[r.type]); ensureStructure(); persist(); S.guide=S.guide||{ans:{},path:{}}; S.adv=!!S.adv; if(!S.adv&&!CORE.has(S.ftab))S.ftab='niosh'; buildFtabs(); $('#fps').value=S.fps; refreshTaskList();
 /* ===== Kullanılabilirlik iyileştirmeleri: yardımcılar ===== */
 (function(){
   const hdr=document.querySelector('header');
