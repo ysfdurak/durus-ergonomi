@@ -472,14 +472,14 @@ def test_formlar_basili(b, base):
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
     for dil, yol in (('tr-TR', ''), ('en-GB', 'en/')):
         pg = yeni_sayfa(b, base + yol + '#tasks', dil=dil); hepsi(pg); pg.click('#advT'); kotu = []; turkce = []
-        for k in ['niosh', 'ocra', 'qec', 'rosa', 'lmm', 'lifft', 'heat', 'rsi', 'noise', 'nmq']:
+        for k in ['niosh', 'ocra', 'qec', 'rosa', 'lmm', 'lifft', 'heat', 'rsi', 'noise', 'kim19', 'kimpp', 'nmq']:
             yontem(pg, k); pg.click('#fExample') if pg.is_visible('#fExample') else None
             if k == 'nmq': pg.click('[data-gyok]')
             n, t = pdf(pg, ('f', 'pdf'))
             if n != 1: kotu.append(f'{k}:{n}')
             if '→' in t or '\ufffd' in t: kotu.append(k + ': çizilmeyen işaret')
-            if yol: turkce += [f'{k}:{w}' for w in re.findall(r'[A-Za-zçğıöşüÇĞİÖŞÜ]*[çğıöşÇĞİŞ][a-zçğıöşü]*|\bYok\b|\bHesap\b|HESAP|SONUC', t) if w != 'Duruş']
-        denetle(not kotu, f'{yol or "tr"}: 10 yöntemin PDF formu tek sayfa ' + ', '.join(kotu))
+            if yol: turkce += [f'{k}:{w}' for w in re.findall(r'[A-Za-zçğıöşüÇĞİÖŞÜ]*[çğıöşÇĞİŞ][a-zçğıöşü]*|\bYok\b|\bHesap\b|HESAP|SONUC|\bdk\b', t) if w != 'Duruş']
+        denetle(not kotu, f'{yol or "tr"}: 12 yöntemin PDF formu tek sayfa ' + ', '.join(kotu))
         if yol: denetle(not turkce, 'İngilizce formda Türkçe kalmadı ' + ', '.join(turkce[:8]))
         denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
@@ -931,10 +931,10 @@ def test_geri_bildirim(b, base):
     pg.context.close()
 
 def test_rehber_baglantisi(b, base):
-    print('Sonuç kutusu: “Nasıl hesaplanır?” dile göre rehbere gider; İngilizcesi olmayan rehber İngilizcede görünmez')
+    print('Sonuç kutusu: “Nasıl hesaplanır?” dile göre rehbere gider; rehberi olmayan yöntemde görünmez')
     for url, dil, kok, formlar, durus, metin in [
-        (base + '#tasks', 'tr-TR', 'https://ysfdurak.com/tr/rehber/', {'niosh': 'niosh-kaldirma-denklemi', 'heat': 'isi-stresi-wbgt', 'noise': 'gurultu-maruziyeti-hesaplama', 'rosa': 'ofis-ergonomisi-rosa', 'kim19': None}, {'reba': 'reba-nasil-hesaplanir', 'rula': 'rula-nedir-reba-farki', 'owas': 'owas-nedir'}, 'Nasıl hesaplanır?'),
-        (base + 'en/#tasks', 'en-GB', 'https://ysfdurak.com/en/guides/', {'niosh': 'niosh-lifting-equation', 'heat': 'wbgt-heat-stress', 'noise': None, 'kim19': None}, {'reba': 'reba-assessment', 'rula': None, 'owas': None}, 'How is it calculated?')]:
+        (base + '#tasks', 'tr-TR', 'https://ysfdurak.com/tr/rehber/', {'niosh': 'niosh-kaldirma-denklemi', 'heat': 'isi-stresi-wbgt', 'noise': 'gurultu-maruziyeti-hesaplama', 'rosa': 'ofis-ergonomisi-rosa', 'kim19': 'kim-yontemi-kaldirma-tasima', 'kimpp': 'kim-itme-cekme', 'ocra': None}, {'reba': 'reba-nasil-hesaplanir', 'rula': 'rula-nedir-reba-farki', 'owas': 'owas-nedir'}, 'Nasıl hesaplanır?'),
+        (base + 'en/#tasks', 'en-GB', 'https://ysfdurak.com/en/guides/', {'niosh': 'niosh-lifting-equation', 'heat': 'wbgt-heat-stress', 'noise': 'noise-exposure-calculation', 'rosa': 'rosa-office-ergonomics', 'kim19': 'kim-lifting-holding-carrying', 'kimpp': 'kim-pushing-pulling', 'ocra': None}, {'reba': 'reba-assessment', 'rula': 'rula-assessment', 'owas': 'owas-method'}, 'How is it calculated?')]:
         pg = yeni_sayfa(b, url, dil=dil); pg.click('#advT')   # ısı, gürültü ve ROSA
         for k, slug in formlar.items():
             yontem(pg, k); pg.wait_for_timeout(60)
