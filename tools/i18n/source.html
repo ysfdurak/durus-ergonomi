@@ -463,6 +463,27 @@ a.btnlink{display:inline-flex;align-items:center;border:1px solid var(--line);ba
 a.btnlink:hover{border-color:#c9cec8}
 .exbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 10px}.exbar .muted{font-size:12.5px}
 .ferr{color:#b42318;font-size:12.5px;font-weight:500;margin-top:3px;width:100%}
+/* Kartlı form akışı (KIM) */
+.kcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:8px}
+.kcards.seg3{grid-template-columns:repeat(3,1fr)}.kcards.ikon{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kcards button{display:flex;align-items:center;gap:10px;text-align:left;border-radius:12px;padding:10px 12px;min-height:48px;font-weight:500;line-height:1.3}
+.kcards.seg3 button{justify-content:center;text-align:center;padding:8px 4px;flex-wrap:wrap;gap:2px 6px}
+.kcards.ikon button{flex-direction:column;justify-content:flex-start;text-align:center;font-size:13.5px}
+.kcards button.on{border-color:var(--acc);background:var(--acc2);box-shadow:inset 0 0 0 1px var(--acc)}
+.kcards button>span{flex:1;min-width:0}.kcards.seg3 button>span,.kcards.ikon button>span{flex:none;max-width:100%}
+.kcards button>em{font-style:normal;font-weight:700;color:var(--acc);white-space:nowrap}
+.kcards svg{flex:none;color:var(--ink)}
+.fld select.ksel{position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:0;border:0;opacity:0;overflow:hidden;clip-path:inset(50%)}
+.fld.kf{position:relative}
+.kpair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kpair .kcards{grid-template-columns:1fr}
+.kpair .kcards button>em{display:none}
+.klive{display:flex;align-items:center;gap:8px;border-radius:10px;padding:6px 12px;color:#fff;font-weight:600;font-size:14px;min-height:44px;text-align:center}
+.klive b{font-size:20px}
+.fkart .fwrap{grid-template-columns:1fr;max-width:860px}.fkart .stickyRes{position:static}
+.fkart.all .fwrap{max-width:none;grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr)}
+@media (max-width:900px){.fkart.all .fwrap{grid-template-columns:1fr}}
+#fSteps{margin:12px 0}.fkart #fExBar .muted{display:none}.pnav button{white-space:nowrap;flex:none}.kcards.seg2{grid-template-columns:1fr 1fr}.fkart .fld .lab>span:last-child{white-space:nowrap}
+@media (max-width:560px){.kpair .kcards button{flex-direction:column;text-align:center;gap:4px;font-size:13px;padding:8px 4px}.kpair .kcards button>span{flex:none}.kcards.ikon{grid-template-columns:1fr 1fr}}
 /* Duruş analizi adımları */
 .psteps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;list-style:none;margin:0;padding:0}
 .psteps button{width:100%;display:flex;align-items:center;gap:8px;border-radius:12px;font-weight:600;color:var(--muted);min-height:44px;text-align:left}
@@ -680,7 +701,9 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
 <!-- ============ GÖREV FORMLARI ============ -->
 <section class="view" data-view="tasks" hidden>
   <div class="card">
+    <div class="row" id="fHead" style="justify-content:space-between" hidden><h2 style="margin:0" id="fTitle"></h2><div class="row"><button class="linkbtn" id="fCard">Nasıl?</button><button class="small" id="fTabsT" aria-expanded="false" aria-controls="ftabs">Başka yöntem</button></div></div>
     <div class="fgroups" id="ftabs"></div>
+    <ol class="psteps" id="fSteps" hidden></ol>
     <div class="fwrap" style="margin-top:14px">
       <div>
         <p class="about" id="fIntro"></p>
@@ -691,6 +714,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
       </div>
       <div class="stickyRes">
         <div class="result" id="fResult" style="margin-top:0"></div>
+        <div id="fRisk"></div>
         <div class="tips" id="fTips"></div>
         <div id="fScen"></div>
         <div class="savebox">
@@ -701,6 +725,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
       </div>
     </div>
   </div>
+  <div class="pnav" id="fNav" hidden><button id="fBack">← Geri</button><div class="klive" id="fLive" aria-live="polite"></div><button class="primary" id="fFwd">İleri →</button></div>
 </section>
 
 <!-- ============ KAYITLAR ============ -->
@@ -1651,12 +1676,13 @@ Object.assign(FORMS,{
       {id:'kg',t:'num',l:'Etkin yük',u:'kg',def:12,step:.5,h:'Devirmede yükün yaklaşık %50’si, iki kişilik taşımada kişi başına yaklaşık %60’ı alınır. Yük puanı 25 ve üzeriyse her farklı yük ayrı kayıt olmalı.'},
       {id:'hd',t:'sel',l:'Yükün tutuluşu',def:'0',o:[['0','İki elle, simetrik'],['2','Kısa süre tek elle ve/veya yük eşit dağılmamış'],['4','Ağırlıklı olarak tek elle veya yükün ağırlık merkezi dengesiz']]},
       {sec:'Vücut duruşu'},
-      {id:'pw',t:'sel',l:'Duruş ağırlığı (resmî formdaki piktogram satırı)',def:'3',ext:()=>({u:bauaLhc(),l:'Piktogramı resmî BAuA formunda gör',n:'Almanca resmî form (LMM-HHT), 2. sayfa: duruş bölümü; baua.de’de yeni sekmede açılır.',p:BAUA_KIM.page,pl:'Türkçe ve diğer diller: BAuA yöntem sayfası'}),o:[['0','Sol blok 1. satır · 0'],['3','Sol blok 2. satır · 3'],['5','Sol blok 3. satır · 5'],['7','Sol blok 4. satır · 7'],['9','Sol blok 5. satır · 9'],['10','Sağ blok 1. satır · 10'],['13','Sağ blok 2. satır · 13'],['15','Sağ blok 3. satır · 15'],['18','Sağ blok 4. satır · 18'],['20','Sağ blok 5. satır · 20']],h:'Kaynak yok: resmî BAuA KIM-LHC formu bu satırları yalnız piktogramla (başlangıç ve bitiş duruşu çifti) verir, yazılı tanım yoktur; Duruş piktogramları göstermez ve kopyalamaz (BAuA bütün çoğaltma haklarını saklı tutar). Satırı formdaki piktograma bakarak seç. Sağ blok (10–20 puan) seçildiyse BAuA bu alt faaliyetin ayrıca zorlayıcı vücut duruşları yöntemiyle (KIM-ABP) değerlendirilmesini önerir.'},
+      {id:'pw',t:'sel',l:'Duruş ağırlığı (alma ve bırakma)',def:'3',pair:1,ext:()=>({u:bauaLhc(),l:'Piktogramı resmî BAuA formunda gör',n:'Almanca resmî form (LMM-HHT), 2. sayfa: duruş bölümü; baua.de’de yeni sekmede açılır.',p:BAUA_KIM.page,pl:'Türkçe ve diğer diller: BAuA yöntem sayfası'}),o:[['0','Dik → dik · 0'],['3','Dik ↔ hafif eğik / kollar yukarıda · 3'],['5','Hafif eğik / kollar yukarıda (iki uçta) · 5'],['7','Dik ↔ derin eğilme · 7'],['9','Dik ↔ çömelme / diz çökme · 9'],['10','Hafif eğik / kollar yukarıda ↔ derin eğilme · 10'],['13','Hafif eğik / kollar yukarıda ↔ çömelme / diz çökme · 13'],['15','Derin eğilme (iki uçta) · 15'],['18','Derin eğilme ↔ çömelme / diz çökme · 18'],['20','Çömelme / diz çökme (iki uçta) · 20']],h:'Kaynak notu: resmî form duruşları yalnız piktogramla verir, yazılı tanımı yoktur. Buradaki adlar ve çizimler Duruş’undur; BAuA piktogramları kopyalanmaz. Kararsız kalırsan resmî forma bak.'},
+      {sec:'Ek duruş puanları',zero:['tw','far','ra','os']},
       {id:'tw',t:'sel',l:'Gövde dönmesi veya yana eğilme',def:'0',o:[['0','Yok'],['1','Ara sıra +1'],['3','Sık / sürekli +3']]},
       {id:'far',t:'sel',l:'Yük veya eller vücuttan uzakta (göğüs–el arası 17 cm’den fazla)',def:'0',o:[['0','Yok'],['1','Ara sıra +1'],['3','Sık / sürekli +3']]},
       {id:'ra',t:'sel',l:'Kollar kalkık (eller dirsek–omuz arası)',def:'0',o:[['0','Yok'],['0.5','Ara sıra +0,5'],['1','Sık / sürekli +1']]},
       {id:'os',t:'sel',l:'Eller omuz hizasının üstünde',def:'0',o:[['0','Yok'],['1','Ara sıra +1'],['2','Sık / sürekli +2']],h:'Ek duruş puanlarının toplamı en fazla 6 alınır.'},
-      {sec:'Elverişsiz koşullar'},
+      {sec:'Elverişsiz koşullar',zero:['rom','grip','sp','hc']},
       {id:'rom',t:'sel',l:'El/kol hareket sınırında',def:'0',o:[['0','Yok'],['1','Ara sıra +1'],['2','Sık / sürekli +2']]},
       {id:'grip',t:'sel',l:'Kavrama / kuvvet aktarımı',def:'0',o:[['0','Sorun yok'],['1','Kısıtlı +1'],['2','Belirgin zorlaşmış +2']]},
       ck('clim','Ortam koşulları elverişsiz (hava, sıcak, cereyan, soğuk, ıslaklık) +1'),
@@ -1673,14 +1699,16 @@ Object.assign(FORMS,{
       const band=s=>s<20?1:s<50?2:s<100?3:4, lv=Math.max(band(sm),band(sf)), worse=sf>=sm?'kadın':'erkek', s=Math.max(sm,sf), tips=[];
       if(Math.max(Lm,Lf)>=12) tips.push(['Yük puanı yüksek','Yükü azalt veya böl; kaldırma yardımcısı, vakumlu tutucu, taşıma arabası.']);
       if(post>=7) tips.push(['Duruş puanı '+post,'Alım ve bırakma yüksekliklerini bel hizasına getir, yükü vücuda yaklaştır, dönmeyi kaldır.']);
-      if(+d.pw>=10) tips.push(['Duruş sağ blokta','BAuA formunun notu: bu alt faaliyeti ayrıca zorlayıcı vücut duruşları yöntemiyle (KIM-ABP) değerlendir.']);
+      // Resmî formun 3 ve 4 numaralı dipnotları (V12.5, 04.2019): 9 ve üstü duruş, sık uzak yük, sık omuz üstü → KIM-ABP; dar alan ve uzun taşıma → KIM-BM.
+      if(+d.pw>=9||+d.far===3||+d.os===2) tips.push(['Zorlayıcı duruş','BAuA formunun notu: bu alt faaliyeti ayrıca zorlayıcı vücut duruşları yöntemiyle (KIM-ABP) değerlendir.']);
       if(unf>=3) tips.push(['Elverişsiz koşullar '+unf,'Tutma/taşıma süresini ve mesafesini kısalt, alanı genişlet, zemini düzelt, iyi kavrama sağla.']);
       if(org>=2) tips.push(['İş organizasyonu','Yüksek yüklü işleri başka işlerle dönüşümlü planla, art arda yoğun yüklemeyi önle.']);
       if(T>=5) tips.push(['Zaman puanı '+f2(T),'Günlük işlem sayısını azalt: toplu taşıma, otomasyon, rotasyon.']);
       const bn=['','Düşük','Hafif-orta artmış','Belirgin artmış','Yüksek'];
       return {v:Math.round(s*10)/10,txt:String(Math.round(s*10)/10).replace('.',','),lv,tips,nm:bn[lv]+' yük',
         ac:['','Fiziksel aşırı yüklenme olası değil.','Dayanıklılığı düşük kişiler için aşırı yüklenme olası; iş düzenlemesi yararlı.','Normal dayanıklılıkta da aşırı yüklenme olası; iş düzenlemesi gerekli, sağlık gözetimi önerilir.','Aşırı yüklenme muhtemel; iş düzenlemesi gerekli.'][lv]+` (en kötü: ${worse})`,
-        bd:`Zaman puanı ${f2(T)} (${n}/gün)<br>Erkek: ${f2(T)} × (yük ${Lm} + tutuş ${hd} + duruş ${String(post).replace('.',',')} + koşullar ${unf} + organizasyon ${org}) = <b>${String(Math.round(sm*10)/10).replace('.',',')}</b> · bant ${band(sm)}<br>Kadın: ${f2(T)} × (yük ${Lf} + ${hd} + ${String(post).replace('.',',')} + ${unf} + ${org}) = <b>${String(Math.round(sf*10)/10).replace('.',',')}</b> · bant ${band(sf)}<br>Bantlar: 20 altı · 20–50 · 50–100 · 100+ (yaklaşık sınırlar)`};
+        bd:`Zaman puanı ${f2(T)} (${n}/gün)<br>Erkek: ${f2(T)} × (yük ${Lm} + tutuş ${hd} + duruş ${String(post).replace('.',',')} + koşullar ${unf} + organizasyon ${org}) = <b>${String(Math.round(sm*10)/10).replace('.',',')}</b> · bant ${band(sm)}<br>Kadın: ${f2(T)} × (yük ${Lf} + ${hd} + ${String(post).replace('.',',')} + ${unf} + ${org}) = <b>${String(Math.round(sf*10)/10).replace('.',',')}</b> · bant ${band(sf)}<br>Bantlar: 20 altı · 20–50 · 50–100 · 100+ (yaklaşık sınırlar)`,
+        warn:kg<3?'KIM kaldırma 3 kg ve üzeri yükler içindir; bu yükte sonuç yol göstermez.':''};
     }}
 });
 
@@ -1857,7 +1885,7 @@ const typeName=t=>t==='posture'?'Duruş analizi':FORMS[t]?.short||t;
    ===================================================================== */
 let fResVisible=true;
 function updMini(){const m=document.getElementById('fMini'), fr=document.getElementById('fResult'); if(!m||!fr)return;
-  const show=typeof view!=='undefined'&&view==='tasks'&&innerWidth<900&&!fResVisible&&fr.textContent.trim();
+  const show=typeof view!=='undefined'&&view==='tasks'&&!(KART[S.ftab]&&!SC['f:'+S.ftab])&&innerWidth<900&&!fResVisible&&fr.textContent.trim();
   m.classList.toggle('on',!!show); if(!show)return;
   const n=fr.querySelector('.num'), l=fr.querySelector('.lvl');
   m.style.background=fr.style.background||'var(--acc)';
@@ -2424,11 +2452,10 @@ function updateScores(){
 // Sonuç adımında bu karenin risk puanı: İstasyonlar'daki risk tablosuyla aynı kurallar (fkO, fkFreq, sevSug).
 function renderPRisk(r,none){
   const el=$('#pRisk'); if(!el)return; if(none||!r.m){el.innerHTML=''; return;}
-  const n=r.m.toUpperCase(), m=r[r.m], fk=(S.rm||'fk')==='fk', t=tkOf(S.ctx&&S.ctx.tk), rec={...cur,taskId:t?t.id:''};
-  const O=fk?fkO(m.lv):l5O(m.lv), F=fk?fkFreq(rec,t,curSite()).F:1, Sv=sevSug('pos',{type:'posture',n,m},fk).S, R=Math.round(O*F*Sv*10)/10, c=fk?fkClass(R):l5Class(R);
-  el.innerHTML=`<div class="prisk"><b>${fk?'Fine-Kinney':'5×5 matris'}</b><span class="mono">O ${fmtN(O)}${fk?` × F ${fmtN(F)}`:''} × Ş ${fmtN(Sv)} = <b>${fmtN(R)}</b></span><span class="badge" style="background:${esc(LV[c[0]])}">${c[1]}</span></div>`+
-    (cur.adj.work==='lift'?'<div class="row" style="margin-top:8px"><button class="small" data-pniosh>Kaldırma sınırını da hesapla: NIOSH →</button></div>':'');
-  const b=el.querySelector('[data-pniosh]'); if(b)b.onclick=()=>go('tasks','niosh');
+  el.innerHTML=riskSatir('pos',{type:'posture',n:r.m.toUpperCase(),m:r[r.m]},cur)+
+    (cur.adj.work==='lift'?'<div class="row" style="margin-top:8px"><button class="small" data-pf="kim19">Kaldırma yükünü puanla: KIM →</button><button class="small" data-pf="niosh">Ağırlık sınırı: NIOSH →</button></div>':'');
+  // Girilen yük boş forma taşınır; kullanıcı iki kez yazmaz.
+  el.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{const k=b.dataset.pf, kg=+cur.adj.loadKg||0; if(kg&&isBlank(fdraft[k].kg))fdraft[k].kg=String(kg); fstep[k]=0; go('tasks',k);});
 }
 function draw(){
   if(!cur)return; const W=cv.width,H=cv.height, b=bctx, u=W/320;
@@ -2521,13 +2548,13 @@ function buildFtabs(){
   $('#advT').onclick=()=>{S.adv=!S.adv; persist(); buildFtabs(); renderForm();};
   $$('#ftabs button[data-ftab]').forEach(b=>b.classList.toggle('on',b.dataset.ftab===S.ftab||(S.ftab==='cli'&&b.dataset.ftab==='niosh')));
 }
-function setFtab(k){if(!FORMS[k])k='niosh'; S.ftab=k; persist(); renderForm();}
+function setFtab(k){if(!FORMS[k])k='niosh'; if(S.ftab!==k)fTabsOpen=false; S.ftab=k; persist(); renderForm();}
 function fieldHTML(f,d){
   if(f.sec)return f.zero?`<div class="fsec fsecz"><span>${f.sec}</span><button class="small" data-fzero="${esc(f.zero.join(','))}">Bu bölümde sorun yok (tümü 0)</button></div>`:`<div class="fsec">${f.sec}</div>`;
   if(f.show&&!f.show(d))return '';
   const help=f.h?`<div class="help">${f.h}</div>`:'';
   if(f.t==='num')return `<div class="fld"><label class="lab"><span>${f.l}</span><span><input type="number" min="${esc(f.min??0)}" step="${esc(f.step||'any')}" data-ff="${esc(f.id)}" value="${esc(d[f.id])}" inputmode="decimal"><span class="unit">${f.u||''}</span>${f.u==='cm'?`<button class="small mzf" data-fmz="${esc(f.id)}" title="Görüntüden ölç" aria-label="${esc(f.l)}: görüntüden ölç">📏</button>`:''}</span></label>${help}</div>`;
-  if(f.t==='sel'){const x=f.ext&&f.ext(); return `<div class="fld"><div class="lab">${f.l}</div><select data-ff="${esc(f.id)}">${isBlank(d[f.id])?SEL0:''}${f.o.map(([v,l])=>`<option value="${esc(v)}"${String(d[f.id])===v?' selected':''}>${l}</option>`).join('')}</select>${x?`<div class="fext"><a class="btnlink" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" data-ext="${esc(f.id)}">${x.l} ↗</a><span class="muted">${x.n}${x.p?` <a href="${esc(x.p)}" target="_blank" rel="noopener noreferrer">${x.pl} ↗</a>`:''}</span></div>`:''}${help}</div>`;}
+  if(f.t==='sel'){const x=f.ext&&f.ext(); const kt=kartOn(S.ftab); return `<div class="fld${kt?' kf':''}"><div class="lab">${f.l}</div>${kt?kartHTML(f,d):''}<select data-ff="${esc(f.id)}"${kt?` class="ksel" tabindex="-1" aria-hidden="true" aria-label="${esc(f.l)}"`:''}>${isBlank(d[f.id])?SEL0:''}${f.o.map(([v,l])=>`<option value="${esc(v)}"${String(d[f.id])===v?' selected':''}>${l}</option>`).join('')}</select>${x?`<div class="fext"><a class="btnlink" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" data-ext="${esc(f.id)}">${x.l} ↗</a><span class="muted">${x.n}${x.p?` <a href="${esc(x.p)}" target="_blank" rel="noopener noreferrer">${x.pl} ↗</a>`:''}</span></div>`:''}${help}</div>`;}
   if(f.t==='chk')return `<div class="fld"><label class="lab" style="justify-content:flex-start;gap:10px;font-weight:500;cursor:pointer"><input type="checkbox" data-fc="${esc(f.id)}" ${d[f.id]?'checked':''} style="width:18px;height:18px;accent-color:var(--acc);flex:none">${f.l}</label>${help}</div>`;
   if(f.t==='yn')return `<div class="fld"><div class="lab"><span style="font-weight:500">${f.l}</span><span class="yn" data-yn="${esc(f.id)}">${[['1','Evet'],['0','Hayır'],['-','—']].map(([v,l])=>`<button data-v="${esc(v)}" class="${esc(d[f.id]===v?'on':'')}" title="${esc(v==='-'?'Uygulanmaz':l)}">${l}</button>`).join('')}</span></div></div>`;
   if(f.t==='rows'){const rows=d[f.id]||[];
@@ -2543,7 +2570,7 @@ function renderForm(){
   $$('#ftabs button[data-ftab]').forEach(b=>b.classList.toggle('on',b.dataset.ftab===k||(k==='cli'&&b.dataset.ftab==='niosh')));
   $('#fIntro').textContent=F.intro;
   { const L=LIBK[k]; $('#fMeta').innerHTML=(k==='niosh'||k==='cli'?`<div class="seg" style="margin-bottom:4px"><button data-mode="niosh" class="${esc(k==='niosh'?'on':'')}">Tek tip kaldırma</button><button data-mode="cli" class="${esc(k==='cli'?'on':'')}">Farklı yükler / yükseklikler (çok görevli)</button></div><div style="width:100%"></div>`:'')+(L?`${lvlBadge(L.lvl)} <span class="muted">${L.time} · ${L.tools}</span> <button class="small" data-card="${esc(k)}">Yöntem kartı</button>`+(L.lvl==='Eski sürüm'?`<div class="gnote" style="width:100%">Eski sürüm: yeni değerlendirmelerde ${L.sim.map(x=>LIBK[x].n).join(', ')} önerilir.</div>`:'')+(L.sim&&L.sim.length?`<div class="muted" style="width:100%">Benzerleri: ${L.sim.map(x=>`<button class="linkbtn" data-card="${esc(x)}">${LIBK[x].n}</button>`).join(' · ')}</div>`:''):''); $$('#fMeta [data-mode]').forEach(b=>b.onclick=()=>setFtab(b.dataset.mode)); }
-  $('#fFields').innerHTML=F.fields.map(f=>fieldHTML(f,d)).join('');
+  $('#fFields').innerHTML=kartOn(k)?kartFields(k,d):F.fields.map(f=>fieldHTML(f,d)).join(''); if(kartOn(k))kartBagla(k,d);
   (FEX[k]||new Set()).forEach(id=>{const el=$(`#fFields [data-ff="${id}"]`), box=el&&el.closest('.fld'); if(!box)return; el.classList.add('exv');
     box.insertAdjacentHTML('beforeend','<div class="exnote">Örnek değer: kendi ölçünü gir.</div>');
     el.addEventListener('input',()=>{FEX[k].delete(id); el.classList.remove('exv'); const n=box.querySelector('.exnote'); if(n)n.remove();},{once:true});});
@@ -2569,9 +2596,9 @@ function renderForm(){
 }
 function updateForm(){
   const k=S.ftab, m=FORMS[k].calc(fdraft[k]);
-  $('#fResult').style.background=LV[m.lv]; $('#fResult').innerHTML=resultHTML(m)+guideHTML(S.ftab);
+  $('#fResult').style.background=LV[m.lv]; $('#fResult').innerHTML=resultHTML(m,null,KART[k]?FORMS[k].short:'')+guideHTML(S.ftab);
   $('#fTips').innerHTML=tipsHTML(m.tips||[],m.v==null?'Sonuç oluşunca öneriler burada görünür.':'Belirgin bir iyileştirme noktası görünmüyor.',fedit[k]);
-  renderScen('form');
+  renderScen('form'); kartSync();
 }
 $('#fExample').onclick=()=>{const k=S.ftab, d=fdraft[k], ex=exampleOf(k), set=FEX[k]||(FEX[k]=new Set()); let n=0;
   // Yalnız boş alanlar doldurulur: kullanıcının ya da saha kaydının girdiği değerler ezilmez.
@@ -2580,9 +2607,9 @@ $('#fExample').onclick=()=>{const k=S.ftab, d=fdraft[k], ex=exampleOf(k), set=FE
     else if(f.t==='rows'&&(d[f.id]||[]).every(r=>f.cols.every(c=>isBlank(r[c.id])))){d[f.id]=ex[f.id]; set.add(f.id); n++;}});
   delete FMISS[k]; renderForm();
   toast(n?'Örnek değerler dolduruldu (sarı alanlar). Gerçek bir değerlendirme için kendi ölçülerinle değiştir.':'Boş alan yok; örnek değer eklenmedi.');};
-$('#fNew').onclick=()=>{const k=S.ftab; delete FEX[k]; delete FMISS[k]; delete SC['f:'+k]; fdraft[k]=defaults(k); fedit[k]=null; $('#fNote').value=''; renderForm();};
+$('#fNew').onclick=()=>{const k=S.ftab; fstep[k]=0; delete KP[k]; delete FEX[k]; delete FMISS[k]; delete SC['f:'+k]; fdraft[k]=defaults(k); fedit[k]=null; $('#fNote').value=''; renderForm();};
 $('#fSave').onclick=()=>{
-  { const k=S.ftab; if(missingReq(k,fdraft[k]).length){FMISS[k]='Zorunlu alan: değeri gir.'; const ms=markMissing(k); const el=ms.length&&$('#fFields '+ms[0].q); if(el)el.focus();
+  { const k=S.ftab; if(missingReq(k,fdraft[k]).length){if(kartOn(k)){kartGit(KART[k].length); return;} FMISS[k]='Zorunlu alan: değeri gir.'; const ms=markMissing(k); const el=ms.length&&$('#fFields '+ms[0].q); if(el)el.focus();
     toast('Boş zorunlu alan: '+ms.length+'. İşaretli alanları doldurup yeniden kaydet; denemek için “Örnek değerleri doldur”.'); return;} }
   if(badField('#fFields'))return; const k=S.ftab, tk=ctxTask(()=>$('#fSave').click()); if(!tk)return; const task=tkLabel(tk.id);
   const m=FORMS[k].calc(fdraft[k]); if(m.v==null){toast('Kaydetmeden önce formu doldur.');return;}
@@ -2594,6 +2621,96 @@ $('#fSave').onclick=()=>{
   renderForm();
 };
 
+/* ---------- kartlı form akışı (16 Aralık 2026) ----------
+   KART[yöntem] = adımlar; her adım bölüm adlarını listeler. Alanların seçimi (<select data-ff>) sayfada kalır, kartlar onu
+   değiştirir: zorunlu alan, örnek değer, toplu 0, senaryo ve kayıt kodu aynı çalışır. Yeni yöntem eklemek = bu tabloya satır. */
+const KART={
+  kim19:[['Yük',['Zaman ve yük']],['Duruş',['Vücut duruşu','Ek duruş puanları']],['Koşullar',['Elverişsiz koşullar','İş organizasyonu']]],
+  kimpp:[['Araç',['Araç ve yük','Zaman']],['Zemin',['Zemin']],['Koşullar',['Elverişsiz çalışma koşulları (toplam en fazla 4)','Aracın elverişsiz özellikleri (toplam en fazla 4)']],['Duruş',['Duruş ve organizasyon']]]};
+const fstep={}; let fTabsOpen=false;
+// Resmî formdaki 10 duruş satırı, dört duruşun alma ve bırakma eşleşmesidir (yön fark etmez): satır/sütun dik, hafif, derin, çömelme.
+const PW4=[[0,3,7,9],[3,5,10,13],[7,10,15,18],[9,13,18,20]];
+const PWN=[['Dik','Yük bel–göğüs hizasında'],['Hafif eğik / kollar yukarıda','Hafif çömelme de buraya girer'],['Derin eğilme','Gövde belirgin öne eğik'],['Çömelme / diz çökme','Tam çömelme ya da diz yerde']];
+const pwPair=v=>{for(let a=0;a<4;a++)for(let b=a;b<4;b++)if(String(PW4[a][b])===String(v))return [a,b]; return [null,null];};
+// Özgün çizimler: gövde çizgileri + baş + yük kutusu. BAuA piktogramlarından kopyalanmadı.
+const fig=(d,hx,hy,ex='',w=46)=>`<svg width="${w}" height="46" viewBox="0 0 ${w===46?60:78} 60" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${hx}" cy="${hy}" r="5" fill="currentColor"/>${ex}</svg>`;
+const kutu_=(x,y)=>`<rect x="${x}" y="${y}" width="11" height="9" rx="1" fill="#b45309"/>`;
+const teker=(...c)=>c.map(([x,y,q=4])=>`<circle cx="${x}" cy="${y}" r="${q}" fill="none" stroke="#b45309" stroke-width="3"/>`).join('');
+const cz=d=>`<path d="${d}" fill="none" stroke="#b45309" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+const FIG={
+  pw:[fig('M27 18V37M27 37L23 56M27 37L31 56M27 23L31 31L40 31',27,10,kutu_(39,25)),
+    fig('M14 20L12 38M12 38L9 56M12 38L15 56M14 24L21 34',16,12,kutu_(19,33)+'<path d="M42 22V39M42 39L39 56M42 39L46 56M42 25L50 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="41" cy="14" r="5" fill="currentColor"/>'+kutu_(46,3)),
+    fig('M40 27L22 32M22 32L20 56M22 32L27 56M39 28L42 43',48,27,kutu_(37,43)),
+    fig('M26 28L20 45M20 45L34 42L28 56M27 32L39 39',29,20,kutu_(38,34))],
+  pos:{3:fig('M22 19V37M22 37L16 56M22 37L28 56M22 24L38 28',22,11,cz('M40 18V50H68V30H40')+teker([46,54,3],[63,54,3]),62),
+    5:fig('M26 22L17 38M17 38L8 55M17 38L24 55M25 25L38 28',30,14,cz('M40 18V50H68V30H40')+teker([46,54,3],[63,54,3]),62),
+    8:fig('M28 33L13 38M13 38L8 56M13 38L20 47L16 56M27 34L38 40',35,28,cz('M40 40V50H68V34H40Z')+teker([46,54,3],[63,54,3]),62)},
+  veh:{wb:cz('M6 30H24L30 42H50L56 26H24')+teker([50,50,6]),ht:cz('M20 6V46H40M20 14H14')+teker([20,50,6])+kutu_(25,34)+kutu_(25,24),bin:cz('M18 14H42L38 50H24ZM14 14H46')+teker([22,52,5]),
+    sw:cz('M14 8V46H46V8M14 20H46M14 33H46M24 8V46M36 8V46')+teker([18,53,3],[42,53,3]),cont:cz('M8 16H52L48 44H12ZM6 16H54')+teker([17,51,4],[43,51,4]),
+    fx4:cz('M10 12V44H52M10 12H4')+kutu_(22,33)+kutu_(35,33)+teker([18,51,4],[44,51,3]),fx6:cz('M6 14V44H54V14M6 29H54')+teker([12,51,3],[30,51,3],[48,51,3]),
+    drw:cz('M8 8L16 34V44H54M16 44H54')+teker([16,50,4],[48,50,3]),rail:cz('M4 10H56M30 10V24M18 24H42V44H18Z')+teker([24,13,2],[36,13,2]),crane:cz('M4 8H56M30 8V30M30 30C38 32 34 44 27 38')}};
+const vehSvg=k=>`<svg width="46" height="46" viewBox="0 0 60 60" aria-hidden="true">${FIG.veh[k]}</svg>`;
+// "3 · metin" ya da "metin +3" biçimindeki puanı metinden ayırır; puan kartın sağında durur.
+function kartMetin(f,v,l){let m=l.match(/^([\d,]+) · (.*)$/); if(m)return [m[2],m[1]]; m=l.match(/^(.*?) (\+[\d,]+)$/); if(m)return [m[1],m[2]]; return [l,f.id==='hd'||f.id==='org'?v:''];}
+function kartHTML(f,d){
+  if(f.pair){const [a,b]=kartCift(f,d), col=(t,k,x)=>`<div><div class="sub">${t}</div><div class="kcards" role="group" aria-label="${esc(t)}">${PWN.map(([n,y],i)=>`<button data-kp="${k}.${i}" aria-pressed="${x===i}" class="${x===i?'on':''}">${FIG.pw[i]}<span>${n}<span class="sub" style="display:block;font-weight:400">${y}</span></span></button>`).join('')}</div></div>`;
+    return `<div class="kpair">${col('Yük alınırken','a',a)}${col('Yük bırakılırken','b',b)}</div>`;}
+  const kisa=f.o.length<4&&f.o.every(([,l])=>l.length<=24), ik=f.id==='veh'||f.id==='pos';
+  return `<div class="kcards${kisa?(f.o.length===2?' seg2':' seg3'):''}${f.id==='veh'?' ikon':''}" role="group" aria-label="${esc(f.l)}">${f.o.map(([v,l])=>{const [t,p]=kartMetin(f,v,l), on=String(d[f.id])===v;
+    return `<button data-kv="${esc(f.id)}" data-v="${esc(v)}" aria-pressed="${on}" class="${on?'on':''}">${ik?(f.id==='veh'?vehSvg(v):FIG.pos[v]):''}<span>${t}</span>${p!==''?`<em>${p}</em>`:''}</button>`;}).join('')}</div>`;
+}
+const KP={}; // duruş çiftinde henüz tek ucu seçilmiş alan (hesaba girmez)
+function kartCift(f,d){const k=S.ftab, p=KP[k]; if(p&&(isBlank(d[f.id])||String(PW4[p[0]]&&PW4[p[0]][p[1]])===String(d[f.id])))return p; return pwPair(d[f.id]);}
+const kartOn=k=>!!KART[k], kartAll=k=>!!SC['f:'+k];
+const kartSecs=k=>{const out={}; let sec=''; FORMS[k].fields.forEach(f=>{if(f.sec)sec=f.sec; else if(f.id)out[f.id]=sec;}); return out;};
+const kartStepOf=(k,id)=>{const sec=kartSecs(k)[id]; return KART[k].findIndex(a=>a[1].includes(sec));};
+// Adımdaki boş zorunlu alanlar
+const kartMiss=(k,i)=>missingReq(k,fdraft[k]).filter(x=>{const m=x.q.match(/data-ff="([^"]+)"/); return m&&kartStepOf(k,m[1])===i;});
+function kartFields(k,d){const F=FORMS[k]; return KART[k].map(([,secs],i)=>{let on=false; return `<div data-ks="${i}">${F.fields.filter(f=>{if(f.sec)on=secs.includes(f.sec); return on;}).map(f=>fieldHTML(f,d)).join('')}</div>`;}).join('');}
+function kartBagla(k,d){
+  const pick=(id,v)=>{const el=$(`#fFields [data-ff="${id}"]`); if(!el)return; if(isBlank(v)&&!el.querySelector('option[value=""]'))el.insertAdjacentHTML('afterbegin',SEL0); el.value=String(v); el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change'));};
+  $$('#fFields [data-kv]').forEach(b=>b.onclick=()=>pick(b.dataset.kv,b.dataset.v));
+  $$('#fFields [data-kp]').forEach(b=>b.onclick=()=>{const f=FORMS[k].fields.find(x=>x.pair), p=[...kartCift(f,d)], [w,i]=b.dataset.kp.split('.'); p[w==='a'?0:1]=+i; KP[k]=p;
+    if(p[0]!=null&&p[1]!=null)pick(f.id,PW4[p[0]][p[1]]); else kartSync();});
+}
+// Seçim değişince kartların işareti, adım çubuğu ve canlı puan
+function kartSync(){
+  const k=S.ftab, d=fdraft[k], sec=$('[data-view="tasks"]'); const on=kartOn(k), all=on&&kartAll(k);
+  sec.classList.toggle('fkart',on); sec.classList.toggle('all',all);
+  $('#fHead').hidden=!on; $('#fSteps').hidden=!on; $('#fNav').hidden=!on||all; $('#ftabs').hidden=on&&!fTabsOpen; $('#fIntro').hidden=on; $('#fScenTop').hidden=on; $('#fTabsT').setAttribute('aria-expanded',fTabsOpen);
+  const L=$('.fwrap',sec)||document.querySelector('[data-view="tasks"] .fwrap'), left=L.children[0], right=L.children[1];
+  if(!on){left.hidden=right.hidden=false; $('#fMeta').hidden=false; $('#fRisk').innerHTML=''; return;}
+  const N=KART[k].length, st=Math.min(fstep[k]||0,N), m=FORMS[k].calc(d), ms=missingReq(k,d);
+  $('#fTitle').textContent=FORMS[k].n; left.hidden=st===N&&!all; right.hidden=st!==N&&!all; $('#fMeta').hidden=true;
+  if(st!==0)$('#fExBar').hidden=true; else $('#fExBar').hidden=!hasExample(k);
+  $$('#fFields [data-ks]').forEach(e=>e.hidden=!all&&+e.dataset.ks!==st);
+  $$('#fFields [data-kv]').forEach(b=>{const x=String(d[b.dataset.kv])===b.dataset.v; b.classList.toggle('on',x); b.setAttribute('aria-pressed',x);});
+  const pf=FORMS[k].fields.find(x=>x.pair); if(pf){const p=kartCift(pf,d); $$('#fFields [data-kp]').forEach(b=>{const [w,i]=b.dataset.kp.split('.'), x=p[w==='a'?0:1]===+i; b.classList.toggle('on',x); b.setAttribute('aria-pressed',x);});}
+  $('#fSteps').style.gridTemplateColumns=`repeat(${N+1},1fr)`;
+  $('#fSteps').innerHTML=[...KART[k].map(a=>a[0]),'Sonuç'].map((t,i)=>`<li><button data-fgo="${i}" class="${i===st?'on':i<N&&!kartMiss(k,i).length?'done':''}"${i===st?' aria-current="step"':''}${all?' disabled':''}><i>${i<N&&i!==st&&!kartMiss(k,i).length?'✓':i+1}</i>${t}</button></li>`).join('');
+  $$('#fSteps button').forEach(b=>b.onclick=()=>kartGit(+b.dataset.fgo));
+  const lv=$('#fLive'); lv.hidden=st===N; lv.style.background=m.v==null?'#596159':LV[m.lv]; lv.innerHTML=m.v==null?`<span>${ms.length} alan kaldı</span>`:`<b>${m.txt}</b><span>${m.nm}</span>`;
+  $('#fBack').style.visibility=st?'':'hidden'; $('#fFwd').style.visibility=st===N?'hidden':'';
+  const ar=AREA_OF[k]; $('#fRisk').innerHTML=m.v==null?'':riskSatir(ar,{type:k,n:FORMS[k].short,m},{type:k,data:d});
+}
+function kartGit(i){const k=S.ftab, N=KART[k].length; 
+  // Sonuca eksik alanla gidilmez: ilk eksik adım açılır ve alanlar işaretlenir.
+  if(i===N&&missingReq(k,fdraft[k]).length){FMISS[k]='Zorunlu alan: değeri gir.'; i=KART[k].findIndex((a,x)=>kartMiss(k,x).length); toast('Önce işaretli alanları doldur.');}
+  fstep[k]=i; fTabsOpen=false; kartSync(); if(FMISS[k])markMissing(k); window.scrollTo({top:0});}
+$('#fBack').onclick=()=>kartGit((fstep[S.ftab]||0)-1);
+$('#fFwd').onclick=()=>{const k=S.ftab, i=fstep[k]||0, ms=kartMiss(k,i);
+  if(badField('#fFields'))return;
+  if(ms.length){ms.forEach(x=>{const el=$('#fFields '+x.q); if(el)markRange(el,'Zorunlu alan: değeri gir.');}); const el=$('#fFields '+ms[0].q); el.closest('.fld').scrollIntoView({behavior:'smooth',block:'center'}); toast(ms.length+' alan boş.'); return;}
+  kartGit(i+1);};
+$('#fCard').onclick=()=>openCard(S.ftab);
+$('#fTabsT').onclick=()=>{fTabsOpen=!fTabsOpen; kartSync();};
+// Yöntem sonucunun risk tablosundaki karşılığı (Fine-Kinney ya da 5×5); kurallar İstasyonlar'daki tabloyla aynı.
+function riskSatir(ar,x,rec){
+  const fk=(S.rm||'fk')==='fk', t=tkOf(S.ctx&&S.ctx.tk), lv=x.m.lv, rc={...rec,taskId:t?t.id:''};
+  const O=fk?fkO(lv):l5O(lv), F=fk?fkFreq(rc,t,curSite()).F:1, Sv=sevSug(ar,x,fk).S, R=Math.round(O*F*Sv*10)/10, c=fk?fkClass(R):l5Class(R);
+  return `<div class="prisk"><b>${fk?'Fine-Kinney':'5×5 matris'}</b><span class="mono">O ${fmtN(O)}${fk?` × F ${fmtN(F)}`:''} × Ş ${fmtN(Sv)} = <b>${fmtN(R)}</b></span><span class="badge" style="background:${esc(LV[c[0]])}">${c[1]}</span></div>`;
+}
+
 /* =====================================================================
    11) KAYITLAR
    ===================================================================== */
@@ -2604,7 +2721,7 @@ function openRecord(id){
     if(!cur.img&&cur.time!=null&&vid.videoWidth){vid.pause(); const f=()=>{vid.removeEventListener('seeked',f); cur.img=frameFrom(vid,vid.videoWidth,vid.videoHeight); openCur(5);}; vid.addEventListener('seeked',f); vid.currentTime=cur.time; return;}
     openCur(5);
   } else {
-    delete SC['f:'+r.type]; fdraft[r.type]={...defaults(r.type),...JSON.parse(JSON.stringify(r.data||{}))}; fedit[r.type]=r.id; delete FEX[r.type]; delete FMISS[r.type];
+    delete SC['f:'+r.type]; delete KP[r.type]; if(KART[r.type])fstep[r.type]=KART[r.type].length; fdraft[r.type]={...defaults(r.type),...JSON.parse(JSON.stringify(r.data||{}))}; fedit[r.type]=r.id; delete FEX[r.type]; delete FMISS[r.type];
     setCtxFromRec(r); $('#fNote').value=r.note||''; go('tasks',r.type);
   }
 }
@@ -3027,7 +3144,7 @@ function renderCtx(el){
     if(v==='__new'){e.target.value=c.tk||''; openTaskDlg(null,c.st,id=>{S.ctx.tk=id; persist(); renderAllCtx();}); return;}
     S.ctx.tk=v; persist();};
 }
-function renderAllCtx(){['#pCtx','#fCtx','#sCtx'].forEach(s=>{const e=$(s); if(e)renderCtx(e);}); if(cur&&pstep===5){const r=postureCompute(cur); renderPRisk(r,r.none);}}
+function renderAllCtx(){['#pCtx','#fCtx','#sCtx'].forEach(s=>{const e=$(s); if(e)renderCtx(e);}); if(view==='tasks'&&kartOn(S.ftab))kartSync(); if(cur&&pstep===5){const r=postureCompute(cur); renderPRisk(r,r.none);}}
 function ctxTask(retry){let t=tkOf(S.ctx.tk); if(t)return t;
   // İlk kullanım: hiç istasyon yoksa kayıt sessizce bir “İstasyon 1”e alınmaz; istasyon penceresi açılır,
   // kaydedilince istasyon seçilir ve kayıt (retry) kaldığı yerden sürer. Vazgeçilirse ekrandaki veri kaybolmaz.
@@ -3211,7 +3328,7 @@ function scenJump(kind){const ad=AD[kind](); if(kind==='posture'&&!cur)return;
 $('#fScenTop').onclick=()=>scenJump('form'); $('#pScenTop').onclick=()=>scenJump('posture');
 function renderScen(kind){
   const ad=AD[kind](), el=$(ad.el); if(!el)return; const sc=SC[ad.key], sb=$(ad.save); if(kind==='posture'&&!!sc!==scOn){scOn=!!sc; showPs();}
-  if(kind==='form')setTimeout(updMini,0);
+  if(kind==='form'){setTimeout(updMini,0); kartSync();}
   const tb=$(kind==='form'?'#fScenTop':'#pScenTop'); if(tb){tb.textContent=sc?'⇄ Senaryo açık · karşılaştırmaya git':'⇄ Senaryo dene'; tb.classList.toggle('on',!!sc);}
   sb.disabled=!!sc; sb.title=sc?'Senaryo modunda kayıt yapılmaz; önce senaryodan çık.':'';
   if(!sc){el.innerHTML=`<button class="scenbtn" data-scgo>⇄ Senaryo dene <span>değerleri değiştirip sonucu mevcut durumla karşılaştır</span></button>`; el.querySelector('[data-scgo]').onclick=()=>scenStart(kind); return;}
@@ -3269,7 +3386,7 @@ function remeasure(aId){
   if(!ty){go('guide');return;}
   REM={a:a.id,ty,tk:a.tk};
   if(ty==='posture'){const pw=src&&src.adj&&src.adj.work, bn=a.before&&a.before.n; cur=null; delete SC.p; workSel=pw||{REBA:'move',RULA:'fixed',OWAS:'many'}[bn]||''; pstep=workSel?2:1; go('posture'); renderRem(); toast('Aynı görevi önlem sonrası yeniden kaydet; seçili görev hazır.');}
-  else {delete SC['f:'+ty]; delete FEX[ty]; delete FMISS[ty]; fdraft[ty]={...defaults(ty),...JSON.parse(JSON.stringify(a.sdata||(src?src.data:{})))}; fedit[ty]=null; go('tasks',ty); toast(a.sdata?'Senaryodaki değerlerle açıldı; sahadaki gerçek değerleri kontrol et ve kaydet.':'Önceki değerlerle açıldı; değişen değerleri güncelle ve kaydet.');}
+  else {delete SC['f:'+ty]; delete KP[ty]; fstep[ty]=0; delete FEX[ty]; delete FMISS[ty]; fdraft[ty]={...defaults(ty),...JSON.parse(JSON.stringify(a.sdata||(src?src.data:{})))}; fedit[ty]=null; go('tasks',ty); toast(a.sdata?'Senaryodaki değerlerle açıldı; sahadaki gerçek değerleri kontrol et ve kaydet.':'Önceki değerlerle açıldı; değişen değerleri güncelle ve kaydet.');}
 }
 // Yeniden ölçüm sürerken duruş sayfasında hangi önlem ve görevin ölçüldüğünü gösteren şerit
 function renderRem(){const el=$('#remBanner'); if(!el)return; const a=REM&&REM.ty==='posture'?S.actions.find(x=>x.id===REM.a):null;
@@ -4051,7 +4168,7 @@ async function startFromCapture(c,k,i){
   if(k==='niosh'&&c.n&&c.min){const f=c.n/c.min; d.F=NF_KEYS.find(b=>+b>=f-1e-9)||'16'; d.dur=c.min<=60?'0':c.min<=120?'1':'2';
     fq=` Kaldırma sıklığı ${c.n} ÷ ${c.min} dk = ${String(Math.round(f*100)/100).replace('.',',')}/dk; tablonun bir üst satırı (${String(d.F).replace('.',',')}/dk) seçildi.`;}
   // Saha kaydından gelmeyen zorunlu alanlar boş kalır (örnek değer karışmaz) ve işaretlenir; ölçüp girince işaret kalkar.
-  delete FEX[k]; delete SC['f:'+k]; FMISS[k]='Saha kaydından gelmedi; ölçüp gir.';
+  delete FEX[k]; delete KP[k]; fstep[k]=0; delete SC['f:'+k]; FMISS[k]='Saha kaydından gelmedi; ölçüp gir.';
   fdraft[k]=d; fedit[k]=null; $('#fNote').value=c.note?c.note.split('\n')[0].slice(0,120):''; go('tasks',k);
   const ex=missingReq(k,d).map(x=>x.l);
   toast('Saha kaydındaki bilgiler forma aktarıldı.'+fq+(ex.length?` Saha kaydından gelmeyen alanlar boş bırakıldı ve işaretlendi (${ex.join(', ')}); sahadaki ölçüyü gir.`:''));

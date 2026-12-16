@@ -141,6 +141,18 @@ Kullanıcı gözüyle incelemede doğrulanan bulgular üzerine:
 
 Testi: `python3 tools/e2e/arayuz-test.py` (CI'da gerçek Chromium ile).
 
+### Kartlı form akışı (16 Aralık 2026)
+
+**Ne var?** KIM kaldırma ve KIM itme-çekme (BAuA 2019) uzun form yerine adım adım, kart seçerek doldurulur. Altta canlı puan, son adımda sonuç, risk satırı ve kayıt vardır.
+
+**Nasıl çalışır?** `KART[yöntem]` hangi bölümün hangi adımda olduğunu söyler. `<select data-ff>` sayfada gizli kalır, kart onu değiştirir; bu yüzden zorunlu alan, örnek değer, “tümü 0”, senaryo, kayıt ve Excel kodu değişmedi. `kartHTML` kartları, `kartSync` adımları ve canlı puanı çizer. Risk satırı `riskSatir` ile duruş analizindekiyle ortaktır.
+
+**Yeni yöntemi karta çevirmek:** `KART` tablosuna satır ekle; bölümde “yok” seçenekleri çoksa bölüme `zero:[...]` ver. Çizim gerekiyorsa `FIG`.
+
+**Neden 2019 sürümü?** BAuA yöntemleri 2019'da yeniledi. Sınırlar 10/25/50 yerine 20/50/100 olduğu için eski ve yeni puan karşılaştırılmaz; 2001 formu yalnız eski kayıtlar için durur.
+
+**Koruma:** `tools/e2e/arayuz-test.py` → `test_kartli_kim` (10 duruş satırının tamamı iki yönde, elle hesaplanmış iki sonuç).
+
 ### İş türüne göre yöntem ve adımlı ekran (16 Aralık 2026)
 
 **Sorun:** Her kare REBA, RULA ve OWAS ile birlikte puanlanıyor, `primary(rec)` düzeyi en yüksek olanı risk tablosuna taşıyordu. Koli kaldırma örneğinde REBA 10 ve RULA 7 çıkınca tabloya RULA giriyor, Fine-Kinney 126 yerine 540 oluyordu. RULA kol ve boyun ağırlıklı, oturarak ya da sabit yapılan işler içindir.
@@ -187,7 +199,7 @@ Testi: `arayuz-test.py` → `test_ocra_toplu_sifir`, `test_baua_baglanti`, `test
 
 - **Sınırlılık metni rapor okuru içindir.** `LIB[].lim` PDF'in “Yöntemler ve onay” bölümüne aynen basılır. “Doğrulanamadı” gibi geliştirme notları yerine uygulamanın ne yaptığı yazılır: OCRA “klasik sürüm uygulanır; 2011 revize sürüm bu araçta yoktur”, ROSA “ek puan resmî formda var, yazılı açıklamada yok”.
 - **KIM-LHC kadın yük puanları.** Eski not “30–35 ve 40 kg üzeri kadın yük puanları çıkarımla 100 alındı” diyordu; resmî BAuA formu (KIM-LHC, 2019) bu satırlarda 100 yazıyor. Değerler (`KIM19_F`) zaten formla aynıydı; yalnız yanlış not kaldırıldı.
-- **KIM-LHC duruş satırları (C28).** Resmî form duruş ağırlığını yalnız piktogram çiftleriyle verir (sol blok 0–9, sağ blok 10–20); yazılı tanımı yoktur. Duruş piktogramları göstermez (telif), bu yüzden alanın yardımında “Kaynak yok” açıkça yazar ve resmî forma yönlendirir. Sağ blok seçilince formun dipnotu öneri olarak çıkar: alt faaliyeti ayrıca KIM-ABP ile değerlendir. Piktogram gösterme kararı kullanıcıda.
+- **KIM-LHC duruş seçimi (C28, 16 Aralık 2026'da güncellendi).** Resmî form (V12.5) 10 duruş satırını yalnız piktogram çiftiyle verir. Satırlar dört duruşun (dik, hafif eğik / kollar yukarıda, derin eğilme, çömelme / diz çökme) alma ve bırakma eşleşmesidir; ekranda iki soru sorulur, puan `PW4` tablosundan gelir. Adlar ve çizimler Duruş'a aittir, piktogram kopyalanmaz (BAuA hakları saklı); resmî forma bağlantı durur. Formun 3 numaralı dipnotuna göre KIM-ABP önerisi artık 9 puandan başlar (önceden 10'du) ve sık uzak yük ile sık omuz üstünde de çıkar.
 - **OCRA puanı tek sayı (C36).** Bantlar tek ondalıkla yayımlanır (≤7,5 · 7,6–11 …); puan hesapta bir kez yuvarlanır, ekran, bant, CSV ve raporlar aynı sayıyı kullanır (önce CSV 6,65, ekran 6,7 diyordu).
 
 Testi: `arayuz-test.py` → `test_tarih_kaynak_yuvarlama`.
