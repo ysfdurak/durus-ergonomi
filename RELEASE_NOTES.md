@@ -2,6 +2,25 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-16 (web ve masaüstü 2.0.0) · Sade menü
+
+- **İki bölüm:** Menüde yalnız Analiz ve Kayıtlar var; yardım ve dil sağ üstte. Yöntemler, rehber ve fotoğraf toplama başlangıç ekranından açılır.
+- **Bekleyen işler:** Başlangıçta analiz bekleyen saha kaydı ve geciken önlem, Kayıtlar'ın üstünde açık önlem sayısı yalnız varsa görünür.
+- **Diğer yöntemler:** Nordik, QEC, ROSA ve Liberty Mutual adım adım ve dokunarak doldurulur. Nordik'te ek sorular yalnız işaretlenen bölge için çıkar; kayıttan sonra “Sıradaki çalışan” aynı yerde yeni anket açar.
+- **Düzeltme:** Sayı alanları fare tekerleği ve yukarı/aşağı okla sessizce değişmez; satırlı tabloda oklar satır değiştirir. Gürültü ve titreşimde 24 saatten uzun süre, gürültüde 140 dB(A) üstü kabul edilmez.
+- **Düzeltme:** Excel formlarında sayılar sayı olarak yazılır; NIOSH sıklığı ve görev numaralarında çıkan yeşil uyarı üçgeni kalktı.
+- **Açı çizimleri:** Baştan çizildi: parmaklı el, ayağı yere basan ve dizini büken insan, yönü belli baş. Puan bölgeleri dış halkada, ölçülen uzuv mavi, nötr duruş kesik çizgi. Formda her çizimin üstünde adı ve açısı yazar.
+- **Fotoğraf:** Saha kaydında “Fotoğraf çek” kamerayı, “Fotoğraf seç” galeriyi açar (tek düğmeydi, telefonda galeriden seçtirmiyordu). Uygulama içi tarayıcıda kamera açılmayabileceği yazar.
+- **Simgeler:** Bilek ve boyun gözlem simgeleri el ve yüzle yeniden çizildi; KIM duruş figürlerinin altında adları yazar; NIOSH ölçü çizimleri forma ve çok görevli ekrana da girdi.
+- **Dar ekran:** Gürültü, titreşim, ısı stresi, çalışma yüksekliği, HAL, Liberty Mutual ve ROSA ekranları ile yardım sayfası telefonda sağa taşmıyor.
+- **Rehber:** Evet/hayır soruları ve üç kat alt soru yerine dokunarak seçilen 8 alan ve en çok bir kısa soru; telefonda taşan yöntem tablosu düz listeye döndü.
+- **Ölçekler:** Borg, HAL ve OMNI ölçeklerinin her değerinde açıklama var.
+- **İşyeri:** Tek işyeri varken seçici görünmez, ad verilmediyse “İşyerim” rapora yazılmaz.
+- **Düzeltme:** Boş Nordik anketi artık “şikâyet yok” sayılmaz; “Hiçbirinde yok” seçilmelidir. QEC'te “yük taşıma yok” seçilince sabit duruş sorusu hemen gelir.
+- **Kaldırılan yöntemler:** KIM 2001, ilk Strain Index ve ofis kontrol listesi; bunlarla yapılmış kayıtlar açılmaz. Çalışma yüksekliği ve ortam ölçümleri öne alındı; RSI, HAL, DUET ve LiFFT “Uzman yöntemleri” altında.
+- **Sadeleşen sayfalar:** Sayı kutuları, “Değerlendirmeden sonra” kartları, CSV ve JSON kopyalama kalktı; işyeri kuralları “İşyeri bilgileri” içinde.
+- **Kaldırıldı:** İş rotasyonu planı ile maliyet ve geri ödeme hesabı (ekran, Excel, PDF). Eski yedekler sorunsuz açılır; bu iki bölümün verisi alınmaz.
+
 # 2026-12-15 · Sonuçtan rehbere bağlantı (web)
 
 - REBA, RULA, OWAS, NIOSH, ROSA, gürültü ve WBGT sonucunun altında **Nasıl hesaplanır?** bağlantısı: yöntemin tabloları ve örneğiyle rehberi yeni sekmede açar. İngilizce sürümde yalnız İngilizcesi olan rehberler (REBA, NIOSH, WBGT) görünür.

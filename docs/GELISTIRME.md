@@ -47,9 +47,7 @@ Kasım 2026'da ticari ve akademik ergonomi yazılımlarına bakılarak Duruş'a 
 |---|---|---|---|
 | Eklemleri görüntüden otomatik bulma | TuMeke, Ergoniza Intelligent, ErgoPlus 360, VelocityEHS (yapay zekâ ile poz tahmini) | Duruş analizi → “Noktaları otomatik bul” | `loadPose`, `detectPose`, `autoPoints` |
 | Vücut bölgesi profili | ErgoPlus Job Screen (her bölge için ayrı risk), QEC | İstasyonlar → Vücut bölgeleri | `regionLv`, `taskRegions`, `renderBody`, `bodySVG` |
-| İş rotasyonu planı | VelocityEHS Job Rotation Tool, ErgoPlus Job Rotation Evaluator | İstasyonlar → İş rotasyonu planı | `rotCost`, `bestOrder`, `renderRot` |
 | Senaryo dene (“şunu değiştirsem ne olur?”) | MCP ile sohbetten hesap yerine programın içinde; Ergoniza/VelocityEHS’teki önlem önerisi ve kontrol akışı | Formlar ve Duruş analizi → “Senaryo dene” | `SC`, `AD` (bağdaştırıcılar), `renderScen`, `formDiff`, `postureDiff` |
-| Maliyet ve geri ödeme | VelocityEHS ROI hesaplayıcı | Önlemler → Maliyet ve geri ödeme; önlemde “Tahmini maliyet” | `ROI_F`, `renderRoi` |
 
 Duruş'ta zaten olanlar: önce-sonra karşılaştırması ve doğrulanmış iyileşme (VelocityEHS Risk Reduction Index'e benzer), saha turu ve hızlı tarama (ErgoPlus Quick Screen'e benzer), vardiya içi riskli süre payı (“time at risk”), istasyon-görev yapısı ve Excel/PDF raporlar.
 
@@ -63,11 +61,15 @@ Bilerek alınmayanlar: çok kullanıcılı bulut veritabanı ve kullanıcı giri
 
 **Videoyu otomatik tara nasıl çalışıyor?** `scanVideo` videoyu seçilen aralıkla (`seekTo` ile) ilerletir, her kareyi en fazla 1280 piksel genişliğinde bir tuvale çizer ve `detectPose`'a verir. Omuz ve kalça dahil en az 5 nokta bulunan kareler, 160 piksellik küçük resimle ve `scan` kimliğiyle duruş kaydı olarak eklenir; tam kare saklanmaz (yer tasarrufu). Noktalar 1280 piksellik kare ölçüsünde tutulduğu için kayıt, aynı video açıkken açılınca `openRecord` kareyi videodan yeniden alır ve noktalar doğru yere oturur. “Bu taramayı geri al” aynı `scan` kimliğine sahip kayıtları siler.
 
-**Raporlardaki yeni bölümler:** PDF'te bölüm numaraları artık sayaçla (`N()`) verilir; vücut bölgeleri ve rotasyon (`rotPlan`), maliyet ve geri ödeme (`roiCalc`) ekran ile aynı fonksiyonları kullanır. Excel'de `addBodySheet` ve `addRoiSheet` sayfaları eklenir; önlem planında “Senaryoda beklenen” ve “Tahmini maliyet” sütunları vardır.
+**Raporlardaki yeni bölümler:** PDF'te bölüm numaraları artık sayaçla (`N()`) verilir; vücut bölgeleri (`taskRegions`) ekran ile aynı fonksiyonları kullanır. Excel'de `addBodySheet` sayfası eklenir; önlem planında “Senaryoda beklenen” ve “Tahmini maliyet” sütunları vardır.
 
 **Masaüstü güncelleme denetimi:** `main.js` içindeki `guncellemeDenetle`, GitHub API'den son sürümü alır ve `app.getVersion()` ile karşılaştırır. Yeni sürüm varsa indirme sayfasını önerir; “Bu sürümü atla” seçimi `ayar.json`'a yazılır. Kendini otomatik güncellemez, çünkü imzasız uygulamalarda otomatik güncelleme Windows uyarılarıyla sorun çıkarır.
 
-**Rotasyon algoritması:** İki görev arasındaki ceza, ikisinde de yüksek (3+) olan her bölge için büyük, diğer bölgelerdeki ortak yük için küçüktür. Sıra döngüsel kabul edilir. 8 göreve kadar tüm sıralar denenir; daha fazlasında her adımda en düşük cezalı görev seçilir.
+**Rehber (Aralık 2026):** `AREAS` tablosu: her alan ya doğrudan yöntem (`rec`) ya da tek soru (`q`, `o`) verir; ortam alanı `multi`. Alt soru yalnız cevap yöntemi değiştiriyorsa sorulur. `planList` aynı yönteme giden alanları birleştirir. `test_rehber` 16 yolun hepsini dener.
+
+**Yöntem seçme kuralı (Aralık 2026):** Bir yöntem, başka hiçbirinin cevaplamadığı bir soruya cevap veriyorsa durur. Bu yüzden KIM 2001 ve ilk Strain Index (yeni sürümleri var) ile ofis kontrol listesi (ROSA aynı işi puanlı yapar) kaldırıldı. `CORE` dışında kalan RSI, HAL, DUET ve LiFFT “Uzman yöntemleri” altında kapalı gelir. Programda olmayan yöntemle yapılmış kayıt açılışta ve içe aktarmada atlanır.
+
+**Kaldırılanlar (Aralık 2026):** CSV ve JSON kopyalama (Excel ve yedek dosyası yeter), kayıt sayısı kutuları, “Değerlendirmeden sonra” kartları. İşyeri kuralları “İşyeri bilgileri” penceresinden açılır. İş rotasyonu planı ile maliyet ve geri ödeme hesabı, araç analize odaklansın diye çıkarıldı. Eski yedekteki `rot` ve `roi` alanları okunmaz, hata vermez. Önlemdeki “Tahmini maliyet” alanı duruyor.
 
 ### Önce–sonra bağı (Kasım 2026)
 
@@ -123,7 +125,6 @@ Kullanıcı gözüyle incelemede doğrulanan bulgular üzerine:
 |---|---|
 | Sınırı olan sayı alanı (min/max) sınır dışında sessizce değiştirilmez; alan kırmızı çerçeve alır, altında kalıcı uyarı çıkar, değer hesaba girmez, kaydetme durur | `rangeMsg`, `markRange`, `badField` |
 | Pencerelerde zorunlu alan, aynı adlı istasyon, vardiya × sayı > 24 saat, görev süresi > vardiya: alanın altında uyarı ve odak | `formDlg` → `onSave(v, err)` |
-| Maliyet ve geri ödeme: girdiler bir kez çizilir, değer değişince yalnız sonuç yenilenir (odak kaybolmaz); sınırlar `ROI_LIM`; sınır dışı değer varsa ekran, Excel ve PDF hesap göstermez; yıllık maliyet yokken net kazanç “—”; geri ödeme bir ondalık | `renderRoi`, `renderRoiOut`, `roiCalc().bad` |
 | Escape en üstteki pencereyi kapatır, odak açan düğmeye döner; düzenleme penceresinin adı başlıktan (`aria-labelledby="editTitle"`) | `keydown` dinleyicisi, `MutationObserver` |
 | İlk kayıtta istasyon yoksa kayıt sessizce “İstasyon 1”e alınmaz; istasyon penceresi açılır, kaydedilince kayıt sürer | `ctxTask(retry)` |
 | Formlar boş açılır; örnek değerler yalnız “Örnek değerleri doldur” ile gelir (sarı, “Örnek değer” notlu). Zorunlu alan boşken sonuç “Bilgi eksik”, kaydetme durur ve her boş alanın altında uyarı çıkar | `defaults`, `exampleOf`, `missingReq`, `markMissing`, `FEX`, `FMISS` |
@@ -141,6 +142,49 @@ Kullanıcı gözüyle incelemede doğrulanan bulgular üzerine:
 
 Testi: `python3 tools/e2e/arayuz-test.py` (CI'da gerçek Chromium ile).
 
+### Kartlı form akışı (16 Aralık 2026)
+
+**Ne var?** KIM kaldırma ve KIM itme-çekme (BAuA 2019) uzun form yerine adım adım, kart seçerek doldurulur. Altta canlı puan, son adımda sonuç, risk satırı ve kayıt vardır.
+
+**Nasıl çalışır?** `KART[yöntem]` hangi bölümün hangi adımda olduğunu söyler. `<select data-ff>` sayfada gizli kalır, kart onu değiştirir; bu yüzden zorunlu alan, örnek değer, “tümü 0”, senaryo, kayıt ve Excel kodu değişmedi. `kartHTML` kartları, `kartSync` adımları ve canlı puanı çizer. Risk satırı `riskSatir` ile duruş analizindekiyle ortaktır.
+
+**Yeni yöntemi karta çevirmek:** `KART` tablosuna satır ekle; bölümde “yok” seçenekleri çoksa bölüme `zero:[...]` ver. Çizim gerekiyorsa `FIG`.
+
+**Bölüm biçimleri:** Bölümde `mat:1` çizelge (Yok / Ara sıra / Sık), `liste:1` tek liste demektir. Listede dokunulmayan satır 0 sayılır (resmî formdaki “yalnız varsa işaretle”); hiç dokunulmamış liste boş sayılır, “Yok” seçilmelidir.
+
+**Çıktı:** `formModels(rec)` tek kaynaktır; Excel (`addModelSheet`) ve PDF (`modelPdfDoc`) aynı modeli basar. Bütün yöntemler aynı basılı form kalıbındadır: KIM için `formModel`, REBA/RULA/OWAS için `durusModel` (A ve B grubu, Tablo A/B/C, aktivite, derecelendirme, çalışma duruşu fotoğrafı), kalan yöntemler için alan tanımından üreten `genelModel`. Yeni yöntem eklenince çıktısı kendiliğinden gelir. **Açı kılavuzu:** `aciSvg(k,açı,yöntem)` yandan figürü ve puan bölgelerini kodla çizer (özgün; BAuA ya da başka formdan kopya değil); açı ekranında ve REBA/RULA/OWAS çıktısında aynı çizim kullanılır. Bölge sınırları `aciBolge`'dedir, `test_aci_kilavuzu` her dereceyi hesaplanan puanla karşılaştırır. Görüntüsüz analizde bölgeye dokunmak açıyı girer.
+
+**Sade akış (16 Aralık 2026):**
+- **Menü** iki bölümdür: Analiz, Kayıtlar (`GRP`); `#nav` yalnız Kayıtlar'ın alt sekmeleridir (İstasyonlar, Önlemler, Risk tablosu). Analiz yolları başlangıç ekranındadır. Risk tablosu, vücut bölgeleri ve dışa aktarma `data-view="report"` altındadır. `renderUyari` bekleyen saha kaydını ve geciken önlemi yalnız varsa gösterir.
+- **Rapor** ayrı sayfa değildir: sonuç ekranının alt çubuğundaki, kayıttaki, istasyondaki ve işyerindeki “Rapor oluştur” aynı pencereyi açar (`raporSec`), PDF ya da Excel seçilir. Sonuç ekranında önce kaydeder (`kaydetDurus`, `kaydetForm`), sonra kaydın kendisini basar: rapor ile kayıt hep aynıdır.
+- **Kaydetme** tek alandır: “Nerede?” (`yerCoz`, `yerKur`). “İstasyon › görev” yazılabilir, yeni ad kendiliğinden oluşur, son kullanılan hazır gelir.
+- **Adımlı form** (`KART`): KIM kaldırma, KIM itme-çekme, NIOSH, OCRA. `f.dd` kart yerine açılır liste, `f.puan` değeri puan olan seçenek, `f.ciz` ölçü çizimi demektir. Aralık dışı değer varken adım değişmez (gizli adımda unutulmasın).
+- **Gözlemler** resimli düğmedir (`GCIZ`, özgün); altında aynı `data-adj` kutuları vardır. Yük yanıtlanmadan sonuca geçilmez (`cur.yukOk`).
+- **Yeniden ölç** (`kopyala`): iş türü, açı, gözlem ve yer gelir, fotoğraf gelmez; formda açı “önceki analizden” yazar (`rec.kop`).
+
+**Telefon görünümü (600 px altı):** Ayrı sürüm değildir; aynı sayfa, aynı hesap. `.tel` yalnız telefonda, `.pc` yalnız geniş ekranda görünür. Menü Analiz ve Kayıtlar'dır; yardım ve dil sağ üstteki “?” düğmesindedir. Risk tablosu, yedek ve silme Kayıtlar'ın altındaki bağlantıdan açılır.
+
+**Telefondan bilgisayara aktarım:** `#aktarBtn` yedeği saha fotoğraflarının tam boyuyla (`foto`) tek dosya yapar ve telefonun paylaşım menüsünü açar; açılamazsa indirir. Sunucu yoktur. Bilgisayarda “Telefondan al” okur; aynı adlı işyeri, istasyon ve görev birleşir, aynı kayıt iki kez eklenmez. Dosyada çalışan görüntüsü olabilir; gönderim yolu (kurum e-postası, kablo) kullanıcının sorumluluğundadır.
+
+**Açının kaynağı:** Formda ölçülen (görüntüden), elle girilen ve göz kararı (çizimden seçilen, `rec.est`) ayrı yazılır. Sığmayan form dikey sayfaya geçer; o da yetmezse yalnız seçilen seçenekler yazılır. Düzen sahada kullanılan basılı KIM formuna göredir: tek yatay A4, solda zaman, araç ve konum, sağda yük, uygulama ve risk bölgesi, altta risk skoru formülü. Ekran hızlı doldurmak, çıktı imza ve denetim içindir. Bütün seçenekler yazılır, seçilen satır ● ile işaretlenir. Çalışanın adı uygulamada tutulmaz, çıktıda elle doldurulur (KVKK). Yöntem `calc` içinde `prt` (puan parçaları) döndürürse çıktı çalışır. Erkek ve kadın puanı iki yöntemde de birlikte verilir; kayda yüksek olan geçer (itme-çekmede kadın × 1,3, `prt.kat`). Cinsiyetin sorulduğu eski itme-çekme kayıtları kendi puanında kalır. ExcelJS'te aynı resim numarası birden çok hücrede kullanılınca yanlış resme bağlanıyor; bu yüzden her çizim ayrı eklenir ve test 20 çizimin hücresini denetler.
+
+**Neden 2019 sürümü?** BAuA yöntemleri 2019'da yeniledi. Sınırlar 10/25/50 yerine 20/50/100 olduğu için eski ve yeni puan karşılaştırılmaz; 2001 formu Aralık 2026'da kaldırıldı.
+
+**Koruma:** `tools/e2e/arayuz-test.py` → `test_kartli_kim` (10 duruş satırının tamamı iki yönde, elle hesaplanmış iki sonuç).
+
+### İş türüne göre yöntem ve adımlı ekran (16 Aralık 2026)
+
+**Sorun:** Her kare REBA, RULA ve OWAS ile birlikte puanlanıyor, `primary(rec)` düzeyi en yüksek olanı risk tablosuna taşıyordu. Koli kaldırma örneğinde REBA 10 ve RULA 7 çıkınca tabloya RULA giriyor, Fine-Kinney 126 yerine 540 oluyordu. RULA kol ve boyun ağırlıklı, oturarak ya da sabit yapılan işler içindir.
+
+**Karar:** Yöntem iş türünden seçilir (`WORK`, kayıtta `adj.work`): `sit`, `fixed` → RULA; `move`, `lift` → REBA; `many` → OWAS. `results(rec)` yalnız o yöntemi döndürür; risk tablosu, harita, PDF, Excel ve önlemler buradan beslendiği için hepsi aynı yöntemi yazar.
+
+- **Yalnız “oturuyor mu?” sorulmadı:** RULA ayakta, sabit montaj ve paketlemede de kullanılır.
+- **Eski kayıtlar:** `adj.work` yoksa üç yöntem de görünür, sonuç değişmez. Kayıt açılınca iş türü sorulur. Geçmiş puanlar sessizce değiştirilmez.
+- **Yeniden ölçüm:** Önceki iş türü hazır gelir; yöntem farklıysa `linkRemeasure` kaydı önleme bağlamaz ve uyarır.
+- **Adımlar:** `pstep` 1 iş türü, 2 kare, 3 açılar, 4 gözlemler, 5 sonuç. `data-ps` hangi adımda, `data-m` hangi yöntemde görüneceğini söyler (`showPs`, `setMethod`). Senaryo açıkken 3–5 birlikte görünür.
+- **RULA bacak puanı:** “Oturuyor, ayaklar desteksiz” (`sit2`) eklendi, RULA bacak puanı 2 olur.
+- **Koruma:** `tools/e2e/arayuz-test.py` → `test_is_turu`, `test_yontem_uyusmazligi`.
+
 ### Fine-Kinney önerileri (Aralık 2026, C14–C16)
 
 Risk tablosu her istasyonun her risk alanı için başlangıç değeri önerir; uzman “Düzenle” ile değiştirir (`S.riskOv`). İncelemede üç sorun bulundu: Kılavuz “≥120 dk/vardiya → sürekli” dediği hâlde 420 dk'lık OCRA kaydı F 6 alıyordu (kod yalnız görev süresine bakıyordu, OCRA'nın kendi süresine değil); kas-iskelet tehlikelerinde şiddet her zaman 7'ydi, oysa olası zararlar (bel fıtığı, karpal tünel) meslek hastalığıdır; şiddet 1 ve 3'ün tanımı neredeyse aynıydı.
@@ -148,8 +192,8 @@ Risk tablosu her istasyonun her risk alanı için başlangıç değeri önerir; 
 | Ne | Kural | Kod |
 |---|---|---|
 | Frekans | Tek tablo: eşik (işyeri kuralı, varsayılan 120 dk) ve üstü → F 10 (sürekli); altı → F 6; süre yoksa F 6. Öneri, tablo notu, Kılavuz ve PDF notu bu tablodan yazılır; metin ve kod ayrışamaz. | `fkBands(R)`, `FK_FREQ_NONE`, `fkBand`, `fkFreqTxt(siteId)` |
-| Süre nereden? | Önce yöntemin kendi alanı (OCRA net tekrarlı süre, RSI günlük saat, KIM tutma ya da itme-çekme süresi, NIOSH/CLI toplam iş süresi, Strain Index ve QEC günlük süre, gürültü ve titreşim satır süreleri toplamı), yoksa kaydın geldiği saha kaydının görev süresi (`rec.fieldId`), yoksa görev süresi. Seçimli alanlarda bandın alt sınırı kullanılır (NIOSH “1–2 saat” → 120'nin altı → F 6; “2–8 saat” → F 10). Koşula bağlı alan görünmüyorsa (KIM'de tutma değilse) sayılmaz. | `DUR_SRC`, `recDur`, `fkDur`, `fkFreq` |
-| Şiddet | Kas-iskelet alanlarında (duruş, elle taşıma, tekrarlı iş, ofis) 7. Kayıt yöntemin kendi en üst risk bandındaysa (uygulamadaki düzey 4) 15: REBA ≥ 11, RULA 7, OWAS AC4, QEC çok yüksek, NIOSH LI / CLI > 3, KIM 2001 ≥ 50, KIM 2019 (LHC, PP) ≥ 100, LM-MMH çalışanların %25'inden azı, LiFFT/DUET olasılık ≥ %50, OCRA > 14 (kırmızı/mor), SI > 7, RSI > 10, HAL tepe kuvvet > 1,5 × TLV. Ofis yöntemlerinde (ROSA, kontrol listesi, çalışma yüksekliği) 15 önerilmez. 5×5 matriste aynı kural 3 / 4 ile. | `SEV_HI`, `MSD_AR`, `sevSug` |
+| Süre nereden? | Önce yöntemin kendi alanı (OCRA net tekrarlı süre, RSI günlük saat, KIM tutma ya da itme-çekme süresi, NIOSH/CLI toplam iş süresi, QEC günlük süre, gürültü ve titreşim satır süreleri toplamı), yoksa kaydın geldiği saha kaydının görev süresi (`rec.fieldId`), yoksa görev süresi. Seçimli alanlarda bandın alt sınırı kullanılır (NIOSH “1–2 saat” → 120'nin altı → F 6; “2–8 saat” → F 10). Koşula bağlı alan görünmüyorsa (KIM'de tutma değilse) sayılmaz. | `DUR_SRC`, `recDur`, `fkDur`, `fkFreq` |
+| Şiddet | Kas-iskelet alanlarında (duruş, elle taşıma, tekrarlı iş, ofis) 7. Kayıt yöntemin kendi en üst risk bandındaysa (uygulamadaki düzey 4) 15: REBA ≥ 11, RULA 7, OWAS AC4, QEC çok yüksek, NIOSH LI / CLI > 3, KIM (LHC, PP) ≥ 100, LM-MMH çalışanların %25'inden azı, LiFFT/DUET olasılık ≥ %50, OCRA > 14 (kırmızı/mor), SI > 7, RSI > 10, HAL tepe kuvvet > 1,5 × TLV. Ofis yöntemlerinde (ROSA, kontrol listesi, çalışma yüksekliği) 15 önerilmez. 5×5 matriste aynı kural 3 / 4 ile. | `SEV_HI`, `MSD_AR`, `sevSug` |
 | Gerekçe | Düzenle penceresi “F 10: OCRA · Vardiyadaki net tekrarlı iş süresi: 420 dakika · vardiyada 120 dk ve üstü → F 10” ve “Ş 15: OCRA 19,5 en üst risk bandında (OCRA 14'ün üstünde…)” yazar; tabloda Ş hücresinin altında “OCRA üst bant”. Excel risk sayfasında “Önerilen değerlerin gerekçesi” sütunu. | `riskRows` → `why`, `openRiskDlg`, `addRiskSheet` |
 | Onay notu | Tablo, pencere, Kılavuz, Excel ve PDF'te tek satır: “Frekans ve şiddet eşlemeleri uygulamanın önerisidir; İSG uzmanı onaylamalıdır.” | `FK_NOTE` |
 | Şiddet 1 / 3 | 1 “Önemsiz (ihmal edilebilir; tedavi gerekmez)”, 3 “Hafif (küçük yaralanma; ilk yardım, iş günü kaybı yok)” | `FK_S` |
@@ -174,8 +218,8 @@ Testi: `arayuz-test.py` → `test_ocra_toplu_sifir`, `test_baua_baglanti`, `test
 
 - **Sınırlılık metni rapor okuru içindir.** `LIB[].lim` PDF'in “Yöntemler ve onay” bölümüne aynen basılır. “Doğrulanamadı” gibi geliştirme notları yerine uygulamanın ne yaptığı yazılır: OCRA “klasik sürüm uygulanır; 2011 revize sürüm bu araçta yoktur”, ROSA “ek puan resmî formda var, yazılı açıklamada yok”.
 - **KIM-LHC kadın yük puanları.** Eski not “30–35 ve 40 kg üzeri kadın yük puanları çıkarımla 100 alındı” diyordu; resmî BAuA formu (KIM-LHC, 2019) bu satırlarda 100 yazıyor. Değerler (`KIM19_F`) zaten formla aynıydı; yalnız yanlış not kaldırıldı.
-- **KIM-LHC duruş satırları (C28).** Resmî form duruş ağırlığını yalnız piktogram çiftleriyle verir (sol blok 0–9, sağ blok 10–20); yazılı tanımı yoktur. Duruş piktogramları göstermez (telif), bu yüzden alanın yardımında “Kaynak yok” açıkça yazar ve resmî forma yönlendirir. Sağ blok seçilince formun dipnotu öneri olarak çıkar: alt faaliyeti ayrıca KIM-ABP ile değerlendir. Piktogram gösterme kararı kullanıcıda.
-- **OCRA puanı tek sayı (C36).** Bantlar tek ondalıkla yayımlanır (≤7,5 · 7,6–11 …); puan hesapta bir kez yuvarlanır, ekran, bant, CSV ve raporlar aynı sayıyı kullanır (önce CSV 6,65, ekran 6,7 diyordu).
+- **KIM-LHC duruş seçimi (C28, 16 Aralık 2026'da güncellendi).** Resmî form (V12.5) 10 duruş satırını yalnız piktogram çiftiyle verir. Satırlar dört duruşun (dik, hafif eğik / kollar yukarıda, derin eğilme, çömelme / diz çökme) alma ve bırakma eşleşmesidir; ekran varsayılan olarak resmî formun düzenini gösterir (sol blok 0–9, sağ blok 10–20; formu bilen satırı tanısın, denetimde karşılaştırılsın). Puan satırın kendisidir; `PW4` satırın hangi iki duruştan oluştuğunu verir. Adlar ve çizimler Duruş'a aittir, piktogram kopyalanmaz (BAuA hakları saklı); resmî forma bağlantı durur. Formun 3 numaralı dipnotuna göre KIM-ABP önerisi artık 9 puandan başlar (önceden 10'du) ve sık uzak yük ile sık omuz üstünde de çıkar.
+- **OCRA puanı tek sayı (C36).** Bantlar tek ondalıkla yayımlanır (≤7,5 · 7,6–11 …); puan hesapta bir kez yuvarlanır, ekran, bant ve raporlar aynı sayıyı kullanır (önce CSV 6,65, ekran 6,7 diyordu).
 
 Testi: `arayuz-test.py` → `test_tarih_kaynak_yuvarlama`.
 
@@ -229,8 +273,9 @@ Electron ile yazılmış ince bir kabuk; içinde web sürümünün aynısı çal
 
 **Yeni sürüm çıkarmak:**
 
-1. `desktop/package.json` içindeki `"version"` değerini artır (ör. `1.4.0` → `1.5.0`) ve `main`'e gönder.
-2. Aynı numarayla etiket gönder:
+`desktop/package.json` içindeki `"version"` değerini artır (`cd desktop && npm version 2.1.0 --no-git-tag-version`) ve PR'ı `main`'e birleştir. Yayın kendiliğinden çıkar: web Cloudflare'den, Windows sürümü aynı commit'ten. Artırmayı unutursan `tools/masaustu-esit.mjs` PR'ı durdurur; böylece tarayıcı ile masaüstü ayrışmaz.
+
+Elle yayımlamak gerekirse aynı numarayla etiket gönder:
 
 ```bash
 git tag v1.5.0 && git push origin v1.5.0
@@ -239,7 +284,7 @@ git tag v1.5.0 && git push origin v1.5.0
 GitHub Actions Windows makinesinde paketler, yeni bir Release oluşturur ve iki `.exe` ile `SHA256SUMS.txt` dosyasını yükler.
 
 Kurallar (aynı sürüm numarası her zaman aynı dosya demek):
-- `main`'e gelen değişiklikler yalnızca derlenir; EXE'ler Actions çalıştırmasının **Artifacts** bölümünde 30 gün durur. Herkese açık Release'e dokunulmaz. Yayımlamadan önce denemek için buradan indir.
+- PR'da EXE'ler yalnızca derlenir ve gerçek Electron penceresi tarayıcıyla karşılaştırılır (`tools/e2e/masaustu-test.mjs`: aynı adımlar, aynı puanlar, Excel ve PDF); EXE'ler Actions çalıştırmasının **Artifacts** bölümünde 30 gün durur. Release yalnız `main`'de ve o sürüm yayımlanmamışsa oluşur. Yayımlamadan önce denemek için buradan indir.
 - Etiket `package.json` sürümüyle aynı değilse iş durur.
 - O etiket için Release zaten varsa iş durur; yayımlanmış dosyalar değiştirilmez. Düzeltme gerekiyorsa sürümü artırıp yeni etiket gönder.
 
