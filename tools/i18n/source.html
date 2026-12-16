@@ -2633,16 +2633,19 @@ function draw(){
   }
 }
 function makeThumb(){if(!imgEl)return null; const t=document.createElement('canvas'), s=320/cv.width; t.width=320; t.height=Math.round(cv.height*s); t.getContext('2d').drawImage(buf,0,0,t.width,t.height); return t.toDataURL('image/jpeg',.7);}
-$('#saveBtn').onclick=()=>{
-  if(!cur)return; if(badField('#workCard'))return; const tk=ctxTask(); if(!tk)return;
+// Kaydeder ve kaydı döndürür; eksik varsa uyarıp null döner. “Rapor oluştur” da bunu çağırır: rapor ile kayıt hep aynıdır.
+function kaydetDurus(){
+  if(!cur)return null; if(badField('#workCard'))return null; const tk=ctxTask(); if(!tk)return null;
   draw(); cur.thumb=makeThumb(); cur.taskId=tk.id; cur.task=tkLabel(tk.id); cur.note=$('#pNote').value.trim(); cur.side=$('#pSide').value;
-  const r=postureCompute(cur); if(!r.m||r.none){goStep(r.m?3:1); return;}
+  const r=postureCompute(cur); if(!r.m||r.none){goStep(r.m?3:1); return null;}
   if(cur.id){const i=S.records.findIndex(x=>x.id===cur.id); if(i>=0)S.records[i]=JSON.parse(JSON.stringify(cur));}
   else {cur.id=uid(); cur.created=new Date().toISOString(); if(PEND&&PEND.k==='posture')cur.fieldId=PEND.cap; S.records.push(JSON.parse(JSON.stringify(cur)));}
   linkPending('posture',cur.id); linkRemeasure('posture',cur);
   persist(); toast('Kaydedildi · '+r.m.toUpperCase()+' '+r[r.m].txt+'. Önerilerden önlem oluşturabilirsin.');
   $('#saveBtn').textContent='Değişiklikleri kaydet'; updateScores(); showPs();
-};
+  return S.records.find(x=>x.id===cur.id);
+}
+$('#saveBtn').onclick=()=>{kaydetDurus();};
 
 /* =====================================================================
    10) GÖREV FORMLARI
@@ -2754,18 +2757,20 @@ $('#fExample').onclick=()=>{const k=S.ftab, d=fdraft[k], ex=exampleOf(k), set=FE
   delete FMISS[k]; renderForm();
   toast(n?'Örnek değerler dolduruldu (sarı alanlar). Gerçek bir değerlendirme için kendi ölçülerinle değiştir.':'Boş alan yok; örnek değer eklenmedi.');};
 $('#fNew').onclick=()=>{const k=S.ftab; fstep[k]=0; delete FEX[k]; delete FMISS[k]; delete SC['f:'+k]; fdraft[k]=defaults(k); fedit[k]=null; $('#fNote').value=''; renderForm();};
-$('#fSave').onclick=()=>{
-  { const k=S.ftab; if(missingReq(k,fdraft[k]).length){if(kartOn(k)){kartGit(KART[k].length); return;} FMISS[k]='Zorunlu alan: değeri gir.'; const ms=markMissing(k); const el=ms.length&&$('#fFields '+ms[0].q); if(el)el.focus();
-    toast('Boş zorunlu alan: '+ms.length+'. İşaretli alanları doldurup yeniden kaydet; denemek için “Örnek değerleri doldur”.'); return;} }
-  if(badField('#fFields'))return; const k=S.ftab, tk=ctxTask(); if(!tk)return; const task=tkLabel(tk.id);
-  const m=FORMS[k].calc(fdraft[k]); if(m.v==null){toast('Kaydetmeden önce formu doldur.');return;}
+function kaydetForm(){
+  { const k=S.ftab; if(missingReq(k,fdraft[k]).length){if(kartOn(k)){kartGit(KART[k].length); return null;} FMISS[k]='Zorunlu alan: değeri gir.'; const ms=markMissing(k); const el=ms.length&&$('#fFields '+ms[0].q); if(el)el.focus();
+    toast('Boş zorunlu alan: '+ms.length+'. İşaretli alanları doldurup yeniden kaydet; denemek için “Örnek değerleri doldur”.'); return null;} }
+  if(badField('#fFields'))return null; const k=S.ftab, tk=ctxTask(); if(!tk)return null; const task=tkLabel(tk.id);
+  const m=FORMS[k].calc(fdraft[k]); if(m.v==null){toast('Kaydetmeden önce formu doldur.');return null;}
   const rec={id:fedit[k]||uid(),type:k,task,taskId:tk.id,note:$('#fNote').value.trim(),created:new Date().toISOString(),data:jclone(fdraft[k])};
   if(fedit[k]){const i=S.records.findIndex(x=>x.id===fedit[k]); if(i>=0){rec.created=S.records[i].created; S.records[i]=rec;}} else S.records.push(rec);
   linkPending(k,rec.id,rec); linkRemeasure(k,rec);
   const exN=FEX[k]?FEX[k].size:0; delete FEX[k]; delete FMISS[k];
   fedit[k]=rec.id; persist(); toast('Kaydedildi · '+FORMS[k].short+' '+m.txt+' ('+m.nm.toLowerCase()+').'+(exN?` Dikkat: ${exN} alan saha ölçüsü yerine örnek değerle kaydedildi.`:' Önerilerden önlem oluşturabilirsin; yeni kayıt için “Yeni / temizle”.'));
   renderForm();
-};
+  return rec;
+}
+$('#fSave').onclick=()=>{kaydetForm();};
 
 /* ---------- kartlı form akışı (16 Aralık 2026) ----------
    KART[yöntem] = adımlar; her adım bölüm adlarını listeler. Alanların seçimi (<select data-ff>) sayfada kalır, kartlar onu
@@ -3358,15 +3363,13 @@ function exportFormPdf(rec){
 function exportRecord(rec){
   withExcel(async wb=>{await addFormSheet(wb,rec); await saveWorkbook(wb,`Durus_${slug(rec.task)}_${slug(typeName(rec.type))}_${today()}.xlsx`);});
 }
-function draftFormRecord(){const k=S.ftab; return {id:'taslak',type:k,task:S.ctx.tk?tkLabel(S.ctx.tk):yerYeni.trim(),taskId:S.ctx.tk,note:$('#fNote').value.trim(),created:new Date().toISOString(),data:JSON.parse(JSON.stringify(fdraft[k]))};}
-function draftPostureRecord(){ if(!cur)return null; draw(); return {...JSON.parse(JSON.stringify(cur)),task:S.ctx.tk?tkLabel(S.ctx.tk):yerYeni.trim(),taskId:S.ctx.tk,note:$('#pNote').value.trim(),side:$('#pSide').value,created:new Date().toISOString(),thumb:makeThumb()}; }
 $('#xlAll').onclick=exportAll;
 /* Tek çıktı kapısı: “Rapor oluştur” her yerde aynı pencereyi açar, PDF ya da Excel seçilir. */
 function raporSec(ad,pdf,xl){const D=$('#rapDlg'); $('#rapN').textContent=ad; const sec=f=>()=>{D.close(); f();}; $('#rapPdf').onclick=sec(pdf); $('#rapXl').onclick=sec(xl); D.showModal();}
 $('#rapX').onclick=()=>$('#rapDlg').close(); $('#rapDlg').onclick=e=>{if(e.target.id==='rapDlg')e.target.close();};
-const raporKayit=r=>raporSec([results(r).map(([n,m])=>n+' '+m.txt).join(' · '),r.task].filter(Boolean).join(' · '),()=>exportFormPdf(r),()=>exportRecord(r));
-$('#fRap').onclick=()=>{if(badField('#fFields'))return; const r=draftFormRecord(); if(FORMS[r.type].calc(r.data).v==null||missingReq(r.type,r.data).length){toast('Önce formu doldur.');return;} raporKayit(r);};
-$('#pRap').onclick=()=>{const r=draftPostureRecord(); if(r)raporKayit(r);};
+const raporKayit=(r,yeni)=>raporSec([yeni?'Kaydedildi':'',results(r).map(([n,m])=>n+' '+m.txt).join(' · '),r.task].filter(Boolean).join(' · '),()=>exportFormPdf(r),()=>exportRecord(r));
+$('#fRap').onclick=()=>{const r=kaydetForm(); if(r)raporKayit(r,true);};
+$('#pRap').onclick=()=>{const r=kaydetDurus(); if(r)raporKayit(r,true);};
 
 /* =====================================================================
    14) İŞYERİ → İSTASYON → GÖREV YAPISI, ÖNLEM TAKİBİ

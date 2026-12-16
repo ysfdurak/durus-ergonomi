@@ -67,6 +67,7 @@ def rap(pg, yer, tur):
     """“Rapor oluştur” → PDF ya da Excel. yer: p (duruş), f (form), site (işyeri)."""
     if yer == 'site': git(pg, 'stations')
     if yer == 'f' and pg.is_hidden('#fRap'): pg.click('#fSteps li:last-child button')   # adımlı formda düğme sonuç adımında
+    if yer in 'pf' and not pg.input_value('[data-yer]:visible'): pg.fill('[data-yer]:visible', 'Rampa')   # rapor önce kaydeder, yer gerekir
     pg.click(f'#{yer}Rap'); pg.click('#rapPdf' if tur == 'pdf' else '#rapXl')
     if yer == 'site': git(pg, 'report')
 
@@ -238,6 +239,9 @@ def test_sade_akis(b, base):
     pg.click('[data-g="trunkTwist"]'); denetle(pg.is_checked('[data-adj="trunkTwist"]'), 'resimli düğme gözlemi işaretliyor'); pg.click('#pFwd')
     alt = pg.evaluate("document.querySelector('#saveBtn').getBoundingClientRect().bottom"); denetle(alt < 844 - 60, f'Kaydet ilk ekranda ({alt:.0f} px)')
     pg.click('#saveBtn'); denetle(pg.evaluate("window.__durus.S.records.length") == 0 and pg.is_visible('[data-yer].need'), 'yer yazılmadan kayıt yok')
+    pg.click('#pRap'); denetle(pg.is_hidden('#rapDlg') and pg.evaluate("window.__durus.S.records.length") == 0, 'yer yazılmadan rapor da alınmıyor')
+    pg.fill('[data-yer]:visible', 'Hat 3 › Paletleme'); pg.click('#pRap'); denetle(pg.is_visible('#rapDlg') and pg.evaluate("window.__durus.S.records.length") == 1, '“Rapor oluştur” önce kaydediyor'); pg.click('#rapX')
+    pg.click('#pRap'); denetle(pg.evaluate("window.__durus.S.records.length") == 1, 'ikinci kez rapor alınca kayıt çoğalmıyor'); pg.click('#rapX')
     yer(pg, 'Hat 3 › Paletleme', dugme='#saveBtn'); pg.click('#saveBtn')
     S = pg.evaluate("(()=>{const S=window.__durus.S; return [S.records.length,S.stations.map(x=>x.name),S.tasks.map(x=>x.name)];})()")
     denetle(S == [1, ['Hat 3'], ['Paletleme']], f'“İstasyon › görev” yazınca ikisi de bir kez oluştu {S}')

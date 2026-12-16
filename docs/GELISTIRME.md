@@ -155,7 +155,7 @@ Testi: `python3 tools/e2e/arayuz-test.py` (CI'da gerçek Chromium ile).
 
 **Sade akış (16 Aralık 2026):**
 - **Menü** iki bölümdür: Analiz, Kayıtlar (`GRP`); `#nav` o bölümün alt sekmeleridir. Risk tablosu, rotasyon, maliyet ve dışa aktarma `data-view="report"` (Risk ve maliyet) altındadır.
-- **Rapor** ayrı sayfa değildir: sonuç ekranının alt çubuğundaki, kayıttaki, istasyondaki ve işyerindeki “Rapor oluştur” aynı pencereyi açar (`raporSec`), PDF ya da Excel seçilir.
+- **Rapor** ayrı sayfa değildir: sonuç ekranının alt çubuğundaki, kayıttaki, istasyondaki ve işyerindeki “Rapor oluştur” aynı pencereyi açar (`raporSec`), PDF ya da Excel seçilir. Sonuç ekranında önce kaydeder (`kaydetDurus`, `kaydetForm`), sonra kaydın kendisini basar: rapor ile kayıt hep aynıdır.
 - **Kaydetme** tek alandır: “Nerede?” (`yerCoz`, `yerKur`). “İstasyon › görev” yazılabilir, yeni ad kendiliğinden oluşur, son kullanılan hazır gelir.
 - **Adımlı form** (`KART`): KIM kaldırma, KIM itme-çekme, NIOSH, OCRA. `f.dd` kart yerine açılır liste, `f.puan` değeri puan olan seçenek, `f.ciz` ölçü çizimi demektir. Aralık dışı değer varken adım değişmez (gizli adımda unutulmasın).
 - **Gözlemler** resimli düğmedir (`GCIZ`, özgün); altında aynı `data-adj` kutuları vardır. Yük yanıtlanmadan sonuca geçilmez (`cur.yukOk`).
