@@ -206,7 +206,8 @@ def test_kartli_kim(b, base):
     yontem(pg, 'kim19'); pg.click('#fSteps [data-fgo="3"]'); pg.click('#fNew')
     pg.evaluate("location.hash='posture'"); elle_ac(pg, {'trunk': 70, 'neck': 10, 'ua': 50, 'la': 50, 'wr': 10, 'kn': 20}, 'lift'); adim(pg, 4); pg.fill('[data-adj="loadKg"]', '14'); adim(pg, 5); pg.click('[data-pf="kim19"]')
     denetle(pg.is_visible('[data-ff="kg"]') and pg.input_value('[data-ff="kg"]') == '14', 'duruş analizindeki yük KIM formuna taşındı')
-    yontem(pg, 'lmm'); denetle(pg.is_visible('#fResult') and pg.is_hidden('#fFwd') and pg.is_visible('#fRap') and pg.is_hidden('#ftabs'), 'adımsız formda sonuç yanda, yöntem listesi kapalı')
+    if 'göster' in pg.text_content('#advT'): pg.click('#fTabsT') if pg.is_hidden('#ftabs') else None; pg.click('#advT')
+    yontem(pg, 'si'); denetle(pg.is_visible('#fResult') and pg.is_hidden('#fFwd') and pg.is_visible('#fRap') and pg.is_hidden('#ftabs'), 'adımsız formda sonuç yanda, yöntem listesi kapalı')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
     pg.context.close()
 
@@ -258,6 +259,34 @@ def test_sade_akis(b, base):
     pg.select_option('[data-ff="F"]', '1'); pg.click('[data-kv="dur"][data-v="1"]'); pg.click('#fFwd'); denetle(pg.inner_text('#fResult .num') == '0,78', 'NIOSH 0,78: adım adım aynı sonuç')
     yontem(pg, 'ocra'); pg.click('#fExample'); pg.click('#fSteps [data-fgo="4"]'); denetle(pg.inner_text('#fResult .num') == '6,7', 'OCRA 6,7: adımlı formda aynı sonuç')
     denetle(pg.evaluate('document.documentElement.scrollWidth') <= 390, 'yatay taşma yok'); denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
+def test_diger_yontemler(b, base):
+    print('Diğer yöntemler: sade liste, dokunarak doldurma, çalışan anketi')
+    pg = yeni_sayfa(b, base + '#home', 390, 844, 'tr-TR')
+    pg.click('#telAna [data-mgo="tasks"]')
+    denetle(pg.locator('#ftabs .telis button:visible').count() == 4 and pg.is_hidden('#fTabsT'), 'dört düğme var, açık form yokken “Forma dön” yok')
+    pg.click('#ftabs [data-ftab="nmq"]'); pg.click('#fFwd')
+    denetle(pg.is_visible('[data-gr="neck"]') and 'Zorunlu' in pg.inner_text('#fFields'), 'boş anketle ilerlenmiyor')
+    pg.evaluate("document.querySelector('#fSave').click()")
+    denetle(pg.evaluate("window.__durus.S.records.length") == 0, 'boş anket “şikâyet yok” diye kaydedilmiyor')
+    pg.click('[data-gr="lb"]'); pg.click('[data-gf="lb.d7"]'); pg.click('#fFwd'); pg.click('#fFwd')
+    denetle(pg.inner_text('#fResult .num') == '1 bölge' and 'Güncel şikâyet' in pg.inner_text('#fResult'), 'bel + son 7 gün: güncel şikâyet')
+    denetle(pg.is_visible('#fNote'), 'çalışan kodu alanı açık geliyor'); pg.fill('#fNote', 'Ç-01'); yer(pg, 'Rampa', 4, '#fSave')
+    denetle(pg.inner_text('#fNew') == 'Sıradaki çalışan', 'kayıttan sonra “Sıradaki çalışan” çıkıyor'); pg.click('#fNew')
+    denetle(pg.is_visible('[data-gr="lb"]') and pg.locator('[data-gr].on').count() == 0 and pg.input_value('#fNote') == '', 'sıradaki çalışan için anket boş açılıyor')
+    pg.click('[data-gr="sh"]'); pg.click('[data-gyok]'); denetle(pg.locator('[data-gr].on').count() == 0, '“Hiçbirinde yok” bölgeleri temizliyor')
+    pg.click('#fFwd'); pg.click('#fFwd'); pg.click('#fSave'); pg.wait_for_timeout(150)
+    r = pg.evaluate("window.__durus.S.records.map(r=>[r.type,r.task,JSON.stringify(r.data.g)])")
+    denetle(len(r) == 2 and r[0][1] == r[1][1] and r[0][2] == '{"lb":{"y12":true,"d7":true}}' and r[1][2] == '{}', f'iki anket aynı yere kaydedildi {r}')
+    pg.evaluate("(()=>{const r=window.__durus.S.records[1]; delete r.data.yok; r.id='eski';})()"); git(pg, 'home'); pg.click('#homeRecent [data-open="eski"]')
+    denetle('Şikâyet bildirilmedi' in pg.inner_text('#fResult') and 'NaN' not in pg.inner_text('.stickyRes'), 'eski şikâyetsiz anket kaydı yine sonucuyla açılıyor')
+    for k in ('qec', 'rosa', 'lmm'):
+        git(pg, 'home'); pg.click('#telAna [data-mgo="tasks"]'); pg.click(f'#ftabs [data-ftab="{k}"]')
+        denetle(pg.locator('#fFields select:visible').count() == sum(1 for e in pg.locator('#fFields select:visible').all() if 'ksel' in (e.get_attribute('class') or '')), f'{k}: açılır liste yok, dokunarak seçiliyor')
+        denetle(pg.evaluate('document.documentElement.scrollWidth') <= 390, f'{k}: yatay taşma yok')
+    git(pg, 'home'); pg.click('#telAna [data-mgo="tasks"]'); pg.click('#ftabs [data-ftab="qec"]')
+    pg.click('[data-kv="mode"][data-v="static"]'); denetle(pg.is_visible('[data-kv="Bs"][data-v="1"]') and pg.locator('[data-kv="Bm"]').count() == 0, 'QEC: durağan iş seçilince sabit duruş sorusu geliyor')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
 def test_telefon(b, base):
     print('Telefon görünümü: iki sekme, sade başlangıç, bilgisayara aktarım')
@@ -320,6 +349,7 @@ def test_formlar_basili(b, base):
         pg = yeni_sayfa(b, base + yol + '#tasks', dil=dil); hepsi(pg); pg.click('#advT'); kotu = []; turkce = []
         for k in ['niosh', 'ocra', 'qec', 'rosa', 'lmm', 'kim', 'si', 'rsi', 'noise', 'nmq']:
             yontem(pg, k); pg.click('#fExample') if pg.is_visible('#fExample') else None
+            if k == 'nmq': pg.click('[data-gyok]')
             n, t = pdf(pg, ('f', 'pdf'))
             if n != 1: kotu.append(f'{k}:{n}')
             if '→' in t or '\ufffd' in t: kotu.append(k + ': çizilmeyen işaret')

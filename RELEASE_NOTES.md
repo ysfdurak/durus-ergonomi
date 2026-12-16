@@ -6,6 +6,8 @@ Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yay
 
 - **İki bölüm:** Menüde yalnız Analiz ve Kayıtlar var; yardım ve dil sağ üstte. Yöntemler, rehber ve fotoğraf toplama başlangıç ekranından açılır.
 - **Bekleyen işler:** Başlangıçta analiz bekleyen saha kaydı ve geciken önlem, Kayıtlar'ın üstünde açık önlem sayısı yalnız varsa görünür.
+- **Diğer yöntemler:** Nordik, QEC, ROSA ve Liberty Mutual adım adım ve dokunarak doldurulur. Nordik'te ek sorular yalnız işaretlenen bölge için çıkar; kayıttan sonra “Sıradaki çalışan” aynı yerde yeni anket açar.
+- **Düzeltme:** Boş Nordik anketi artık “şikâyet yok” sayılmaz; “Hiçbirinde yok” seçilmelidir. QEC'te “yük taşıma yok” seçilince sabit duruş sorusu hemen gelir.
 - **Kaldırıldı:** İş rotasyonu planı ile maliyet ve geri ödeme hesabı (ekran, Excel, PDF). Eski yedekler sorunsuz açılır; bu iki bölümün verisi alınmaz.
 
 # 2026-12-15 · Sonuçtan rehbere bağlantı (web)

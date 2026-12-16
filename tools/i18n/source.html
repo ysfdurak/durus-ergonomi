@@ -220,17 +220,12 @@ table.angles input.ov{border-color:var(--warn);background:#fff7ed}
 .rgrid label{display:flex;flex-direction:column;font-size:12.5px;color:var(--muted);gap:3px}
 .rgrid input,.rgrid select{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px;text-align:right;color:var(--ink);background:#fff}
 .rgrid select{text-align:left}
-table.grid{width:100%;border-collapse:collapse;font-size:13.5px}
-table.grid th{font-size:12.5px;font-weight:600;color:var(--muted);text-align:center;padding:4px;vertical-align:bottom;max-width:110px}
-table.grid td{border-top:1px solid var(--line);padding:7px 4px;text-align:center}
-table.grid td:first-child{text-align:left;font-weight:500;white-space:nowrap}
-table.grid input{width:20px;height:20px;accent-color:var(--acc)}
 .fgroups{display:flex;flex-direction:column;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .fgroup{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .fgroup>span{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:170px}
 .fchips{display:flex;gap:6px;flex-wrap:wrap}
 .fchips button{min-height:34px;padding:5px 12px;font-size:14px;border-radius:99px}
-.fchips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.fchips button.on{background:var(--acc);border-color:var(--acc);color:#fff}.yeni .fchips button.on{background:#fff;border-color:var(--line);color:var(--ink)}
 @media(max-width:600px){.fgroup>span{min-width:0;width:100%}}
 .libcat{grid-column:1/-1;margin:14px 0 0}
 .nmqsum{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
@@ -413,8 +408,8 @@ select.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
 .telis{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:10px}
 .telis button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;min-height:56px;border-radius:12px;padding:10px 14px}
 .telis button span{font-weight:400;font-size:13px;color:var(--muted)}.telis button.primary span{color:#fff}
-#telAna .telis button{display:grid;grid-template-columns:1fr auto;align-content:center;column-gap:10px}#telAna .telis span{grid-column:1/-1}#telAna .telis b{min-width:0}
-#telAna .telis i{font-style:normal;font-size:12px;font-weight:600;white-space:nowrap;align-self:center;padding:2px 8px;border-radius:99px;background:var(--acc2);color:var(--acc)}#telAna .telis .primary i{background:rgba(255,255,255,.2);color:#fff}
+:is(#telAna,#ftabs) .telis button{display:grid;grid-template-columns:1fr auto;align-content:center;column-gap:10px}:is(#telAna,#ftabs) .telis span{grid-column:1/-1}:is(#telAna,#ftabs) .telis b{min-width:0}
+:is(#telAna,#ftabs) .telis i{font-style:normal;font-size:12px;font-weight:600;white-space:nowrap;align-self:center;padding:2px 8px;border-radius:99px;background:var(--acc2);color:var(--acc)}:is(#telAna,#ftabs) .telis .primary i{background:rgba(255,255,255,.2);color:#fff}
 /* Telefon görünümü (16 Aralık 2026): sahada kare çek, açıyı seç, puanı gör, kaydet. .tel yalnız telefonda, .pc yalnız geniş ekranda
    görünür; hiçbir bölüm silinmez, telefonda Risk tablosu, yedek ve silme Kayıtlar'ın altındaki bağlantıdadır. */
 .mnav{display:flex;gap:4px;flex:1;margin-left:18px}.mnav button{border:0;background:transparent;border-radius:10px;color:var(--muted);font-weight:600;font-size:16px;padding:8px 14px;white-space:nowrap}.mnav button.on{background:var(--ink);color:#fff}.mnav .tel{display:none}
@@ -496,6 +491,8 @@ a.btnlink:hover{border-color:#c9cec8}
 .kcards button>span{flex:1;min-width:0}.kcards.seg3 button>span,.kcards.ikon button>span{flex:none;max-width:100%}
 .kcards button>em{font-style:normal;font-weight:700;color:var(--acc);white-space:nowrap}
 .kcards svg{flex:none;color:var(--ink)}
+.kcards.bolge{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.kcards .tam{grid-column:1/-1}
+.gek{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.gek b{font-weight:600;font-size:14px}.gek button{min-height:44px;font-size:13px;padding:6px 10px}.gek button.on{border-color:var(--acc);background:var(--acc2);box-shadow:inset 0 0 0 1px var(--acc)}
 .fld select.ksel{position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:0;border:0;opacity:0;overflow:hidden;clip-path:inset(50%)}
 .fld.kf{position:relative}
 .klive{display:flex;align-items:center;gap:8px;border-radius:10px;padding:6px 12px;color:#fff;font-weight:600;font-size:14px;min-height:44px;text-align:center}
@@ -576,7 +573,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
       <button data-mf="kimpp"><b>İtme, çekme</b><i translate="no">KIM · BAuA</i><span>Transpalet, araba</span></button>
       <button data-mf="niosh"><b>Kaldırılabilir ağırlık sınırı</b><i translate="no">NIOSH</i><span>Bu koşulda en çok kaç kg?</span></button>
       <button data-mf="ocra"><b>Tekrarlı el işi</b><i translate="no">OCRA</i><span>Toplama, paketleme, montaj</span></button>
-      <button data-mgo="tasks"><b>Diğer yöntemler</b><span>Ofis, ortam, anket ve ileri düzey</span></button>
+      <button data-mgo="tasks"><b>Diğer yöntemler</b><span>Çalışan anketi, ofis, genel tarama ve ileri düzey</span></button>
       <button data-mgo="field"><b>Yalnız fotoğraf topla</b><span>Analizi sonra bilgisayarda yap</span></button>
     </div>
     <div class="row" style="margin-top:12px"><button class="linkbtn" data-mgo="guide">Hangi yöntemi seçeceğimi bilmiyorum</button><button class="linkbtn" data-demo>1 dakikada örnekle dene</button></div>
@@ -761,7 +758,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
           <div class="full ctxpick" id="fCtx"></div>
           <button class="primary wide full" id="fSave" style="margin-top:0">Kaydet</button>
           <div class="row full"><button class="small ghost" id="fNew">Yeni / temizle</button><span class="pill" id="fEditing" hidden>Kayıt düzenleniyor</span></div>
-          <details class="full ek"><summary>Not</summary><div class="ekin"><label>Not<input id="fNote" placeholder="isteğe bağlı"></label></div></details>
+          <details class="full ek"><summary><span id="fNotT">Not</span></summary><div class="ekin"><label><span id="fNotL">Not</span><input id="fNote" placeholder="isteğe bağlı"></label></div></details>
         </div>
         <div class="tips" id="fTips"></div>
         <div id="fScen"></div>
@@ -1608,7 +1605,7 @@ Object.assign(FORMS,{
     intro:'Quick Exposure Check (QEC; Li ve Buckle 1999, David ve ark. 2008). Gözlemci sırt, omuz-kol, el-bilek ve boyun için duruş ve hareketi; çalışan da yük, süre, kuvvet, görsel dikkat, araç kullanma, titreşim, iş temposu ve stresi yanıtlar. İki tarafın yanıtları ikişerli tablolarla birleştirilir ve her bölge için düşük–çok yüksek maruziyet düzeyi çıkar. Çalışan soruları için yanıtı çalışana sor; kendi tahminini yazma.',
     fields:[
       {sec:'Gözlemci · sırt'},
-      {id:'mode',t:'sel',l:'İşin türü',def:'mmh',o:[['mmh','Yük kaldırma, itme-çekme veya taşıma var'],['static','Yük taşıma yok; oturarak veya ayakta durağan iş']],h:'Sırt hareketi sorusu ve sırt için kullanılan tablolar buna göre değişir.'},
+      {id:'mode',t:'sel',l:'İşin türü',def:'mmh',o:[['mmh','Yük kaldırma, itme-çekme veya taşıma var'],['static','Yük taşıma yok; oturarak veya ayakta durağan iş']],re:1,h:'Sırt hareketi sorusu ve sırt için kullanılan tablolar buna göre değişir.'},
       {id:'A',t:'sel',l:'A · Sırt duruşu (en zorlayıcı anda)',def:'1',o:[['1','A1 · Neredeyse nötr (20°’den az eğilme, dönme veya yana eğilme)'],['2','A2 · Orta düzeyde eğik, dönük veya yana eğik (20–60°)'],['3','A3 · Aşırı eğik, dönük veya yana eğik (60°’den fazla)']]},
       {id:'Bs',t:'sel',l:'B · Sırt çoğu zaman sabit bir duruşta mı?',def:'1',o:[['1','B1 · Hayır'],['2','B2 · Evet']],show:d=>d.mode==='static'},
       {id:'Bm',t:'sel',l:'B · Sırt hareketinin sıklığı',def:'1',o:[['1','B3 · Seyrek (dakikada yaklaşık 3 kez veya daha az)'],['2','B4 · Sık (dakikada yaklaşık 8 kez)'],['3','B5 · Çok sık (dakikada yaklaşık 12 kez veya daha fazla)']],show:d=>d.mode!=='static'},
@@ -1959,7 +1956,7 @@ function go(v,opt){
   updMini();
   if(location.hash.slice(1)!==v){try{history.replaceState(null,'','#'+v);}catch(e){location.hash=v;}}
   if(v==='home')renderHome(); if(v==='guide')renderGuide(); if(v==='stations')renderStations(); if(v==='actions')renderActions(); if(v==='report')renderReport(); if(v==='field')renderField(); if(v==='help')renderHelp(); if(v==='posture'||v==='tasks')renderAllCtx();
-  if(v==='tasks'){ if(opt)setFtab(opt); else {fTabsOpen=true; renderForm();} }
+  if(v==='tasks'){ if(opt)setFtab(opt); else {fTabsOpen=true; fDon=false; renderForm();} }
   if(v==='posture')showPs();
   window.scrollTo({top:0});
 }
@@ -2643,13 +2640,16 @@ const EXC={}, exRaw=k=>EXC[k]||(EXC[k]=Object.fromEntries(FORMS[k].fields.filter
 const exampleOf=k=>jclone(exRaw(k));
 const reqF=f=>(f.t==='num'||f.t==='sel')&&f.def!==''&&f.def!=null;
 const emptyRow=f=>Object.fromEntries(f.cols.map(c=>[c.id,'']));
-const defaults=k=>Object.fromEntries(FORMS[k].fields.filter(f=>f.id).map(f=>[f.id,reqF(f)?'':f.t==='rows'?Array.from({length:f.min||1},()=>emptyRow(f)):jclone(f.def)]));
+const defaults=k=>({...(k==='nmq'?{yok:false}:{}),...Object.fromEntries(FORMS[k].fields.filter(f=>f.id).map(f=>[f.id,reqF(f)?'':f.t==='rows'?Array.from({length:f.min||1},()=>emptyRow(f)):jclone(f.def)]))});
+// Nordik bölgesi işaretli mi; “yok” seçilmemiş boş anket eksiktir (yok alanı olmayan eski kayıtlar geçerli sayılır)
+const gridVar=x=>!!(x&&(x.y12||x.d7||x.blk)), gridBos=d=>d.yok===false&&!Object.values(d.g||{}).some(gridVar);
 const isBlank=v=>v==null||String(v).trim()==='';
 const hasExample=k=>FORMS[k].fields.some(f=>reqF(f)||f.t==='rows');
 const SEL0='<option value="" selected disabled>— seç —</option>';
 function missingReq(k,d){const out=[]; d=d||{};
   FORMS[k].fields.forEach(f=>{if(!f.id||(f.show&&!f.show(d)))return;
     if(reqF(f)&&isBlank(d[f.id]))out.push({q:`[data-ff="${f.id}"]`,l:f.l.split(' · ')[0]});
+    if(f.t==='grid'&&gridBos(d))out.push({q:`[data-ff="${f.id}"]`,l:'Ağrıyan bölgeler'});
     if(f.t==='rows')(d[f.id]||[]).forEach((r,i)=>f.cols.forEach(c=>{if(isBlank(r[c.id]))out.push({q:`[data-rf="${f.id}.${i}.${c.id}"]`,l:(f.rl||'Satır')+' '+(i+1)+': '+c.l});}));});
   return out;}
 // Bütün hesaplar (ekran, senaryo, rapor) aynı denetimden geçer: eksik formdan uydurma puan çıkmaz.
@@ -2674,9 +2674,11 @@ function buildFtabs(){
   const chip=k=>{const F=FORMS[k], old=LIBK[k]&&LIBK[k].lvl==='Eski sürüm'; return `<button data-ftab="${esc(k)}" class="${esc(old?'old':'')}">${F.n.replace(/ \((2001)\)$/,'')}${old?'<small>eski</small>':''}</button>`;};
   const advKs=Object.keys(FORMS).filter(k=>!CORE.has(k));
   const oldLast=(a,b)=>(LIBK[a]&&LIBK[a].lvl==='Eski sürüm')-(LIBK[b]&&LIBK[b].lvl==='Eski sürüm');
-  const core=`<div class="fgroup"><span>Duruş (video)</span><div class="fchips"><button data-go="posture">REBA · RULA · OWAS → Duruş analizi</button></div></div>`+FG.map(g=>{const ORD=['qec','niosh','kim19','kimpp','lmm','ocra','rosa','nmq'], ks=Object.keys(FORMS).filter(k=>FORMS[k].g===g&&CORE.has(k)&&k!=='cli').sort((x,y)=>ORD.indexOf(x)-ORD.indexOf(y)); return ks.length?`<div class="fgroup"><span>${g}</span><div class="fchips">${ks.map(chip).join('')}</div></div>`:'';}).join('');
+  // Önce ana ekranda düğmesi olmayanlar; ana ekrandakiler altta küçük düğme olarak kalır ("Başka yöntem"den gelen için).
+  const one=[['nmq','Çalışan anketi','Nordik','Nerede ağrı var? Kişi kişi sorulur'],['qec','Hızlı genel tarama','QEC','Gözlem ve çalışana kısa sorular'],['rosa','Ofis, bilgisayar işi','ROSA','Sandalye, ekran, fare, klavye'],['lmm','Kuvvet ölçerle itme, çekme, taşıma','Liberty Mutual','Ölçülen kuvvet kabul edilebilir mi?']];
+  const core=`<div class="telis">${one.map(([k,t,y,a])=>`<button data-ftab="${esc(k)}"><b>${t}</b><i translate="no">${y}</i><span>${a}</span></button>`).join('')}</div><div class="fgroup"><span>Ana ekrandakiler</span><div class="fchips"><button data-go="posture">REBA · RULA · OWAS</button>${['kim19','kimpp','niosh','ocra'].map(chip).join('')}</div></div>`;
   const adv=S.adv?`<div class="fadv"><b>İleri düzey yöntemler</b>`+FG.map(g=>{const ks=advKs.filter(k=>FORMS[k].g===g).sort(oldLast); return ks.length?`<div class="fgroup"><span>${g}</span><div class="fchips">${ks.map(chip).join('')}</div></div>`:'';}).join('')+`</div>`:'';
-  $('#ftabs').innerHTML=core+adv+`<div class="row"><button class="small ghost" id="advT">${S.adv?'İleri düzey yöntemleri gizle':'İleri düzey yöntemleri göster ('+advKs.length+')'}</button><span class="muted">Temel set: sahada en yaygın kullanılan yöntemler.</span></div>`;
+  $('#ftabs').innerHTML=core+adv+`<div class="row"><button class="small ghost" id="advT">${S.adv?'İleri düzey yöntemleri gizle':'İleri düzey yöntemleri göster ('+advKs.length+')'}</button></div>`;
   $$('#ftabs [data-ftab]').forEach(b=>b.onclick=()=>{setFtab(b.dataset.ftab); if(innerWidth<900)setTimeout(()=>$('#fIntro').scrollIntoView({behavior:'smooth',block:'start'}),30);});
   $('#advT').onclick=()=>{S.adv=!S.adv; persist(); buildFtabs(); renderForm();};
   $$('#ftabs button[data-ftab]').forEach(b=>b.classList.toggle('on',b.dataset.ftab===S.ftab||(S.ftab==='cli'&&b.dataset.ftab==='niosh')));
@@ -2694,8 +2696,9 @@ function fieldHTML(f,d){
     return `<div class="fld"><div class="lab">${f.l}</div>${help}<div class="rows">${rows.map((r,i)=>`<div class="rowc"><div class="rowh"><b>${f.rl||'Satır'} ${i+1}</b>${rows.length>(f.min||1)?`<button class="small ghost danger" data-rdel="${esc(f.id)}.${i}">Kaldır</button>`:''}</div><div class="rgrid">${f.cols.map(c=>c.t==='sel'
       ?`<label>${c.l}<select data-rf="${esc(f.id)}.${i}.${c.id}">${isBlank(r[c.id])?SEL0:''}${c.o.map(([v,l])=>`<option value="${esc(v)}"${String(r[c.id])===v?' selected':''}>${l}</option>`).join('')}</select></label>`
       :`<label><span>${c.l}${c.u?` <span class="unit">${c.u}</span>`:''}</span><input type="number" min="0" step="${esc(c.step||'any')}" inputmode="decimal" data-rf="${esc(f.id)}.${i}.${c.id}" value="${esc(r[c.id])}"></label>`).join('')}</div></div>`).join('')}</div>${rows.length<(f.max||8)?`<button class="small" data-radd="${esc(f.id)}" style="margin-top:8px">+ ${f.rl||'Satır'} ekle</button>`:''}</div>`;}
-  if(f.t==='grid'){const g=d[f.id]||{};
-    return `<div class="fld" style="overflow-x:auto"><table class="grid"><thead><tr><th></th>${f.cols.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${f.rows.map(([r,l])=>`<tr><td>${l}</td>${f.cols.map(([c])=>`<td><input type="checkbox" data-gf="${esc(f.id)}.${r}.${c}" ${g[r]&&g[r][c]?'checked':''} aria-label="${esc(l)}"></td>`).join('')}</tr>`).join('')}</tbody></table>${help}</div>`;}
+  // Nordik: ağrıyan bölgeye dokunulur; iki ek soru yalnız o bölge için açılır. Hiç dokunulmadan sonuç çıkmaz (d.yok).
+  if(f.t==='grid'){const g=d[f.id]||{}, var_=f.rows.filter(([r])=>gridVar(g[r]));
+    return `<div class="fld kf" data-ff="${esc(f.id)}"><div class="lab">Son 12 ayda ağrı, sızı ya da rahatsızlık olan yerlere dokun</div><div class="kcards bolge" role="group">${f.rows.map(([r,l])=>{const on=gridVar(g[r]); return `<button data-gr="${esc(r)}" aria-pressed="${on}" class="${on?'on':''}"><span>${l}</span></button>`;}).join('')}<button data-gyok aria-pressed="${!!d.yok}" class="tam${d.yok?' on':''}"><span>Hiçbirinde yok</span></button></div></div>${var_.length?`<div class="fld"><div class="lab">Bu bölgelerde ayrıca var mı?</div>${var_.map(([r,l])=>`<div class="gek"><b>${l}</b>${[['blk','İşi engelledi'],['d7','Son 7 günde de']].map(([c,t])=>`<button data-gf="${esc(r)}.${c}" aria-pressed="${!!g[r][c]}" class="${g[r][c]?'on':''}" aria-label="${esc(l+': '+t)}">${t}</button>`).join('')}</div>`).join('')}</div>`:''}`;}
   return '';
 }
 function renderForm(){
@@ -2713,7 +2716,7 @@ function renderForm(){
     ids.forEach(id=>{const ex=FEX[k]&&FEX[k].has(id); if(isBlank(d[id])||ex){d[id]='0'; mk.add(id); n++; if(ex)FEX[k].delete(id);} else if(String(d[id])!=='0')kept++;});
     d.bulk0=[...mk]; renderForm();
     toast(n?`${n} alan 0 yapıldı ve “toplu seçildi” diye işaretlendi; kayıtta ve raporda görünür.`+(kept?` Seçtiğin ${kept} alan değiştirilmedi.`:''):'Bu bölümde boş alan yok; değişiklik yapılmadı.');});
-  $$('[data-ff]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
+  $$('[data-ff]').forEach(el=>el.matches('input,select')&&el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
     d[el.dataset.ff]=el.value; if(el.tagName==='SELECT')markRange(el,''); if(Array.isArray(d.bulk0)&&d.bulk0.includes(el.dataset.ff)){d.bulk0=d.bulk0.filter(x=>x!==el.dataset.ff); el.classList.remove('bulkv'); const n=el.closest('.fld').querySelector('.bulknote'); if(n)n.remove();} const f=F.fields.find(x=>x.id===el.dataset.ff); if(f.re)renderForm(); else updateForm();}));
   $$('[data-yn] button').forEach(b=>b.onclick=()=>{const id=b.parentElement.dataset.yn; d[id]=d[id]===b.dataset.v?'':b.dataset.v; renderForm();});
   $$('[data-rf]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{const [fid,i,c]=el.dataset.rf.split('.'); d[fid][+i][c]=el.value; if(el.tagName==='SELECT')markRange(el,''); if(FEX[k])FEX[k].delete(fid); updateForm();}));
@@ -2721,9 +2724,14 @@ function renderForm(){
   $$('[data-rdel]').forEach(b=>b.onclick=()=>{const [fid,i]=b.dataset.rdel.split('.'); d[fid].splice(+i,1); renderForm();});
   $$('[data-fc]').forEach(el=>el.onchange=()=>{d[el.dataset.fc]=el.checked; updateForm();});
   $$('[data-fmz]').forEach(b=>b.onclick=e=>{e.preventDefault(); const f=F.fields.find(x=>x.id===b.dataset.fmz); openMeasure({target:{label:f.l,ax:axisOf(f),use:v=>{d[f.id]=String(v); renderForm();}}});});
-  $$('[data-gf]').forEach(el=>el.onchange=()=>{const [fid,r,c]=el.dataset.gf.split('.'); d[fid]=d[fid]||{}; d[fid][r]=d[fid][r]||{}; d[fid][r][c]=el.checked; updateForm();});
-  $('#fExBar').hidden=!hasExample(k); markMissing(k); $('#fKopya').innerHTML=!fedit[k]&&missingReq(k,d).length?kopyaBtn(k):'';
+  $$('#fFields [data-gr]').forEach(b=>b.onclick=()=>{const r=b.dataset.gr; d.g=d.g||{}; if(gridVar(d.g[r]))delete d.g[r]; else d.g[r]={y12:true}; d.yok=false; delete FMISS[k]; renderForm();});
+  $$('#fFields [data-gyok]').forEach(b=>b.onclick=()=>{d.yok=!d.yok; if(d.yok)d.g={}; delete FMISS[k]; renderForm();});
+  $$('#fFields [data-gf]').forEach(b=>b.onclick=()=>{const [r,c]=b.dataset.gf.split('.'); d.g[r][c]=!d.g[r][c]; renderForm();});
+  $('#fExBar').hidden=!hasExample(k); markMissing(k); $('#fKopya').innerHTML=!fedit[k]&&k!=='nmq'&&missingReq(k,d).length?kopyaBtn(k):'';
   $('#fEditing').hidden=!fedit[k];
+  // Ankette kayıttan sonra aynı yerde sıradaki kişiye geçilir; not alanı çalışan kodudur (ad yazılmaz).
+  const ank=k==='nmq'; $('#fScen').hidden=ank; $('#fNew').textContent=ank&&fedit[k]?'Sıradaki çalışan':'Yeni / temizle'; $('#fNew').className=ank&&fedit[k]?'primary wide':'small ghost'; $('#fSave').classList.toggle('primary',!(ank&&fedit[k]));
+  $('#fNotT').textContent=$('#fNotL').textContent=ank?'Çalışan kodu (ad yazma)':'Not'; $('#fNote').placeholder=ank?'ör. Ç-07':'isteğe bağlı'; if(ank)$('#fNotT').closest('details').open=true;
   $('#fSave').textContent=fedit[k]?'Değişiklikleri kaydet':'Kaydet';
   updateForm();
 }
@@ -2740,7 +2748,7 @@ $('#fExample').onclick=()=>{const k=S.ftab, d=fdraft[k], ex=exampleOf(k), set=FE
     else if(f.t==='rows'&&(d[f.id]||[]).every(r=>f.cols.every(c=>isBlank(r[c.id])))){d[f.id]=ex[f.id]; set.add(f.id); n++;}});
   delete FMISS[k]; renderForm();
   toast(n?'Örnek değerler dolduruldu (sarı alanlar). Gerçek bir değerlendirme için kendi ölçülerinle değiştir.':'Boş alan yok; örnek değer eklenmedi.');};
-$('#fNew').onclick=()=>{const k=S.ftab; fstep[k]=0; delete FEX[k]; delete FMISS[k]; delete SC['f:'+k]; fdraft[k]=defaults(k); fedit[k]=null; $('#fNote').value=''; renderForm();};
+$('#fNew').onclick=()=>{const k=S.ftab; fstep[k]=0; delete FEX[k]; delete FMISS[k]; delete SC['f:'+k]; fdraft[k]=defaults(k); fedit[k]=null; $('#fNote').value=''; renderForm(); window.scrollTo({top:0});};
 function kaydetForm(){
   { const k=S.ftab; if(missingReq(k,fdraft[k]).length){if(kartOn(k)){kartGit(KART[k].length); return null;} FMISS[k]='Zorunlu alan: değeri gir.'; const ms=markMissing(k); const el=ms.length&&$('#fFields '+ms[0].q); if(el)el.focus();
     toast('Boş zorunlu alan: '+ms.length+'. İşaretli alanları doldurup yeniden kaydet; denemek için “Örnek değerleri doldur”.'); return null;} }
@@ -2750,7 +2758,7 @@ function kaydetForm(){
   if(fedit[k]){const i=S.records.findIndex(x=>x.id===fedit[k]); if(i>=0){rec.created=S.records[i].created; S.records[i]=rec;}} else S.records.push(rec);
   linkPending(k,rec.id,rec); linkRemeasure(k,rec);
   const exN=FEX[k]?FEX[k].size:0; delete FEX[k]; delete FMISS[k];
-  fedit[k]=rec.id; persist(); toast('Kaydedildi · '+FORMS[k].short+' '+m.txt+' ('+m.nm.toLowerCase()+').'+(exN?` Dikkat: ${exN} alan saha ölçüsü yerine örnek değerle kaydedildi.`:' Önerilerden önlem oluşturabilirsin; yeni kayıt için “Yeni / temizle”.'));
+  fedit[k]=rec.id; persist(); toast('Kaydedildi · '+FORMS[k].short+' '+m.txt+' ('+m.nm.toLowerCase()+').'+(exN?` Dikkat: ${exN} alan saha ölçüsü yerine örnek değerle kaydedildi.`:k==='nmq'?' “Sıradaki çalışan” ile devam et.':' Önerilerden önlem oluşturabilirsin; yeni kayıt için “Yeni / temizle”.'));
   renderForm();
   return rec;
 }
@@ -2760,6 +2768,10 @@ $('#fSave').onclick=()=>{kaydetForm();};
    KART[yöntem] = adımlar; her adım bölüm adlarını listeler. Alanların seçimi (<select data-ff>) sayfada kalır, kartlar onu
    değiştirir: zorunlu alan, örnek değer, toplu 0, senaryo ve kayıt kodu aynı çalışır. Yeni yöntem eklemek = bu tabloya satır. */
 const KART={
+  qec:[['Sırt',['Gözlemci · sırt']],['Kol, boyun',['Gözlemci · omuz ve kol','Gözlemci · el ve bilek','Gözlemci · boyun']],['Çalışana sor',['Çalışana sor']]],
+  rosa:[['Oturma',['Sandalye · oturma yüksekliği','Sandalye · oturma derinliği']],['Destek',['Sandalye · kolçak','Sandalye · sırt desteği']],['Ekran',['Ekran','Telefon']],['Klavye',['Fare','Klavye']]],
+  lmm:[['İş',['']],['Ölçüler',['İşin özellikleri']],['Kuvvet',['Ölçülen değer']]],
+  nmq:[['Bölgeler',['Vücut bölgeleri']],['Ek bilgi',['Ek bilgiler']]],
   kim19:[['Yük',['Zaman ve yük']],['Duruş',['Vücut duruşu','Ek duruş puanları']],['Koşullar',['Elverişsiz koşullar','İş organizasyonu']]],
   kimpp:[['Araç',['Araç ve yük','Zaman']],['Zemin',['Zemin']],['Koşullar',['Elverişsiz çalışma koşulları (toplam en fazla 4)','Aracın elverişsiz özellikleri (toplam en fazla 4)']],['Duruş',['Duruş ve organizasyon']]],
   niosh:[['Yük',['Yük']],['Mesafe',['Konum ölçüleri']],['Sıklık',['Sıklık ve süre']]],
@@ -2774,7 +2786,7 @@ const NCIZ=(()=>{const ok=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1), p=(x,
     D:sv(ins+kt(45)+kt(8,.35)+kes('M92 17H108M92 54H108')+ok(102,20,102,51)+hf(108,40,'D')),
     A:sv('<ellipse cx="62" cy="82" rx="26" ry="11" fill="#3c4642"/><circle cx="62" cy="80" r="9" fill="#7d8783"/>'+kes('M62 70V12M62 70L102 28')+'<rect x="50" y="18" width="24" height="18" rx="2" fill="#b45309" fill-opacity=".35"/><rect x="88" y="24" width="24" height="18" rx="2" fill="#b45309"/><path d="M62 38A32 32 0 0 1 84 47M84 47L76 47M84 47L82 39" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round"/>'+hf(84,64,'A'))};})();
 FORMS.niosh.fields.forEach(f=>{if(NCIZ[f.id])f.ciz=NCIZ[f.id];});
-const fstep={}; let fTabsOpen=false;
+const fstep={}; let fTabsOpen=false, fDon=false; // fDon: liste açık bir formdan geldi, “Forma dön” gösterilir
 // Resmî formdaki 10 duruş satırı, dört duruşun alma ve bırakma eşleşmesidir (yön fark etmez): satır/sütun dik, hafif, derin, çömelme.
 const PW4=[[0,3,7,9],[3,5,10,13],[7,10,15,18],[9,13,18,20]];
 const pwPair=v=>{for(let a=0;a<4;a++)for(let b=a;b<4;b++)if(String(PW4[a][b])===String(v))return [a,b]; return [null,null];};
@@ -2801,7 +2813,8 @@ const FIG={
 const pwCell=i=>`<span class="pwc">${FIG.pw[i].join('')}</span>`;
 const vehSvg=k=>`<svg width="46" height="46" viewBox="0 0 60 60" aria-hidden="true">${FIG.veh[k]}</svg>`;
 // "3 · metin" ya da "metin +3" biçimindeki puanı metinden ayırır; puan kartın sağında durur.
-function kartMetin(f,v,l){if(f.puan)return [l,fmtN(+v)]; let m=l.match(/^([\d,]+) · (.*)$/); if(m)return [m[2],m[1]]; m=l.match(/^(.*?) (\+[\d,]+)$/); if(m)return [m[1],m[2]]; return [l,f.id==='hd'||f.id==='org'?v:''];}
+const KOD=/^[A-Z]\d · /; // QEC seçenek kodu (A1, H3) yalnız raporda yazar
+function kartMetin(f,v,l){if(KOD.test(l))return [l.replace(KOD,''),'']; if(f.puan)return [l,fmtN(+v)]; let m=l.match(/^([\d,]+) · (.*)$/); if(m)return [m[2],m[1]]; m=l.match(/^(.*?) (\+[\d,]+)$/); if(m)return [m[1],m[2]]; return [l,f.id==='hd'||f.id==='org'?v:''];}
 function kartHTML(f,d){
   // Resmî formun düzeni: başlangıç/bitiş · bitiş/başlangıç · puan; solda 0–9, sağda 10–20.
   if(f.pair){const sat=v=>{const [x,y]=pwPair(v), l=f.o.find(o=>o[0]===v)[1], on=String(d[f.id])===v; return `<button data-kv="${esc(f.id)}" data-v="${esc(v)}" aria-pressed="${on}" class="${on?'on':''}" aria-label="${esc(l)}">${pwCell(x)}${pwCell(y)}<em>${v}${+v>=9?'*':''}</em></button>`;};
@@ -2809,7 +2822,7 @@ function kartHTML(f,d){
     return `<div class="pwt">${blok(PWB[0])}${blok(PWB[1])}<div class="sub pwn">* Ayrıca KIM-ABP (vücut duruşları) önerilir.</div></div>`;}
   // Çizelge satırı: aynı üç sütunu paylaşan sorular (Yok · Ara sıra · Sık)
   if(f.mat)return `<div class="mbtn" role="group" aria-label="${esc(f.l)}">${f.o.map(([v,l])=>{const [t,p]=kartMetin(f,v,l), on=String(d[f.id])===v; return `<button data-kv="${esc(f.id)}" data-v="${esc(v)}" aria-pressed="${on}" class="${on?'on':''}" aria-label="${esc(f.l+': '+t)}">${p||'0'}</button>`;}).join('')}</div>`;
-  const kisa=f.o.length<4&&f.o.every(([,l])=>l.length<=24), ik=f.id==='veh'||f.id==='pos';
+  const kisa=f.o.length<4&&f.o.every(([,l])=>l.replace(KOD,'').length<=24), ik=f.id==='veh'||f.id==='pos';
   return `<div class="kcards${kisa?(f.o.length===2?' seg2':' seg3'):''}${f.id==='veh'?' ikon':''}" role="group" aria-label="${esc(f.l)}">${f.o.map(([v,l])=>{const [t,p]=kartMetin(f,v,l), on=String(d[f.id])===v;
     return `<button data-kv="${esc(f.id)}" data-v="${esc(v)}" aria-pressed="${on}" class="${on?'on':''}">${ik?(f.id==='veh'?vehSvg(v):FIG.pos[v]):''}<span>${t}</span>${p!==''?`<em>${p}</em>`:''}</button>`;}).join('')}</div>`;
 }
@@ -2843,7 +2856,7 @@ function kartBagla(k,d){
 function kartSync(){
   const k=S.ftab, d=fdraft[k], sec=$('[data-view="tasks"]'); const on=kartOn(k), all=on&&kartAll(k);
   sec.classList.toggle('fkart',on); sec.classList.toggle('all',all);
-  $('#fHead').hidden=false; $('#fTitle').textContent=fTabsOpen?'Yöntem seç':FORMS[k].n; $('#fCard').hidden=fTabsOpen; $('#fTabsT').textContent=fTabsOpen?'Forma dön':'Başka yöntem'; $('#fSteps').hidden=!on||fTabsOpen; $('#fNav').hidden=all||fTabsOpen; $('#ftabs').hidden=!fTabsOpen; $('.fwrap').hidden=fTabsOpen; $('#fIntro').hidden=$('#fScenTop').hidden=true; $('#fTabsT').setAttribute('aria-expanded',fTabsOpen);
+  $('#fHead').hidden=false; $('#fTitle').textContent=fTabsOpen?'Yöntem seç':FORMS[k].n; $('#fCard').hidden=fTabsOpen; $('#fTabsT').textContent=fTabsOpen?'Forma dön':'Başka yöntem'; $('#fTabsT').hidden=fTabsOpen&&!fDon; $('#ftabs').classList.toggle('yeni',!fDon); $('#fSteps').hidden=!on||fTabsOpen; $('#fNav').hidden=all||fTabsOpen; $('#ftabs').hidden=!fTabsOpen; $('.fwrap').hidden=fTabsOpen; $('#fIntro').hidden=$('#fScenTop').hidden=true; $('#fTabsT').setAttribute('aria-expanded',fTabsOpen);
   const L=$('.fwrap',sec)||document.querySelector('[data-view="tasks"] .fwrap'), left=L.children[0], right=L.children[1];
   if(!on){left.hidden=right.hidden=false; $('#fBack').hidden=$('#fFwd').hidden=$('#fLive').hidden=true; $('#fRap').hidden=false; $('#fMeta').hidden=k!=='cli'; $('#fRisk').innerHTML=''; return;}
   const N=KART[k].length, st=Math.min(fstep[k]||0,N), m=FORMS[k].calc(d), ms=missingReq(k,d);
@@ -2856,7 +2869,7 @@ function kartSync(){
   $$('#fSteps button').forEach(b=>b.onclick=()=>{if(!badField('#fFields'))kartGit(+b.dataset.fgo);}); // aralık dışı değer gizli adımda unutulmasın
   const lv=$('#fLive'); lv.hidden=st===N; lv.style.background=m.v==null?'#596159':LV[m.lv]; lv.innerHTML=m.v==null?`<span>${ms.length} alan kaldı</span>`:`<b>${m.txt}</b><span>${m.nm}</span>`;
   $('#fBack').hidden=$('#fFwd').hidden=false; $('#fBack').style.visibility=st?'':'hidden'; $('#fFwd').hidden=st===N; $('#fRap').hidden=st!==N;
-  const ar=AREA_OF[k]; $('#fRisk').innerHTML=m.v==null?'':riskSatir(ar,{type:k,n:FORMS[k].short,m},{type:k,data:d});
+  const ar=AREA_OF[k]; $('#fRisk').innerHTML=m.v==null||k==='nmq'?'':riskSatir(ar,{type:k,n:FORMS[k].short,m},{type:k,data:d});
 }
 function kartGit(i){const k=S.ftab, N=KART[k].length; 
   // Sonuca eksik alanla gidilmez: ilk eksik adım açılır ve alanlar işaretlenir.
@@ -2868,7 +2881,7 @@ $('#fFwd').onclick=()=>{const k=S.ftab, i=fstep[k]||0, ms=kartMiss(k,i);
   if(ms.length){ms.forEach(x=>{const el=$('#fFields '+x.q); if(el)markRange(el,'Zorunlu alan: değeri gir.');}); const el=$('#fFields '+ms[0].q); el.closest('.fld').scrollIntoView({behavior:'smooth',block:'center'}); toast(ms.length+' alan boş.'); return;}
   kartGit(i+1);};
 $('#fCard').onclick=()=>openCard(S.ftab);
-$('#fTabsT').onclick=()=>{fTabsOpen=!fTabsOpen; kartSync();};
+$('#fTabsT').onclick=()=>{fTabsOpen=!fTabsOpen; fDon=true; kartSync();};
 // Yöntem sonucunun risk tablosundaki karşılığı (Fine-Kinney ya da 5×5); kurallar İstasyonlar'daki tabloyla aynı.
 function riskSatir(ar,x,rec){
   const fk=(S.rm||'fk')==='fk', t=tkOf(S.ctx&&S.ctx.tk), lv=x.m.lv, rc={...rec,taskId:t?t.id:''};
@@ -2887,6 +2900,7 @@ function openRecord(id){
     openCur(5);
   } else {
     delete SC['f:'+r.type]; if(KART[r.type])fstep[r.type]=KART[r.type].length; fdraft[r.type]={...defaults(r.type),...JSON.parse(JSON.stringify(r.data||{}))}; fedit[r.type]=r.id; delete FEX[r.type]; delete FMISS[r.type];
+    if(r.type==='nmq')fdraft.nmq.yok=!Object.values(fdraft.nmq.g||{}).some(gridVar);
     setCtxFromRec(r); $('#fNote').value=r.note||''; go('tasks',r.type);
   }
 }
