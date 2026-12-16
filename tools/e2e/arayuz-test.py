@@ -63,6 +63,13 @@ def yontem(pg, k):
 
 def git(pg, v): pg.evaluate("v=>{location.hash===('#'+v)?dispatchEvent(new HashChangeEvent('hashchange')):location.hash=v}", v); pg.wait_for_timeout(60)
 
+def rap(pg, yer, tur):
+    """“Rapor oluştur” → PDF ya da Excel. yer: p (duruş), f (form), site (işyeri)."""
+    if yer == 'site': git(pg, 'stations')
+    if yer == 'f' and pg.is_hidden('#fRap'): pg.click('#fSteps li:last-child button')   # adımlı formda düğme sonuç adımında
+    pg.click(f'#{yer}Rap'); pg.click('#rapPdf' if tur == 'pdf' else '#rapXl')
+    if yer == 'site': git(pg, 'report')
+
 def yer(pg, ad, sayi=None, dugme='#fSave'):
     """“Nerede?” alanına istasyon adını yaz ve kaydet; istasyon kendiliğinden oluşur."""
     pg.fill('[data-yer]:visible', ad); pg.click(dugme); pg.wait_for_timeout(200)
@@ -100,7 +107,7 @@ def test_is_turu(b, base):
     git(pg, 'report'); tr = pg.inner_text('#riskTbl tbody tr')
     denetle('REBA' in tr and 'RULA' not in tr, 'risk tablosuna REBA girdi, RULA girmedi')
     denetle(ekran in re.split(r'\s+', tr), f'sonuç adımındaki risk ({ekran}) tabloyla aynı')
-    with pg.expect_download() as d: pg.click('#xlSite')
+    with pg.expect_download() as d: rap(pg, 'site', 'xl')
     z = zipfile.ZipFile(d.value.path()); x = z.read('xl/sharedStrings.xml').decode('utf8')
     denetle('REBA skor' in x and 'RULA skor' not in x and 'Yük kaldırma / taşıma' in x, 'Excel yalnız kullanılan yöntemi ve iş türünü yazıyor')
     # oturarak iş: RULA, diz açısı ve kavrama sorulmaz; ayak desteği bacak puanını değiştirir
@@ -158,7 +165,7 @@ def test_kartli_kim(b, base):
     yer(pg, 'Rampa', 4, '#fSave')
     denetle(pg.locator('#fResult .iki > div').count() == 2 and '63' in pg.inner_text('#fResult .iki'), 'erkek (63) ve kadın (77) puanı yan yana')
     # çıktılar: form başlığı, bütün bölümler, seçili satırlar, iki puan; çalışan adı uygulamada tutulmaz
-    with pg.expect_download() as d: pg.click('#fXl')
+    with pg.expect_download() as d: rap(pg, 'f', 'xl')
     z = zipfile.ZipFile(d.value.path()); x = z.read('xl/sharedStrings.xml').decode('utf8')
     denetle(all(t in x for t in ('Çalışanın Adı/Sicili', 'Lokasyon: ', 'Değerlendirmeyi Yapanın Görevi', 'ZAMAN AĞIRLIĞI', 'YÜK AĞIRLIĞI', 'KONUM AĞIRLIĞI', 'UYGULAMA AĞIRLIĞI', 'RİSK SKORU = ', '● 7', '● İki elle, simetrik', '● Yok')), 'Excel formu basılı formun başlıkları ve bölümleriyle, seçilen satırlar işaretli')
     # her duruş hücresinde doğru çizim: 20 resmin sırası resmî tablodaki dik/hafif/derin/çömelme gruplarıyla aynı olmalı
@@ -170,7 +177,7 @@ def test_kartli_kim(b, base):
     sh = z.read('xl/worksheets/sheet1.xml').decode('utf8'); denetle('<v>63</v>' in sh and '<v>77</v>' in sh, 'Excel: 63 ve 77 sayı olarak yazılı')
     try:
         import pypdf
-        with pg.expect_download(timeout=30000) as d: pg.click('#fPdf')
+        with pg.expect_download(timeout=30000) as d: rap(pg, 'f', 'pdf')
         rd = pypdf.PdfReader(d.value.path()); t = ' '.join(p_.extract_text() for p_ in rd.pages)
         denetle(len(rd.pages) == 1 and all(w in t for w in ('Çalışanın Adı/Sicili', 'KONUM AĞIRLIĞI', 'RİSK BÖLGESİ', '63', '77')), f'PDF formu tek sayfa, başlık ve puanlar var ({len(rd.pages)})')
     except ImportError: print('  - pypdf yok, PDF formu atlandı')
@@ -198,7 +205,7 @@ def test_kartli_kim(b, base):
     yontem(pg, 'kim19'); pg.click('#fSteps [data-fgo="3"]'); pg.click('#fNew')
     pg.evaluate("location.hash='posture'"); elle_ac(pg, {'trunk': 70, 'neck': 10, 'ua': 50, 'la': 50, 'wr': 10, 'kn': 20}, 'lift'); adim(pg, 4); pg.fill('[data-adj="loadKg"]', '14'); adim(pg, 5); pg.click('[data-pf="kim19"]')
     denetle(pg.is_visible('[data-ff="kg"]') and pg.input_value('[data-ff="kg"]') == '14', 'duruş analizindeki yük KIM formuna taşındı')
-    yontem(pg, 'lmm'); denetle(pg.is_visible('#fResult') and pg.is_hidden('#fNav') and pg.is_hidden('#ftabs'), 'adımsız formda sonuç yanda, yöntem listesi kapalı')
+    yontem(pg, 'lmm'); denetle(pg.is_visible('#fResult') and pg.is_hidden('#fFwd') and pg.is_visible('#fRap') and pg.is_hidden('#ftabs'), 'adımsız formda sonuç yanda, yöntem listesi kapalı')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
     pg.context.close()
 
@@ -236,7 +243,7 @@ def test_sade_akis(b, base):
     denetle(S == [1, ['Hat 3'], ['Paletleme']], f'“İstasyon › görev” yazınca ikisi de bir kez oluştu {S}')
     puan = pg.inner_text('#res_reba .num'); pg.evaluate("location.hash='home'"); pg.click('#homeRecent [data-kopya]'); adim(pg, 5)
     denetle(pg.inner_text('#res_reba .num') == puan and pg.input_value('[data-yer]:visible') == 'Hat 3' or pg.input_value('[data-yer]:visible') == 'Hat 3 › Paletleme', 'Yeniden ölç: aynı puan ve yer geldi')
-    with pg.expect_download(timeout=30000) as d: pg.click('#pXl')
+    with pg.expect_download(timeout=30000) as d: rap(pg, 'p', 'xl')
     x = zipfile.ZipFile(d.value.path()).read('xl/sharedStrings.xml').decode('utf8'); denetle('Gövde · önceki analizden 42°' in x, 'formda kopyalanan açı “önceki analizden” yazıyor')
     adim(pg, 3); pg.fill('[data-ang="trunk"]', '10'); adim(pg, 5); pg.click('#saveBtn'); pg.wait_for_timeout(200)
     denetle(pg.evaluate("window.__durus.S.records.length") == 2 and pg.evaluate("window.__durus.S.stations.length") == 1, 'yeniden ölçüm ayrı kayıt, aynı istasyon')
@@ -257,7 +264,7 @@ def test_telefon(b, base):
     pg.click('#mnav [data-mgo="home"]'); pg.click('#telAna [data-mf="niosh"]'); denetle(pg.is_visible('[data-ff="kg"]') and pg.is_hidden('[data-ff="H"]'), 'NIOSH kartı formu açıyor')
     pg.click('#mnav [data-mgo="home"]'); pg.click('#telAna [data-mgo="posture"]'); pg.click('[data-work="lift"]'); denetle(pg.is_visible('#camBtn'), 'kare adımında “Fotoğraf çek” var')
     pg.click('#noImgBtn'); pg.locator('#angTable [data-az^="trunk|40"]').dispatch_event('click'); pg.fill('[data-ang="neck"]', '25'); adim(pg, 5)
-    with pg.expect_download(timeout=30000) as d: pg.click('#pXl')
+    with pg.expect_download(timeout=30000) as d: rap(pg, 'p', 'xl')
     x = zipfile.ZipFile(d.value.path()).read('xl/sharedStrings.xml').decode('utf8')
     denetle('Gövde · göz kararı ~40°' in x and 'Boyun · elle girilen 25°' in x, 'formda açının kaynağı yazıyor: göz kararı / elle girilen')
     yer(pg, 'Rampa', 4, '#saveBtn')
@@ -266,14 +273,14 @@ def test_telefon(b, base):
         denetle(pg.evaluate('document.documentElement.scrollWidth') <= 390, f'{v}: yatay taşma yok')
     pg.evaluate("window.__durus.S.field.push({id:'sahaX',created:new Date().toISOString(),tags:[],recs:[],photos:[{id:'fotoX',th:'data:image/png;base64,AAAA',src:'data:image/png;base64,' + 'QUJD'.repeat(20)}]})")
     pg.click('#mnav [data-mgo="stations"]'); denetle(pg.locator('#riskTbl').is_hidden() and pg.locator('#stList .group').count() == 1, 'Kayıtlar yalın: risk tablosu Rapor sayfasında')
-    pg.click('#mDiger'); pg.click('#nav [data-go="report"]'); denetle(pg.is_visible('#riskTbl') and pg.is_visible('#pdfSite'), 'telefonda Diğer › Rapor: risk tablosu ve PDF'); pg.click('#mnav [data-mgo="stations"]')
+    pg.click('#mDiger'); pg.click('#nav [data-go="report"]'); denetle(pg.is_visible('#riskTbl'), 'telefonda Diğer › Risk ve maliyet: risk tablosu'); pg.click('#mnav [data-mgo="stations"]')
     pg.evaluate("navigator.canShare=()=>false")
     with pg.expect_download() as d: pg.click('#aktarBtn')
     dosya = open(d.value.path(), 'rb').read(); denetle(d.value.suggested_filename.endswith('.txt'), 'aktarım dosyası indi')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
     pc = yeni_sayfa(b, base + '#posture', dil='tr-TR')
     duruş_kaydı(pc, {'trunk': 10, 'neck': 5, 'ua': 10, 'la': 80, 'wr': 5, 'kn': 10}, istasyon='Rampa')
-    git(pc, 'stations'); denetle(pc.is_visible('#alBtn') and pc.is_hidden('#aktarBtn') and pc.locator('#mnav button:visible').all_inner_texts() == ['Analiz', 'Kayıtlar', 'Rapor'], 'bilgisayarda “Telefondan al” ve üç ana sekme var')
+    git(pc, 'stations'); denetle(pc.is_visible('#alBtn') and pc.is_hidden('#aktarBtn') and pc.locator('#mnav button:visible').all_inner_texts() == ['Analiz', 'Kayıtlar'], 'bilgisayarda “Telefondan al” ve iki ana sekme var')
     for _ in range(2): pc.set_input_files('#jsonFile', {'name': 'durus-aktarim.txt', 'mimeType': 'text/plain', 'buffer': dosya}); pc.wait_for_timeout(300)
     r = pc.evaluate("(()=>{const S=window.__durus.S; return [S.records.length,S.sites.length,S.stations.length,S.records.every(r=>S.tasks.some(t=>t.id===r.taskId)),S.field.length];})()")
     denetle(r == [2, 1, 1, True, 1], f'iki kez alınsa da kayıt çoğalmıyor, aynı adlı istasyonda birleşiyor {r}')
@@ -285,14 +292,14 @@ def test_formlar_basili(b, base):
     print('Bütün yöntemlerin çıktısı aynı basılı form düzeninde, tek sayfa')
     from pypdf import PdfReader
     def pdf(pg, dugme):
-        with pg.expect_download(timeout=30000) as d: pg.click(dugme)
+        with pg.expect_download(timeout=30000) as d: rap(pg, *dugme)
         r = PdfReader(d.value.path()); return len(r.pages), r.pages[0].extract_text()
     def excel(pg, dugme):
-        with pg.expect_download(timeout=30000) as d: pg.click(dugme)
+        with pg.expect_download(timeout=30000) as d: rap(pg, *dugme)
         return zipfile.ZipFile(d.value.path()).read('xl/sharedStrings.xml').decode('utf8')
     pg = yeni_sayfa(b, base + '#posture', dil='tr-TR')
     elle_ac(pg, {'trunk': 42, 'neck': 25, 'ua': 60, 'la': 40, 'wr': 20, 'kn': 35}, 'lift')
-    n, t = pdf(pg, '#pPdf'); x = excel(pg, '#pXl')
+    n, t = pdf(pg, ('p', 'pdf')); x = excel(pg, ('p', 'xl'))
     denetle(n == 1 and all(w in t for w in ('REBA DEĞERLENDİRME FORMU', 'A GRUBU', 'TABLO C', 'ÇALIŞMA DURUŞU')), f'REBA PDF tek sayfa, basılı formun bölümleriyle ({n})')
     # gövde 3, boyun 2, bacak 2 → A 5; üst kol 3, alt kol 2, bilek 2 → B 5; C 6
     denetle(all(w in x for w in ('● 20–60° fleksiyon', 'A SKORU = Tablo A 5 + yük 0', 'B SKORU = Tablo B 5 + kavrama 0', 'REBA = Tablo C 6 + aktivite 0', '● 4–7')) and x.count('● 5<') == 1 and '● 6<' in x, 'REBA Excel: seçilen satırlar ve tablo hücreleri işaretli, puanlar tutuyor')
@@ -301,7 +308,7 @@ def test_formlar_basili(b, base):
         pg = yeni_sayfa(b, base + yol + '#tasks', dil=dil); hepsi(pg); pg.click('#advT'); kotu = []; turkce = []
         for k in ['niosh', 'ocra', 'qec', 'rosa', 'lmm', 'kim', 'si', 'rsi', 'noise', 'nmq']:
             yontem(pg, k); pg.click('#fExample') if pg.is_visible('#fExample') else None
-            n, t = pdf(pg, '#fPdf')
+            n, t = pdf(pg, ('f', 'pdf'))
             if n != 1: kotu.append(f'{k}:{n}')
             if '→' in t or '\ufffd' in t: kotu.append(k + ': çizilmeyen işaret')
             if yol: turkce += [f'{k}:{w}' for w in re.findall(r'[A-Za-zçğıöşüÇĞİÖŞÜ]*[çğıöşÇĞİŞ][a-zçğıöşü]*|\bYok\b|\bHesap\b|HESAP|SONUC', t) if w != 'Duruş']
@@ -369,7 +376,7 @@ def test_ingilizce_disa_aktarma(b, base):
     with pg.expect_download() as d: pg.click('#jsonDl')
     denetle(d.value.suggested_filename.startswith('durus-backup-'), 'yedek dosyası adı İngilizce: ' + d.value.suggested_filename)
     # Excel
-    with pg.expect_download() as d: pg.click('#xlSite')
+    with pg.expect_download() as d: rap(pg, 'site', 'xl')
     yol = d.value.path(); z = zipfile.ZipFile(yol)
     xml = ' '.join(z.read(n).decode('utf8') for n in z.namelist() if n.startswith('xl/') and n.endswith('.xml'))
     metin = re.sub(r'<[^>]+>', ' ', xml).replace('Dispatch dock', '')
@@ -377,7 +384,7 @@ def test_ingilizce_disa_aktarma(b, base):
     # PDF
     try:
         import pypdf
-        with pg.expect_download(timeout=30000) as d: pg.click('#pdfSite')
+        with pg.expect_download(timeout=30000) as d: rap(pg, 'site', 'pdf')
         pdf = ' '.join(p.extract_text() for p in pypdf.PdfReader(d.value.path()).pages)
         denetle('Eksik' not in pdf and 'type and reviewed by the assessor' not in pdf, 'PDF: "Eksik" yok, düzeltilmemiş satırlar "gözden geçirildi" denmiyor (C17)')
         denetle('have not been reviewed' in pdf, 'PDF: satırların gözden geçirilmediği yazıyor')
@@ -603,12 +610,12 @@ def test_tarih_kaynak_yuvarlama(b, base):
     denetle('Due: 1 Dec 2026' in ac and not GGAA.search(ac), 'İngilizcede termin "1 Dec 2026", gg/aa/yyyy yok (C46): ' + ','.join(re.findall(r'Due: [^·\n]*', ac)))
     git(pg, 'report'); pg.wait_for_timeout(150)
     denetle(not GGAA.search(pg.inner_text('main')), 'İstasyonlar sayfasında gg/aa/yyyy yok')
-    with pg.expect_download() as d: pg.click('#xlSite')
+    with pg.expect_download() as d: rap(pg, 'site', 'xl')
     z = zipfile.ZipFile(d.value.path()); stil = z.read('xl/styles.xml').decode('utf8')
     denetle('d mmm yyyy' in stil and 'dd/mm/yyyy' not in stil and 'dd.mm.yyyy' not in stil, 'Excel tarih hücreleri "d mmm yyyy"')
     try:
         import pypdf
-        with pg.expect_download(timeout=30000) as d: pg.click('#pdfSite')
+        with pg.expect_download(timeout=30000) as d: rap(pg, 'site', 'pdf')
         pdf = ' '.join(p.extract_text() for p in pypdf.PdfReader(d.value.path()).pages)
         denetle(not GGAA.search(pdf) and re.search(r'Date: \d{1,2} [A-Z][a-z]{2,3} \d{4}', pdf), 'PDF tarihi "14 Dec 2026" biçiminde, gg/aa/yyyy yok')
         ic = re.findall(r'could not be verified|extrapolated|No fully worked example', pdf)
@@ -667,7 +674,7 @@ def test_ocra_toplu_sifir(b, base):
     denetle(csv[0].endswith(';set_in_bulk') and csv[1].endswith(';"Force (Borg CR-10), Posture, Additional factors"'), f'CSV’de set_in_bulk sütunu: {csv[1][-70:]}')
     try:
         import pypdf
-        with pg.expect_download(timeout=30000) as d: pg.click('#pdfSite')
+        with pg.expect_download(timeout=30000) as d: rap(pg, 'site', 'pdf')
         pdf = re.sub(r'\s+', ' ', ' '.join(p.extract_text() for p in pypdf.PdfReader(d.value.path()).pages))
         denetle('Set in bulk (“No issue in this section”, all 0): Force (Borg CR-10), Posture, Additional factors' in pdf, 'PDF istasyon ayrıntısında toplu seçilen bölümler yazıyor')
     except ImportError:
@@ -725,12 +732,12 @@ def test_isyeri_kurallari(b, base):
     git(pg, 'report'); pg.click('#riskTbl [data-redit]'); pg.wait_for_timeout(120)
     denetle('Site rule: less than 400 min → F 6' in pg.inner_text('#editBody p.about'), 'satır penceresinde F gerekçesi “Site rule: less than 400 min → F 6”')
     pg.keyboard.press('Escape')
-    with pg.expect_download() as d: pg.click('#xlSite')
+    with pg.expect_download() as d: rap(pg, 'site', 'xl')
     z = zipfile.ZipFile(d.value.path()); paylasilan = z.read('xl/sharedStrings.xml').decode('utf8')
     denetle('Site rule: Fine-Kinney F 10 threshold 400 min per shift (default 120 min)' in paylasilan, 'Excel risk sayfasında “Site rule: …”')
     try:
         import pypdf
-        with pg.expect_download(timeout=30000) as d: pg.click('#pdfSite')
+        with pg.expect_download(timeout=30000) as d: rap(pg, 'site', 'pdf')
         pdf = re.sub(r'\s+', ' ', ' '.join(p.extract_text() for p in pypdf.PdfReader(d.value.path()).pages))
         denetle('Site rule: Fine-Kinney F 10 threshold 400 min per shift (default 120 min)' in pdf and 'Site rule: low participation: respondents < 1' in pdf, 'PDF’te “Site rule: …” (iki kural)')
         denetle('Site rule: 400 min or more per shift: F 10' in pdf, 'PDF risk tablosu notunda frekans bantları işyeri kuralıyla')

@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-jr2HIyq8aK/XiNCzFkzrO7k/V2CZbiT98f7/QTZxBTc=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-e/6O5yRUU0JwUMnVuCIvZ30xpXjku1g08wcyhpIb2Z0=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -431,7 +431,7 @@ select.need{border-color:#dc2626;box-shadow:0 0 0 3px #dc262633}
 .telis button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;min-height:56px;border-radius:12px;padding:10px 14px}
 .telis button span{font-weight:400;font-size:13px;color:var(--muted)}.telis button.primary span{color:#fff}
 /* Telefon görünümü (16 Aralık 2026): sahada kare çek, açıyı seç, puanı gör, kaydet. .tel yalnız telefonda, .pc yalnız geniş ekranda
-   görünür; hiçbir bölüm silinmez, telefonda Rapor, Rehber, Saha ve Önlemler “Diğer” altındadır. */
+   görünür; hiçbir bölüm silinmez, telefonda Rehber, Saha, Önlemler, Risk ve maliyet “Diğer” altındadır. */
 .mnav{display:flex;gap:4px;flex:1;margin-left:18px}.mnav button{border:0;background:transparent;border-radius:10px;color:var(--muted);font-weight:600;font-size:16px;padding:8px 14px;white-space:nowrap}.mnav button.on{background:var(--ink);color:#fff}.mnav .tel{display:none}
 @media (min-width:601px){#nav button:not(.alt),#nav.bos{display:none}#nav button.on{background:var(--acc2);color:var(--acc)}}
 .tel{display:none}
@@ -552,6 +552,9 @@ a.btnlink:hover{border-color:#c9cec8}
 .works button span{color:var(--muted);font-size:13.5px}.works button em{font-style:normal;font-weight:700;font-size:13px;color:var(--acc);margin-top:auto}
 .works button.on{border-color:var(--acc);background:var(--acc2)}
 .strip{grid-template-columns:1fr}.tile{min-height:0}
+.rap{border-color:var(--acc);color:var(--acc);font-weight:600}
+#rapDlg{border:0;border-radius:16px;padding:18px 20px;width:min(440px,calc(100vw - 24px));color:var(--ink)}#rapDlg::backdrop{background:rgba(0,0,0,.4)}#rapDlg .telis{grid-template-columns:1fr}
+@media (max-width:600px){#rapDlg{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
 .pnav{display:flex;justify-content:space-between;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:10px 0;z-index:5}
 .prisk{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
 #workCard canvas.ro{cursor:default;touch-action:auto}
@@ -567,7 +570,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
       <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="13" cy="4" r="2"/><path d="M12 7l-3 7 3 2v5M9 14l-3 4M12 9l5 2"/></svg></div>
       <div><h1>Duruş</h1><p>Ergonomi analiz merkezi</p></div>
     </div>
-    <div class="mnav" id="mnav" role="navigation" aria-label="Ana menü"><button data-mgo="home">Analiz</button><button data-mgo="stations">Kayıtlar</button><button class="pc" data-mgo="report">Rapor</button><button class="tel" id="mDiger" aria-expanded="false" aria-controls="nav">Diğer ▾</button></div>
+    <div class="mnav" id="mnav" role="navigation" aria-label="Ana menü"><button data-mgo="home">Analiz</button><button data-mgo="stations">Kayıtlar</button><button class="tel" id="mDiger" aria-expanded="false" aria-controls="nav">Diğer ▾</button></div>
     <button class="linkbtn pc" data-mgo="help">Nasıl çalışır?</button>
     <a class="langsw" href="en/" hreflang="en" lang="en" title="English version" data-dil="en">English</a>
   </div>
@@ -579,7 +582,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
     <button data-go="field">Saha</button>
     <button data-go="stations">İstasyonlar</button>
     <button data-go="actions">Önlemler</button>
-    <button data-go="report">Rapor</button>
+    <button data-go="report">Risk ve maliyet</button>
     <button data-go="help">Nasıl çalışır?</button>
   </nav>
 </header>
@@ -745,7 +748,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
         <div class="savebox">
           <div class="full ctxpick" id="pCtx"></div>
           <button class="primary wide full" id="saveBtn" style="margin-top:0">Analizi kaydet</button>
-          <div class="row full"><button class="xl small" id="pPdf">PDF formu</button><button class="xl small" id="pXl">Excel formu</button><button class="small" id="pNext">Aynı işten yeni kare</button><button class="small ghost" id="cancelBtn">Kapat</button></div>
+          <div class="row full"><button class="small" id="pNext">Aynı işten yeni kare</button><button class="small ghost" id="cancelBtn">Kapat</button></div>
           <details class="full ek"><summary>Not ve taraf</summary><div class="ekin"><label>Not<input id="pNote" placeholder="ör. alt raftan alım"></label><label>Değerlendirilen taraf<select id="pSide"><option value="">Belirtilmedi</option><option value="sag">Sağ</option><option value="sol">Sol</option></select></label></div></details>
         </div>
         <div class="tips" id="pTips"></div>
@@ -755,7 +758,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
       </div>
     </div>
   </div>
-  <div class="pnav" id="pnav"><button id="pBack">← Geri</button><button class="primary" id="pFwd">İleri →</button></div>
+  <div class="pnav" id="pnav"><button id="pBack">← Geri</button><button class="primary" id="pFwd">İleri →</button><button class="xl rap" id="pRap">Rapor oluştur</button></div>
 </section>
 
 <!-- ============ GÖREV FORMLARI ============ -->
@@ -779,7 +782,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
         <div class="savebox">
           <div class="full ctxpick" id="fCtx"></div>
           <button class="primary wide full" id="fSave" style="margin-top:0">Kaydet</button>
-          <div class="row full"><button class="xl small" id="fPdf">PDF formu</button><button class="xl small" id="fXl">Excel formu</button><button class="small ghost" id="fNew">Yeni / temizle</button><span class="pill" id="fEditing" hidden>Kayıt düzenleniyor</span></div>
+          <div class="row full"><button class="small ghost" id="fNew">Yeni / temizle</button><span class="pill" id="fEditing" hidden>Kayıt düzenleniyor</span></div>
           <details class="full ek"><summary>Not</summary><div class="ekin"><label>Not<input id="fNote" placeholder="isteğe bağlı"></label></div></details>
         </div>
         <div class="tips" id="fTips"></div>
@@ -787,7 +790,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
       </div>
     </div>
   </div>
-  <div class="pnav" id="fNav" hidden><button id="fBack">← Geri</button><div class="klive" id="fLive" aria-live="polite"></div><button class="primary" id="fFwd">İleri →</button></div>
+  <div class="pnav" id="fNav" hidden><button id="fBack">← Geri</button><div class="klive" id="fLive" aria-live="polite"></div><button class="primary" id="fFwd">İleri →</button><button class="xl rap" id="fRap">Rapor oluştur</button></div>
 </section>
 
 <!-- ============ KAYITLAR ============ -->
@@ -824,7 +827,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
 </section>
 <section class="view" data-view="stations" hidden>
   <div class="card">
-    <div class="row" style="justify-content:space-between"><h2 style="margin:0">İstasyonlar <button class="linkbtn hl" data-help="start">Nasıl?</button></h2><div class="row"><select id="siteSel" class="sitesel"></select><button class="small" id="siteEdit">İşyerini düzenle</button><button class="small" id="siteRules">İşyeri kuralları</button><button class="primary" id="stAdd">+ İstasyon</button></div></div>
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">İstasyonlar <button class="linkbtn hl" data-help="start">Nasıl?</button></h2><div class="row"><select id="siteSel" class="sitesel"></select><button class="small" id="siteEdit">İşyerini düzenle</button><button class="small" id="siteRules">İşyeri kuralları</button><button id="stAdd">+ İstasyon</button><button class="primary xl" id="siteRap">Rapor oluştur</button></div></div>
     <div class="tel" style="margin-top:10px"><button class="primary wide" id="aktarBtn">Bilgisayara aktar</button><p class="muted" style="margin:6px 0 0">Kayıtları ve fotoğrafları tek dosya yapar. Dosyayı kendine gönder, bilgisayarda İstasyonlar sayfasındaki “Telefondan al” ile aç.</p></div>
     <div class="pc" style="margin-top:10px"><button id="alBtn">Telefondan al</button></div>
     <details class="ack"><summary>Açıklama</summary><p class="about">Yapı: İşyeri → İstasyon → Görev. Analizler göreve kaydedilir; istasyonun riski, görevlerindeki güncel ölçümlerin en kötüsüdür.</p></details>
@@ -847,11 +850,6 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
 
 <!-- ============ RAPOR ============ -->
 <section class="view" data-view="report" hidden>
-  <div class="card">
-    <h2>Rapor <button class="linkbtn hl" data-help="reports">Nasıl?</button></h2>
-    <p class="about" id="repAd"></p>
-    <div class="row" style="margin-top:10px"><button class="primary xl" id="pdfSite">PDF rapor indir</button><button class="xl" id="xlSite">Excel (bu işyeri)</button></div>
-  </div>
   <div class="card">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Risk değerlendirme tablosu <button class="linkbtn hl" data-help="risk">Nasıl?</button></h2><div class="seg" id="rmSeg"><button data-rm="fk">Fine-Kinney</button><button data-rm="l5">5×5 matris</button></div></div>
     <details class="ack"><summary>Açıklama</summary><p class="about">Her istasyon × risk alanı bir satırdır. Değerler yöntem sonucundan önerilir; “Düzenle” ile işyerine göre düzelt. Tablo Excel ve PDF raporuna aynen girer.</p></details>
@@ -889,6 +887,9 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
 <div class="dlg" id="measDlg" hidden><div class="dlgin" id="measBody" role="dialog" aria-modal="true" aria-label="Mesafe ölç" style="max-width:960px;width:100%"></div></div>
 <div class="dlg" id="cardDlg" hidden><div class="dlgin" id="cardBody" role="dialog" aria-modal="true" aria-label="Yöntem kartı"></div></div>
 <button id="fMini" aria-label="Sonuca git"></button>
+<dialog id="rapDlg" aria-labelledby="rapT"><h2 id="rapT">Rapor oluştur</h2><p class="muted" id="rapN"></p><div class="telis">
+  <button id="rapPdf"><b>PDF</b><span>Yazdırmak, imzalamak ve göndermek için</span></button>
+  <button id="rapXl"><b>Excel</b><span>Üzerinde düzenleme yapmak için</span></button></div><button class="ghost wide" id="rapX">Vazgeç</button></dialog>
 <div id="toast"></div>
 
 <script>
@@ -1967,15 +1968,15 @@ function updMini(){const m=document.getElementById('fMini'), fr=document.getElem
   if(sc){const b=results({type:S.ftab,data:sc.base})[0][1]; m.innerHTML='<span><span class="n">'+(n?n.textContent:'')+'</span>'+(l?l.textContent:'')+' <span style="opacity:.85;font-size:12.5px">· mevcut '+b.txt+'</span></span><span>Senaryo ↓</span>'; return;}
   m.innerHTML='<span><span class="n">'+(n?n.textContent:'')+'</span>'+(l?l.textContent:'')+'</span><span>Sonuç ↑</span>';}
 const VIEWS=['home','guide','posture','tasks','field','stations','actions','report','help'];
-// Ana menü üç bölüm; #nav o bölümün alt sekmeleridir (telefonda “Diğer” açılır ızgarası).
-const GRP={home:'a',posture:'a',tasks:'a',guide:'a',stations:'k',field:'k',actions:'k',report:'r',help:'h'};
+// Ana menü iki bölüm (Analiz, Kayıtlar); #nav o bölümün alt sekmeleridir (telefonda “Diğer” açılır ızgarası).
+const GRP={home:'a',posture:'a',tasks:'a',guide:'a',stations:'k',field:'k',actions:'k',report:'k',help:'h'};
 let view='home';
 // Sekme çubuğu taşıyorsa hangi kenarda devamı olduğunu soluklaştırarak göster.
 function navKenar(){const n=document.getElementById('nav'); if(!n)return; n.classList.toggle('sol',n.scrollLeft>2); n.classList.toggle('sag',n.scrollLeft+n.clientWidth<n.scrollWidth-2);}
 addEventListener('load',()=>{const n=document.getElementById('nav'); if(n){n.addEventListener('scroll',navKenar,{passive:true}); navKenar();} addEventListener('resize',navKenar);});
 function telNav(ac=false){$('header').classList.toggle('ac',ac); const g=GRP[view], dar=matchMedia('(max-width:600px)').matches, m=$$('#mnav button');
-  m[0].classList.toggle('on',g==='a'); m[1].classList.toggle('on',dar?view==='stations':g==='k'); m[2].classList.toggle('on',g==='r'); m[3].classList.toggle('on',view!=='stations'&&g!=='a'); m[3].setAttribute('aria-expanded',ac);
-  $$('#nav button').forEach(b=>b.classList.toggle('alt',GRP[b.dataset.go]===g)); $('#nav').classList.toggle('bos',g==='r'||g==='h');}
+  m[0].classList.toggle('on',g==='a'); m[1].classList.toggle('on',dar?view==='stations':g==='k'); m[2].classList.toggle('on',view!=='stations'&&g!=='a'); m[2].setAttribute('aria-expanded',ac);
+  $$('#nav button').forEach(b=>b.classList.toggle('alt',GRP[b.dataset.go]===g)); $('#nav').classList.toggle('bos',g==='h');}
 $('#mDiger').onclick=()=>telNav(!$('header').classList.contains('ac')); addEventListener('resize',()=>telNav($('header').classList.contains('ac')));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mf],[data-mgo]'); if(b)b.dataset.mf?go('tasks',b.dataset.mf):go(b.dataset.mgo);});
 function go(v,opt){
@@ -2006,13 +2007,13 @@ function itemCard(rec,actions=true){
   return `<div class="item">${img}<div class="meta"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(typeName(rec.type))}</b><span class="mono muted" style="font-size:12px">${when}</span></div>
     <div class="badges">${badges||'<span class="muted">Sonuç yok</span>'}</div>
     <div style="font-size:13px">${esc(rec.note)||'<span class="muted">Not yok</span>'}${rec.side?` <span class="muted">· ${rec.side==='sag'?'sağ taraf':'sol taraf'}</span>`:''}</div>
-    ${actions?`<div class="acts"><button data-open="${esc(rec.id)}">Aç</button><button data-kopya="${esc(rec.id)}">Yeniden ölç</button>${rec.type==='posture'&&rec.time!=null?`<button data-seek="${esc(rec.id)}">Videoda git</button>`:''}<button class="xl" data-xl="${esc(rec.id)}">Excel</button><button class="danger" data-del="${esc(rec.id)}">Sil</button></div>`:`<div class="acts"><button data-open="${esc(rec.id)}">Aç</button><button data-kopya="${esc(rec.id)}">Yeniden ölç</button></div>`}
+    ${actions?`<div class="acts"><button data-open="${esc(rec.id)}">Aç</button><button data-kopya="${esc(rec.id)}">Yeniden ölç</button>${rec.type==='posture'&&rec.time!=null?`<button data-seek="${esc(rec.id)}">Videoda git</button>`:''}<button class="xl" data-xl="${esc(rec.id)}">Rapor</button><button class="danger" data-del="${esc(rec.id)}">Sil</button></div>`:`<div class="acts"><button data-open="${esc(rec.id)}">Aç</button><button data-kopya="${esc(rec.id)}">Yeniden ölç</button></div>`}
   </div></div>`;
 }
 function bindItemActions(root){
   root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openRecord(b.dataset.open));
   root.querySelectorAll('[data-seek]').forEach(b=>b.onclick=()=>{const r=S.records.find(x=>x.id===b.dataset.seek); if(!vid.src){toast('Önce videoyu Duruş analizi sayfasında yeniden yükle.');return;} cur=null; workSel=r.adj.work||workSel; pstep=workSel?2:1; go('posture'); vid.pause(); vid.currentTime=r.time; setTimeout(()=>$('#player').scrollIntoView({behavior:'smooth'}),50);});
-  root.querySelectorAll('[data-xl]').forEach(b=>b.onclick=()=>{const r=S.records.find(x=>x.id===b.dataset.xl); if(r)exportRecord(r);});
+  root.querySelectorAll('[data-xl]').forEach(b=>b.onclick=()=>{const r=S.records.find(x=>x.id===b.dataset.xl); if(r)raporKayit(r);});
   root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(b.dataset.sure){dropRecord(b.dataset.del); persist(); go(view);} else {b.dataset.sure=1; b.textContent='Emin misin?';}});
 }
 // Kayıt silinince: önlemdeki yeniden ölçüm bağı kalkar; önceki/sonraki fotoğraf bu kaydın küçük resmiyse o kopya da silinir.
@@ -2033,10 +2034,10 @@ function renderHome(){
   const desk=location.protocol==='app:', bk=S.lastBk?Math.floor((Date.now()-new Date(S.lastBk))/864e5):null, need=recs.length>=3&&(bk==null||bk>=14);
   const dn=$('#dataNote'); dn.classList.toggle('warn',need);
   dn.innerHTML=`<span>🔒 <b>${desk?'Kayıtların yalnızca bu bilgisayarda saklanır':'Kayıtların yalnızca bu tarayıcıda saklanır'}</b>; hiçbir sunucuya gönderilmez. ${desk?'Bilgisayar değişirse ya da uygulama verisi silinirse kaybolur':'Tarayıcı verisi silinirse kaybolur'}, ara sıra yedek al.${recs.length?` <b>${bk==null?'Henüz yedek alınmadı.':bk===0?'Son yedek bugün alındı.':'Son yedek '+bk+' gün önce alındı.'}</b>`:''}</span><button class="small${esc(need?' primary':'')}" data-backup>Yedeği indir</button>`;
-  const NX=[['bodyMap','Hangi vücut bölgesi zorlanıyor?','Görevlerin bölge profilini gör, aynı bölgeyi art arda zorlamayan iş rotasyonu planla.','Rapor → Vücut bölgeleri'],
+  const NX=[['bodyMap','Hangi vücut bölgesi zorlanıyor?','Görevlerin bölge profilini gör, aynı bölgeyi art arda zorlamayan iş rotasyonu planla.','Risk ve maliyet → Vücut bölgeleri'],
     ['scen','Bu önlem işe yarar mı?','Formda ya da duruş analizinde “Senaryo dene” ile değerleri değiştir, sonucu mevcut durumla karşılaştır.','Formlara git'],
     ['scan','Videonun tamamını taramak','Duruş analizinde “Videoyu tara” belirli aralıklarla kare alıp noktaları otomatik bulur; vardiyadaki riskli süre payını çıkarır.','Duruş analizine git'],
-    ['roi','Yönetime ne sunarım?','Önlem planını, maliyet ve geri ödeme hesabını ve PDF raporu hazırla.','Rapora git']];
+    ['roi','Yönetime ne sunarım?','Önlem planını, maliyet ve geri ödeme hesabını ve PDF raporu hazırla.','Risk ve maliyete git']];
   $('#homeNext').innerHTML=recs.length?`<div class="card"><h2>Değerlendirmeden sonra</h2><div class="actions nextgrid">${NX.map(([k,t,d,go])=>`<button class="action" data-next="${esc(k)}"><b>${t}</b><span>${d}</span><em>${go} →</em></button>`).join('')}</div></div>`:'';
   $$('#homeNext [data-next]').forEach(b=>b.onclick=()=>{const k=b.dataset.next;
     if(k==='bodyMap'){go('report'); setTimeout(()=>$('#bodyMap').scrollIntoView({behavior:'smooth',block:'start'}),60);}
@@ -2363,7 +2364,7 @@ function showPs(){
   $('#works').innerHTML=WORKS.map(([k,n,x])=>`<button data-work="${k}" class="${w===k?'on':''}" aria-pressed="${w===k}"><b>${n}</b><span>${x}</span><em>${WORK[k].toUpperCase()}</em></button>`).join('');
   $$('#works button').forEach(b=>b.onclick=()=>pickWork(b.dataset.work));
   $('#pKopya').innerHTML=pstep===1&&!cur?kopyaBtn('posture'):'';
-  $('#pnav').hidden=all; $('#pBack').hidden=pstep===1; $('#pFwd').hidden=pstep===5||(pstep===1&&!ok)||(pstep===2&&!cur); $('#pNext').hidden=!(cur&&cur.id);
+  $('#pnav').hidden=all; $('#pBack').hidden=pstep===1; $('#pRap').hidden=pstep!==5; $('#pFwd').hidden=pstep===5||(pstep===1&&!ok)||(pstep===2&&!cur); $('#pNext').hidden=!(cur&&cur.id);
 }
 $$('#psteps button').forEach(b=>b.onclick=()=>{if(!badField('#workCard'))goStep(+b.dataset.pgo);});
 $('#pBack').onclick=()=>goStep(pstep-1); $('#pFwd').onclick=()=>ileri();
@@ -2860,9 +2861,9 @@ function kartBagla(k,d){
 function kartSync(){
   const k=S.ftab, d=fdraft[k], sec=$('[data-view="tasks"]'); const on=kartOn(k), all=on&&kartAll(k);
   sec.classList.toggle('fkart',on); sec.classList.toggle('all',all);
-  $('#fHead').hidden=false; $('#fTitle').textContent=fTabsOpen?'Yöntem seç':FORMS[k].n; $('#fCard').hidden=fTabsOpen; $('#fTabsT').textContent=fTabsOpen?'Forma dön':'Başka yöntem'; $('#fSteps').hidden=!on||fTabsOpen; $('#fNav').hidden=!on||all||fTabsOpen; $('#ftabs').hidden=!fTabsOpen; $('.fwrap').hidden=fTabsOpen; $('#fIntro').hidden=$('#fScenTop').hidden=true; $('#fTabsT').setAttribute('aria-expanded',fTabsOpen);
+  $('#fHead').hidden=false; $('#fTitle').textContent=fTabsOpen?'Yöntem seç':FORMS[k].n; $('#fCard').hidden=fTabsOpen; $('#fTabsT').textContent=fTabsOpen?'Forma dön':'Başka yöntem'; $('#fSteps').hidden=!on||fTabsOpen; $('#fNav').hidden=all||fTabsOpen; $('#ftabs').hidden=!fTabsOpen; $('.fwrap').hidden=fTabsOpen; $('#fIntro').hidden=$('#fScenTop').hidden=true; $('#fTabsT').setAttribute('aria-expanded',fTabsOpen);
   const L=$('.fwrap',sec)||document.querySelector('[data-view="tasks"] .fwrap'), left=L.children[0], right=L.children[1];
-  if(!on){left.hidden=right.hidden=false; $('#fMeta').hidden=k!=='cli'; $('#fRisk').innerHTML=''; return;}
+  if(!on){left.hidden=right.hidden=false; $('#fBack').hidden=$('#fFwd').hidden=$('#fLive').hidden=true; $('#fRap').hidden=false; $('#fMeta').hidden=k!=='cli'; $('#fRisk').innerHTML=''; return;}
   const N=KART[k].length, st=Math.min(fstep[k]||0,N), m=FORMS[k].calc(d), ms=missingReq(k,d);
   left.hidden=st===N&&!all; right.hidden=st!==N&&!all; $('#fMeta').hidden=k!=='niosh'||st!==0;
   $('#fKopya').hidden=st!==0; if(st!==0)$('#fExBar').hidden=true; else $('#fExBar').hidden=!hasExample(k);
@@ -2872,7 +2873,7 @@ function kartSync(){
   $('#fSteps').innerHTML=[...KART[k].map(a=>a[0]),'Sonuç'].map((t,i)=>`<li><button data-fgo="${i}" class="${i===st?'on':i<N&&!kartMiss(k,i).length?'done':''}"${i===st?' aria-current="step"':''}${all?' disabled':''}><i>${i<N&&i!==st&&!kartMiss(k,i).length?'✓':i+1}</i>${t}</button></li>`).join('');
   $$('#fSteps button').forEach(b=>b.onclick=()=>{if(!badField('#fFields'))kartGit(+b.dataset.fgo);}); // aralık dışı değer gizli adımda unutulmasın
   const lv=$('#fLive'); lv.hidden=st===N; lv.style.background=m.v==null?'#596159':LV[m.lv]; lv.innerHTML=m.v==null?`<span>${ms.length} alan kaldı</span>`:`<b>${m.txt}</b><span>${m.nm}</span>`;
-  $('#fBack').style.visibility=st?'':'hidden'; $('#fFwd').style.visibility=st===N?'hidden':'';
+  $('#fBack').hidden=$('#fFwd').hidden=false; $('#fBack').style.visibility=st?'':'hidden'; $('#fFwd').hidden=st===N; $('#fRap').hidden=st!==N;
   const ar=AREA_OF[k]; $('#fRisk').innerHTML=m.v==null?'':riskSatir(ar,{type:k,n:FORMS[k].short,m},{type:k,data:d});
 }
 function kartGit(i){const k=S.ftab, N=KART[k].length; 
@@ -3322,7 +3323,7 @@ async function addModelSheet(wb,rec,M){
     {views:[{showGridLines:false}],pageSetup:{paperSize:9,orientation:M.yon,fitToPage:true,fitToWidth:1,fitToHeight:1,horizontalCentered:true,margins:{left:.3,right:.3,top:.3,bottom:.35,header:.1,footer:.15}}});
   const SW=M.LW, RW=M.RW, SC=1, RC=SW.length+2, BH=16; ws.columns=[...SW,1.5,...RW].map(width=>({width}));
   const ln={style:'thin',color:{argb:'FF8A928C'}}, box={top:ln,left:ln,bottom:ln,right:ln}, A=h=>'FF'+h.slice(1).toUpperCase(), px=w=>w*7+5;
-  const hucre=async(r1,c1,r2,c2,c)=>{ if(r2>r1||c2>c1)ws.mergeCells(r1,c1,r2,c2); const q=ws.getCell(r1,c1), n=/^-?\d+(,\d+)?$/.test(c.t||'')&&c.h==='c'; q.value=n?+c.t.replace(',','.'):(c.t??''); 
+  const hucre=async(r1,c1,r2,c2,c)=>{ if(r2>r1||c2>c1)ws.mergeCells(r1,c1,r2,c2); const q=ws.getCell(r1,c1), n=/^[-+]?\d+(,\d+)?$/.test(c.t||'')&&c.h==='c'; q.value=n?+c.t.replace(',','.'):(c.t??''); if(n&&c.t[0]==='+')q.numFmt='"+"General'; 
     q.font={name:'Calibri',size:c.z||(c.k?8:10),bold:!!c.b||acik(c.f),color:{argb:acik(c.f)?'FFFFFFFF':'FF1B1F1D'}}; q.alignment={wrapText:true,vertical:'middle',horizontal:c.h==='c'?'center':'left'};
     for(let y=r1;y<=r2;y++)for(let x=c1;x<=c2;x++){const z=ws.getCell(y,x); z.border=box; if(c.f)z.fill=xfill(A(dolgu(c.f)));}
     if(c.img){const [iw,ih]=await imgSize(c.img), gw=[...Array(c2-c1+1)].reduce((a,_,i)=>a+px(ws.getColumn(c1+i).width),0), gh=(r2-r1+1)*BH*4/3, o=Math.min((gw-6)/iw,(gh-6)/ih), w=iw*o, h=ih*o; let off=(gw-w)/2, cc=c1; while(off>px(ws.getColumn(cc).width)&&cc<c2){off-=px(ws.getColumn(cc).width); cc++;}
@@ -3364,13 +3365,15 @@ function exportFormPdf(rec){
 function exportRecord(rec){
   withExcel(async wb=>{await addFormSheet(wb,rec); await saveWorkbook(wb,`Durus_${slug(rec.task)}_${slug(typeName(rec.type))}_${today()}.xlsx`);});
 }
-function draftFormRecord(){const k=S.ftab; return {id:'taslak',type:k,task:S.ctx.tk?tkLabel(S.ctx.tk):'',taskId:S.ctx.tk,note:$('#fNote').value.trim(),created:new Date().toISOString(),data:JSON.parse(JSON.stringify(fdraft[k]))};}
-function draftPostureRecord(){ if(!cur)return null; draw(); return {...JSON.parse(JSON.stringify(cur)),task:S.ctx.tk?tkLabel(S.ctx.tk):'',taskId:S.ctx.tk,note:$('#pNote').value.trim(),side:$('#pSide').value,created:new Date().toISOString(),thumb:makeThumb()}; }
+function draftFormRecord(){const k=S.ftab; return {id:'taslak',type:k,task:S.ctx.tk?tkLabel(S.ctx.tk):yerYeni.trim(),taskId:S.ctx.tk,note:$('#fNote').value.trim(),created:new Date().toISOString(),data:JSON.parse(JSON.stringify(fdraft[k]))};}
+function draftPostureRecord(){ if(!cur)return null; draw(); return {...JSON.parse(JSON.stringify(cur)),task:S.ctx.tk?tkLabel(S.ctx.tk):yerYeni.trim(),taskId:S.ctx.tk,note:$('#pNote').value.trim(),side:$('#pSide').value,created:new Date().toISOString(),thumb:makeThumb()}; }
 $('#xlAll').onclick=exportAll;
-$('#fXl').onclick=()=>{const r=draftFormRecord(); if(FORMS[r.type].calc(r.data).v==null){toast('Önce formu doldur.');return;} exportRecord(r);};
-$('#fPdf').onclick=()=>{const r=draftFormRecord(); if(FORMS[r.type].calc(r.data).v==null){toast('Önce formu doldur.');return;} exportFormPdf(r);};
-$('#pXl').onclick=()=>{const r=draftPostureRecord(); if(r)exportRecord(r);};
-$('#pPdf').onclick=()=>{const r=draftPostureRecord(); if(r)exportFormPdf(r);};
+/* Tek çıktı kapısı: “Rapor oluştur” her yerde aynı pencereyi açar, PDF ya da Excel seçilir. */
+function raporSec(ad,pdf,xl){const D=$('#rapDlg'); $('#rapN').textContent=ad; const sec=f=>()=>{D.close(); f();}; $('#rapPdf').onclick=sec(pdf); $('#rapXl').onclick=sec(xl); D.showModal();}
+$('#rapX').onclick=()=>$('#rapDlg').close(); $('#rapDlg').onclick=e=>{if(e.target.id==='rapDlg')e.target.close();};
+const raporKayit=r=>raporSec([results(r).map(([n,m])=>n+' '+m.txt).join(' · '),r.task].filter(Boolean).join(' · '),()=>exportFormPdf(r),()=>exportRecord(r));
+$('#fRap').onclick=()=>{if(badField('#fFields'))return; const r=draftFormRecord(); if(FORMS[r.type].calc(r.data).v==null||missingReq(r.type,r.data).length){toast('Önce formu doldur.');return;} raporKayit(r);};
+$('#pRap').onclick=()=>{const r=draftPostureRecord(); if(r)raporKayit(r);};
 
 /* =====================================================================
    14) İŞYERİ → İSTASYON → GÖREV YAPISI, ÖNLEM TAKİBİ
@@ -3436,7 +3439,7 @@ function formDlg({title,fields,onSave,onDelete,saveLabel,note}){
   setTimeout(()=>{const f=$('#editBody input[data-df],#editBody select[data-df]'); if(f&&!$('#editBody').contains(document.activeElement))f.focus();},60);
 }
 $('#editDlg').onclick=e=>{if(e.target.id==='editDlg')$('#editDlg').hidden=true;};
-function renderReport(){const t=S.sites.find(x=>x.id===curSite()), n=S.stations.filter(x=>x.site===t.id); $('#repAd').textContent=t.name+' · '+cnt(n.length,'istasyon')+' · '+cnt(n.reduce((a,x)=>a+recsOfStation(x.id).length,0),'kayıt'); renderStations(); renderActions();}
+function renderReport(){renderStations(); renderActions();}
 function refreshViews(){renderAllCtx(); if(view==='report')renderReport(); if(view==='stations')renderStations(); if(view==='actions')renderActions(); if(view==='home')renderHome();}
 
 function openSiteDlg(id){
@@ -4058,7 +4061,7 @@ function stationCard(s){
   const tks=S.tasks.filter(t=>t.st===s.id), rs=recsOfStation(s.id), acts=S.actions.filter(a=>a.st===s.id);
   const open=S.openSt&&S.openSt[s.id]!==undefined?S.openSt[s.id]:false;
   return `<div class="group" id="st_${esc(s.id)}"><div class="ghead"><div><button class="linkbtn" data-stog="${esc(s.id)}" style="font-size:16px;text-decoration:none">${open?'▾':'▸'} ${esc(s.name)}</button> <span class="muted">· ${cnt(tks.length,'görev')} · ${cnt(rs.length,'kayıt')}${s.workers?` · ${cnt(+s.workers,'çalışan')}`:''}${s.shiftH?` · ${String(s.shiftH).replace('.',',')} sa vardiya`:''}</span></div>
-    <div class="row" style="gap:6px"><button class="small" data-sted="${esc(s.id)}">Düzenle</button><button class="small" data-tkadd="${esc(s.id)}">+ Görev</button><button class="small xl" data-xls="${esc(s.id)}">Excel'e aktar</button><button class="small xl" data-pdfst="${esc(s.id)}">PDF indir</button></div></div>
+    <div class="row" style="gap:6px"><button class="small" data-sted="${esc(s.id)}">Düzenle</button><button class="small" data-tkadd="${esc(s.id)}">+ Görev</button><button class="small xl" data-xls="${esc(s.id)}">Rapor oluştur</button></div></div>
     ${open?`<div class="gbody">${s.desc?`<p class="about">${esc(s.desc)}</p>`:''}
       ${tks.map(t=>taskBlock(t)).join('')}
       ${exposureHTML(s)}
@@ -4084,8 +4087,7 @@ function bindStations(root){
   root.querySelectorAll('[data-tked]').forEach(b=>b.onclick=()=>openTaskDlg(b.dataset.tked));
   root.querySelectorAll('[data-tkgo]').forEach(b=>b.onclick=()=>{const t=tkOf(b.dataset.tkgo); S.ctx.st=t.st; S.ctx.tk=t.id; persist(); renderAllCtx(); go('guide'); toast('“'+t.name+'” seçildi; rehberden yöntemi seç, kayıtlar bu göreve gider.');});
   root.querySelectorAll('[data-acst]').forEach(b=>b.onclick=()=>{const t=S.tasks.find(x=>x.st===b.dataset.acst); openActionDlg(null,{tk:t&&t.id});});
-  root.querySelectorAll('[data-xls]').forEach(b=>b.onclick=()=>exportStation(b.dataset.xls));
-  root.querySelectorAll('[data-pdfst]').forEach(b=>b.onclick=()=>pdfReport([b.dataset.pdfst]));
+  root.querySelectorAll('[data-xls]').forEach(b=>b.onclick=()=>{const x=b.dataset.xls; raporSec(stOf(x).name,()=>pdfReport([x]),()=>exportStation(x));});
   root.querySelectorAll('[data-cg]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.chartM[g.dataset.cg]=b.dataset.cm; persist(); renderStations();}));
   bindItemActions(root); bindActions(root);
 }
@@ -4329,7 +4331,7 @@ function pdfReport(stIds){
         pairs.forEach(a=>{const vm=verOf(a); content.push({text:`${a.title} · ${tkLabel(a.tk)} · ${measLabel(a)}${vm&&vm.date?' · '+dateTR(vm.date):''}`,fontSize:9,bold:true,margin:[0,6,0,2]},
           {columns:[a.ver.phB?{width:170,stack:[{image:a.ver.phB,width:160},{text:'Önce: '+a.before.n+' '+a.before.txt,fontSize:8}]}:{width:170,text:''},a.ver.phA?{width:170,stack:[{image:a.ver.phA,width:160},{text:'Sonra'+(vm&&vm.s?': '+vm.s.n+' '+vm.s.txt:''),fontSize:8}]}:{width:170,text:''},{width:'*',text:condText(a),fontSize:8,color:'#57534e'}],columnGap:10,unbreakable:true});});}}
     // maliyet ve geri ödeme
-    { const C=roiCalc(site.id); if(C.has&&C.bad.length)content.push(H(N()+'Maliyet ve geri ödeme'),{text:'Maliyet girdilerinde geçerli aralıkta olmayan değer var; hesap rapora alınmadı. Rapor sayfasında düzelt.',fontSize:9,color:'#b42318'});
+    { const C=roiCalc(site.id); if(C.has&&C.bad.length)content.push(H(N()+'Maliyet ve geri ödeme'),{text:'Maliyet girdilerinde geçerli aralıkta olmayan değer var; hesap rapora alınmadı. Risk ve maliyet sayfasında düzelt.',fontSize:9,color:'#b42318'});
       else if(C.has){const f=v=>roiFmt(v,C.R), v=k=>C.R[k]===''||C.R[k]==null?'—':String(C.R[k]);
       content.push(H(N()+'Maliyet ve geri ödeme'),
         tbl(['*',110],['Varsayım','Değer'],ROI_F.map(([k,l,u])=>[cell(l),cell(k==='cost'&&(C.R.cost===''||C.R.cost==null)?f(C.cost)+' (önlem maliyetleri toplamı)':(u==='%'&&v(k)!=='—'?pctS(v(k)):v(k))+(u==='para'?' '+(C.R.cur||''):u==='%'?'':u==='×'?' ×':' '+u))])),
@@ -4597,13 +4599,13 @@ const HELP=[
   <li><b>Yöntemi seç.</b> Emin değilsen <a href="#" data-go="guide">Rehber</a>’deki birkaç soruyu cevapla; her risk alanı için önerilen yöntemi ve nedenini gösterir.</li>
   <li><b>Analizi yap ve kaydet.</b> Video veya fotoğraf varsa Duruş analizi, ölçüm veya gözlem varsa Formlar sayfasını kullan. Kaydederken “Nerede?” alanına istasyon adını yaz; yeni ad istasyonu kendiliğinden oluşturur.</li>
   <li><b>Önlem aç.</b> Kaydettikten sonra sonucun altındaki her önerinin yanında “+ Önlem” çıkar. Sorumlu ve termin ver.</li>
-  <li><b>Raporu al.</b> Rapor sayfasından PDF veya Excel indir.</li></ol>`},
+  <li><b>Raporu al.</b> Sonuç ekranında, kayıtta, istasyonda ya da işyerinde “Rapor oluştur”a dokun; PDF ya da Excel seç.</li></ol>`},
  {id:'pages',t:'Sayfalar ne işe yarar?',b:`<table class="cmp"><tbody>
   <tr><td><b>Başlangıç</b></td><td>Son kayıtlar ve hızlı giriş noktaları.</td></tr>
   <tr><td><b>Rehber</b></td><td>Hangi yöntemi ne zaman kullanacağını soran karar ağacı ve yöntem kartları.</td></tr>
   <tr><td><b>Saha</b></td><td>Sahada fotoğraf, video karesi ve kısa bilgi toplama; analizi sonra masada yaparsın.</td></tr>
   <tr><td><b>İstasyonlar</b></td><td>İşyeri → istasyon → görev yapısı, risk haritası, kayıtlar ve günlük maruziyet. Telefondaki kayıtlar buraya aktarılır.</td></tr>
-  <tr><td><b>Rapor</b></td><td>PDF ve Excel raporu, risk değerlendirme tablosu, vücut bölgeleri ve iş rotasyonu, maliyet ve geri ödeme, yedek.</td></tr>
+  <tr><td><b>Risk ve maliyet</b></td><td>Risk değerlendirme tablosu, vücut bölgeleri ve iş rotasyonu, maliyet ve geri ödeme, yedek.</td></tr>
   <tr><td><b>Duruş analizi</b></td><td>Videodan kare seçip eklem noktalarını işaretleme; iş türüne göre REBA, RULA ya da OWAS. Mesafe ölçme aracı da burada.</td></tr>
   <tr><td><b>Formlar</b></td><td>NIOSH, KIM, Liberty Mutual, OCRA, ROSA, Nordik ve diğer yöntemlerin formları.</td></tr>
   <tr><td><b>Önlemler</b></td><td>Tüm önlemlerin listesi, durumları, gecikenler ve önce/sonra sonuçları.</td></tr>
@@ -4638,7 +4640,7 @@ const HELP=[
   <li>Formlar sayfasında yöntemi seç. Kaldırmada tek tip / farklı yükler arasında geçiş yöntemin başındaki düğmededir.</li>
   <li>Alanları doldur; sonuç ve öneriler siz yazarken anında güncellenir. Her alanın altında nasıl ölçüleceği yazar.</li>
   <li>Görevi seç, “Kaydet”. Kaydettikten sonra önerilerden “+ Önlem” açabilirsin; aynı kaydı düzeltmek için değiştir ve “Değişiklikleri kaydet”.</li>
-  <li>“Yeni / temizle” formu sıfırlar. “Excel formu” o kaydın A4 değerlendirme formunu indirir.</li></ol>
+  <li>“Yeni / temizle” formu sıfırlar. “Rapor oluştur” o kaydın A4 değerlendirme formunu PDF ya da Excel olarak indirir.</li></ol>
   <p><b>OCRA’da “Bu bölümde sorun yok (tümü 0)”:</b> Kuvvet, Vücut duruşu ve Ek faktörler bölümlerinin başındaki düğme o bölümün boş alanlarını tek tıkla 0 yapar. Bu alanlar “toplu seçildi” diye işaretlenir; işaret kayıtta saklanır, hesap ayrıntısında, Excel formunda, CSV’de (toplu_secilen sütunu) ve PDF raporda görünür. Daha önce seçtiğin değerler değişmez; bir alanı sonradan tek tek değiştirirsen işareti kalkar. Süre, kol ve sıklık her zaman tek tek seçilir. Form yine boş açılır: 0 da bir seçimdir ve OCRA’da en düşük risk demektir.</p>
   <p><b>KIM-LHC duruş ağırlığı:</b> Resmî form duruş satırlarını yalnız piktogramla verir. Alanın altındaki “Piktogramı resmî BAuA formunda gör” düğmesi formu BAuA’nın kendi sitesinde, duruş bölümünün bulunduğu 2. sayfada yeni sekmede açar (Türkçe arayüzde Almanca asıl form, İngilizcede İngilizce form). Duruş piktogramları kopyalamaz ve göstermez; telif BAuA’dadır.</p>
   <p>Az kullanılan veya eski yöntemler (KIM 2001, Strain Index, HAL, gürültü, titreşim, sıcaklık, aydınlatma…) “İleri düzey yöntemleri göster” açıkken görünür.</p>
@@ -4676,7 +4678,7 @@ const HELP=[
   <li><b>Kontrol şart:</b> Model iki boyutlu görüntüden tahmin yapar. El, bilek ve kulak en sık kayan noktalardır; kişi kameraya dönükse ya da bir yeri kapalıysa açılar yanlış çıkar. Her noktayı kontrol et ve gerekirse sürükle.</li>
   <li>Bulunamayan noktalar boş kalır; onları elle koy.</li>
 </ul>`},
- {id:'rot',t:'Vücut bölgeleri ve iş rotasyonu',b:`<p>Rapor sayfasındaki bölge tablosu, her görevin altı vücut bölgesini (boyun, sırt-bel, omuz-üst kol, dirsek-ön kol, el-bilek, bacak-diz) ne düzeyde zorladığını gösterir. Düzeyler görevin güncel kayıtlarından gelir:</p>
+ {id:'rot',t:'Vücut bölgeleri ve iş rotasyonu',b:`<p>Risk ve maliyet sayfasındaki bölge tablosu, her görevin altı vücut bölgesini (boyun, sırt-bel, omuz-üst kol, dirsek-ön kol, el-bilek, bacak-diz) ne düzeyde zorladığını gösterir. Düzeyler görevin güncel kayıtlarından gelir:</p>
 <ul>
   <li><b>Duruş analizi:</b> REBA bileşen skorları (gövde, boyun, üst kol, ön kol, bilek, bacak). Açısı ölçülmeyen bölge boş kalır.</li>
   <li><b>QEC:</b> sırt, omuz-kol, el-bilek ve boyun için yöntemin kendi düzeyleri.</li>
@@ -4684,7 +4686,7 @@ const HELP=[
   <li><b>Nordik anketi:</b> son 12 ayda ya da son 7 günde şikâyet bildirenlerin oranı ayrı satırda.</li>
 </ul>
 <p><b>İş rotasyonu planı:</b> Rotasyona girecek görevleri seç. Uygulama, art arda gelen iki görevin aynı bölgeyi yüksek ya da çok yüksek düzeyde zorlamadığı sırayı arar (en fazla 8 görevde tüm sıralar denenir) ve sorunlu geçişleri işaretler. Bir bölge tüm görevlerde yüksekse ya da bir görev çok yüksekse uyarır: bu durumda rotasyon riski azaltmaz, yalnızca daha çok kişiye dağıtır. Rotasyon idari bir önlemdir; önce görevin kendisini iyileştir.</p>`},
- {id:'roi',t:'Maliyet ve geri ödeme',b:`<p>Rapor sayfasındaki hesap, önlemlere ayrılacak bütçeyi kas-iskelet rahatsızlıklarının yıllık maliyetiyle karşılaştırır.</p>
+ {id:'roi',t:'Maliyet ve geri ödeme',b:`<p>Risk ve maliyet sayfasındaki hesap, önlemlere ayrılacak bütçeyi kas-iskelet rahatsızlıklarının yıllık maliyetiyle karşılaştırır.</p>
 <ul>
   <li><b>Vaka maliyeti</b> = vaka başına kayıp iş günü × bir iş gününün maliyeti + diğer doğrudan maliyet (tedavi, ulaşım, idari işler).</li>
   <li><b>Yıllık maliyet</b> = yıllık vaka sayısı × vaka maliyeti × (1 + dolaylı maliyet çarpanı). Dolaylı maliyetler (yerine adam, fazla mesai, verim ve kalite kaybı) çoğu zaman doğrudan maliyetten büyüktür; ama işyerine göre çok değişir, bilinmiyorsa 0 bırak.</li>
@@ -4692,7 +4694,7 @@ const HELP=[
   <li>Önlem maliyeti boş bırakılırsa önlemlere girilen tahmini maliyetlerin toplamı kullanılır.</li>
   <li>Rakamlar senin tahminlerin olduğundan sonuç kesin değildir; yönetime sunarken varsayımları da yaz. Beklenen azalma için yeniden ölçümle doğrulanan iyileşmeler iyi bir dayanaktır.</li>
 </ul>`},
- {id:'risk',t:'Risk değerlendirme tablosu (Fine-Kinney / 5×5)',b:`<p>Rapor sayfasındaki tablo, her istasyonun her risk alanını bir satır yapar. Üstteki düğmeyle Fine-Kinney veya 5×5 matris seçilir.</p><ul>
+ {id:'risk',t:'Risk değerlendirme tablosu (Fine-Kinney / 5×5)',b:`<p>Risk ve maliyet sayfasındaki tablo, her istasyonun her risk alanını bir satır yapar. Üstteki düğmeyle Fine-Kinney veya 5×5 matris seçilir.</p><ul>
   <li><b>Olasılık</b> yöntemin risk düzeyinden önerilir.</li>
   <li><b>Frekans</b> görev süresinden: ${fkFreqTxt()}. Süre önce yöntemin kendi alanından (OCRA net tekrarlı iş süresi, RSI günlük süre, KIM tutma veya itme-çekme süresi, NIOSH toplam iş süresi, QEC ve Strain Index günlük süre, gürültü ve titreşim süreleri), yoksa saha kaydından, yoksa görevin süresinden alınır.</li>
   <li><b>Şiddet:</b> Kas-iskelet tehlikelerinde (duruş, elle taşıma, tekrarlı iş, ofis) 7 “iş günü kaybı” önerilir. Kayıt yöntemin kendi en üst risk bandındaysa 15 “meslek hastalığı / kalıcı hasar” önerilir: REBA 11 ve üstü, RULA 7, OWAS AC4, QEC çok yüksek, NIOSH LI veya CLI 3’ün üstünde, KIM 2001 50 ve üstü, KIM 2019 100 ve üstü, OCRA 14’ün üstünde, Strain Index 7’nin üstünde, RSI 10’un üstünde, LiFFT/DUET olasılık yarı yarıya ve üstü. Ofis yöntemlerinde 15 önerilmez. Düzenle penceresi her önerinin gerekçesini yazar. 5×5 matriste aynı kural 3 ve 4 ile uygulanır.</li>
@@ -4718,14 +4720,14 @@ const HELP=[
 </ul>
 <p><b>Duruş’un yeri:</b> Duruş’taki sonuçlar risk değerlendirmesine girdi ve karar desteği sağlar; tek başına resmî risk değerlendirmesi ya da tıbbi değerlendirme değildir. Sonuçları değerlendirme ekibiyle, özellikle iş güvenliği uzmanı ve işyeri hekimiyle birlikte yorumla. Mevzuatın güncel hâli için resmî kaynaklara (mevzuat.gov.tr, Resmî Gazete) bak.</p>`},
  {id:'reports',t:'Raporlar: PDF ve Excel',b:`<ul>
-  <li><b>PDF rapor</b> (Rapor sayfası veya istasyon kartındaki PDF): kapak, yönetici özeti, risk haritası, risk tablosu, istasyon ayrıntıları, önlem planı, yöntemler ve imza alanları.</li>
+  <li><b>PDF rapor</b> (Kayıtlar’da işyeri ya da istasyon için “Rapor oluştur”): kapak, yönetici özeti, risk haritası, risk tablosu, istasyon ayrıntıları, önlem planı, yöntemler ve imza alanları.</li>
   <li><b>Excel</b>: özet, risk tablosu, önlem planı, sonuçlar ve yöntem sayfaları; istasyon dosyasında her kaydın A4 formu (fotoğraflı).</li>
   <li><b>CSV</b>: her satır bir yöntem sonucu; Power BI veya pivot için.</li>
   <li>İlk PDF/Excel’de kütüphane internetten bir kez yüklenir; bağlantı yoksa indirme çalışmaz.</li></ul>`},
  {id:'data',t:'Veriler nerede, nasıl yedeklenir?',b:`<ul>
   <li>Tüm kayıtlar bu cihazdaki tarayıcıda saklanır; sunucuya gönderilmez. Tarayıcı verilerini silersen kayıtlar da silinir.</li>
-  <li><b>Ortak cihaz:</b> İşin bitince Rapor → Dışa / içe aktar → “Tümünü sil” bu cihazdaki bütün analiz kayıtlarını, saha kayıtlarını ve tam boy fotoğraflarını, önlemleri ve tanımları siler. Tek bir saha kaydını fotoğraflarıyla Saha sayfasındaki “Sil” ile silebilirsin.</li>
-  <li><b>Yedek:</b> Başlangıç ya da Rapor sayfasındaki “Yedeği indir” tüm kayıtları bir .json dosyasına indirir. Başka cihazda Rapor → “İçe aktar” ile bu dosyayı seç (aynı kayıt iki kez eklenmez). “JSON kopyala” da aynı yedeği panoya alır.</li>
+  <li><b>Ortak cihaz:</b> İşin bitince Risk ve maliyet → Dışa / içe aktar → “Tümünü sil” bu cihazdaki bütün analiz kayıtlarını, saha kayıtlarını ve tam boy fotoğraflarını, önlemleri ve tanımları siler. Tek bir saha kaydını fotoğraflarıyla Saha sayfasındaki “Sil” ile silebilirsin.</li>
+  <li><b>Yedek:</b> Başlangıç ya da Risk ve maliyet sayfasındaki “Yedeği indir” tüm kayıtları bir .json dosyasına indirir. Başka cihazda Risk ve maliyet → “İçe aktar” ile bu dosyayı seç (aynı kayıt iki kez eklenmez). “JSON kopyala” da aynı yedeği panoya alır.</li>
   <li>Saha fotoğraflarının tam boyları yedeğe girmez, yalnız küçük resimleri girer. Telefondaki “Bilgisayara aktar” dosyası tam boy fotoğrafları da taşır.</li>
   <li>Bellek dolarsa uygulama tam kareleri bırakıp küçük resimleri saklar ve uyarır. Eski kayıtları Excel’e aldıktan sonra temizleyebilirsin.</li>
   <li>Birden fazla kişinin aynı verilerle çalışması veya merkezî yedek gerekiyorsa uygulamanın bir sunucuda çalışması gerekir.</li></ul>`},
@@ -4761,8 +4763,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-gb-ac]'))retur
 /* ---------- başlat ---------- */
 $('#mzBtn').onclick=()=>{if(!cur||!cur.img){toast('Mesafe ölçmek için görüntülü bir kare gerekir.');return;} openMeasure({img:cur.img,cal:cur.cal,onCal:c=>{cur.cal=c;},pts:cur.points,kg:cur.adj.loadKg});};
 $$('#rmSeg button').forEach(b=>b.onclick=()=>{S.rm=b.dataset.rm; persist(); renderRiskTable();});
-$('#pdfSite').onclick=()=>pdfReport(null);
-$('#xlSite').onclick=()=>exportSite();
+$('#siteRap').onclick=()=>{const t=S.sites.find(x=>x.id===curSite()), st=S.stations.filter(x=>x.site===t.id); if(!st.some(x=>recsOfStation(x.id).length)){toast('Bu işyerinde kayıt yok.');return;} raporSec(t.name+' · '+cnt(st.length,'istasyon'),()=>pdfReport(null),()=>exportSite());};
 function exportSite(){const site=curSite(), sts=S.stations.filter(s=>s.site===site), recs=sts.flatMap(s=>recsOfStation(s.id)).sort((a,b)=>(a.task||'').localeCompare(b.task||'','tr')||a.created.localeCompare(b.created)); if(!recs.length){toast('Bu işyerinde kayıt yok.');return;} const sn=S.sites.find(x=>x.id===site).name;
   withExcel(async wb=>{addSummarySheet(wb,recs,sn+' · ergonomi değerlendirmesi'); addRiskSheet(wb,site,null); addActionsSheet(wb,site,null); addBodySheet(wb,site,null); addRoiSheet(wb,site); addResultsSheet(wb,recs); [...new Set(recs.map(r=>r.type))].forEach(t=>addTypeSheet(wb,t,recs.filter(r=>r.type===t))); await saveWorkbook(wb,`Durus_${slug(sn)}_${today()}.xlsx`);});}
 load(); ensureStructure(); persist(); S.guide=S.guide||{ans:{},path:{}}; S.adv=!!S.adv; if(!S.adv&&!CORE.has(S.ftab))S.ftab='niosh'; buildFtabs(); $('#fps').value=S.fps; refreshTaskList();
