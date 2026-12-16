@@ -865,10 +865,12 @@ def test_rehber_baglantisi(b, base):
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()
-        for t in (test_is_turu, test_yontem_uyusmazligi, test_kartli_kim, test_aci_kilavuzu, test_sade_akis, test_telefon, test_formlar_basili, test_once_sonra, test_ingilizce_disa_aktarma, test_aralik_ve_odak, test_pencere_ve_dil, test_bos_form, test_fine_kinney, test_tarih_kaynak_yuvarlama, test_ocra_toplu_sifir, test_baua_baglanti, test_isyeri_kurallari, test_geri_bildirim, test_rehber_baglantisi):
+        # Liste elle tutulmaz: dosyadaki her test_ işlevi çalışır (Aralık 2026: listeye yazılmayan üç sınama hiç koşmamıştı).
+        testler = [v for k, v in list(globals().items()) if k.startswith('test_')]
+        for t in testler:
             try: t(b, base)
             except Exception as e:
                 hatalar.append(f'{t.__name__}: {e}'); print('  ✗', t.__name__, e)
         b.close()
-    print(f'\n{len(hatalar)} hata' if hatalar else '\nHepsi geçti.')
+    print(f'\n{len(hatalar)} hata' if hatalar else f'\nHepsi geçti ({len(testler)} sınama).')
     sys.exit(1 if hatalar else 0)
