@@ -2,9 +2,10 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
-# 2026-12-16 (web ve masaüstü 2.0.1) · İki düzeltme
+# 2026-12-16 (web ve masaüstü 2.0.1) · Üç düzeltme
 
 - **OWAS:** Önce “Oturarak”, sonra “Çok sayıda duruş” seçilince bacaklar sessizce “oturuyor” kalıyor ve kategori düşük çıkabiliyordu; artık ayakta başlar.
+- **PDF form:** Yer adı uzun olunca form ikinci sayfaya taşıyor, duruş fotoğrafı orada kalıyordu; artık fotoğraf ve gerekirse yazı küçülür, form tek sayfada kalır.
 - **Sonuç sayısı:** Gürültü ve ısı stresinde büyük sonuç sayısı dar kartta iki satıra bölünmez.
 
 # 2026-12-16 (web ve masaüstü 2.0.0) · Sade menü

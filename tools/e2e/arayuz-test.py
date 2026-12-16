@@ -145,6 +145,24 @@ def test_is_turu_degisimi(b, base):
     denetle(pg.evaluate("(()=>{const n=document.querySelector('#fResult .num');return n.getBoundingClientRect().height<=parseFloat(getComputedStyle(n).fontSize)*1.3})()"), 'gürültü sonucu tek satırda')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_uzun_yer_adi(b, base):
+    print('PDF form: yer adı uzun olsa da tek sayfa, fotoğraf ve çizimler yerinde')
+    try: import pypdf
+    except ImportError: print('  (pypdf yok, atlandı)'); return
+    metin = {}
+    for yer_adi in ('Rampa', 'Yükleme alanı 3 numaralı kapının önü, akşam vardiyası'):
+        pg = yeni_sayfa(b, base + '#posture', 1200, 900, 'tr-TR'); pg.click('[data-work="lift"]'); pg.wait_for_timeout(200); pg.click('#sampleBtn')
+        pg.wait_for_selector('#pWork', state='hidden'); pg.wait_for_timeout(600); pg.click('#autoBtn')
+        pg.wait_for_function("!document.querySelector('#psteps [data-pgo=\"4\"]').disabled", timeout=60000)
+        adim(pg, 4); pg.fill('[data-adj="loadKg"]', '12'); adim(pg, 5); pg.fill('[data-yer]:visible', yer_adi)
+        with pg.expect_download(timeout=60000) as d: rap(pg, 'p', 'pdf')
+        r = pypdf.PdfReader(d.value.path()); denetle(len(r.pages) == 1, f'“{yer_adi[:20]}”: tek sayfa ({len(r.pages)})')
+        denetle(len(r.pages[0].images) == 1, 'çalışma duruşu fotoğrafı sayfada')
+        x = []; r.pages[0].extract_text(visitor_text=lambda t, cm, tm, *_: x.append((t.strip(), cm[4] + tm[4] * cm[0])) if t.strip() else None)
+        yerler = [round(k) for t, k in x if t.startswith(('Gövde 73', 'Boyun 0', 'Diz 47', 'Üst kol 53', 'Ön kol 39', 'Bilek 0'))]
+        denetle(len(yerler) == 6 and all(abs(p - q) > 30 for i, p in enumerate(yerler) for q in yerler[:i]), f'altı açı çizimi yan yana, üst üste binmiyor {yerler}')
+        denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_yontem_uyusmazligi(b, base):
     print('Yeniden ölçüm farklı yöntemle yapılırsa önleme bağlanmaz')
     pg = yeni_sayfa(b, base + '#posture', dil='tr-TR')
