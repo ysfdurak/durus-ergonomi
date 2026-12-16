@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-m0p5V5lMqrk6IYvTk2/1ARCOc2SxNavzySEuKCmayms=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-YmG7Z/STjTIfMllLYNJxrCSlG8ACRyFOEoouNftgUTc=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -1792,7 +1792,6 @@ Object.assign(FORMS,{
       {sec:'Posture and organisation'},
       {id:'pos',t:'sel',l:'Typical body posture',def:'3',o:[['3','3 · Trunk upright or slightly bent forward, no twisting; handle height free; leg space unobstructed'],['5','5 · Trunk inclined in the direction of movement or slight twist when pulling one-sided; handle fixed at 0.9–1.2 m; pulling with body weight'],['8','8 · Constrained posture: handle below 0.9 m or above 1.2 m, one-sided lateral force, obstructed view; leg space markedly restricted; frequent trunk twisting or side bending']],h:'Choose the typical posture. Marked bending during starting, braking and manoeuvring is scored under working conditions.'},
       {id:'org',t:'sel',l:'Work organisation / distribution over time',def:'0',o:[['0','Good: frequent task variation, no consecutive high loads'],['2','Restricted: rare task variation, occasional consecutive high loads'],['4','Unfavourable: hardly any variation, frequent consecutive loads and load peaks']]},
-      {id:'sex',t:'sel',l:'Performed by',def:'m',o:[['m','Male'],['f','Female (score × 1.3)']]},
       ck('pair','Two-person pushing-pulling (score × 0.7)')],
     calc(d){
       const vi=Math.max(0,KPP_VEH.findIndex(v=>v[0]===d.veh)), kg=+d.kg;
@@ -1804,8 +1803,9 @@ Object.assign(FORMS,{
       const exe=Math.min(4,(d.sink?3:0)+(+d.stop)+(d.turn?3:0)+(d.exact?1:0)+(d.fast?2:0));
       const veh=Math.min(4,(d.hdl?2:0)+(d.brk?3:0)+(d.whU?2:0)+(d.whD?2:0));
       const P=+d.pos, O=+d.org, sum=L+way+exe+veh+P+O, base=T*sum;
-      const fF=d.sex==='f'?1.3:1, fP=d.pair?.7:1, s=Math.round(base*fF*fP*10)/10;
-      const lv=grey?4:s<20?1:s<50?2:s<100?3:4, tips=[];
+      // Erkek ve kadın (× 1,3) puanı birlikte verilir, kayda yüksek olan geçer. Cinsiyetin sorulduğu eski kayıt (d.sex) kendi puanında kalır.
+      const fF=d.sex==='m'?1:1.3, fP=d.pair?.7:1, r1=x=>Math.round(x*10)/10, se=r1(base*fP), sk=r1(base*1.3*fP), s=d.sex==='m'?se:sk;
+      const bant=x=>grey?4:x<20?1:x<50?2:x<100?3:4, lv=bant(s), tips=[];
       if(grey) tips.push(['This weight cannot be moved safely with this device','Choose a more suitable device (e.g. drawbar or powered), split the load or use a mechanical tug.']);
       else if(L>=10) tips.push(['Load score high ('+String(L).replace('.','.')+')','Reduce the load or switch to a device type suited to this weight; scores are markedly lower for drawbar vehicles.']);
       if(way>=3) tips.push(['Floor','Level the floor, remove thresholds and potholes, use ramps or powered help on slopes.']);
@@ -1817,7 +1817,7 @@ Object.assign(FORMS,{
       const bn=['','Low','Moderately increased','Substantially increased','High'];
       return {v:s,txt:String(s).replace('.','.'),lv,tips,nm:bn[lv]+' load',
         ac:grey?'This weight cannot be moved safely with this device (grey area on the form).':['','Physical overload unlikely.','Overload possible for less resilient people; design and preventive measures are useful.','Overload possible even with normal resilience; design and preventive measures should be considered.','Overload likely; design measures needed.'][lv],
-        prt:{T,cols:[d.sex==='f'?'Female':'Male'],rows:[['Load and device',L],['Floor',way],['Working conditions',exe],['Vehicle properties',veh],['Posture',P],['Work organisation',O]],res:[s],lv:[lv],fac:[...(fF!==1?[['Female worker',1.3]]:[]),...(fP!==1?[['Work done by two people',.7]]:[])]},
+        prt:{T,cols:['Male','Female'],rows:[['Load and device',L,L],['Floor',way,way],['Working conditions',exe,exe],['Vehicle properties',veh,veh],['Posture',P,P],['Work organisation',O,O]],res:[se,sk],lv:[bant(se),bant(sk)],fac:fP!==1?[['Work done by two people',.7]]:[],kat:[1,1.3]},
         bd:`Time score ${f2(T)} (${d.tm==='dur'?tv+' min':tv+' m'}/day)<br>Load ${String(L).replace('.','.')}${grey?' (grey area)':''} + floor ${way} + conditions ${exe} + vehicle ${veh} + posture ${P} + organisation ${O} = ${String(sum).replace('.','.')}<br>${f2(T)} × ${String(sum).replace('.','.')} = ${fF!==1||fP!==1?`${String(Math.round(base*10)/10).replace('.','.')}${fF!==1?' × 1.3 (woman)':''}${fP!==1?' × 0.7 (two people)':''} = `:''}<b>${String(s).replace('.','.')}</b><br>Bands: below 20 · 20–50 · 50–100 · 100+ (approximate limits)`};
     }}
 });
@@ -3034,104 +3034,98 @@ function exportTask(task){
   });
 }
 /* ---------- KIM değerlendirme formu: Excel ve PDF (16 Aralık 2026) ----------
-   formModel tek kaynaktır; addKimSheet (Excel) ve kimPdf (PDF) aynı modeli basar. Ekran hızlı doldurmak, çıktı imza ve denetim
-   içindir: bütün seçenekler resmî formun sırasıyla yazılır, seçilen satır ● ile işaretlenir (siyah-beyaz baskıda da okunur).
-   Çalışanın adı uygulamaya yazılmaz ve saklanmaz; çıktıda elle doldurulacak boş satırdır (KVKK). */
-const KIM_BANT=[['< 20','1','Low','Physical overload unlikely.'],['20 – < 50','2','Slightly to moderately increased','Overload possible for less resilient people; job design changes are useful.'],['50 – < 100','3','Substantially increased','Physical overload is also possible for normally resilient persons; workplace redesign should be considered.'],['≥ 100','4','High','Overload likely; job redesign needed.']];
+   Düzen, sahada kullanılan basılı formu izler: tek yatay sayfa, üstte çalışan/değerlendiren, siyah başlıklı ağırlık çizelgeleri,
+   lacivert formül satırı, altta risk bölgesi. formModel tek kaynaktır: sol ve sağ sütunu satır satır verir, Excel ve PDF aynı
+   satırları basar. Seçilen hücre ● ile işaretlenir (siyah-beyaz baskıda da okunur). Çalışanın adı uygulamada tutulmaz, çıktıda
+   elle yazılır (KVKK). Sol sütun 14, sağ sütun 3 birimlik ızgaradır; hücre {t:metin, s:birim, h:hizalama, f:dolgu, b:kalın, g:çizimler}. */
+const KIM_BANT=[['< 20','Low load: physical overload is unlikely.'],['20 – < 50','Slightly increased load: overload is possible for less resilient persons; workplace redesign is helpful.'],['50 – < 100','Substantially increased load: overload is also possible for normally resilient persons; consider workplace redesign.'],['≥ 100','High load: overload is likely; workplace redesign is necessary.']];
+const VEH_K={wb:'Wheelbarrow',ht:'Sack truck',bin:'Waste bin',sw:'Cage cart',cont:'Large container',fx4:'Fixed + swivel castors',fx6:'6 wheels',drw:'Pallet truck',rail:'Monorail',crane:'Overhead crane'};
 function formModel(rec){
-  const k=rec.type, F=FORMS[k], d=rec.data||{}, m=F.calc(d), P=m.prt, t=tkOf(rec.taskId), s=t&&stOf(t.st), site=S.sites.find(x=>x.id===(s?s.site:curSite()))||{}, out=[];
-  // Zemin puanı araca göre değişir (KPP_WAY sütunu)
-  const wc=k==='kimpp'?(KPP_VEH.find(v=>v[0]===d.veh)||[,,0])[2]:0, zem=v=>wc<0?'0':String(KPP_WAY[+v][wc]);
-  let b=null; F.fields.forEach(f=>{
-    if(f.sec){b={t:f.sec,r:[],liste:f.liste}; out.push(b); return;}
-    if((f.show&&!f.show(d))||f.id==='tm')return;
-    if(f.t==='num'){b.r.push({k:'deger',l:f.l,v:fmtN(+d[f.id])+(f.u?' '+f.u:'')}); return;}
-    if(f.t==='chk'){const [l,p]=kartMetin(f,'',f.l); b.r.push({k:'sec',l,p,on:!!d[f.id]}); return;}
-    if(f.pair){b.r.push({k:'pw',v:String(d[f.id])}); return;}
-    if(f.mat){b.r.push({k:'mat',l:f.l,o:f.o.map(([v,l])=>({p:kartMetin(f,v,l)[1]||'0',on:String(d[f.id])===v}))}); return;}
-    // Liste bölümleri formdaki gibi tek sıra: yalnız olası elverişsiz durumlar, sonda “Yok”.
-    if(b.liste){f.o.filter(([v])=>v!=='0').forEach(([v,l])=>{const [x,p]=kartMetin(f,v,l); b.r.push({k:'sec',l:(onEk(f,x)?f.l+': ':'')+x,p,on:String(d[f.id])===v});}); return;}
-    if(f.id==='veh'||f.o.length===2&&f.id!=='sex'){b.r.push({k:'deger',l:f.l,v:optLabel(f.o,d[f.id])}); return;}
-    const bos=b.r.length&&!b.r.some(x=>x.k!=='sec'); if(!bos||f.l!==b.t)b.r.push({k:'bas',l:f.l});
-    f.o.forEach(([v,l])=>{const [x,p]=kartMetin(f,v,l); b.r.push({k:'sec',l:x,p:f.id==='way'?zem(v):p||(v==='0'?'0':p),on:String(d[f.id])===v});});
-  });
-  out.filter(x=>x.liste).forEach(x=>x.r.push({k:'sec',l:'None: no unfavourable condition in this section',p:'0',on:!x.r.some(y=>y.on)}));
-  return {k,m,P,bl:out.filter(x=>x.r.length),ad:F.n,tam:LIBK[k]?LIBK[k].full:F.n,
-    bas:[['Worker name / ID','','Evaluator name / ID',site.assessor||''],['Worker department',s&&s.dept||'','Evaluator department',''],['Worker role',t?t.name:'','Evaluator role',''],
-      ['Description of the work',[rec.task,rec.note].filter(Boolean).join(' · '),'Date',new Date(rec.created||Date.now()).toLocaleDateString('en-GB',DTF)],['Location',[site.name,s&&s.name].filter(Boolean).join(' · '),'Duration (min/shift)',t&&t.min?String(t.min):'']],
-    oneri:(m.tips||[]).map(x=>x[0]+': '+x[1])};
+  const k=rec.type, F=FORMS[k], d=rec.data||{}, m=F.calc(d), P=m.prt, t=tkOf(rec.taskId), st=t&&stOf(t.st), site=S.sites.find(x=>x.id===(st?st.site:curSite()))||{};
+  const sol=[], sag=[], fld=id=>F.fields.find(f=>f.id===id), num=v=>typeof v==='number'?fmtN(Math.round(v*100)/100):v;
+  const isr=(on,x)=>(on?'● ':'')+x, bas=(a,n,x)=>a.push([{t:x,s:n,f:'blk'}]);
+  // Zaman çizelgesi: bandın üst sınırı; girilen değer hangi banda düşüyorsa işaretli (ara değerde puan orantılıdır).
+  const zaman=(ad,tab,v)=>{const i=v==null?-1:tab.findIndex(x=>v<=x[0]), q=i<0&&v!=null?tab.length-1:i; sol.push([{t:ad,s:1,f:'gr',b:1,k:1},...tab.map((x,n)=>({t:isr(n===q,String(x[0])),s:1,h:'c',k:1,f:n===q?'on':'',b:n===q}))]);};
+  const zpuan=tab=>sol.push([{t:'Weight',s:1,f:'gr',b:1,k:1},...tab.map(x=>({t:num(x[1]),s:1,h:'c',b:1}))]);
+  const secenek=(id,o={})=>{const f=fld(id); if(o.bas)sag.push([{t:o.bas,s:3,f:'gr',b:1}]); f.o.filter(([v])=>!o.sifirsiz||v!=='0').forEach(([v,l])=>{const [x,p]=kartMetin(f,v,l), on=String(d[id])===v; sag.push([{t:isr(on,(o.sifirsiz&&onEk(f,x)?f.l+': ':'')+x),s:2,f:on?'on':'',b:on},{t:o.p?o.p(v):p||(v==='0'?'0':''),s:1,h:'c',f:on?'on':'',b:1}]);});};
+  const isaret=id=>{const f=fld(id), [x,p]=kartMetin(f,'',f.l), on=!!d[id]; sag.push([{t:isr(on,x),s:2,f:on?'on':'',b:on},{t:p,s:1,h:'c',f:on?'on':'',b:1}]);};
+  const yok=ids=>{const on=ids.every(i=>fld(i).t==='chk'?!d[i]:String(d[i])==='0'); sag.push([{t:isr(on,'None'),s:2,f:on?'on':'',b:on},{t:'0',s:1,h:'c',f:on?'on':'',b:1}]);};
+  if(k==='kim19'){
+    bas(sol,14,'TIME RATING · lifting, holding, carrying operations per day: '+num(+d.n)); zaman('up to …',KIM19_T,+d.n); zpuan(KIM19_T);
+    bas(sol,14,'POSITION RATING · body posture'); sol.push([3,3,1,3,3,1].map((w,i)=>({t:['Start / finish','Finish / start','Pts'][i%3],s:w,f:'gr',b:1,h:'c'})));
+    for(let i=0;i<5;i++)sol.push(Object.assign([0,1].flatMap(b=>{const v=PWB[b][i], on=v===String(d.pw), [x,y]=pwPair(v), f=on?'on':''; return [{g:FIG.pw[x],s:3,f,key:'pw'+x},{g:FIG.pw[y],s:3,f,key:'pw'+y},{t:isr(on,v+(+v>=9?'*':'')),s:1,h:'c',b:1,f}];}),{u:2}));
+    sol.push([{t:'Additional posture points (max. 6 in total)',s:8,f:'gr',b:1},...['None','Occasional','Frequent'].map(x=>({t:x,s:2,f:'gr',b:1,h:'c'}))]);
+    ['tw','far','ra','os'].forEach(id=>{const f=fld(id); sol.push([{t:f.l,s:8},...f.o.map(([v,l])=>{const on=String(d[id])===v; return {t:isr(on,kartMetin(f,v,l)[1]||'0'),s:2,h:'c',f:on?'on':'',b:on};})]);});
+    sol.push([{t:'* KIM-ABP (body postures) is also recommended. The drawings are Duruş’s own; order and points follow the BAuA form.',s:14,k:1}]);
+    bas(sag,3,'LOAD RATING · effective load: '+num(+d.kg)+' kg'); sag.push(['Effective load','Male','Female'].map((x,i)=>({t:x,s:1,f:'gr',b:1,h:i?'c':''})));
+    const li=KIM19_LB.findIndex(x=>+d.kg<=x); KIM19_LB.forEach((b,i)=>{const on=i===li, f=on?'on':''; sag.push([{t:isr(on,i?(b===Infinity?'> 40 kg':`> ${KIM19_LB[i-1]} – ${b} kg`):'3 – 5 kg'),s:1,f,b:on},{t:num(KIM19_M[i]),s:1,h:'c',f,b:on},{t:num(KIM19_F[i]),s:1,h:'c',f,b:on}]);});
+    secenek('hd',{bas:'Load handling'});
+    bas(sag,3,'WORKING CONDITIONS RATING · unfavourable conditions'); ['rom','grip','clim','sp','clo','hc'].forEach(id=>fld(id).t==='chk'?isaret(id):secenek(id,{sifirsiz:1})); yok(['rom','grip','clim','sp','clo','hc']);
+    secenek('org',{bas:'Work organisation'});
+  }else{
+    const sure=d.tm==='dur', wc=(KPP_VEH.find(v=>v[0]===d.veh)||[,,0])[2], vi=KPP_VEH.findIndex(v=>v[0]===d.veh), bi=KPP_LB.findIndex(x=>+d.kg<=x);
+    bas(sol,14,'TIME RATING · '+(sure?'daily duration: '+num(+d.dur)+' min':'daily distance: '+num(+d.dist)+' m')); zaman('m',KPP_DIST,sure?null:+d.dist); zaman('dk',KPP_DUR,sure?+d.dur:null); zpuan(KPP_DIST);
+    bas(sol,14,'TRANSPORT DEVICE RATING · total weight: '+num(+d.kg)+' kg');
+    sol.push(Object.assign([{t:'Weight (incl. device)',s:4,f:'gr',b:1},...KPP_VEH.map((v,i)=>({g:[vehSvg(v[0])],key:'veh'+v[0],s:1,f:i===vi?'on':''}))],{u:2}));
+    sol.push(Object.assign([{t:'',s:4,f:'gr'},...KPP_VEH.map((v,i)=>({t:VEH_K[v[0]],s:1,k:1,h:'c',f:i===vi?'on':'gr'}))],{u:2}));
+    KPP_LB.forEach((b,i)=>sol.push([{t:i?(b===Infinity?'> 1300 kg':`> ${KPP_LB[i-1]} – ${b} kg`):'≤ 50 kg',s:4,b:i===bi,f:i===bi?'on':''},...KPP_LOAD[i].map((v,q)=>{const on=i===bi&&q===vi; return {t:isr(on,v==null?'100':num(v)),s:1,h:'c',b:on,f:on?'on':v==null?'koyu':''};})]));
+    sol.push([{t:'Dark cell: this weight cannot be moved reliably with this device.',s:14,k:1}]);
+    bas(sol,14,'POSITION RATING · body posture'); const pf=fld('pos'); pf.o.forEach(([v,l])=>{const [x,p]=kartMetin(pf,v,l), on=String(d.pos)===v, f=on?'on':''; sol.push(Object.assign([{g:[FIG.pos[v]],key:'pos'+v,s:2,f},{t:isr(on,x),s:11,f,b:on},{t:p,s:1,h:'c',b:1,f}],{u:2}));});
+    bas(sag,3,'WORKING CONDITIONS RATING · driveway'); secenek('way',{p:v=>wc<0?'0':String(KPP_WAY[+v][wc])}); secenek('slope',{sifirsiz:1});
+    bas(sag,3,'MOVEMENT RATING · working conditions (max. 4)'); ['sink','stop','turn','exact','fast'].forEach(id=>fld(id).t==='chk'?isaret(id):secenek(id,{sifirsiz:1})); yok(['sink','stop','turn','exact','fast']);
+    bas(sag,3,'DEVICE PROPERTIES (max. 4)'); ['hdl','brk','whU','whD'].forEach(isaret); yok(['hdl','brk','whU','whD']);
+    secenek('org',{bas:'Work organisation'});
+  }
+  // Formül ve hesap
+  const iki=P.cols.length>1, w=iki?2:4, top=q=>P.rows.reduce((a,x)=>a+x[1+q],0);
+  sol.push([{t:'RISK SCORE = TIME RATING × ('+P.rows.map(x=>x[0].replace(/ \(.*/,'').toLocaleUpperCase(document.documentElement.lang==='en'?'en':'tr')).join(' + ')+')'+P.fac.map(x=>' × '+num(x[1])).join(''),s:14,f:'nav',h:'c'}]);
+  const hs=(l,vs,o={})=>[{t:l,s:10,...o},...vs.map((v,q)=>({t:num(v),s:w,h:'c',...o,...(o.lv?{f:'lv'+P.lv[q]}:{})}))];
+  if(iki)sol.push(hs('',P.cols,{f:'gr',b:1}));
+  sol.push(hs('Sum of ratings: '+P.rows.map(x=>x[0].replace(/ \(.*/,'')+' '+(x[1]===x[2]||!iki?num(x[1]):num(x[1])+'/'+num(x[2]))).join(' + '),P.cols.map((_,q)=>top(q))),hs('× Time rating'+P.fac.map(x=>' × '+x[0]+' '+num(x[1])).join(''),P.cols.map(()=>P.T)),...(P.kat?[hs('× Gender factor',P.kat)]:[]),hs('RISK SCORE',P.res,{b:1,lv:1}));
+  bas(sag,3,'RISK RANGE'); KIM_BANT.forEach(([a,x],i)=>{const kim=P.cols.filter((_,q)=>P.lv[q]===i+1), on=kim.length>0, f=on?'on':''; sag.push([{t:isr(on,(i+1)+' · '+a+' · '+x),s:2,f,b:on},{t:kim.join(' / '),s:1,h:'c',f,b:1,k:1}]);});
+  return {k,m,sol,sag,ad:k==='kim19'?'BAuA FORM · LIFTING, HOLDING, CARRYING':'PUSHING AND PULLING (KIM-PP) FORM',tam:LIBK[k].full,
+    bas:[['Worker name / ID','','Evaluator name / ID',site.assessor||''],['Worker department',st&&st.dept||'','Evaluator department',''],['Worker role','','Evaluator role',''],
+      ['Description of the work',[t?t.name:'',rec.note].filter(Boolean).join(' · '),'Date',new Date(rec.created||Date.now()).toLocaleDateString('en-GB',DTF)]],lok:[site.name,st&&st.name].filter(Boolean).join(' · ')};
 }
-// Duruş hücresini PNG'ye çevirir (Excel SVG göstermez).
+const svgDis=(x,w,h)=>x.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/width="\d+" height="\d+"/,`width="${w}" height="${h||w}"`).replace(/currentColor/g,'#1b1f1d').replace(' aria-hidden="true"','');
+const svgOran=x=>{const m=x.match(/viewBox="0 0 (\d+) (\d+)"/); return m?m[1]/m[2]:1;};
+// Çizimi PNG'ye çevirir (Excel SVG göstermez); aynı çizim bir kez çevrilir.
 const FPNG={};
-async function pwPng(i){ if(FPNG[i])return FPNG[i]; const n=FIG.pw[i].length, c=document.createElement('canvas'); c.width=n*120; c.height=120; const g=c.getContext('2d');
-  for(let x=0;x<n;x++){const im=new Image(); await new Promise((ok,no)=>{im.onload=ok; im.onerror=no; im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgDis(FIG.pw[i][x],120));}); g.drawImage(im,x*120,0,120,120);}
-  return FPNG[i]={src:c.toDataURL('image/png'),n};}
-const svgDis=(x,w)=>x.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/width="\d+" height="\d+"/,`width="${w}" height="${w}"`).replace(/currentColor/g,'#1b1f1d').replace(' aria-hidden="true"','');
+async function figPng(key,list){ if(FPNG[key])return FPNG[key]; const H=120, ws=list.map(x=>Math.round(H*svgOran(x))), c=document.createElement('canvas'); c.width=ws.reduce((a,b)=>a+b,0); c.height=H; const g=c.getContext('2d'); let x=0;
+  for(let i=0;i<list.length;i++){const im=new Image(); await new Promise((ok,no)=>{im.onload=ok; im.onerror=no; im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgDis(list[i],ws[i],H));}); g.drawImage(im,x,0,ws[i],H); x+=ws[i];}
+  return FPNG[key]={src:c.toDataURL('image/png'),o:c.width/H};}
+const DOLGU={blk:'#1b1f1d',nav:'#0b2a5b',gr:'#eceeea',on:'#cfe9e2',koyu:'#b9bfba'}, dolgu=f=>!f?null:f.startsWith('lv')?LV[+f.slice(2)]:DOLGU[f], acik=f=>f==='blk'||f==='nav'||(f||'').startsWith('lv');
 async function addKimSheet(wb,rec){
   const M=formModel(rec), tn=typeName(rec.type), ws=wb.addWorksheet(sheetName(wb,shortWords(rec.task||'Record',Math.max(8,28-tn.length))+' · '+tn),
-    {views:[{showGridLines:false}],pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:.4,right:.4,top:.45,bottom:.5,header:.2,footer:.25}}});
-  ws.columns=[22,24,9,22,24,9].map(width=>({width})); let r=1;
-  const ln={style:'thin',color:{argb:'FFB8BFB9'}}, box={top:ln,left:ln,bottom:ln,right:ln};
-  const put=(a,b,v,o={})=>{if(b>a)ws.mergeCells(r,a,r,b); const c=ws.getCell(r,a); c.value=v; c.font={name:'Calibri',size:o.size||10,bold:!!o.b,color:{argb:o.c||'FF1B1F1D'}}; c.alignment={wrapText:true,vertical:'middle',horizontal:o.h||'left'}; if(o.f)c.fill=o.f; for(let x=a;x<=b;x++){const q=ws.getCell(r,x); if(!o.nb)q.border=box; if(o.f)q.fill=o.f;} return c;};
-  const son=h=>{ws.getRow(r).height=h; r++;}, SEC=xfill(XC.sec), HD=xfill(XC.hd), GR=xfill('FFF1F3EF');
-  const bant=t=>{put(1,6,t,{b:1,c:XC.white,f:HD}); son(19);};
-  const yuk=(t,w)=>Math.max(17,14*estLines(t,w));
-  put(1,6,M.ad,{b:1,size:16,h:'center'}); son(28); put(1,6,M.tam,{size:9,c:XC.muted,h:'center'}); son(16);
-  M.bas.forEach(([a,b,c,e])=>{put(1,1,a,{b:1,f:GR}); put(2,3,b); put(4,4,c,{b:1,f:GR}); put(5,6,e); son(Math.max(19,yuk(b,31),yuk(a,20),yuk(c,20)));});
-  put(1,1,'Worker signature',{b:1,f:GR}); put(2,3,''); put(4,4,'Evaluator signature',{b:1,f:GR}); put(5,6,''); son(30); son(6);
-  for(const B of M.bl){
-    bant(B.t); let mat=0;
-    for(const x of B.r){
-      if(x.k==='deger'){put(1,3,x.l,{f:GR}); put(4,6,x.v,{b:1}); son(yuk(x.v,52));}
-      else if(x.k==='bas'){put(1,6,x.l,{b:1,f:GR}); son(17);}
-      else if(x.k==='sec'){const o=x.on?{b:1,f:SEC}:{}; put(1,5,(x.on?'● ':'○ ')+x.l,o); put(6,6,x.p===''?'':x.p,{...o,h:'center'}); son(yuk(x.l,98));}
-      else if(x.k==='mat'){if(!mat++){put(1,3,'',{f:GR}); ['None','Occasional','Frequent'].forEach((t,i)=>put(4+i,4+i,t,{b:1,f:GR,h:'center'})); son(17);}
-        put(1,3,x.l); x.o.forEach((o,i)=>put(4+i,4+i,(o.on?'● ':'')+o.p,{h:'center',...(o.on?{b:1,f:SEC}:{})})); son(yuk(x.l,52));}
-      else if(x.k==='pw'){
-        [1,4].forEach(c=>{put(c,c,'Start / finish',{b:1,f:GR,h:'center'}); put(c+1,c+1,'Finish / start',{b:1,f:GR,h:'center'}); put(c+2,c+2,'Points',{b:1,f:GR,h:'center'});}); son(17);
-        for(let i=0;i<5;i++){for(const [bi,c] of [[0,1],[1,4]]){const v=PWB[bi][i], on=v===x.v, o=on?{f:xfill('FFCFE9E2')}:{}, pr=pwPair(v); put(c,c,'',o); put(c+1,c+1,'',o); put(c+2,c+2,(on?'● ':'')+v+(+v>=9?'*':''),{b:1,h:'center',size:12,...o});
-            for(const q of [0,1]){const p=await pwPng(pr[q]), W=36*p.n, cw=[22,24][q]*7+5; ws.addImage(wb.addImage({base64:p.src,extension:'png'}),{tl:{nativeCol:c-1+q,nativeColOff:Math.round(Math.max(2,(cw-W)/2)*9525),nativeRow:r-1,nativeRowOff:4*9525},ext:{width:W,height:36},editAs:'oneCell'});}}
-          son(33);}
-        put(1,6,'* KIM-ABP (body postures) is also recommended. The posture drawings are Duruş’s own; order and points follow the BAuA form.',{size:8,c:XC.muted}); son(15);}
-    }
-    son(5);
-  }
-  const P=M.P, iki=P.cols.length>1; bant('Score calculation');
-  const satir=(l,vs,o={})=>{put(1,4,l,o); if(iki){put(5,5,vs[0],{...o,h:'center'}); put(6,6,vs[1],{...o,h:'center'});} else put(5,6,vs[0],{...o,h:'center'}); son(17);};
-  satir('',P.cols,{b:1,f:GR}); P.rows.forEach(([l,...v])=>satir(l,v)); const tp=i=>Math.round(P.rows.reduce((a,x)=>a+x[1+i],0)*100)/100;
-  satir('Total',P.cols.map((_,i)=>tp(i)),{b:1}); satir('× Time rating points',P.cols.map(()=>Math.round(P.T*100)/100)); P.fac.forEach(([l,v])=>satir('× '+l,[v]));
-  put(1,4,'= Risk score',{b:1,size:13}); P.res.forEach((v,i)=>put(5+i,iki?5+i:6,v,{b:1,size:14,h:'center',c:XC.white,f:lvFill(P.lv[i])})); son(26); son(5);
-  bant('Risk range'); KIM_BANT.forEach(([a,z,n,x],i)=>{const kim=P.cols.filter((_,q)=>P.lv[q]===i+1), on=kim.length>0, o=on?{b:1,f:SEC}:{}; put(1,1,(on?'● ':'○ ')+a,o); put(2,2,z+' · '+n,o); put(3,5,x,o); put(6,6,kim.join(' / '),{...o,h:'center',size:8}); son(yuk(x,52));}); son(5);
-  if(M.m.warn){put(1,6,M.m.warn,{b:1,c:'FF9A3412'}); son(18);}
-  bant('Actions'); (M.oneri.length?M.oneri:['No clear improvement point is visible.']).forEach(x=>{put(1,6,'• '+x); son(yuk(x,105));});
-  [['Action to take',''],['Responsible / due date','']].forEach(([a])=>{put(1,1,a,{b:1,f:GR}); put(2,6,''); son(24);});
-  ws.headerFooter.oddFooter='&L&8Duruş · '+(rec.task||'')+'&R&8Page &P / &N'; return ws;
+    {views:[{showGridLines:false}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1,horizontalCentered:true,margins:{left:.3,right:.3,top:.3,bottom:.35,header:.1,footer:.15}}});
+  const SW=[9.5,...Array(13).fill(7.6)], RW=[58,11,11], SC=1, RC=16, BH=16; ws.columns=[...SW,1.5,...RW].map(width=>({width}));
+  const ln={style:'thin',color:{argb:'FF8A928C'}}, box={top:ln,left:ln,bottom:ln,right:ln}, A=h=>'FF'+h.slice(1).toUpperCase(), px=w=>w*7+5;
+  const hucre=async(r1,c1,r2,c2,c)=>{ if(r2>r1||c2>c1)ws.mergeCells(r1,c1,r2,c2); const q=ws.getCell(r1,c1), n=/^-?\d+(,\d+)?$/.test(c.t||'')&&c.h==='c'; q.value=n?+c.t.replace(',','.'):(c.t??''); 
+    q.font={name:'Calibri',size:c.z||(c.k?8:10),bold:!!c.b||acik(c.f),color:{argb:acik(c.f)?'FFFFFFFF':'FF1B1F1D'}}; q.alignment={wrapText:true,vertical:'middle',horizontal:c.h==='c'?'center':'left'};
+    for(let y=r1;y<=r2;y++)for(let x=c1;x<=c2;x++){const z=ws.getCell(y,x); z.border=box; if(c.f)z.fill=xfill(A(dolgu(c.f)));}
+    if(c.g){const p=await figPng(c.key,c.g), id=wb.addImage({base64:p.src,extension:'png'}), /* her yere ayrı eklenir: ExcelJS aynı resim numarasını tekrar kullanınca yanlış resme bağlıyor */ cw=[...Array(c2-c1+1)].reduce((a,_,i)=>a+px(ws.getColumn(c1+i).width),0), ch=(r2-r1+1)*BH*4/3; let h=ch-5, w=h*p.o; if(w>cw-4){w=cw-4; h=w/p.o;}
+      let off=(cw-w)/2, cc=c1; while(off>px(ws.getColumn(cc).width)&&cc<c2){off-=px(ws.getColumn(cc).width); cc++;}
+      ws.addImage(id,{tl:{nativeCol:cc-1,nativeColOff:Math.round(off*9525),nativeRow:r1-1,nativeRowOff:Math.round((ch-h)/2*9525)},ext:{width:w,height:h},editAs:'oneCell'});}};
+  const TC=18; await hucre(1,1,1,TC,{t:M.ad,h:'c',b:1,z:18}); ws.getRow(1).height=28; let r=2;
+  for(const [a,b,x,e] of M.bas){await hucre(r,1,r,3,{t:a,f:'gr',b:1}); await hucre(r,4,r,15,{t:b}); await hucre(r,16,r,16,{t:x,f:'gr',b:1}); await hucre(r,17,r,18,{t:e}); ws.getRow(r).height=17; r++;}
+  await hucre(r,1,r,3,{t:'Signature',f:'gr',b:1}); await hucre(r,4,r,8,{t:''}); await hucre(r,9,r,15,{t:'Location: '+M.lok}); await hucre(r,16,r,16,{t:'Signature',f:'gr',b:1}); await hucre(r,17,r,18,{t:''}); ws.getRow(r).height=28; r++;
+  ws.getRow(r).height=6; r++; const R0=r;
+  const bas=async(rows,c0,W)=>{let y=R0; for(const row of rows){let c=c0, u=row.u||1; row.forEach(h=>{let w=0; for(let i=0;i<h.s;i++)w+=W[c-c0+i]; c+=h.s; if(h.t&&!h.g)u=Math.max(u,Math.min(3,estLines(h.t,w*(h.k?1.2:1.06)*(h.b?.95:1))));}); c=c0; for(const h of row){await hucre(y,c,y+u-1,c+h.s-1,h); c+=h.s;} y+=u;} return y;};
+  const y=Math.max(await bas(M.sol,SC,SW),await bas(M.sag,RC,RW)); for(let q=R0;q<y;q++)ws.getRow(q).height=BH;
+  ws.headerFooter.oddFooter='&L&7'+M.tam+'&R&7Duruş · '+(rec.task||''); return ws;
 }
 function kimPdfDoc(rec){
-  const M=formModel(rec), P=M.P, iki=P.cols.length>1, GR='#f1f3ef', ON='#cfe9e2', L={hLineWidth:()=>.5,vLineWidth:()=>.5,hLineColor:()=>'#b8bfb9',vLineColor:()=>'#b8bfb9',paddingTop:()=>2,paddingBottom:()=>2,paddingLeft:()=>4,paddingRight:()=>4};
-  const tb=(widths,body,o={})=>({table:{widths,body,dontBreakRows:true},layout:L,margin:[0,0,0,5],...o}), bas=(t,n)=>[{text:t,bold:true,color:'#fff',fillColor:'#0f6b5f',colSpan:n},...Array(n-1).fill({})];
-  const yuv=on=>({canvas:[on?{type:'ellipse',x:4,y:5,r1:3.2,r2:3.2,color:'#0f6b5f'}:{type:'ellipse',x:4,y:5,r1:3,r2:3,lineWidth:.7,lineColor:'#8a928c'}],width:11});
-  const c=[{text:M.ad,fontSize:15,bold:true,alignment:'center'},{text:M.tam,fontSize:8,color:'#67706b',alignment:'center',margin:[0,0,0,5]},
-    tb([95,'*',100,'*'],[...M.bas.map(([a,b,x,e])=>[{text:a,bold:true,fillColor:GR},b||' ',{text:x,bold:true,fillColor:GR},e||' ']),[{text:'Worker signature',bold:true,fillColor:GR,margin:[0,5,0,5]},' ',{text:'Evaluator signature',bold:true,fillColor:GR,margin:[0,5,0,5]},' ']])];
-  const hucre=(i,on)=>({columns:[{text:'',width:'*'},...FIG.pw[i].map(x=>({svg:svgDis(x,24),width:24})),{text:'',width:'*'}],columnGap:1,...(on?{fillColor:ON}:{})});
-  M.bl.forEach(B=>{
-    const pw=B.r.find(x=>x.k==='pw'), mt=B.r.filter(x=>x.k==='mat'), dg=B.r.filter(x=>!['pw','mat'].includes(x.k));
-    if(pw){const h=t=>({text:t,bold:true,fillColor:GR,alignment:'center',fontSize:7.5});
-      c.push(tb(['*','*',28,'*','*',28],[bas(B.t,6),[h('Start / finish'),h('Finish / start'),h('Points'),h('Start / finish'),h('Finish / start'),h('Points')],
-        ...[0,1,2,3,4].map(i=>[0,1].flatMap(b=>{const v=PWB[b][i], on=v===pw.v, [x,y]=pwPair(v); return [hucre(x,on),hucre(y,on),{text:(on?'● ':'')+v+(+v>=9?'*':''),bold:true,alignment:'center',margin:[0,6,0,0],...(on?{fillColor:ON}:{})}];}))],{unbreakable:true,margin:[0,0,0,1]}),
-        {text:'* KIM-ABP (body postures) is also recommended. The posture drawings are Duruş’s own; order and points follow the BAuA form.',fontSize:6.5,color:'#67706b',margin:[0,0,0,5]}); }
-    if(mt.length)c.push(tb(['*',48,48,48],[bas(B.t,4),['',...['None','Occasional','Frequent'].map(t=>({text:t,bold:true,alignment:'center'}))].map(x=>typeof x==='string'?{text:' ',fillColor:GR}:{...x,fillColor:GR}),...mt.map(x=>[x.l,...x.o.map(o=>({text:(o.on?'● ':'')+o.p,alignment:'center',bold:o.on,...(o.on?{fillColor:ON}:{})}))])],{unbreakable:true}));
-    if(dg.length)c.push(tb(['*',60],[bas(B.t,2),...dg.map(x=>x.k==='deger'?(x.v.length>14?[{text:[x.l+': ',{text:x.v,bold:true}],colSpan:2},{}]:[x.l,{text:x.v,bold:true,alignment:'center'}]):x.k==='bas'?[{text:x.l,bold:true,fillColor:GR,colSpan:2},{}]
-      :[{columns:[yuv(x.on),{text:x.l,bold:x.on}],columnGap:3,...(x.on?{fillColor:ON}:{})},{text:x.p===''?' ':x.p,alignment:'center',bold:x.on,...(x.on?{fillColor:ON}:{})}])],{unbreakable:dg.length<16}));
-  });
-  const n=P.cols.length, h=(l,vs,o={})=>[{text:l,...o},...vs.map(v=>({text:typeof v==='number'?fmtN(Math.round(v*100)/100):v,alignment:'center',...o}))];
-  c.push({unbreakable:true,stack:[tb(['*',...P.cols.map(()=>70)],[bas('Score calculation',n+1),h(' ',P.cols,{bold:true,fillColor:GR}),...P.rows.map(([l,...v])=>h(l,v)),h('Total',P.cols.map((_,i)=>P.rows.reduce((a,x)=>a+x[1+i],0)),{bold:true}),h('× Time rating points',P.cols.map(()=>P.T)),...P.fac.map(([l,v])=>h('× '+l,[v])),
-      [{text:'= Risk score',bold:true,fontSize:11},...P.res.map((v,i)=>({text:fmtN(v),bold:true,fontSize:13,alignment:'center',color:'#fff',fillColor:hexOf(P.lv[i])}))]]),
-    tb([62,90,'*',54],[bas('Risk range',4),...KIM_BANT.map(([a,z,nm,x],i)=>{const kim=P.cols.filter((_,q)=>P.lv[q]===i+1), o=kim.length?{bold:true,fillColor:ON}:{}; return [{text:a,...o},{text:z+' · '+nm,...o},{text:x,...o},{text:kim.join(' / ')||' ',alignment:'center',...o}];})])]});
-  if(M.m.warn)c.push({text:M.m.warn,bold:true,color:'#9a3412',margin:[0,0,0,5]});
-  c.push({unbreakable:true,...tb([95,'*'],[bas('Actions',2),[{ul:M.oneri.length?M.oneri:['No clear improvement point is visible.'],colSpan:2},{}],[{text:'Action to take',bold:true,fillColor:GR,margin:[0,5,0,5]},' '],[{text:'Responsible / due date',bold:true,fillColor:GR,margin:[0,3,0,3]},' ']])});
-  return {pageSize:'A4',pageMargins:[30,26,30,32],info:{title:M.ad},defaultStyle:{font:'Roboto',fontSize:8.5,lineHeight:1.08},content:c,
-    footer:(a,b)=>({columns:[{text:'Duruş · '+(rec.task||''),fontSize:7,color:'#67706b'},{text:`${a} / ${b}`,alignment:'right',fontSize:7,color:'#67706b'}],margin:[30,10,30,0]})};
+  const M=formModel(rec), L={hLineWidth:()=>.5,vLineWidth:()=>.5,hLineColor:()=>'#8a928c',vLineColor:()=>'#8a928c',paddingTop:()=>1.3,paddingBottom:()=>1.1,paddingLeft:()=>2.5,paddingRight:()=>2.5};
+  const U=28.6, hc=(c,w,u)=>{const o={colSpan:c.s>1?c.s:undefined,fillColor:dolgu(c.f)||undefined,alignment:c.h==='c'?'center':'left'};
+    if(c.g){const H=22, tot=c.g.reduce((a,x)=>a+H*svgOran(x),0), q=Math.min(1,(w-6)/tot); return {columns:[{text:'',width:'*'},...c.g.map(x=>({svg:svgDis(x,H*svgOran(x)*q,H*q),width:H*svgOran(x)*q})),{text:'',width:'*'}],columnGap:0,...o};}
+    return {text:c.t||' ',bold:!!c.b||acik(c.f),color:acik(c.f)?'#ffffff':undefined,fontSize:c.k?5.8:c.f&&c.f.startsWith('lv')?11:7.3,margin:u>1&&c.s===1&&!c.k?[0,6,0,0]:undefined,...o};};
+  const tb=(rows,W)=>({table:{widths:W,dontBreakRows:true,body:rows.map(row=>{let i=0; return row.flatMap(c=>{let w=0; for(let q=0;q<c.s;q++)w+=W[i+q]+5.5; i+=c.s; return [hc(c,w,row.u),...Array(c.s-1).fill({})];});})},layout:L});
+  const e=(t,x={})=>({text:t||' ',...x}), g=t=>({text:t,bold:true,fillColor:DOLGU.gr});
+  return {pageSize:'A4',pageOrientation:'landscape',pageMargins:[20,14,20,16],info:{title:M.ad},defaultStyle:{font:'Roboto',fontSize:7.3,lineHeight:1},
+    footer:()=>({columns:[{text:M.tam,fontSize:6,color:'#67706b'},{text:'Duruş · '+(rec.task||''),alignment:'right',fontSize:6,color:'#67706b'}],margin:[20,3,20,0]}),
+    content:[{text:M.ad,fontSize:14,bold:true,alignment:'center',margin:[0,0,0,3]},
+      {table:{widths:[92,'*',70,132,170],body:[...M.bas.map(([a,b,x,y])=>[g(a),e(b,{colSpan:2}),{},g(x),e(y)]),[{...g('Signature'),margin:[0,4,0,4]},e(''),e('Location: '+M.lok,{margin:[0,4,0,4]}),{...g('Signature'),margin:[0,4,0,4]},e('')]]},layout:L,margin:[0,0,0,4]},
+      {columns:[{width:'auto',...tb(M.sol,Array(14).fill(U))},{width:'auto',...tb(M.sag,[233,33,33])}],columnGap:8}]};
 }
 function exportFormPdf(rec){
   toast('Preparing PDF…');

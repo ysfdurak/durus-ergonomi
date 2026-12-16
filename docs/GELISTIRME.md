@@ -151,7 +151,7 @@ Testi: `python3 tools/e2e/arayuz-test.py` (CI'da gerçek Chromium ile).
 
 **Bölüm biçimleri:** Bölümde `mat:1` çizelge (Yok / Ara sıra / Sık), `liste:1` tek liste demektir. Listede dokunulmayan satır 0 sayılır (resmî formdaki “yalnız varsa işaretle”); hiç dokunulmamış liste boş sayılır, “Yok” seçilmelidir.
 
-**Çıktı:** `formModel(rec)` tek kaynaktır; Excel (`addKimSheet`) ve PDF (`kimPdfDoc`) aynı modeli basar. Ekran hızlı doldurmak, çıktı imza ve denetim içindir. Bütün seçenekler yazılır, seçilen satır ● ile işaretlenir. Çalışanın adı uygulamada tutulmaz, çıktıda elle doldurulur (KVKK). Yöntem `calc` içinde `prt` (puan parçaları) döndürürse çıktı çalışır.
+**Çıktı:** `formModel(rec)` tek kaynaktır; Excel (`addKimSheet`) ve PDF (`kimPdfDoc`) aynı modeli basar. Düzen sahada kullanılan basılı KIM formuna göredir: tek yatay A4, solda zaman, araç ve konum, sağda yük, uygulama ve risk bölgesi, altta risk skoru formülü. Ekran hızlı doldurmak, çıktı imza ve denetim içindir. Bütün seçenekler yazılır, seçilen satır ● ile işaretlenir. Çalışanın adı uygulamada tutulmaz, çıktıda elle doldurulur (KVKK). Yöntem `calc` içinde `prt` (puan parçaları) döndürürse çıktı çalışır. Erkek ve kadın puanı iki yöntemde de birlikte verilir; kayda yüksek olan geçer (itme-çekmede kadın × 1,3, `prt.kat`). Cinsiyetin sorulduğu eski itme-çekme kayıtları kendi puanında kalır. ExcelJS'te aynı resim numarası birden çok hücrede kullanılınca yanlış resme bağlanıyor; bu yüzden her çizim ayrı eklenir ve test 20 çizimin hücresini denetler.
 
 **Neden 2019 sürümü?** BAuA yöntemleri 2019'da yeniledi. Sınırlar 10/25/50 yerine 20/50/100 olduğu için eski ve yeni puan karşılaştırılmaz; 2001 formu yalnız eski kayıtlar için durur.
 

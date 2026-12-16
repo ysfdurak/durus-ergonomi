@@ -150,14 +150,20 @@ def test_kartli_kim(b, base):
     denetle(pg.locator('#fResult .iki > div').count() == 2 and '63' in pg.inner_text('#fResult .iki'), 'erkek (63) ve kadın (77) puanı yan yana')
     # çıktılar: form başlığı, bütün bölümler, seçili satırlar, iki puan; çalışan adı uygulamada tutulmaz
     with pg.expect_download() as d: pg.click('#fXl')
-    z = zipfile.ZipFile(d.value.path()); x = z.read('xl/sharedStrings.xml').decode('utf8'); n_res = sum('media/' in n for n in z.namelist())
-    denetle(all(t in x for t in ('Çalışanın adı / sicili', 'Lokasyon', 'Değerlendirenin imzası', 'Puan hesabı', '● 7', '● İki elle, simetrik', '● Yok: bu bölümde')) and n_res >= 4, f'Excel formu: başlık, işaretli satırlar ve duruş çizimleri ({n_res} resim)')
+    z = zipfile.ZipFile(d.value.path()); x = z.read('xl/sharedStrings.xml').decode('utf8')
+    denetle(all(t in x for t in ('Çalışanın Adı/Sicili', 'Lokasyon: ', 'Değerlendirmeyi Yapanın Görevi', 'ZAMAN AĞIRLIĞI', 'YÜK AĞIRLIĞI', 'KONUM AĞIRLIĞI', 'UYGULAMA AĞIRLIĞI', 'RİSK SKORU = ', '● 7', '● İki elle, simetrik', '● Yok')), 'Excel formu basılı formun başlıkları ve bölümleriyle, seçilen satırlar işaretli')
+    # her duruş hücresinde doğru çizim: 20 resmin sırası resmî tablodaki dik/hafif/derin/çömelme gruplarıyla aynı olmalı
+    import hashlib
+    rel = dict(re.findall(r'Id="(\w+)"[^>]*Target="\.\./media/([^"]+)"', z.read('xl/drawings/_rels/drawing1.xml.rels').decode()) or [(a, b) for b, a in re.findall(r'Target="\.\./media/([^"]+)"[^>]*Id="(\w+)"', z.read('xl/drawings/_rels/drawing1.xml.rels').decode())])
+    sira = [hashlib.md5(z.read('xl/media/' + rel[e])).hexdigest() for e in re.findall(r'r:embed="(\w+)"', z.read('xl/drawings/drawing1.xml').decode())]
+    bek = [0,0,1,2, 0,1,1,3, 1,1,2,2, 0,2,2,3, 0,3,3,3]; es = {}
+    denetle(len(sira) == 20 and all(es.setdefault(g, h) == h for g, h in zip(bek, sira)) and len(set(es.values())) == 4, f'Excel: 20 duruş çizimi doğru hücrede ({len(sira)})')
     sh = z.read('xl/worksheets/sheet1.xml').decode('utf8'); denetle('<v>63</v>' in sh and '<v>77</v>' in sh, 'Excel: 63 ve 77 sayı olarak yazılı')
     try:
         import pypdf
         with pg.expect_download(timeout=30000) as d: pg.click('#fPdf')
         rd = pypdf.PdfReader(d.value.path()); t = ' '.join(p_.extract_text() for p_ in rd.pages)
-        denetle(len(rd.pages) == 2 and all(w in t for w in ('Çalışanın adı / sicili', 'Vücut duruşu', 'Risk bölgesi', '63', '77')), f'PDF formu 2 sayfa, başlık ve puanlar var ({len(rd.pages)})')
+        denetle(len(rd.pages) == 1 and all(w in t for w in ('Çalışanın Adı/Sicili', 'KONUM AĞIRLIĞI', 'RİSK BÖLGESİ', '63', '77')), f'PDF formu tek sayfa, başlık ve puanlar var ({len(rd.pages)})')
     except ImportError: print('  - pypdf yok, PDF formu atlandı')
     r_ = re.search(r'= (\S+)', pg.inner_text('#fRisk')).group(1)
     pg.click('[data-go="stations"]'); denetle(r_ in re.split(r'\s+', pg.inner_text('#riskTbl tbody tr')), f'sonuçtaki risk ({r_}) tabloyla aynı')
@@ -174,8 +180,10 @@ def test_kartli_kim(b, base):
     # itme-çekme
     pg.click('[data-go="tasks"]'); yontem(pg, 'kimpp'); pg.click('[data-kv="veh"][data-v="drw"]'); pg.fill('[data-ff="kg"]', '450'); pg.click('[data-kv="tm"][data-v="dist"]'); pg.fill('[data-ff="dist"]', '1200'); pg.click('#fFwd')
     pg.click('[data-kv="way"][data-v="1"]'); pg.click('[data-kv="slope"][data-v="0"]'); pg.click('#fFwd'); pg.click('[data-kl="stop|1"]'); pg.click('[data-kl="turn|1"]'); pg.click('[data-kl="turn|1"]'); pg.click('#fFwd')
-    for k, v in (('pos', 5), ('org', 0), ('sex', 'm')): pg.click(f'[data-kv="{k}"][data-v="{v}"]')
-    denetle('33' in pg.inner_text('#fLive'), 'itme-çekme 33: 3 × (4 + 1 + 1 + 0 + 5 + 0)')
+    for k, v in (('pos', 5), ('org', 0)): pg.click(f'[data-kv="{k}"][data-v="{v}"]')
+    pg.click('#fFwd'); denetle(all(x in pg.inner_text('#fResult') for x in ('33', '42,9')), 'itme-çekme erkek 33: 3 × (4 + 1 + 1 + 0 + 5 + 0), kadın 42,9: × 1,3')
+    g = "(x)=>{const F=window.__durus.FORMS.kimpp,d=Object.fromEntries(F.fields.filter(f=>f.id).map(f=>[f.id,f.def]));return F.calc({...d,veh:'drw',kg:'450',tm:'dist',dist:'1200',way:'1',slope:'0',pos:'5',org:'0',...x}).v}"
+    denetle(pg.evaluate(g, {'sex': 'm'}) == 30 and pg.evaluate(g, {'sex': 'f'}) == 39 and pg.evaluate(g, {}) == 39, 'cinsiyeti seçili eski itme-çekme kaydının puanı değişmedi')
     denetle(pg.evaluate('document.documentElement.scrollWidth') <= 390, 'telefonda yatay taşma yok')
     # duruş analizinden yük taşınır; eski yöntemler eski görünümde
     yontem(pg, 'kim19'); pg.click('#fSteps [data-fgo="3"]'); pg.click('#fNew')
