@@ -55,7 +55,7 @@ button.small{min-height:36px;padding:4px 10px;font-size:13px}
 .muted{color:var(--muted);font-size:13px}
 .mono{font-family:"IBM Plex Mono",monospace}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.pill{font-size:12px;background:var(--acc2);color:var(--acc);padding:3px 10px;border-radius:99px;font-weight:600}
+.pill{overflow-wrap:anywhere;font-size:12px;background:var(--acc2);color:var(--acc);padding:3px 10px;border-radius:99px;font-weight:600}
 .badge{color:#fff;border-radius:7px;padding:2px 7px;font-weight:600;font-size:12px;white-space:nowrap}
 .badges{display:flex;gap:4px;flex-wrap:wrap}
 .empty{color:var(--muted);text-align:center;padding:20px;font-size:14px}
@@ -2036,7 +2036,7 @@ const drop=$('#drop');
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
 drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0]; if(f)loadFile(f);});
 function loadFile(f){
-  if(f.type.startsWith('image/')){const r=new FileReader(); r.onload=()=>{const im=new Image(); im.onload=()=>startAnalysis(frameFrom(im,im.naturalWidth,im.naturalHeight),null,f.name); im.src=r.result;}; r.readAsDataURL(f); return;}
+  if(f.type.startsWith('image/')){const r=new FileReader(), olmadi=()=>toast('Bir fotoğraf açılamadı.'); r.onload=()=>{const im=new Image(); im.onload=()=>startAnalysis(frameFrom(im,im.naturalWidth,im.naturalHeight),null,f.name); im.onerror=olmadi; im.src=r.result;}; r.onerror=olmadi; r.readAsDataURL(f); return;}
   if(vid.src)URL.revokeObjectURL(vid.src);
   videoName=f.name; vid.src=URL.createObjectURL(f); $('#player').hidden=false;
 }

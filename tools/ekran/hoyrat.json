@@ -1,0 +1,88 @@
+{
+ "diller": {
+  "tr": "?lang=tr"
+ },
+ "bekle_ms": 900,
+ "duzen": [
+  {
+   "ad": "#home",
+   "sayfa": "#home"
+  },
+  {
+   "ad": "#guide",
+   "sayfa": "#guide"
+  },
+  {
+   "ad": "#posture",
+   "sayfa": "#posture"
+  },
+  {
+   "ad": "#tasks",
+   "sayfa": "#tasks"
+  },
+  {
+   "ad": "#field",
+   "sayfa": "#field"
+  },
+  {
+   "ad": "#stations",
+   "sayfa": "#stations"
+  },
+  {
+   "ad": "#actions",
+   "sayfa": "#actions"
+  },
+  {
+   "ad": "#report",
+   "sayfa": "#report"
+  },
+  {
+   "ad": "#help",
+   "sayfa": "#help"
+  }
+ ],
+ "hoyrat": {
+  "dosya": [
+   {
+    "ad": "kare seç",
+    "sayfa": "#posture",
+    "sec": "#pickBtn",
+    "kabul": "image/*,video",
+    "adimlar": [
+     {
+      "tikla": "main button:has-text('Ayakta, sabit istasyon')"
+     },
+     {
+      "bekle": 600
+     }
+    ]
+   },
+   {
+    "ad": "saha fotoğrafı",
+    "sayfa": "#field",
+    "sec": "#sPhotoBtn",
+    "kabul": "image/*"
+   },
+   {
+    "ad": "saha videosu",
+    "sayfa": "#field",
+    "sec": "#sVidBtn",
+    "kabul": "video"
+   },
+   {
+    "ad": "yedekten al",
+    "sayfa": "#report",
+    "adimlar": [
+     {
+      "ac_hepsi": 1
+     },
+     {
+      "tikla": "#importBtn"
+     }
+    ],
+    "sec": "#ioFile",
+    "kabul": "json"
+   }
+  ]
+ }
+}
