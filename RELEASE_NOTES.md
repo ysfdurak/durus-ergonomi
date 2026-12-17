@@ -2,6 +2,11 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-17 (web ve masaüstü 2.0.4) · Açılamayan fotoğraf söylenir
+
+- **Açılamayan fotoğraf:** Çalışma duruşunda boş ya da bozuk bir fotoğraf seçilince hiçbir şey olmuyordu. Artık “Bir fotoğraf açılamadı.” yazar.
+- **Uzun dosya adı:** Telefonda çok uzun dosya adı ekranı yana taşırmaz.
+
 # 2026-12-17 (web ve masaüstü 2.0.3) · Sessiz kalan dört hata
 
 - **Sağ ve sol kol:** OCRA, HAL, DUET ve Revize Strain Index'te kol değiştirip kaydedince önceki kolun kaydı siliniyordu. Artık iki ayrı kayıt olur; risk haritası ikisinin yükseğini alır.

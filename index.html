@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-/Eh2Sd0/Pr3NWmH/AUkpZdaHRghUU+8gTRrVfrTrdtg=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-lNwGmoRlK25QMIvW/0iqmF3GOUzlVtOU9JHqHU4B5XE=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -62,7 +62,7 @@ button.small{min-height:36px;padding:4px 10px;font-size:13px}
 .muted{color:var(--muted);font-size:13px}
 .mono{font-family:"IBM Plex Mono",monospace}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.pill{font-size:12px;background:var(--acc2);color:var(--acc);padding:3px 10px;border-radius:99px;font-weight:600}
+.pill{overflow-wrap:anywhere;font-size:12px;background:var(--acc2);color:var(--acc);padding:3px 10px;border-radius:99px;font-weight:600}
 .badge{color:#fff;border-radius:7px;padding:2px 7px;font-weight:600;font-size:12px;white-space:nowrap}
 .badges{display:flex;gap:4px;flex-wrap:wrap}
 .empty{color:var(--muted);text-align:center;padding:20px;font-size:14px}
@@ -2043,7 +2043,7 @@ const drop=$('#drop');
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
 drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0]; if(f)loadFile(f);});
 function loadFile(f){
-  if(f.type.startsWith('image/')){const r=new FileReader(); r.onload=()=>{const im=new Image(); im.onload=()=>startAnalysis(frameFrom(im,im.naturalWidth,im.naturalHeight),null,f.name); im.src=r.result;}; r.readAsDataURL(f); return;}
+  if(f.type.startsWith('image/')){const r=new FileReader(), olmadi=()=>toast('Bir fotoğraf açılamadı.'); r.onload=()=>{const im=new Image(); im.onload=()=>startAnalysis(frameFrom(im,im.naturalWidth,im.naturalHeight),null,f.name); im.onerror=olmadi; im.src=r.result;}; r.onerror=olmadi; r.readAsDataURL(f); return;}
   if(vid.src)URL.revokeObjectURL(vid.src);
   videoName=f.name; vid.src=URL.createObjectURL(f); $('#player').hidden=false;
 }

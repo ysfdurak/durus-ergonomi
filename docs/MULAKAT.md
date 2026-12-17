@@ -76,4 +76,4 @@ Cevabı önce kendin söyle, sonra aç.
 <details><summary>Örnek değerle kaydedilen formu başkası görürse ne anlar?</summary>Formun başlığında "ÖRNEK DEĞER İÇERİR, gerçek ölçüm değil" yazar; Excel, PDF ve listelerde de aynıdır.</details>
 
 ---
-Son güncelleme: 17 Aralık 2026 (2.0.3).
+Son güncelleme: 17 Aralık 2026 (2.0.4).

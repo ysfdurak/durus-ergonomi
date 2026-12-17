@@ -447,6 +447,18 @@ def test_silinen_acik_kayit(b, base):
     git(pg, 'posture'); pg.click('#saveBtn'); pg.wait_for_timeout(150); denetle(n(pg) == 1, f'duruş analizi yeniden kaydedildi ({n(pg)} kayıt)')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_acilmayan_foto(b, base):
+    print('Boş ya da bozuk fotoğraf sessizce yutulmuyor, uzun dosya adı telefonu taşırmıyor')
+    pg = yeni_sayfa(b, base + '#posture', 390, 844, 'tr-TR')
+    pg.locator('main button:has-text("Ayakta, sabit istasyon")').click()
+    for ad, veri in (('bos.jpg', b''), ('yalan.jpg', b'MZ' * 900)):
+        pg.set_input_files('#fileIn', {'name': ad, 'mimeType': 'image/jpeg', 'buffer': veri}); pg.wait_for_timeout(300)
+        denetle('Bir fotoğraf açılamadı' in pg.inner_text('body'), f'{ad}: söylendi'); pg.wait_for_timeout(200)
+    png = __import__('base64').b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
+    pg.set_input_files('#fileIn', {'name': 'x' * 180 + '.png', 'mimeType': 'image/png', 'buffer': png}); pg.wait_for_timeout(800)
+    denetle(pg.evaluate('document.documentElement.scrollWidth - innerWidth') <= 1 and pg.evaluate("document.querySelector('#workTime').getBoundingClientRect().right <= innerWidth"), 'uzun ad sığdı')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_telefon(b, base):
     print('Telefon görünümü: iki sekme, sade başlangıç, bilgisayara aktarım')
     pg = yeni_sayfa(b, base + '#home', 390, 844, 'tr-TR')
