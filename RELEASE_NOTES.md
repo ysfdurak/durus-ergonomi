@@ -2,6 +2,12 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-18 (web ve masaüstü 2.0.5) · Aydınlatma referansları standartla aynı
+
+- **Yükleme rampası ayrı satır:** "Kaba montaj, yükleme-boşaltma" tek satırda 200 lx ve düzgünlük 0,40 diyordu. EN 12464-1'de bunlar iki ayrı iştir: kaba montaj 200 lx ve U₀ 0,60, yükleme rampası 150 lx ve U₀ 0,40. Artık iki satır var.
+- **Dikiş:** "İnce montaj, kalite kontrol" satırının adına dikiş eklendi (750 lx, U₀ 0,70); tekstil atölyesinde hangi satırın seçileceği belli.
+- **Koruma:** `tools/lux-kontrol.mjs` her değişiklikte değerleri standartla karşılaştırır.
+
 # 2026-12-17 (web ve masaüstü 2.0.4) · Açılamayan fotoğraf söylenir
 
 - **Açılamayan fotoğraf:** Çalışma duruşunda boş ya da bozuk bir fotoğraf seçilince hiçbir şey olmuyordu. Artık “Bir fotoğraf açılamadı.” yazar.
