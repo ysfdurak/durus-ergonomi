@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-sZ2dfyTePn1/VcXsx10MgpKmPuQZfHawFJAPwz5U3/I=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-WSmKqE5flnRCWJsS+XVleZOaDoSEBVGWq9qLqDiJ7rs=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -3307,7 +3307,7 @@ function refreshViews(){renderAllCtx(); if(view==='report')renderReport(); if(vi
 function openSiteDlg(id){
   const s=id?S.sites.find(x=>x.id===id):null;
   formDlg({title:s?'Site details':'New site',fields:[
-    {id:'name',l:'Site name',v:s?.name,full:true,ph:'e.g. Gebze distribution centre'},
+    {id:'name',l:'Site name',v:s?.name,full:true,ph:'e.g. Gebze Main Distribution Centre'},
     {id:'addr',l:'Address / unit',v:s?.addr,full:true},
     {id:'assessor',l:'Assessor (shown in reports)',v:s?.assessor,full:true,ph:'Name, title'}],
    onSave:(v,err)=>{if(!v.name.trim())return err('name','Enter the site name.');

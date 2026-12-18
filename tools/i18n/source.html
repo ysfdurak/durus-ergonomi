@@ -3300,7 +3300,7 @@ function refreshViews(){renderAllCtx(); if(view==='report')renderReport(); if(vi
 function openSiteDlg(id){
   const s=id?S.sites.find(x=>x.id===id):null;
   formDlg({title:s?'İşyeri bilgileri':'Yeni işyeri',fields:[
-    {id:'name',l:'İşyeri adı',v:s?.name,full:true,ph:'ör. Gebze dağıtım merkezi'},
+    {id:'name',l:'İşyeri adı',v:s?.name,full:true,ph:'ör. Gebze Ana Dağıtım Merkezi'},
     {id:'addr',l:'Adres / birim',v:s?.addr,full:true},
     {id:'assessor',l:'Değerlendiren (raporlarda görünür)',v:s?.assessor,full:true,ph:'Ad Soyad, unvan'}],
    onSave:(v,err)=>{if(!v.name.trim())return err('name','İşyeri adını yaz.');
