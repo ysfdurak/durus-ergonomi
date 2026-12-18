@@ -1128,7 +1128,7 @@ const FORMS={
       {sec:'El aktivite düzeyi (HAL)'},
       {id:'src',t:'sel',l:'HAL nasıl belirlenecek?',def:'calc',o:[['calc','Sıklık ve görev döngüsünden hesapla'],['rate','Gözlemci puanı (0–10 HAL ölçeği)']],re:1},
       {id:'freq',t:'num',l:'Kuvvet uygulama sıklığı',u:'/dakika',def:20,show:d=>d.src==='calc',h:'Elin belirgin kuvvet uyguladığı hareket sayısı.'},
-      {id:'duty',t:'num',l:'Görev döngüsü',u:'%',def:40,show:d=>d.src==='calc',h:'Çevrim içinde kuvvet uygulanan sürenin yüzdesi.'},
+      {id:'duty',t:'num',l:'Görev döngüsü',u:'%',def:40,max:100,show:d=>d.src==='calc',h:'Çevrim içinde kuvvet uygulanan sürenin yüzdesi.'},
       {id:'hal',t:'sel',l:'HAL puanı',def:'4',show:d=>d.src==='rate',o:[['0','0 · El çoğunlukla boşta, düzenli kuvvet yok'],['1','1 · 0 ile 2 arası'],['2','2 · Tutarlı, belirgin uzun duraklamalar veya çok yavaş hareket'],['3','3 · 2 ile 4 arası'],['4','4 · Yavaş, düzenli hareket; sık kısa duraklamalar'],['5','5 · 4 ile 6 arası'],['6','6 · Düzenli hareket; seyrek duraklamalar'],['7','7 · 6 ile 8 arası'],['8','8 · Hızlı, düzenli hareket; çok seyrek duraklama'],['9','9 · 8 ile 10 arası'],['10','10 · Hızlı, sürekli hareket; tempoya yetişmek zor']]},
       {sec:'Kuvvet'},
       {id:'npf',t:'sel',l:'Normalize tepe kuvvet (NPF)',def:'3',o:BORG,h:'İşteki en yüksek kuvvetin, kişinin o duruştaki maksimum kuvvetine oranı (0–10). Ölçüm yoksa çalışanın veya gözlemcinin 0–10 değerlendirmesi.'}],
@@ -1412,13 +1412,13 @@ Object.assign(FORMS,{
     intro:'Revize Strain Index (Garg, Moore, Kapellusch, 2017). Orijinal Strain Index’in sürekli değişkenlerle yenilenmiş hâli: kuvvet, sıklık, kuvvet süresi, bilek açısı ve günlük süre doğrudan sayı olarak girilir. RSI ≤ 10 güvenli, > 10 tehlikeli kabul edilir. Her el için ayrı değerlendir.',
     fields:[{id:'hand',t:'sel',l:'Değerlendirilen el',def:'r',o:[['r','Sağ el'],['l','Sol el']]},
       {sec:'Kuvvet'},
-      {id:'mvc',t:'num',l:'Kuvvet yoğunluğu',u:'% MVC',def:20,h:'Maksimum istemli kuvvetin yüzdesi. Ölçüm yoksa Borg CR-10 puanı × 10 ile tahmin edilebilir (ör. “orta” 3 → %30).'},
+      {id:'mvc',t:'num',l:'Kuvvet yoğunluğu',u:'% MVC',def:20,max:100,h:'Maksimum istemli kuvvetin yüzdesi. Ölçüm yoksa Borg CR-10 puanı × 10 ile tahmin edilebilir (ör. “orta” 3 → %30).'},
       {id:'E',t:'num',l:'Kuvvet uygulama sıklığı',u:'/dakika',def:5,step:.1},
       {id:'D',t:'num',l:'Kuvvet başına süre',u:'saniye',def:3,step:.1},
       {sec:'Bilek ve süre'},
       {id:'dir',t:'sel',l:'Bilek duruşu yönü',def:'flex',o:[['flex','Fleksiyon (avuç içine doğru bükülme)'],['ext','Ekstansiyon (el sırtına doğru bükülme)']]},
       {id:'P',t:'num',l:'Bilek açısı',u:'°',def:5,h:'Nötrden sapma. En yüksek kuvvetin uygulandığı en sık duruşu kullan.'},
-      {id:'H',t:'num',l:'Günlük görev süresi',u:'saat',def:4,step:.25}],
+      {id:'H',t:'num',l:'Günlük görev süresi',u:'saat',def:4,step:.25,max:24}],
     calc(d){
       const I=(+d.mvc)/100, E=+d.E, D=+d.D, P=+d.P, H=+d.H;
       if(!(I>0&&E>0&&D>0&&H>0))return nul('Bilgi eksik','Kuvvet, sıklık, süre ve günlük saati gir.');
@@ -1436,7 +1436,7 @@ Object.assign(FORMS,{
     intro:'OCRA kontrol listesi, klasik sürüm (Colombini ve Occhipinti). Tekrarlı üst ekstremite işlerinde toparlanma, sıklık, kuvvet, duruş ve ek faktörleri puanlar, net tekrarlı iş süresiyle çarpar. Her kol için ayrı değerlendir. Bu araç klasik sürümü uygular; toparlanmayı çarpan olarak işleyen 2011 revize sürüm (ISO TR 12295) bu araçta yoktur.',
     fields:[{id:'hand',t:'sel',l:'Değerlendirilen kol',def:'r',o:[['r','Sağ'],['l','Sol']]},
       {sec:'Süre ve toparlanma'},
-      {id:'min',t:'num',l:'Vardiyadaki net tekrarlı iş süresi',u:'dakika',def:420,h:'Vardiya süresinden molalar ve tekrarlı olmayan işler düşülür.'},
+      {id:'min',t:'num',l:'Vardiyadaki net tekrarlı iş süresi',u:'dakika',def:420,max:1440,h:'Vardiya süresinden molalar ve tekrarlı olmayan işler düşülür.'},
       {id:'rec',t:'sel',l:'Toparlanma (molalar)',def:'4',o:[['0','Her saat en az 8 dk mola (yemek dahil) veya çevrim içinde toparlanma'],['2','7–8 saatte yemek dışında 4 mola (veya 6 saatte 4)'],['3','7–8 saatte yemek dışında 3 mola (veya 6 saatte 2)'],['4','7–8 saatte yemek dışında 2 mola; ya da yemek olmadan 3 mola; ya da 6 saatte 1'],['6','7 saatte yemek olmadan 1 mola; ya da 8 saatte yalnız yemek molası'],['10','5 dakikadan kısa birkaç duraklama dışında mola yok']]},
       {sec:'Sıklık'},
       {id:'dyn',t:'sel',l:'Dinamik teknik hareket sıklığı',def:'3',o:[['0','Yavaş, dakikada yaklaşık 20; sık kısa duraklamalar'],['1','Dakikada yaklaşık 30; kısa duraklamalar'],['3','Dakikada 40’tan fazla; duraklama mümkün'],['4','Dakikada 40’tan fazla; duraklama seyrek ve düzensiz'],['6','Dakikada 50’den fazla'],['8','Dakikada 60’tan fazla'],['10','Dakikada 70 veya fazla; duraklama yok']]},
@@ -1686,7 +1686,7 @@ Object.assign(FORMS,{
       {sec:'Zaman'},
       {id:'tm',t:'sel',l:'Zamanı nasıl gireceksin?',def:'dist',o:[['dist','Günlük toplam mesafe'],['dur','Günlük toplam süre']],re:1},
       {id:'dist',t:'num',l:'Günlük toplam mesafe (yüklü + boş)',u:'m',def:1200,show:d=>d.tm==='dist',h:'Yürüme hızı yaklaşık 0,7 m/sn (2,5 km/sa) kabul edilir. Ara değerlerde doğrusal enterpolasyon kullanılır; zaman puanı en az 1’dir.'},
-      {id:'dur',t:'num',l:'Günlük toplam itme-çekme süresi',u:'dakika',def:30,show:d=>d.tm==='dur'},
+      {id:'dur',t:'num',l:'Günlük toplam itme-çekme süresi',u:'dakika',def:30,max:1440,show:d=>d.tm==='dur'},
       {sec:'Zemin'},
       {id:'way',t:'sel',l:'Yolun durumu',def:'0',o:[['0','Her yerde düz, pürüzsüz, sağlam, kuru, eğimsiz'],['1','Çoğunlukla pürüzsüz ve düz, küçük hasarlı yerler, eğimsiz'],['2','Parke taşı, beton, asfalt karışık; hafif eğim (2°’ye kadar), alçaltılmış bordür'],['3','Kaba parke, sıkı kum; hafif eğim, küçük kenar ve eşikler'],['4','Sabitlenmemiş veya kaba parke zemin, çukurlar, yoğun kir, basamak ve eşikler']],h:'Raylı askı sistemi ve askılı vinçte zemin puanı 0 alınır (yük zemine değmez).'},
       {id:'slope',t:'sel',l:'Belirgin eğim veya merdiven',def:'0',o:[['0','Yok'],['5','Eğim 2–4° (%4–8) +5'],['10','Eğim 5–10° (%9–18) +10'],['25','Merdiven (merdiven arabası) veya 10°’den fazla eğim +25']]},
@@ -2544,7 +2544,7 @@ function fieldHTML(f,d){
   if(f.sec)return f.zero?`<div class="fsec fsecz"><span>${f.sec}</span><button class="small" data-fzero="${esc(f.zero.join(','))}">Bu bölümde sorun yok (tümü 0)</button></div>`:`<div class="fsec">${f.sec}</div>`;
   if(f.show&&!f.show(d))return '';
   const kh=kartOn(S.ftab), help=f.h?(kh?`<details class="khelp"><summary>Açıklama</summary><div class="help">${f.h}</div></details>`:`<div class="help">${f.h}</div>`):'';
-  if(f.t==='num')return `<div class="fld${f.ciz?' ciz':''}">${f.ciz||''}<label class="lab"><span>${f.l}</span><span><input type="number" min="${esc(f.min??0)}" step="${esc(f.step||'any')}" data-ff="${esc(f.id)}" value="${esc(d[f.id])}" inputmode="decimal"><span class="unit">${f.u||''}</span>${f.u==='cm'?`<button class="small mzf" data-fmz="${esc(f.id)}" title="Görüntüden ölç" aria-label="${esc(f.l)}: görüntüden ölç">📏</button>`:''}</span></label>${help}</div>`;
+  if(f.t==='num')return `<div class="fld${f.ciz?' ciz':''}">${f.ciz||''}<label class="lab"><span>${f.l}</span><span><input type="number" min="${esc(f.min??0)}"${f.max!=null?` max="${esc(f.max)}"`:''} step="${esc(f.step||'any')}" data-ff="${esc(f.id)}" value="${esc(d[f.id])}" inputmode="decimal"><span class="unit">${f.u||''}</span>${f.u==='cm'?`<button class="small mzf" data-fmz="${esc(f.id)}" title="Görüntüden ölç" aria-label="${esc(f.l)}: görüntüden ölç">📏</button>`:''}</span></label>${help}</div>`;
   if(f.t==='sel'){const x=f.ext&&f.ext(); const kt=kartOn(S.ftab)&&!f.dd&&f.o.length<=10; return `<div class="fld${kt?' kf':''}${kt&&f.mat?' mrow':''}"><div class="lab">${f.l}</div>${kt?kartHTML(f,d):''}<select data-ff="${esc(f.id)}"${kt?` class="ksel" tabindex="-1" aria-hidden="true" aria-label="${esc(f.l)}"`:''}>${isBlank(d[f.id])?SEL0:''}${f.o.map(([v,l])=>`<option value="${esc(v)}"${String(d[f.id])===v?' selected':''}>${l}</option>`).join('')}</select>${x?`<div class="fext"><a class="btnlink" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" data-ext="${esc(f.id)}">${x.l} ↗</a><span class="muted"${kh?' hidden':''}>${x.n}${x.p?` <a href="${esc(x.p)}" target="_blank" rel="noopener noreferrer">${x.pl} ↗</a>`:''}</span></div>`:''}${help}</div>`;}
   if(f.t==='chk')return `<div class="fld"><label class="lab" style="justify-content:flex-start;gap:10px;font-weight:500;cursor:pointer"><input type="checkbox" data-fc="${esc(f.id)}" ${d[f.id]?'checked':''} style="width:18px;height:18px;accent-color:var(--acc);flex:none">${f.l}</label>${help}</div>`;
   if(f.t==='yn')return `<div class="fld"><div class="lab"><span style="font-weight:500">${f.l}</span><span class="yn" data-yn="${esc(f.id)}">${[['1','Evet'],['0','Hayır'],['-','—']].map(([v,l])=>`<button data-v="${esc(v)}" class="${esc(d[f.id]===v?'on':'')}" title="${esc(v==='-'?'Uygulanmaz':l)}">${l}</button>`).join('')}</span></div></div>`;
@@ -2826,9 +2826,18 @@ let ioFile=''; // içe aktarılan dosyanın adı (hata iletisi yapıştırma ile
 $('#jsonFile').onchange=async e=>{const f=e.target.files[0]; if(!f)return; $('#ioText').value=await f.text(); e.target.value=''; ioFile=f.name; $('#ioLoad').click(); ioFile='';};
 $('#importBtn').onclick=()=>{$('#ioBox').hidden=false; $('#ioLoad').hidden=false; $('#ioLabel').innerHTML='İndirdiğin yedek dosyasını seç <button class="small" id="ioFile">Dosya seç…</button> ya da kopyaladığın JSON’u aşağıya yapıştır. Kayıtlar mevcutlara eklenir, aynı kayıt iki kez eklenmez.'; $('#ioFile').onclick=()=>$('#jsonFile').click(); $('#ioText').value=''; $('#ioText').focus();};
 $('#ioClose').onclick=()=>$('#ioBox').hidden=true;
+// İçe aktarılan öğenin biçimi: bozuk öğe (ör. noktaları metin olan duruş kaydı, fotoğraf listesi olmayan saha kaydı) alınmaz;
+// alınsaydı ekranlar çöküyor ve “okunamadı” denirken yarısı kaydedilmiş oluyordu (ön test, 18 Aralık 2026).
+const nesne=x=>!!x&&typeof x==='object'&&!Array.isArray(x), kimlik=x=>nesne(x)&&(typeof x.id==='string'||typeof x.id==='number');
+const metinMi=v=>v==null||typeof v==='string'||typeof v==='number';
+const iceUygun={
+  records:r=>kimlik(r)&&metinMi(r.task)&&(r.type==='posture'?nesne(r.points)&&Object.values(r.points).every(p=>p==null||nesne(p)):!!FORMS[r.type]&&(r.data==null||nesne(r.data))),
+  sites:x=>kimlik(x)&&metinMi(x.name), stations:x=>kimlik(x)&&metinMi(x.name), tasks:x=>kimlik(x)&&metinMi(x.name),
+  actions:x=>kimlik(x)&&metinMi(x.title), field:x=>kimlik(x)&&Array.isArray(x.photos)&&x.photos.every(nesne)&&(x.recs==null||Array.isArray(x.recs))};
 $('#ioLoad').onclick=()=>{
-  try{const d=JSON.parse($('#ioText').value); const ids=new Set(S.records.map(i=>i.id)); let k=0;
-    if(Array.isArray(d.records))d.records=d.records.filter(r=>r&&(r.type==='posture'||FORMS[r.type])); // programda olmayan yöntem alınmaz
+  const once=JSON.stringify(S); let atlanan=0;
+  try{const d=JSON.parse($('#ioText').value); if(!nesne(d))throw 0; const ids=new Set(S.records.map(i=>i.id)); let k=0;
+    Object.entries(iceUygun).forEach(([key,uy])=>{if(Array.isArray(d[key])){const n=d[key].length; d[key]=d[key].filter(uy); atlanan+=n-d[key].length;}}); // programda olmayan yöntem ve bozuk öğe alınmaz
     // Yedekte işyeri varsa, “Tümünü sil”den sonra kendiliğinden açılan boş varsayılan işyerini at; yoksa geri yüklemede iki işyeri olur.
     if(Array.isArray(d.sites)&&d.sites.length) S.sites=S.sites.filter(s=>S.stations.some(st=>st.site===s.id)||S.records.length||s.addr||s.assessor||s.name!=='İşyerim');
     // Telefon ile bilgisayardaki aynı adlı işyeri tek işyerinde, aynı adlı istasyon ve görev de tek yerde birleşir.
@@ -2842,8 +2851,10 @@ $('#ioLoad').onclick=()=>{
     if(Array.isArray(d.records)) d.records.forEach(r=>{if(r&&r.type&&!ids.has(r.id)){if(r.type==='posture')r.adj=migrateAdj(r.adj); S.records.push(r); k++;}});
     else if(Array.isArray(d.items)) d.items.forEach(i=>{if(i&&i.points&&!ids.has(i.id)){S.records.push({id:i.id,type:'posture',task:'İçe aktarılan',note:i.note||'',created:new Date().toISOString(),time:i.time,src:i.src,img:i.img,thumb:i.thumb,points:i.points,facing:i.facing||1,ov:i.ov||{},adj:migrateAdj(i.adj),side:''}); k++;}});
     else throw 0;
-    ensureStructure(); persist(); refreshViews(); $('#ioBox').hidden=true; toast(k+' kayıt içe aktarıldı.');}
-  catch(e){toast(ioFile?`“${ioFile}” bir Duruş yedeği (.json) değil ya da bozuk. “Yedeği indir (.json)” ile alınan dosyayı seç.`:'JSON okunamadı. Duruş’tan kopyalanan metni yapıştırdığından emin ol.');}
+    ensureStructure(); renderAllCtx(); renderReport(); renderStations(); renderActions(); renderHome(); renderFieldList(); // biri çökerse içe aktarma bütünüyle geri alınır
+    persist(); refreshViews(); $('#ioBox').hidden=true; toast(k+' kayıt içe aktarıldı.'+(atlanan?` Bozuk ${atlanan} öğe alınmadı.`:''));}
+  catch(e){const o=JSON.parse(once); Object.keys(S).forEach(x=>delete S[x]); Object.assign(S,o); try{refreshViews();}catch(_){}
+    toast(ioFile?`“${ioFile}” bir Duruş yedeği (.json) değil ya da bozuk. “Yedeği indir (.json)” ile alınan dosyayı seç.`:'JSON okunamadı. Duruş’tan kopyalanan metni yapıştırdığından emin ol.');}
 };
 // Ortak cihaz için: bu tarayıcıdaki bütün Duruş verisi silinir (kayıtlar, saha kayıtları ve tam boy fotoğrafları,
 // önlemler ve önce-sonra fotoğrafları, işyeri/istasyon/görev tanımları). Geri alınamaz; önce yedek önerilir.
@@ -4310,13 +4321,14 @@ $('#sPhotoBtn').onclick=()=>$('#sPhoto').click(); $('#sCamBtn').onclick=()=>$('#
 $('#sPhoto').onchange=$('#sCam').onchange=async e=>{const fs=[...e.target.files]; e.target.value=''; for(const f of fs){try{SF.photos.push(await storePhoto(await fileToJpeg(f)));}catch(err){toast('Bir fotoğraf açılamadı.');}} renderField();};
 $('#sVidBtn').onclick=()=>$('#sVidIn').click();
 $('#sVidIn').onchange=e=>{const f=e.target.files[0]; e.target.value=''; if(!f)return; const v=$('#sVid'); if(v.src)URL.revokeObjectURL(v.src); v.src=URL.createObjectURL(f); sVidName=f.name; $('#sVidBox').hidden=false;};
+$('#sVid').addEventListener('error',()=>{if(!$('#sVid').getAttribute('src'))return; $('#sVidBox').hidden=true; toast(`“${sVidName}” video olarak açılamadı. MP4 (H.264) deneyebilirsin.`);}); // bozuk video sessizce boş oynatıcı bırakmasın (hata defteri 37)
 $('#sVid').addEventListener('loadedmetadata',()=>{$('#sSeek').max=$('#sVid').duration||1; $('#sT').textContent=fmt(0)+' / '+fmt($('#sVid').duration);});
 $('#sVid').addEventListener('timeupdate',()=>{const v=$('#sVid'); $('#sSeek').value=v.currentTime; $('#sT').textContent=fmt(v.currentTime)+' / '+fmt(v.duration);});
 $('#sVid').addEventListener('seeked',()=>{const v=$('#sVid'); $('#sSeek').value=v.currentTime; $('#sT').textContent=fmt(v.currentTime)+' / '+fmt(v.duration);});
 $('#sSeek').oninput=e=>{$('#sVid').currentTime=+e.target.value;};
 $$('[data-sstep]').forEach(b=>b.onclick=()=>{const v=$('#sVid'); v.pause(); const s=b.dataset.sstep; v.currentTime=clamp(v.currentTime+(s==='+f'?1/S.fps:s==='-f'?-1/S.fps:+s),0,v.duration||0);});
 $('#sPlay').onclick=()=>{const v=$('#sVid'); v.paused?v.play():v.pause();};
-$('#sGrab').onclick=async()=>{const v=$('#sVid'); if(!v.videoWidth)return; v.pause(); SF.photos.push(await storePhoto(frameFrom(v,v.videoWidth,v.videoHeight),{t:v.currentTime,vname:sVidName})); renderField(); toast('Kare eklendi · t = '+fmt(v.currentTime));};
+$('#sGrab').onclick=async()=>{const v=$('#sVid'); if(!v.videoWidth){toast('Videodan kare alınamadı: video henüz açılmadı ya da açılamıyor.');return;} v.pause(); SF.photos.push(await storePhoto(frameFrom(v,v.videoWidth,v.videoHeight),{t:v.currentTime,vname:sVidName})); renderField(); toast('Kare eklendi · t = '+fmt(v.currentTime));};
 $('#sFilt').onchange=renderFieldList;
 $('#sCancelEd').onclick=resetFieldForm;
 $('#sSave').onclick=()=>{
