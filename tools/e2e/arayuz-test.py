@@ -1055,6 +1055,33 @@ def test_iki_sekme(b, base):
     denetle(sorted(x.split(' › ')[0] for x in a.evaluate('window.__durus.S.records.map(r=>r.task)')) == ['Rampa A', 'Rampa B'], 'ilk sekme ikincinin kaydını gördü')
     denetle(not hata, 'sayfa hatası yok ' + '; '.join(hata[:3])); ctx.close()
 
+def test_kotu_niyetli_yedek(b, base):
+    print('Kötü niyetli yedek: sayı alanlarına ve önlemin önce/beklenen metnine yazılmış HTML ekranda çalışmaz (tur 2, 19 Aralık 2026)')
+    pg = yeni_sayfa(b, base + '#tasks', 1300, 900, 'tr-TR')
+    git(pg, 'tasks'); yontem(pg, 'niosh'); pg.click('#fExample')
+    if pg.is_hidden('#fSave'): pg.locator('#fSteps button:visible').last.click()
+    yer(pg, 'Rampa')
+    d = pg.evaluate('(S=>JSON.parse(JSON.stringify({app:"durus",v:4,records:S.records,sites:S.sites,stations:S.stations,tasks:S.tasks,actions:S.actions,riskOv:S.riskOv,field:S.field})))(window.__durus.S)')
+    pg.context.close()
+    YUK = '<b class="xss">X</b>'
+    st, tk, rec = d['stations'][0], d['tasks'][0], d['records'][0]
+    st['workers'] = '12' + YUK; st['shiftH'] = '8' + YUK; tk['min'] = '90' + YUK
+    d['actions'] = [{'id': 'ak1', 'st': st['id'], 'tk': tk['id'], 'title': 'Masa', 'status': 'plan', 'due': '2026-12-30',
+                     'before': {'n': 'NIOSH', 'txt': 'LI 1' + YUK, 'lv': 3, 'type': 'niosh', 'rid': rec['id']}, 'exp': {'n': 'NIOSH', 'txt': 'LI 0,5' + YUK, 'lv': 1}}]
+    pg = yeni_sayfa(b, base + '#report', 1300, 900, 'tr-TR')
+    pg.click('#importBtn'); pg.fill('#ioText', json.dumps(d)); pg.click('#ioLoad'); pg.wait_for_timeout(300)
+    bulunan = {}
+    for v in ('home', 'stations', 'actions', 'report', 'field', 'tasks'):
+        git(pg, v); pg.wait_for_timeout(150)
+        pg.evaluate("document.querySelectorAll('[data-stog]').forEach(b=>{if(b.textContent.trim().startsWith('▸'))b.click()})")
+        n = pg.evaluate("document.querySelectorAll('b.xss').length")
+        if n: bulunan[v] = n
+    pg.evaluate(f"document.querySelector('[data-open=\"{rec['id']}\"]')?.click()"); pg.wait_for_timeout(200)
+    n = pg.evaluate("document.querySelectorAll('b.xss').length")
+    if n: bulunan['kayıt'] = n
+    denetle(not bulunan, f'yedekteki HTML hiçbir ekranda öğe olmadı ({bulunan})')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar[:3])); pg.context.close()
+
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()
