@@ -2,6 +2,10 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-18 (web ve masaüstü 2.0.7) · Titreşim ve aydınlatma rehberleri
+
+- Titreşim ve aydınlatma sonuç kutularında "Nasıl hesaplanır?" bağlantısı artık sitedeki rehbere gider (TR/EN). Titreşim rehberi gerçek forklift ölçümleri (NIOSH) ve HSE alet değerleriyle yazıldı.
+
 # 2026-12-18 (web ve masaüstü 2.0.6) · Türkçe dökümde ondalık virgül
 
 - **Gürültü dökümü:** ses düzeyi ondalıklı girilince (83,9 gibi) dökümde "83.9 dB(A)" yazıyordu; süreler ise virgüllüydü. Artık Türkçede ses düzeyi ve tepe değer de virgülle yazılır. Aynı düzeltme ACGIH el aktivite dökümündeki sıklık ve görev döngüsü için de yapıldı.

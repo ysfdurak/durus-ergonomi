@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-qAM9jNHPHANZdmxGX5cJG7aAoWgdWJXjzyukIlv0Evw=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-NbbzNs1yykC5IMjPB7SuSOS1siWjIa8JiC18gVgrqSo=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -2396,7 +2396,7 @@ function buildAngTable(){
 }
 // Sonucun altında yöntemin portföy sitesindeki rehberi: tablolar, elle hesap ve örnek. İngilizcesi olmayan rehber İngilizce sürümde gösterilmez.
 const GUIDE_URL='https://ysfdurak.com/';
-const GUIDES={reba:['reba-nasil-hesaplanir','reba-assessment'],rula:['rula-nedir-reba-farki','rula-assessment'],owas:['owas-nedir','owas-method'],kim19:['kim-yontemi-kaldirma-tasima','kim-lifting-holding-carrying'],kimpp:['kim-itme-cekme','kim-pushing-pulling'],niosh:['niosh-kaldirma-denklemi','niosh-lifting-equation'],cli:['niosh-kaldirma-denklemi','niosh-lifting-equation'],rosa:['ofis-ergonomisi-rosa','rosa-office-ergonomics'],noise:['gurultu-maruziyeti-hesaplama','noise-exposure-calculation'],heat:['isi-stresi-wbgt','wbgt-heat-stress']};
+const GUIDES={reba:['reba-nasil-hesaplanir','reba-assessment'],rula:['rula-nedir-reba-farki','rula-assessment'],owas:['owas-nedir','owas-method'],kim19:['kim-yontemi-kaldirma-tasima','kim-lifting-holding-carrying'],kimpp:['kim-itme-cekme','kim-pushing-pulling'],niosh:['niosh-kaldirma-denklemi','niosh-lifting-equation'],cli:['niosh-kaldirma-denklemi','niosh-lifting-equation'],rosa:['ofis-ergonomisi-rosa','rosa-office-ergonomics'],noise:['gurultu-maruziyeti-hesaplama','noise-exposure-calculation'],heat:['isi-stresi-wbgt','wbgt-heat-stress'],vib:['titresim-maruziyeti-hesaplama','vibration-exposure-calculation'],light:['aydinlatma-olcumu-nasil-yapilir','workplace-lighting-measurement']};
 function guideHTML(k){
   const g=GUIDES[k]||[], en=document.documentElement.lang==='en', slug=g[en?1:0]; if(!slug)return '';
   return `<div class="gdlink"><a href="${GUIDE_URL}${en?'en/guides/':'tr/rehber/'}${slug}/?utm_source=durus" target="_blank" rel="noopener">Nasıl hesaplanır? ↗</a></div>`;
