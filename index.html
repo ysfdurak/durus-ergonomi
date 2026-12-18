@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-pnJq6ZZ2hRvLk4O/Q99PoUqGyTQP/4aamgLsTSUuJN8=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-6oCawoDrrc/1q7ErEuhVaO08ejmxF9b+THccu6dAMhw=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -1153,7 +1153,7 @@ const FORMS={
       return {v:isFinite(r)?r:99,txt:fx(r),lv,tips,
         nm:['','Eylem sınırının altında','Eylem sınırı aşıldı','Eşik değer aşıldı','Eşik değer belirgin aşıldı'][lv],
         ac:['','Ek önlem gerekmez.','Genel önlemler ve izleme (eğitim, gözetim, şikâyet takibi) önerilir.','İşe özgü önlemlerle maruziyet TLV altına indirilmeli.','Hemen iş düzenlemesi gerekli.'][lv],
-        bd:`HAL ${HAL.toFixed(1).replace('.',',')}${d.src==='calc'?` (sıklık ${d.freq}/dk, görev döngüsü %${d.duty})`:''} · NPF ${npf}<br>TLV = 0,56 × (10 − HAL) = ${f2(TLV)} · AL = 0,36 × (10 − HAL) = ${f2(AL)}<br>NPF ÷ TLV = <b>${fx(r)}</b> (1’in üstü TLV aşımı)`};
+        bd:`HAL ${HAL.toFixed(1).replace('.',',')}${d.src==='calc'?` (sıklık ${String(d.freq).replace('.',',')}/dk, görev döngüsü %${String(d.duty).replace('.',',')})`:''} · NPF ${npf}<br>TLV = 0,56 × (10 − HAL) = ${f2(TLV)} · AL = 0,36 × (10 − HAL) = ${f2(AL)}<br>NPF ÷ TLV = <b>${fx(r)}</b> (1’in üstü TLV aşımı)`};
     }},
 
   /* ---------------------------- İSTASYON TASARIMI ---------------------------- */
@@ -1207,7 +1207,7 @@ const FORMS={
       return {v:lex,txt:lex.toFixed(1).replace('.',','),lv,tips,
         nm:['','Alt eylem değerinin altında','Alt eylem değeri aşıldı','Üst eylem değeri aşıldı','Sınır değer aşıldı'][lv],
         ac:['','Ek önlem gerekmez; düzenli kontrol yeterli.','Kulak koruyucu sağlanmalı; bilgilendirme, eğitim ve isteyene işitme testi.','Teknik ve organizasyonel önlem programı; kulak koruyucu zorunlu, alan işaretlenmeli.','Sınır değer (kulak koruyucu etkisiyle birlikte) aşılmamalı: hemen önlem alınmalı.'][lv],
-        bd:ts.map(t=>`${t.L} dB(A) × ${String(t.T).replace('.',',')} sa (%${Math.round(t.e/sum*100)})`).join(' · ')+`<br>L<sub>EX,8h</sub> = 10·log₁₀ Σ (T/8)·10<sup>L/10</sup> = <b>${lex.toFixed(1).replace('.',',')} dB(A)</b>`+(pk>0?`<br>Tepe ${pk} dB(C)`:'')+(Tt>12?'<br>Toplam süre 12 saati aşıyor; süreleri kontrol et.':'')};
+        bd:ts.map(t=>`${String(t.L).replace('.',',')} dB(A) × ${String(t.T).replace('.',',')} sa (%${Math.round(t.e/sum*100)})`).join(' · ')+`<br>L<sub>EX,8h</sub> = 10·log₁₀ Σ (T/8)·10<sup>L/10</sup> = <b>${lex.toFixed(1).replace('.',',')} dB(A)</b>`+(pk>0?`<br>Tepe ${String(pk).replace('.',',')} dB(C)`:'')+(Tt>12?'<br>Toplam süre 12 saati aşıyor; süreleri kontrol et.':'')};
     }},
   vib:{g:'Ortam koşulları',n:'Titreşim maruziyeti',short:'Titreşim',
     intro:'Günlük titreşim maruziyeti A(8). El-kol titreşiminde (taşlama, matkap, kırıcı) ve tüm vücut titreşiminde (forklift, iş makinesi) her kaynağın ivmesini ve günlük kullanım süresini gir; Titreşim Yönetmeliği’ndeki eylem ve sınır değerleriyle karşılaştırılır.',

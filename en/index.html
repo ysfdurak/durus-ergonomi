@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-Boo/ylSveVMooNwEPkgqa+nRgAn/XMzw9nrreNuXZ3k=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-sZ2dfyTePn1/VcXsx10MgpKmPuQZfHawFJAPwz5U3/I=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -1153,7 +1153,7 @@ const FORMS={
       return {v:isFinite(r)?r:99,txt:fx(r),lv,tips,
         nm:['','Below the action limit','Action limit exceeded','Threshold limit exceeded','Threshold limit clearly exceeded'][lv],
         ac:['','No further action needed.','General controls and monitoring recommended (training, surveillance, tracking complaints).','Job-specific controls should bring exposure below the TLV.','Immediate job redesign needed.'][lv],
-        bd:`HAL ${HAL.toFixed(1).replace('.','.')}${d.src==='calc'?` (frequency ${d.freq}/min, duty cycle ${d.duty}%)`:''} · NPF ${npf}<br>TLV = 0.56 × (10 − HAL) = ${f2(TLV)} · AL = 0.36 × (10 − HAL) = ${f2(AL)}<br>NPF ÷ TLV = <b>${fx(r)}</b> (above 1 means the TLV is exceeded)`};
+        bd:`HAL ${HAL.toFixed(1).replace('.','.')}${d.src==='calc'?` (frequency ${String(d.freq).replace('.','.')}/min, duty cycle ${String(d.duty).replace('.','.')}%)`:''} · NPF ${npf}<br>TLV = 0.56 × (10 − HAL) = ${f2(TLV)} · AL = 0.36 × (10 − HAL) = ${f2(AL)}<br>NPF ÷ TLV = <b>${fx(r)}</b> (above 1 means the TLV is exceeded)`};
     }},
 
   /* ---------------------------- İSTASYON TASARIMI ---------------------------- */
@@ -1207,7 +1207,7 @@ const FORMS={
       return {v:lex,txt:lex.toFixed(1).replace('.','.'),lv,tips,
         nm:['','Below the lower action value','Lower action value exceeded','Upper action value exceeded','Limit value exceeded'][lv],
         ac:['','No further action needed; regular checks are enough.','Provide hearing protection; information, training and hearing tests on request.','Programme of technical and organisational measures; hearing protection mandatory, area must be marked.','The limit value (taking hearing protection into account) must not be exceeded: act immediately.'][lv],
-        bd:ts.map(t=>`${t.L} dB(A) × ${String(t.T).replace('.','.')} h (${Math.round(t.e/sum*100)}%)`).join(' · ')+`<br>L<sub>EX,8h</sub> = 10·log₁₀ Σ (T/8)·10<sup>L/10</sup> = <b>${lex.toFixed(1).replace('.','.')} dB(A)</b>`+(pk>0?`<br>Peak ${pk} dB(C)`:'')+(Tt>12?'<br>Total time exceeds 12 hours; check the durations.':'')};
+        bd:ts.map(t=>`${String(t.L).replace('.','.')} dB(A) × ${String(t.T).replace('.','.')} h (${Math.round(t.e/sum*100)}%)`).join(' · ')+`<br>L<sub>EX,8h</sub> = 10·log₁₀ Σ (T/8)·10<sup>L/10</sup> = <b>${lex.toFixed(1).replace('.','.')} dB(A)</b>`+(pk>0?`<br>Peak ${String(pk).replace('.','.')} dB(C)`:'')+(Tt>12?'<br>Total time exceeds 12 hours; check the durations.':'')};
     }},
   vib:{g:'Environment',n:'Vibration exposure',short:'Vibration',
     intro:'Daily vibration exposure A(8). For hand-arm vibration (grinders, drills, breakers) and whole-body vibration (forklifts, construction machinery), enter each source’s acceleration and daily use time; the result is compared with the action and limit values of the Turkish vibration regulation (as in Directive 2002/44/EC).',
