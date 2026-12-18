@@ -1005,6 +1005,56 @@ def test_rehber_baglantisi(b, base):
         denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar))
         pg.context.close()
 
+def test_bozuk_yedek(b, base):
+    print('Bozuk öğeli yedek: bozuk öğe alınmaz, ekranlar çökmez, "okunamadı" denirken yarısı kaydedilmez (ön test 18 Aralık 2026)')
+    pg = yeni_sayfa(b, base + '#report', 1300, 900, 'tr-TR')
+    yedek = {'records': [
+        {'id': 'iyi1', 'type': 'niosh', 'task': 'Rampa', 'created': '2026-12-01T08:00:00Z', 'data': {'kg': 12}},
+        {'id': 'kotu1', 'type': 'posture', 'task': 'X', 'points': 'metin', 'adj': None}],
+        'field': [{'id': 'f9', 'photos': 'x'}]}
+    pg.click('#importBtn'); pg.fill('#ioText', json.dumps(yedek)); pg.click('#ioLoad'); pg.wait_for_timeout(300)
+    t = pg.inner_text('#toast')
+    denetle('1 kayıt içe aktarıldı' in t and 'Bozuk 2' in t, f'iyi kayıt alındı, iki bozuk öğe söylendi ({t})')
+    ids = pg.evaluate('window.__durus.S.records.map(r=>r.id)'); denetle(ids == ['iyi1'], f'yalnız iyi kayıt eklendi ({ids})')
+    for v in ('home', 'stations', 'actions', 'report', 'field', 'posture', 'tasks'): git(pg, v); pg.wait_for_timeout(80)
+    pg.reload(); pg.wait_for_function('window.__durus&&window.__durus.S'); git(pg, 'field'); git(pg, 'stations'); pg.wait_for_timeout(150)
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar[:3])); pg.context.close()
+
+def test_acilmayan_saha_videosu(b, base):
+    print('Saha kaydında açılamayan video söylenir, boş oynatıcıda "Kare al" sessiz kalmaz (hata defteri 37, saha ekranı)')
+    pg = yeni_sayfa(b, base + '#field', 390, 844, 'tr-TR')
+    pg.set_input_files('#sVidIn', {'name': 'bozuk.mp4', 'mimeType': 'video/mp4', 'buffer': b'MZ' * 900}); pg.wait_for_timeout(1500)
+    denetle('video olarak açılamadı' in pg.inner_text('#toast'), 'bozuk video söylendi')
+    denetle(pg.is_hidden('#sVidBox'), 'boş oynatıcı kapandı'); denetle(not pg._hatalar, 'sayfa hatası yok'); pg.context.close()
+
+def test_fiziksel_sinir(b, base):
+    print('Fiziksel olarak olamayacak değer (%MVC > 100, günde 24 saatten uzun, döngü > %100) hesaba girmez, işaretlenir')
+    pg = yeni_sayfa(b, base + '#tasks', 1300, 900, 'tr-TR')
+    for k, alan, deger in (('rsi', 'mvc', '150'), ('rsi', 'H', '30'), ('ocra', 'min', '2000')):
+        git(pg, 'tasks')
+        if not pg.locator(f'#ftabs [data-ftab="{k}"]').count(): pg.click('#advT')
+        yontem(pg, k); hepsi(pg); el = pg.locator(f'#fFields [data-ff="{alan}"]')
+        el.fill(deger); el.dispatch_event('input')
+        denetle('bad' in (el.get_attribute('class') or ''), f'{k}.{alan} = {deger} işaretlendi')
+    denetle(not pg._hatalar, 'sayfa hatası yok'); pg.context.close()
+
+def test_iki_sekme(b, base):
+    print('İki sekme: ikinci sekmenin kaydı birincinin kaydını silmez (ön test 18 Aralık 2026)')
+    ctx = b.new_context(viewport={'width': 1300, 'height': 900}, locale='tr-TR', bypass_csp=True); hata = []
+    def ac():
+        pg = ctx.new_page(); pg.on('pageerror', lambda e: hata.append(str(e)))
+        pg.goto(base + '#tasks'); pg.wait_for_function('window.__durus&&window.__durus.S'); return pg
+    def kaydet(pg, ad):
+        git(pg, 'tasks'); yontem(pg, 'niosh'); pg.click('#fExample')
+        if pg.is_hidden('#fSave'): pg.locator('#fSteps button:visible').last.click()
+        yer(pg, ad)
+    a, ikinci = ac(), ac()
+    kaydet(a, 'Rampa A'); kaydet(ikinci, 'Rampa B')
+    son = ac(); adlar = sorted(r.split(' › ')[0] for r in son.evaluate('window.__durus.S.records.map(r=>r.task)'))
+    denetle(adlar == ['Rampa A', 'Rampa B'], f'iki sekmenin kaydı da duruyor ({adlar})')
+    denetle(sorted(x.split(' › ')[0] for x in a.evaluate('window.__durus.S.records.map(r=>r.task)')) == ['Rampa A', 'Rampa B'], 'ilk sekme ikincinin kaydını gördü')
+    denetle(not hata, 'sayfa hatası yok ' + '; '.join(hata[:3])); ctx.close()
+
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()

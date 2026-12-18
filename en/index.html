@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-0zUB8RCN1OEa/hawmwEpEElcyk4RQEMq6yEkJWDrsmM=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-5g68RUTU9LDU8e9CoCSHx55Di+WsNlCxJH4QX2JFKqo=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -1135,7 +1135,7 @@ const FORMS={
       {sec:'Hand activity level (HAL)'},
       {id:'src',t:'sel',l:'How should HAL be set?',def:'calc',o:[['calc','Calculate from frequency and duty cycle'],['rate','Observer rating (0–10 HAL scale)']],re:1},
       {id:'freq',t:'num',l:'Exertion frequency',u:'/minute',def:20,show:d=>d.src==='calc',h:'Number of movements in which the hand exerts noticeable force.'},
-      {id:'duty',t:'num',l:'Duty cycle',u:'%',def:40,show:d=>d.src==='calc',h:'Percentage of the cycle during which force is exerted.'},
+      {id:'duty',t:'num',l:'Duty cycle',u:'%',def:40,max:100,show:d=>d.src==='calc',h:'Percentage of the cycle during which force is exerted.'},
       {id:'hal',t:'sel',l:'HAL rating',def:'4',show:d=>d.src==='rate',o:[['0','0 · Hand idle most of the time; no regular exertions'],['1','1 · Between 0 and 2'],['2','2 · Consistent, conspicuous long pauses or very slow motions'],['3','3 · Between 2 and 4'],['4','4 · Slow steady motion; frequent brief pauses'],['5','5 · Between 4 and 6'],['6','6 · Steady motion; infrequent pauses'],['7','7 · Between 6 and 8'],['8','8 · Rapid steady motion; very infrequent pauses'],['9','9 · Between 8 and 10'],['10','10 · Rapid continuous motion; difficulty keeping up']]},
       {sec:'Force'},
       {id:'npf',t:'sel',l:'Normalised peak force (NPF)',def:'3',o:BORG,h:'Ratio of the highest force in the job to the person’s maximum force in that posture (0–10). Without measurement, the worker’s or observer’s 0–10 rating.'}],
@@ -1419,13 +1419,13 @@ Object.assign(FORMS,{
     intro:'Revised Strain Index (Garg, Moore, Kapellusch, 2017). The original Strain Index renewed with continuous variables: force, frequency, duration per exertion, wrist angle and daily duration are entered directly as numbers. RSI ≤ 10 is considered safe, > 10 hazardous. Assess each hand separately.',
     fields:[{id:'hand',t:'sel',l:'Hand assessed',def:'r',o:[['r','Right hand'],['l','Left hand']]},
       {sec:'Force'},
-      {id:'mvc',t:'num',l:'Intensity of exertion',u:'% MVC',def:20,h:'Percentage of maximum voluntary contraction. Without measurement, estimate as Borg CR-10 rating × 10 (e.g. “moderate” 3 → 30%).'},
+      {id:'mvc',t:'num',l:'Intensity of exertion',u:'% MVC',def:20,max:100,h:'Percentage of maximum voluntary contraction. Without measurement, estimate as Borg CR-10 rating × 10 (e.g. “moderate” 3 → 30%).'},
       {id:'E',t:'num',l:'Exertion frequency',u:'/minute',def:5,step:.1},
       {id:'D',t:'num',l:'Duration per exertion',u:'seconds',def:3,step:.1},
       {sec:'Wrist and duration'},
       {id:'dir',t:'sel',l:'Wrist posture direction',def:'flex',o:[['flex','Flexion (bending towards the palm)'],['ext','Extension (bending towards the back of the hand)']]},
       {id:'P',t:'num',l:'Wrist angle',u:'°',def:5,h:'Deviation from neutral. Use the most frequent posture in which the highest force is exerted.'},
-      {id:'H',t:'num',l:'Daily task duration',u:'hours',def:4,step:.25}],
+      {id:'H',t:'num',l:'Daily task duration',u:'hours',def:4,step:.25,max:24}],
     calc(d){
       const I=(+d.mvc)/100, E=+d.E, D=+d.D, P=+d.P, H=+d.H;
       if(!(I>0&&E>0&&D>0&&H>0))return nul('Information missing','Enter force, frequency, duration and daily hours.');
@@ -1443,7 +1443,7 @@ Object.assign(FORMS,{
     intro:'OCRA checklist, classic version (Colombini and Occhipinti). For repetitive upper-limb work it scores recovery, frequency, force, posture and additional factors, then multiplies by the net repetitive work time. Assess each arm separately. This tool applies the classic version; the 2011 revised version (ISO TR 12295), which applies recovery as a multiplier, is not included.',
     fields:[{id:'hand',t:'sel',l:'Arm assessed',def:'r',o:[['r','Right'],['l','Left']]},
       {sec:'Duration and recovery'},
-      {id:'min',t:'num',l:'Net repetitive work time per shift',u:'minutes',def:420,h:'Shift length minus breaks and non-repetitive work.'},
+      {id:'min',t:'num',l:'Net repetitive work time per shift',u:'minutes',def:420,max:1440,h:'Shift length minus breaks and non-repetitive work.'},
       {id:'rec',t:'sel',l:'Recovery (breaks)',def:'4',o:[['0','At least 8 min break per hour (including lunch) or recovery within the cycle'],['2','4 breaks besides lunch in 7–8 hours (or 4 in 6 hours)'],['3','3 breaks besides lunch in 7–8 hours (or 2 in 6 hours)'],['4','2 breaks besides lunch in 7–8 hours; or 3 breaks without lunch; or 1 in 6 hours'],['6','1 break without lunch in 7 hours; or only a lunch break in 8 hours'],['10','No breaks except a few pauses shorter than 5 minutes']]},
       {sec:'Frequency'},
       {id:'dyn',t:'sel',l:'Frequency of dynamic technical actions',def:'3',o:[['0','Slow, about 20 per minute; frequent short pauses'],['1','About 30 per minute; short pauses'],['3','More than 40 per minute; pauses possible'],['4','More than 40 per minute; pauses rare and irregular'],['6','More than 50 per minute'],['8','More than 60 per minute'],['10','70 or more per minute; no pauses']]},
@@ -1693,7 +1693,7 @@ Object.assign(FORMS,{
       {sec:'Time'},
       {id:'tm',t:'sel',l:'How will you enter the time?',def:'dist',o:[['dist','Total daily distance'],['dur','Total daily duration']],re:1},
       {id:'dist',t:'num',l:'Total daily distance (loaded + empty)',u:'m',def:1200,show:d=>d.tm==='dist',h:'Walking speed is taken as about 0.7 m/s (2.5 km/h). Linear interpolation is used for intermediate values; the time score is at least 1.'},
-      {id:'dur',t:'num',l:'Total daily pushing-pulling time',u:'minutes',def:30,show:d=>d.tm==='dur'},
+      {id:'dur',t:'num',l:'Total daily pushing-pulling time',u:'minutes',def:30,max:1440,show:d=>d.tm==='dur'},
       {sec:'Floor'},
       {id:'way',t:'sel',l:'Route condition',def:'0',o:[['0','Level, smooth, firm, dry and without slopes everywhere'],['1','Mostly smooth and level, small damaged spots, no slopes'],['2','Mixed paving, concrete, asphalt; slight slope (up to 2°), lowered kerbs'],['3','Rough paving, compacted sand; slight slope, small edges and thresholds'],['4','Loose or rough paved ground, potholes, heavy dirt, steps and thresholds']],h:'For overhead rails and suspended cranes the floor score is 0 (the load doesn’t touch the floor).'},
       {id:'slope',t:'sel',l:'Marked slope or stairs',def:'0',o:[['0','None'],['5','Slope 2–4° (4–8%) +5'],['10','Slope 5–10° (9–18%) +10'],['25','Stairs (stair-climbing trolley) or slope over 10° +25']]},
@@ -1807,6 +1807,16 @@ function load(){
     S.fps=o.fps||30; persist(); toast('Your earlier records were moved to the new structure.');
   }}catch(e){}
 }
+// İki sekme: her sekme bütün veriyi tek anahtara yazar. Başka sekme yazınca bu sekmenin verisi ondan yenilenir; yoksa bu sekmenin
+// bir sonraki kaydı ötekinin kaydını sessizce siliyordu (ön test, 18 Aralık 2026). Bu sekmenin seçimi (işyeri/istasyon/görev,
+// açık yöntem) korunur; seçili istasyon ya da görev öteki sekmede silindiyse seçim işyerine döner.
+const VERI_ANAHTARLARI=['records','sites','stations','tasks','actions','field','riskOv'];
+addEventListener('storage',e=>{if(e.key!==LS||e.newValue==null)return;
+  try{const d=JSON.parse(e.newValue); if(!d||typeof d!=='object')return;
+    VERI_ANAHTARLARI.forEach(k=>{if(k in d)S[k]=d[k];}); S.records=(S.records||[]).filter(r=>r&&(r.type==='posture'||FORMS[r.type])); S.records.forEach(r=>{if(r.type==='posture')r.adj=migrateAdj(r.adj);});
+    if(S.ctx&&((S.ctx.st&&!S.stations.some(x=>x.id===S.ctx.st))||(S.ctx.tk&&!S.tasks.some(x=>x.id===S.ctx.tk))))S.ctx={site:S.sites.some(x=>x.id===S.ctx.site)?S.ctx.site:undefined};
+    ensureStructure(); refreshViews(); toast('A change made in another tab was brought into this one.');}
+  catch(_){}});
 function persist(){
   try{localStorage.setItem(LS,JSON.stringify(S));}
   catch(e){try{localStorage.setItem(LS,JSON.stringify({...S,records:S.records.map(r=>({...r,img:null}))})); toast('Browser storage is full: thumbnails were saved instead of full frames.');}catch(_){toast('The record could not be written to the browser. Don’t forget to make a JSON backup.');}}
@@ -2551,7 +2561,7 @@ function fieldHTML(f,d){
   if(f.sec)return f.zero?`<div class="fsec fsecz"><span>${f.sec}</span><button class="small" data-fzero="${esc(f.zero.join(','))}">No issue in this section (all 0)</button></div>`:`<div class="fsec">${f.sec}</div>`;
   if(f.show&&!f.show(d))return '';
   const kh=kartOn(S.ftab), help=f.h?(kh?`<details class="khelp"><summary>Note</summary><div class="help">${f.h}</div></details>`:`<div class="help">${f.h}</div>`):'';
-  if(f.t==='num')return `<div class="fld${f.ciz?' ciz':''}">${f.ciz||''}<label class="lab"><span>${f.l}</span><span><input type="number" min="${esc(f.min??0)}" step="${esc(f.step||'any')}" data-ff="${esc(f.id)}" value="${esc(d[f.id])}" inputmode="decimal"><span class="unit">${f.u||''}</span>${f.u==='cm'?`<button class="small mzf" data-fmz="${esc(f.id)}" title="Measure from image" aria-label="${esc(f.l)}: measure from image">📏</button>`:''}</span></label>${help}</div>`;
+  if(f.t==='num')return `<div class="fld${f.ciz?' ciz':''}">${f.ciz||''}<label class="lab"><span>${f.l}</span><span><input type="number" min="${esc(f.min??0)}"${f.max!=null?` max="${esc(f.max)}"`:''} step="${esc(f.step||'any')}" data-ff="${esc(f.id)}" value="${esc(d[f.id])}" inputmode="decimal"><span class="unit">${f.u||''}</span>${f.u==='cm'?`<button class="small mzf" data-fmz="${esc(f.id)}" title="Measure from image" aria-label="${esc(f.l)}: measure from image">📏</button>`:''}</span></label>${help}</div>`;
   if(f.t==='sel'){const x=f.ext&&f.ext(); const kt=kartOn(S.ftab)&&!f.dd&&f.o.length<=10; return `<div class="fld${kt?' kf':''}${kt&&f.mat?' mrow':''}"><div class="lab">${f.l}</div>${kt?kartHTML(f,d):''}<select data-ff="${esc(f.id)}"${kt?` class="ksel" tabindex="-1" aria-hidden="true" aria-label="${esc(f.l)}"`:''}>${isBlank(d[f.id])?SEL0:''}${f.o.map(([v,l])=>`<option value="${esc(v)}"${String(d[f.id])===v?' selected':''}>${l}</option>`).join('')}</select>${x?`<div class="fext"><a class="btnlink" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" data-ext="${esc(f.id)}">${x.l} ↗</a><span class="muted"${kh?' hidden':''}>${x.n}${x.p?` <a href="${esc(x.p)}" target="_blank" rel="noopener noreferrer">${x.pl} ↗</a>`:''}</span></div>`:''}${help}</div>`;}
   if(f.t==='chk')return `<div class="fld"><label class="lab" style="justify-content:flex-start;gap:10px;font-weight:500;cursor:pointer"><input type="checkbox" data-fc="${esc(f.id)}" ${d[f.id]?'checked':''} style="width:18px;height:18px;accent-color:var(--acc);flex:none">${f.l}</label>${help}</div>`;
   if(f.t==='yn')return `<div class="fld"><div class="lab"><span style="font-weight:500">${f.l}</span><span class="yn" data-yn="${esc(f.id)}">${[['1','Yes'],['0','No'],['-','—']].map(([v,l])=>`<button data-v="${esc(v)}" class="${esc(d[f.id]===v?'on':'')}" title="${esc(v==='-'?'Not applicable':l)}">${l}</button>`).join('')}</span></div></div>`;
@@ -2833,9 +2843,18 @@ let ioFile=''; // içe aktarılan dosyanın adı (hata iletisi yapıştırma ile
 $('#jsonFile').onchange=async e=>{const f=e.target.files[0]; if(!f)return; $('#ioText').value=await f.text(); e.target.value=''; ioFile=f.name; $('#ioLoad').click(); ioFile='';};
 $('#importBtn').onclick=()=>{$('#ioBox').hidden=false; $('#ioLoad').hidden=false; $('#ioLabel').innerHTML='Choose the backup file you downloaded <button class="small" id="ioFile">Choose file…</button> or paste the JSON you copied below. Records are added to the existing ones; the same record is never added twice.'; $('#ioFile').onclick=()=>$('#jsonFile').click(); $('#ioText').value=''; $('#ioText').focus();};
 $('#ioClose').onclick=()=>$('#ioBox').hidden=true;
+// İçe aktarılan öğenin biçimi: bozuk öğe (ör. noktaları metin olan duruş kaydı, fotoğraf listesi olmayan saha kaydı) alınmaz;
+// alınsaydı ekranlar çöküyor ve “okunamadı” denirken yarısı kaydedilmiş oluyordu (ön test, 18 Aralık 2026).
+const nesne=x=>!!x&&typeof x==='object'&&!Array.isArray(x), kimlik=x=>nesne(x)&&(typeof x.id==='string'||typeof x.id==='number');
+const metinMi=v=>v==null||typeof v==='string'||typeof v==='number';
+const iceUygun={
+  records:r=>kimlik(r)&&metinMi(r.task)&&(r.type==='posture'?nesne(r.points)&&Object.values(r.points).every(p=>p==null||nesne(p)):!!FORMS[r.type]&&(r.data==null||nesne(r.data))),
+  sites:x=>kimlik(x)&&metinMi(x.name), stations:x=>kimlik(x)&&metinMi(x.name), tasks:x=>kimlik(x)&&metinMi(x.name),
+  actions:x=>kimlik(x)&&metinMi(x.title), field:x=>kimlik(x)&&Array.isArray(x.photos)&&x.photos.every(nesne)&&(x.recs==null||Array.isArray(x.recs))};
 $('#ioLoad').onclick=()=>{
-  try{const d=JSON.parse($('#ioText').value); const ids=new Set(S.records.map(i=>i.id)); let k=0;
-    if(Array.isArray(d.records))d.records=d.records.filter(r=>r&&(r.type==='posture'||FORMS[r.type])); // programda olmayan yöntem alınmaz
+  const once=JSON.stringify(S); let atlanan=0;
+  try{const d=JSON.parse($('#ioText').value); if(!nesne(d))throw 0; const ids=new Set(S.records.map(i=>i.id)); let k=0;
+    Object.entries(iceUygun).forEach(([key,uy])=>{if(Array.isArray(d[key])){const n=d[key].length; d[key]=d[key].filter(uy); atlanan+=n-d[key].length;}}); // programda olmayan yöntem ve bozuk öğe alınmaz
     // Yedekte işyeri varsa, “Tümünü sil”den sonra kendiliğinden açılan boş varsayılan işyerini at; yoksa geri yüklemede iki işyeri olur.
     if(Array.isArray(d.sites)&&d.sites.length) S.sites=S.sites.filter(s=>S.stations.some(st=>st.site===s.id)||S.records.length||s.addr||s.assessor||s.name!=='My site');
     // Telefon ile bilgisayardaki aynı adlı işyeri tek işyerinde, aynı adlı istasyon ve görev de tek yerde birleşir.
@@ -2849,8 +2868,10 @@ $('#ioLoad').onclick=()=>{
     if(Array.isArray(d.records)) d.records.forEach(r=>{if(r&&r.type&&!ids.has(r.id)){if(r.type==='posture')r.adj=migrateAdj(r.adj); S.records.push(r); k++;}});
     else if(Array.isArray(d.items)) d.items.forEach(i=>{if(i&&i.points&&!ids.has(i.id)){S.records.push({id:i.id,type:'posture',task:'Imported',note:i.note||'',created:new Date().toISOString(),time:i.time,src:i.src,img:i.img,thumb:i.thumb,points:i.points,facing:i.facing||1,ov:i.ov||{},adj:migrateAdj(i.adj),side:''}); k++;}});
     else throw 0;
-    ensureStructure(); persist(); refreshViews(); $('#ioBox').hidden=true; toast(k+' records imported.');}
-  catch(e){toast(ioFile?`“${ioFile}” is not a Duruş backup (.json) or is damaged. Choose a file saved with “Download backup (.json)”.`:'Couldn’t read the JSON. Make sure you pasted text copied from Duruş.');}
+    ensureStructure(); renderAllCtx(); renderReport(); renderStations(); renderActions(); renderHome(); renderFieldList(); // biri çökerse içe aktarma bütünüyle geri alınır
+    persist(); refreshViews(); $('#ioBox').hidden=true; toast(k+' records imported.'+(atlanan?` Skipped ${atlanan} damaged items.`:''));}
+  catch(e){const o=JSON.parse(once); Object.keys(S).forEach(x=>delete S[x]); Object.assign(S,o); try{refreshViews();}catch(_){}
+    toast(ioFile?`“${ioFile}” is not a Duruş backup (.json) or is damaged. Choose a file saved with “Download backup (.json)”.`:'Couldn’t read the JSON. Make sure you pasted text copied from Duruş.');}
 };
 // Ortak cihaz için: bu tarayıcıdaki bütün Duruş verisi silinir (kayıtlar, saha kayıtları ve tam boy fotoğrafları,
 // önlemler ve önce-sonra fotoğrafları, işyeri/istasyon/görev tanımları). Geri alınamaz; önce yedek önerilir.
@@ -4317,13 +4338,14 @@ $('#sPhotoBtn').onclick=()=>$('#sPhoto').click(); $('#sCamBtn').onclick=()=>$('#
 $('#sPhoto').onchange=$('#sCam').onchange=async e=>{const fs=[...e.target.files]; e.target.value=''; for(const f of fs){try{SF.photos.push(await storePhoto(await fileToJpeg(f)));}catch(err){toast('A photo couldn’t be opened.');}} renderField();};
 $('#sVidBtn').onclick=()=>$('#sVidIn').click();
 $('#sVidIn').onchange=e=>{const f=e.target.files[0]; e.target.value=''; if(!f)return; const v=$('#sVid'); if(v.src)URL.revokeObjectURL(v.src); v.src=URL.createObjectURL(f); sVidName=f.name; $('#sVidBox').hidden=false;};
+$('#sVid').addEventListener('error',()=>{if(!$('#sVid').getAttribute('src'))return; $('#sVidBox').hidden=true; toast(`“${sVidName}” could not be opened as a video. Try MP4 (H.264).`);}); // bozuk video sessizce boş oynatıcı bırakmasın (hata defteri 37)
 $('#sVid').addEventListener('loadedmetadata',()=>{$('#sSeek').max=$('#sVid').duration||1; $('#sT').textContent=fmt(0)+' / '+fmt($('#sVid').duration);});
 $('#sVid').addEventListener('timeupdate',()=>{const v=$('#sVid'); $('#sSeek').value=v.currentTime; $('#sT').textContent=fmt(v.currentTime)+' / '+fmt(v.duration);});
 $('#sVid').addEventListener('seeked',()=>{const v=$('#sVid'); $('#sSeek').value=v.currentTime; $('#sT').textContent=fmt(v.currentTime)+' / '+fmt(v.duration);});
 $('#sSeek').oninput=e=>{$('#sVid').currentTime=+e.target.value;};
 $$('[data-sstep]').forEach(b=>b.onclick=()=>{const v=$('#sVid'); v.pause(); const s=b.dataset.sstep; v.currentTime=clamp(v.currentTime+(s==='+f'?1/S.fps:s==='-f'?-1/S.fps:+s),0,v.duration||0);});
 $('#sPlay').onclick=()=>{const v=$('#sVid'); v.paused?v.play():v.pause();};
-$('#sGrab').onclick=async()=>{const v=$('#sVid'); if(!v.videoWidth)return; v.pause(); SF.photos.push(await storePhoto(frameFrom(v,v.videoWidth,v.videoHeight),{t:v.currentTime,vname:sVidName})); renderField(); toast('Frame added · t = '+fmt(v.currentTime));};
+$('#sGrab').onclick=async()=>{const v=$('#sVid'); if(!v.videoWidth){toast('Couldn’t take a frame: the video hasn’t opened yet or can’t be opened.');return;} v.pause(); SF.photos.push(await storePhoto(frameFrom(v,v.videoWidth,v.videoHeight),{t:v.currentTime,vname:sVidName})); renderField(); toast('Frame added · t = '+fmt(v.currentTime));};
 $('#sFilt').onchange=renderFieldList;
 $('#sCancelEd').onclick=resetFieldForm;
 $('#sSave').onclick=()=>{

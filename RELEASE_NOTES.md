@@ -2,6 +2,14 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-18 (web ve masaüstü 2.0.8) · İki sekme, bozuk yedek, açılamayan saha videosu, olamayacak değerler
+
+- **İki sekme:** Duruş iki sekmede açıkken bir sekmenin kaydı ötekinin kaydını sessizce siliyordu (her sekme bütün veriyi yazıyordu). Artık başka sekmede yapılan değişiklik açık sekmeye de alınır; bu sekmenin seçili istasyonu ve görevi korunur.
+- **Bozuk yedek:** noktaları bozuk bir duruş kaydı ya da fotoğraf listesi olmayan saha kaydı içeren yedek, "JSON okunamadı" dedirtirken kaydın yarısını alıyor ve ekranları çökertiyordu. Artık bozuk öğe alınmaz ve sayısı söylenir; içe aktarma ekranları çizemezse bütünüyle geri alınır.
+- **Saha videosu:** açılamayan video saha ekranında boş oynatıcı bırakıyordu, "Kare al" sessiz kalıyordu. Artık söylenir.
+- **Olamayacak değerler:** RSI'da kuvvet %100 MVC'yi, günlük süre 24 saati; HAL'de görev döngüsü %100'ü; OCRA ve KIM itme-çekmede günlük süre 1440 dakikayı aşamaz (alan işaretlenir, hesaba girmez).
+- **Koruma:** `tools/e2e/arayuz-test.py` içinde `test_iki_sekme`, `test_bozuk_yedek`, `test_acilmayan_saha_videosu`, `test_fiziksel_sinir`.
+
 # 2026-12-18 (web ve masaüstü 2.0.7) · Titreşim ve aydınlatma rehberleri
 
 - Titreşim ve aydınlatma sonuç kutularında "Nasıl hesaplanır?" bağlantısı artık sitedeki rehbere gider (TR/EN). Titreşim rehberi gerçek forklift ölçümleri (NIOSH) ve HSE alet değerleriyle yazıldı.
