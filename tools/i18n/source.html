@@ -2389,7 +2389,7 @@ function buildAngTable(){
 }
 // Sonucun altında yöntemin portföy sitesindeki rehberi: tablolar, elle hesap ve örnek. İngilizcesi olmayan rehber İngilizce sürümde gösterilmez.
 const GUIDE_URL='https://ysfdurak.com/';
-const GUIDES={reba:['reba-nasil-hesaplanir','reba-assessment'],rula:['rula-nedir-reba-farki','rula-assessment'],owas:['owas-nedir','owas-method'],kim19:['kim-yontemi-kaldirma-tasima','kim-lifting-holding-carrying'],kimpp:['kim-itme-cekme','kim-pushing-pulling'],niosh:['niosh-kaldirma-denklemi','niosh-lifting-equation'],cli:['niosh-kaldirma-denklemi','niosh-lifting-equation'],rosa:['ofis-ergonomisi-rosa','rosa-office-ergonomics'],noise:['gurultu-maruziyeti-hesaplama','noise-exposure-calculation'],heat:['isi-stresi-wbgt','wbgt-heat-stress']};
+const GUIDES={reba:['reba-nasil-hesaplanir','reba-assessment'],rula:['rula-nedir-reba-farki','rula-assessment'],owas:['owas-nedir','owas-method'],kim19:['kim-yontemi-kaldirma-tasima','kim-lifting-holding-carrying'],kimpp:['kim-itme-cekme','kim-pushing-pulling'],niosh:['niosh-kaldirma-denklemi','niosh-lifting-equation'],cli:['niosh-kaldirma-denklemi','niosh-lifting-equation'],rosa:['ofis-ergonomisi-rosa','rosa-office-ergonomics'],noise:['gurultu-maruziyeti-hesaplama','noise-exposure-calculation'],heat:['isi-stresi-wbgt','wbgt-heat-stress'],vib:['titresim-maruziyeti-hesaplama','vibration-exposure-calculation'],light:['aydinlatma-olcumu-nasil-yapilir','workplace-lighting-measurement']};
 function guideHTML(k){
   const g=GUIDES[k]||[], en=document.documentElement.lang==='en', slug=g[en?1:0]; if(!slug)return '';
   return `<div class="gdlink"><a href="${GUIDE_URL}${en?'en/guides/':'tr/rehber/'}${slug}/?utm_source=durus" target="_blank" rel="noopener">Nasıl hesaplanır? ↗</a></div>`;
