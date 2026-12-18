@@ -342,6 +342,14 @@ def test_sayi_alani(b, base):
     denetle(pg.is_visible('#siteSel'), 'ikinci işyeri eklenince seçici geliyor')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_ondalik_virgul(b, base):
+    print('Dökümlerde ondalık: Türkçede virgül, İngilizcede nokta (gürültü rehberindeki 83,9 dB(A) noktalı çıkmıştı)')
+    for dil, url, bek, yanlis in (('tr', base, '83,9 dB(A)', '83.9'), ('en', base + 'en/', '83.9 dB(A)', '83,9')):
+        pg = yeni_sayfa(b, url + '#tasks', 1280, 800, 'tr-TR' if dil == 'tr' else 'en-GB')
+        bd = pg.evaluate("window.__durus.FORMS.noise.calc({rows:[{L:83.9,T:6},{L:99.7,T:0.25}],peak:'130.5'}).bd")
+        denetle(bek in bd and yanlis not in bd and ('130,5' if dil == 'tr' else '130.5') in bd, f'{dil} gürültü dökümü: {bd[:90]}')
+        denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_rehber(b, base):
     print('Rehber: her seçim doğru yöntemi öneriyor, Başlat doğru formu açıyor, telefonda taşma yok')
     pg = yeni_sayfa(b, base + '#guide', 390, 844, 'tr-TR')

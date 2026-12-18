@@ -2,6 +2,11 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-18 (web ve masaüstü 2.0.6) · Türkçe dökümde ondalık virgül
+
+- **Gürültü dökümü:** ses düzeyi ondalıklı girilince (83,9 gibi) dökümde "83.9 dB(A)" yazıyordu; süreler ise virgüllüydü. Artık Türkçede ses düzeyi ve tepe değer de virgülle yazılır. Aynı düzeltme ACGIH el aktivite dökümündeki sıklık ve görev döngüsü için de yapıldı.
+- **Koruma:** `tools/e2e/arayuz-test.py` içinde `test_ondalik_virgul` Türkçe ve İngilizce dökümü sınar.
+
 # 2026-12-18 (web ve masaüstü 2.0.5) · Aydınlatma referansları standartla aynı
 
 - **Yükleme rampası ayrı satır:** "Kaba montaj, yükleme-boşaltma" tek satırda 200 lx ve düzgünlük 0,40 diyordu. EN 12464-1'de bunlar iki ayrı iştir: kaba montaj 200 lx ve U₀ 0,60, yükleme rampası 150 lx ve U₀ 0,40. Artık iki satır var.
