@@ -1800,6 +1800,16 @@ function load(){
     S.fps=o.fps||30; persist(); toast('Önceki kayıtların yeni yapıya taşındı.');
   }}catch(e){}
 }
+// İki sekme: her sekme bütün veriyi tek anahtara yazar. Başka sekme yazınca bu sekmenin verisi ondan yenilenir; yoksa bu sekmenin
+// bir sonraki kaydı ötekinin kaydını sessizce siliyordu (ön test, 18 Aralık 2026). Bu sekmenin seçimi (işyeri/istasyon/görev,
+// açık yöntem) korunur; seçili istasyon ya da görev öteki sekmede silindiyse seçim işyerine döner.
+const VERI_ANAHTARLARI=['records','sites','stations','tasks','actions','field','riskOv'];
+addEventListener('storage',e=>{if(e.key!==LS||e.newValue==null)return;
+  try{const d=JSON.parse(e.newValue); if(!d||typeof d!=='object')return;
+    VERI_ANAHTARLARI.forEach(k=>{if(k in d)S[k]=d[k];}); S.records=(S.records||[]).filter(r=>r&&(r.type==='posture'||FORMS[r.type])); S.records.forEach(r=>{if(r.type==='posture')r.adj=migrateAdj(r.adj);});
+    if(S.ctx&&((S.ctx.st&&!S.stations.some(x=>x.id===S.ctx.st))||(S.ctx.tk&&!S.tasks.some(x=>x.id===S.ctx.tk))))S.ctx={site:S.sites.some(x=>x.id===S.ctx.site)?S.ctx.site:undefined};
+    ensureStructure(); refreshViews(); toast('Başka bir sekmede yapılan değişiklik buraya da alındı.');}
+  catch(_){}});
 function persist(){
   try{localStorage.setItem(LS,JSON.stringify(S));}
   catch(e){try{localStorage.setItem(LS,JSON.stringify({...S,records:S.records.map(r=>({...r,img:null}))})); toast('Tarayıcı belleği doldu: tam kareler yerine küçük resimler saklandı.');}catch(_){toast('Kayıt tarayıcıya yazılamadı. JSON yedeği almayı unutma.');}}

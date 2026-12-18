@@ -1513,6 +1513,7 @@
  "Yalnızca 5 eylem düzeyi yayımlanmıştır; oturma derinliği ayarlanamıyor ek puanı resmî formda yer alır, yöntemin yazılı açıklamasında geçmez.": "Only the action level of 5 is published; the extra point for a non-adjustable seat depth appears on the official form but not in the method’s written description.",
  "Önceki kayıtlar": "Earlier records",
  "Önceki kayıtların yeni yapıya taşındı.": "Your earlier records were moved to the new structure.",
+ "Başka bir sekmede yapılan değişiklik buraya da alındı.": "A change made in another tab was brought into this one.",
  "Tarayıcı belleği doldu: tam kareler yerine küçük resimler saklandı.": "Browser storage is full: thumbnails were saved instead of full frames.",
  "Kayıt tarayıcıya yazılamadı. JSON yedeği almayı unutma.": "The record could not be written to the browser. Don’t forget to make a JSON backup.",
  "<option value=\"": "",

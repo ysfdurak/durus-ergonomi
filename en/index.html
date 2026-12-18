@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-5IkegD830GoueMwMi1X/pLVAuLYAjAZCPf9S0vavF9M=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-5g68RUTU9LDU8e9CoCSHx55Di+WsNlCxJH4QX2JFKqo=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -1807,6 +1807,16 @@ function load(){
     S.fps=o.fps||30; persist(); toast('Your earlier records were moved to the new structure.');
   }}catch(e){}
 }
+// İki sekme: her sekme bütün veriyi tek anahtara yazar. Başka sekme yazınca bu sekmenin verisi ondan yenilenir; yoksa bu sekmenin
+// bir sonraki kaydı ötekinin kaydını sessizce siliyordu (ön test, 18 Aralık 2026). Bu sekmenin seçimi (işyeri/istasyon/görev,
+// açık yöntem) korunur; seçili istasyon ya da görev öteki sekmede silindiyse seçim işyerine döner.
+const VERI_ANAHTARLARI=['records','sites','stations','tasks','actions','field','riskOv'];
+addEventListener('storage',e=>{if(e.key!==LS||e.newValue==null)return;
+  try{const d=JSON.parse(e.newValue); if(!d||typeof d!=='object')return;
+    VERI_ANAHTARLARI.forEach(k=>{if(k in d)S[k]=d[k];}); S.records=(S.records||[]).filter(r=>r&&(r.type==='posture'||FORMS[r.type])); S.records.forEach(r=>{if(r.type==='posture')r.adj=migrateAdj(r.adj);});
+    if(S.ctx&&((S.ctx.st&&!S.stations.some(x=>x.id===S.ctx.st))||(S.ctx.tk&&!S.tasks.some(x=>x.id===S.ctx.tk))))S.ctx={site:S.sites.some(x=>x.id===S.ctx.site)?S.ctx.site:undefined};
+    ensureStructure(); refreshViews(); toast('A change made in another tab was brought into this one.');}
+  catch(_){}});
 function persist(){
   try{localStorage.setItem(LS,JSON.stringify(S));}
   catch(e){try{localStorage.setItem(LS,JSON.stringify({...S,records:S.records.map(r=>({...r,img:null}))})); toast('Browser storage is full: thumbnails were saved instead of full frames.');}catch(_){toast('The record could not be written to the browser. Don’t forget to make a JSON backup.');}}

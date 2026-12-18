@@ -1038,6 +1038,23 @@ def test_fiziksel_sinir(b, base):
         denetle('bad' in (el.get_attribute('class') or ''), f'{k}.{alan} = {deger} işaretlendi')
     denetle(not pg._hatalar, 'sayfa hatası yok'); pg.context.close()
 
+def test_iki_sekme(b, base):
+    print('İki sekme: ikinci sekmenin kaydı birincinin kaydını silmez (ön test 18 Aralık 2026)')
+    ctx = b.new_context(viewport={'width': 1300, 'height': 900}, locale='tr-TR', bypass_csp=True); hata = []
+    def ac():
+        pg = ctx.new_page(); pg.on('pageerror', lambda e: hata.append(str(e)))
+        pg.goto(base + '#tasks'); pg.wait_for_function('window.__durus&&window.__durus.S'); return pg
+    def kaydet(pg, ad):
+        git(pg, 'tasks'); yontem(pg, 'niosh'); pg.click('#fExample')
+        if pg.is_hidden('#fSave'): pg.locator('#fSteps button:visible').last.click()
+        yer(pg, ad)
+    a, ikinci = ac(), ac()
+    kaydet(a, 'Rampa A'); kaydet(ikinci, 'Rampa B')
+    son = ac(); adlar = sorted(r.split(' › ')[0] for r in son.evaluate('window.__durus.S.records.map(r=>r.task)'))
+    denetle(adlar == ['Rampa A', 'Rampa B'], f'iki sekmenin kaydı da duruyor ({adlar})')
+    denetle(sorted(x.split(' › ')[0] for x in a.evaluate('window.__durus.S.records.map(r=>r.task)')) == ['Rampa A', 'Rampa B'], 'ilk sekme ikincinin kaydını gördü')
+    denetle(not hata, 'sayfa hatası yok ' + '; '.join(hata[:3])); ctx.close()
+
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()
