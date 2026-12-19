@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-hSMeOwhvKVCkYh1zAr2aaDxA/4XvJ7hVRqczP5SSsHY=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-4KVW8Lq0oPp9cDuAX//aK1frrB61b9iXKxE6DILDKFI=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -1872,7 +1872,7 @@ function startMethod(k){const g=LIBK[k].go; if(g[0]==='tasks')go('tasks',g[1]); 
    ===================================================================== */
 function itemCard(rec,actions=true){
   const rs=results(rec);
-  const badges=rs.filter(([,m])=>m.v!=null).map(([n,m])=>`<span class="badge" style="background:${esc(LV[m.lv])}">${esc(n)} ${m.txt}</span>`).join('');
+  const badges=rs.filter(([,m])=>m.v!=null).map(([n,m])=>`<span class="badge" style="background:${esc(LV[m.lv])}">${esc(n)} ${esc(m.txt)}</span>`).join('');
   const img=rec.thumb?`<img src="${esc(rec.thumb)}" alt="">`:'';
   const when=rec.type==='posture'&&rec.time!=null?'t = '+fmt(rec.time):new Date(rec.created).toLocaleDateString('tr-TR',DTF);
   return `<div class="item">${img}<div class="meta"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(typeName(rec.type))}</b><span class="mono muted" style="font-size:12px">${when}</span></div>
@@ -2580,10 +2580,10 @@ function renderForm(){
   $('#fIntro').textContent=F.intro;
   { const L=LIBK[k]; $('#fMeta').innerHTML=(k==='niosh'||k==='cli'?`<div class="seg" style="margin-bottom:4px"><button data-mode="niosh" class="${esc(k==='niosh'?'on':'')}">Tek tip kaldırma</button><button data-mode="cli" class="${esc(k==='cli'?'on':'')}">Farklı yükler / yükseklikler (çok görevli)</button></div><div style="width:100%"></div>`:'')+(L?`${lvlBadge(L.lvl)} <span class="muted">${L.time} · ${L.tools}</span> <button class="small" data-card="${esc(k)}">Yöntem kartı</button>`+(L.sim&&L.sim.length?`<div class="muted" style="width:100%">Benzerleri: ${L.sim.map(x=>`<button class="linkbtn" data-card="${esc(x)}">${LIBK[x].n}</button>`).join(' · ')}</div>`:''):''); $$('#fMeta [data-mode]').forEach(b=>b.onclick=()=>setFtab(b.dataset.mode)); }
   $('#fFields').innerHTML=kartOn(k)?kartFields(k,d):F.fields.map(f=>fieldHTML(f,d)).join(''); if(kartOn(k))kartBagla(k,d);
-  (FEX[k]||new Set()).forEach(id=>{const el=$(`#fFields [data-ff="${id}"]`), box=el&&el.closest('.fld'); if(!box)return; el.classList.add('exv');
+  (FEX[k]||new Set()).forEach(id=>{const el=$(`#fFields [data-ff="${CSS.escape(String(id))}"]`), box=el&&el.closest('.fld'); if(!box)return; el.classList.add('exv');
     box.insertAdjacentHTML('beforeend','<div class="exnote">Örnek değer: kendi ölçünü gir.</div>');
     el.addEventListener('input',()=>{FEX[k].delete(id); el.classList.remove('exv'); const n=box.querySelector('.exnote'); if(n)n.remove();},{once:true});});
-  bulkIds(d).forEach(id=>{const el=$(`#fFields [data-ff="${id}"]`), box=el&&el.closest('.fld'); if(!box)return; el.classList.add('bulkv');
+  bulkIds(d).forEach(id=>{const el=$(`#fFields [data-ff="${CSS.escape(String(id))}"]`), box=el&&el.closest('.fld'); if(!box)return; el.classList.add('bulkv');
     box.insertAdjacentHTML('beforeend','<div class="bulknote">Toplu seçildi: “Bu bölümde sorun yok”.</div>');});
   $$('[data-fzero]').forEach(b=>b.onclick=()=>{const ids=b.dataset.fzero.split(','), mk=new Set(bulkIds(d)); let n=0, kept=0;
     ids.forEach(id=>{const ex=FEX[k]&&FEX[k].has(id); if(isBlank(d[id])||ex){d[id]='0'; mk.add(id); n++; if(ex)FEX[k].delete(id);} else if(String(d[id])!=='0')kept++;});
@@ -2725,7 +2725,7 @@ function kartListe(k,sec,d){
 }
 function kartFields(k,d){const F=FORMS[k]; return KART[k].map(([,secs],i)=>{let on=secs.includes(''), atla=false; return `<div data-ks="${i}">${F.fields.filter(f=>{if(f.sec)on=secs.includes(f.sec); return on;}).map((f,_,a)=>{if(f.sec)atla=!!f.liste; return f.sec&&f.liste?kartListe(k,f.sec,d):atla?'':fieldHTML(f,d)+(f.sec&&f.mat?`<div class="mhead"><span></span><span>Yok</span><span>Ara sıra</span><span>Sık</span></div>`:'');}).join('')}</div>`;}).join('');}
 function kartBagla(k,d){
-  const pick=(id,v)=>{const el=$(`#fFields [data-ff="${id}"]`); if(!el)return; if(isBlank(v)&&!el.querySelector('option[value=""]'))el.insertAdjacentHTML('afterbegin',SEL0); el.value=String(v); el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change'));};
+  const pick=(id,v)=>{const el=$(`#fFields [data-ff="${CSS.escape(String(id))}"]`); if(!el)return; if(isBlank(v)&&!el.querySelector('option[value=""]'))el.insertAdjacentHTML('afterbegin',SEL0); el.value=String(v); el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change'));};
   $$('#fFields [data-kv]').forEach(b=>b.onclick=()=>pick(b.dataset.kv,b.dataset.v));
   // Liste: satıra dokununca o koşul işaretlenir (yeniden dokununca kalkar); dokunulmayan satırlar 0 sayılır (resmî formdaki “yalnız varsa işaretle”).
   $$('#fFields [data-kl]').forEach(b=>b.onclick=()=>{const [id,v]=b.dataset.kl.split('|'), L=listeOf(k,b.closest('.kliste').dataset.liste), f=L.find(x=>x.id===id);
@@ -2748,7 +2748,7 @@ function kartSync(){
   $('#fSteps').style.gridTemplateColumns=`repeat(${N+1},1fr)`;
   $('#fSteps').innerHTML=[...KART[k].map(a=>a[0]),'Sonuç'].map((t,i)=>`<li><button data-fgo="${i}" class="${i===st?'on':i<N&&!kartMiss(k,i).length?'done':''}"${i===st?' aria-current="step"':''}${all?' disabled':''}><i>${i<N&&i!==st&&!kartMiss(k,i).length?'✓':i+1}</i>${t}</button></li>`).join('');
   $$('#fSteps button').forEach(b=>b.onclick=()=>{if(!badField('#fFields'))kartGit(+b.dataset.fgo);}); // aralık dışı değer gizli adımda unutulmasın
-  const lv=$('#fLive'); lv.hidden=st===N; lv.style.background=m.v==null?'#596159':LV[m.lv]; lv.innerHTML=m.v==null?`<span>${ms.length} alan kaldı</span>`:`<b>${m.txt}</b><span>${m.nm}</span>`;
+  const lv=$('#fLive'); lv.hidden=st===N; lv.style.background=m.v==null?'#596159':LV[m.lv]; lv.innerHTML=m.v==null?`<span>${ms.length} alan kaldı</span>`:`<b>${esc(m.txt)}</b><span>${m.nm}</span>`;
   $('#fBack').hidden=$('#fFwd').hidden=false; $('#fBack').style.visibility=st?'':'hidden'; $('#fFwd').hidden=st===N; $('#fRap').hidden=st!==N;
   const ar=AREA_OF[k]; $('#fRisk').innerHTML=m.v==null||k==='nmq'?'':riskSatir(ar,{type:k,n:FORMS[k].short,m},{type:k,data:d});
 }
@@ -2805,7 +2805,7 @@ function renderChart(el,recs,M){
   cfg.ticks.forEach(v=>{s+=`<text x="${esc(l-8)}" y="${esc(Y(v)+4)}" font-size="11" text-anchor="end" fill="#596159">${v}</text><line x1="${esc(l)}" x2="${esc(W-r)}" y1="${esc(Y(v))}" y2="${esc(Y(v))}" stroke="#e2e5e0"/>`;});
   s+=`<text x="${esc(l)}" y="${esc(H-6)}" font-size="11" fill="#596159">${fmt(t0)}</text><text x="${esc(W-r)}" y="${esc(H-6)}" font-size="11" text-anchor="end" fill="#596159">${fmt(t1)}</text><text x="${esc(W/2)}" y="${esc(H-6)}" font-size="11" text-anchor="middle" fill="#596159">video zamanı</text>`;
   s+=`<polyline fill="none" stroke="#1b1f1d" stroke-width="1.6" points="${esc(pts.map(p=>X(p.t)+','+Y(p.s)).join(' '))}"/>`;
-  pts.forEach(p=>{s+=`<circle cx="${esc(X(p.t))}" cy="${esc(Y(p.s))}" r="6" fill="${esc(LV[p.lv])}" stroke="#fff" stroke-width="2" style="cursor:pointer" data-cid="${esc(p.id)}"><title>${fmt(p.t)} · ${p.txt}</title></circle>`;});
+  pts.forEach(p=>{s+=`<circle cx="${esc(X(p.t))}" cy="${esc(Y(p.s))}" r="6" fill="${esc(LV[p.lv])}" stroke="#fff" stroke-width="2" style="cursor:pointer" data-cid="${esc(p.id)}"><title>${fmt(p.t)} · ${esc(p.txt)}</title></circle>`;});
   el.innerHTML=s+'</svg>';
   el.querySelectorAll('[data-cid]').forEach(c=>c.addEventListener('click',()=>openRecord(c.dataset.cid)));
 }
@@ -3439,7 +3439,7 @@ function beforeAfter(tkId){
 }
 const dateTR=d=>d?new Date(d+(d.length===10?'T12:00:00':'')).toLocaleDateString('tr-TR',DTF):'—';
 function deltaHTML(a,b){const better=b.lv<a.lv, worse=b.lv>a.lv;
-  return `<span class="badge" style="background:${esc(LV[a.lv])}">${esc(a.n)} ${a.txt}</span> → <span class="badge" style="background:${esc(LV[b.lv])}">${esc(b.n)} ${b.txt}</span> <b style="color:${esc(better?LV[1]:worse?LV[4]:'var(--muted)')}">${better?'iyileşti':worse?'kötüleşti':'aynı seviye'}</b>`;}
+  return `<span class="badge" style="background:${esc(LV[a.lv])}">${esc(a.n)} ${esc(a.txt)}</span> → <span class="badge" style="background:${esc(LV[b.lv])}">${esc(b.n)} ${esc(b.txt)}</span> <b style="color:${esc(better?LV[1]:worse?LV[4]:'var(--muted)')}">${better?'iyileşti':worse?'kötüleşti':'aynı seviye'}</b>`;}
 // Önleme bağlanmamış eski yol: aynı görevde aynı yöntemin önlemden sonraki ölçümü
 function legacyAfter(a){
   if(!a.before||!a.tk)return null;
@@ -3519,13 +3519,13 @@ function openVerDlg(aId){
     <div class="vgrid">
       <div class="vok">✓ İstasyon › görev: <b>${esc(tkLabel(a.tk))}</b></div>
       <div class="vok">✓ Yöntem: <b>${esc(typeName(ty))}</b></div>
-      <div>Önce (ölçüm): <span class="badge" style="background:${esc(LV[a.before.lv])}">${esc(a.before.n)} ${a.before.txt}</span></div>
-      ${a.exp?`<div class="muted">${EST_L}: <span class="badge" style="background:${esc(LV[a.exp.lv])}">${esc(a.exp.n)} ${a.exp.txt}</span></div>`:''}
+      <div>Önce (ölçüm): <span class="badge" style="background:${esc(LV[a.before.lv])}">${esc(a.before.n)} ${esc(a.before.txt)}</span></div>
+      ${a.exp?`<div class="muted">${EST_L}: <span class="badge" style="background:${esc(LV[a.exp.lv])}">${esc(a.exp.n)} ${esc(a.exp.txt)}</span></div>`:''}
     </div>
     <div class="dfields">
       <label class="full">Sahada yeniden ölçüm kaydı<select data-vf="after">${cands.length?cands.map(r=>{const s=ty==='posture'?postureDay(a.tk,r,a):snapM(r,a.before.n); return `<option value="${esc(r.id)}"${r.id===v.after?' selected':''}>${dateTR(r.created.slice(0,10))} · ${s?esc(s.n)+' '+s.txt:'—'}${ty==='posture'?' (günün en kötü karesi)':''}</option>`;}).join(''):'<option value="">Önlemden sonra kayıt yok — önce “Yeniden ölç”</option>'}</select></label>
       <label>Yeniden ölçüm tarihi<input type="date" data-vf="date" value="${esc(v.date||'')}"></label>
-      <div>${res?`Sonra: <span class="badge" style="background:${esc(LV[res.lv])}">${esc(res.n)} ${res.txt}</span>`:''}</div>
+      <div>${res?`Sonra: <span class="badge" style="background:${esc(LV[res.lv])}">${esc(res.n)} ${esc(res.txt)}</span>`:''}</div>
       <fieldset class="full vconds"><legend>Karşılaştırma koşulları (önceki ölçümle aynı tutulanları işaretle)</legend>${vconds(ty).map(([k,l])=>`<label class="chkl"><input type="checkbox" data-vc="${esc(k)}" ${v.cond[k]?'checked':''}> ${l}</label>`).join('')}</fieldset>
       <label class="full">Değişen koşullar / not<textarea data-vf="note" rows="2" placeholder="ör. yük aynı, ama çalışan değişti">${esc(v.note||'')}</textarea></label>
     </div>
@@ -3583,7 +3583,7 @@ function scenStart(kind){const ad=AD[kind](); if(kind==='posture'&&!cur)return;
   SC[ad.key]={base:ad.get(),list:[]}; renderScen(kind);
   toast(innerWidth<900?'Senaryo modu: değerleri değiştir; alttaki çubuk senaryo sonucunu gösterir, dokununca karşılaştırmaya gider.':'Senaryo modu: mevcut durum sabitlendi. Değerleri değiştir, sonucu karşılaştır.'); if(typeof updMini==='function')updMini();}
 function scenEnd(kind){const ad=AD[kind](), sc=SC[ad.key]; if(!sc)return; delete SC[ad.key]; ad.set(sc.base); renderScen(kind);}
-function resBadges(rs){return rs.map(([n,m])=>`<span class="badge" style="background:${esc(LV[m.lv])}">${esc(n)} ${m.txt}</span>`).join(' ');}
+function resBadges(rs){return rs.map(([n,m])=>`<span class="badge" style="background:${esc(LV[m.lv])}">${esc(n)} ${esc(m.txt)}</span>`).join(' ');}
 function deltaTxt(rb,rs){ // yöntem bazında: düzey düştü mü
   const parts=rs.map(([n,m],i)=>{const b=rb[i]&&rb[i][1]; if(!b||b.v==null||m.v==null)return null; const d=m.lv-b.lv; return d<0?`<b style="color:${esc(LV[1])}">${esc(n)} ↓ ${esc(b.nm||LVT[b.lv])} → ${esc(m.nm||LVT[m.lv])}</b>`:d>0?`<b style="color:${esc(LV[4])}">${esc(n)} ↑ ${esc(b.nm||LVT[b.lv])} → ${esc(m.nm||LVT[m.lv])}</b>`:(m.v<b.v?`<span style="color:${esc(LV[1])}">${esc(n)}: puan düştü, düzey aynı</span>`:m.v>b.v?`<span style="color:${esc(LV[3])}">${esc(n)}: puan arttı, düzey aynı</span>`:`<span class="muted">${esc(n)}: değişmedi</span>`);}).filter(Boolean);
   return parts.join(' · ');}
@@ -3657,7 +3657,7 @@ function remeasure(aId){
 // Yeniden ölçüm sürerken duruş sayfasında hangi önlem ve görevin ölçüldüğünü gösteren şerit
 function renderRem(){const el=$('#remBanner'); if(!el)return; const a=REM&&REM.ty==='posture'?S.actions.find(x=>x.id===REM.a):null;
   if(!a){el.hidden=true; el.innerHTML=''; return;}
-  el.hidden=false; el.innerHTML=`<b>Yeniden ölçüm:</b> ${esc(tkLabel(a.tk))} · önlem “${esc(a.title)}”${a.before?` · önce: ${esc(a.before.n)} ${a.before.txt}`:''}. Önlem sonrası yeni bir kare seç ve kaydet; kayıt bu önleme bağlanır. <button class="small ghost" id="remX">Vazgeç</button>`;
+  el.hidden=false; el.innerHTML=`<b>Yeniden ölçüm:</b> ${esc(tkLabel(a.tk))} · önlem “${esc(a.title)}”${a.before?` · önce: ${esc(a.before.n)} ${esc(a.before.txt)}`:''}. Önlem sonrası yeni bir kare seç ve kaydet; kayıt bu önleme bağlanır. <button class="small ghost" id="remX">Vazgeç</button>`;
   $('#remX').onclick=()=>{REM=null; renderRem();};}
 const overdue=a=>a.due&&a.status!=='done'&&a.status!=='cancel'&&a.due<todayISO();
 function actionCard(a){
@@ -3680,7 +3680,7 @@ function chainBlock(a){
   let ch=[];
   let chErr=false;
   try{ if(rb&&ra) ch=rb.type==='posture'?postureDiff(rb,ra):FORMS[rb.type]?formDiff(rb.type,rb.data||{},ra.data||{}):[]; }catch(e){ ch=[]; chErr=true; }
-  const badge=x=>x?`<span class="badge" style="background:${esc(LV[x.lv])}">${esc(x.n)} ${x.txt}</span>`:'';
+  const badge=x=>x?`<span class="badge" style="background:${esc(LV[x.lv])}">${esc(x.n)} ${esc(x.txt)}</span>`:'';
   return `<details class="chain"${after?' open':''}><summary>Değerlendirme zinciri</summary><ol class="chol">
     <li><b>Gözlenen</b><span>${badge(a.before)}${rb&&rb.created?' · '+dateTR(rb.created.slice(0,10)):''}</span>${rb&&rb.type==='posture'?`<div class="muted" style="font-size:12.5px">Üç yöntem: ${esc(allM(rb))}</div>`:''}</li>
     <li><b>Değerlendirme gerekçesi</b>${why(pb)||'<span class="muted">Önceki kayıt bulunamadı.</span>'}</li>
@@ -3691,12 +3691,12 @@ function chainBlock(a){
 // Önlem kartında üç ayrı satır: önceki ölçüm, tahmini senaryo, sahadaki yeniden ölçüm
 function baBlock(a){
   const m=verOf(a), after=m&&m.s, lab=measLabel(a), good=fieldVerified(a);
-  const b=`<span class="badge" style="background:${esc(LV[a.before.lv])}">${esc(a.before.n)} ${a.before.txt}</span>`;
+  const b=`<span class="badge" style="background:${esc(LV[a.before.lv])}">${esc(a.before.n)} ${esc(a.before.txt)}</span>`;
   const rb=a.rec?S.records.find(r=>r.id===a.rec):null, ra=m&&m.linked?m.rec:null;
   const three=rb&&rb.type==='posture'?`<div class="muted" style="font-size:12.5px">Aynı yöntemle karşılaştırılır (${esc(a.before.n)}). Üç yöntem · önce: ${esc(allM(rb))}${ra?' · sonra: '+esc(allM(ra)):''}</div>`:'';
   return `<div class="ba2">
     <div><span class="bal">Önce (ölçüm)</span>${b}</div>
-    ${a.exp?`<div><span class="bal est">${EST_L}</span><span class="badge" style="background:${esc(LV[a.exp.lv])}">${esc(a.exp.n)} ${a.exp.txt}</span></div>`:''}
+    ${a.exp?`<div><span class="bal est">${EST_L}</span><span class="badge" style="background:${esc(LV[a.exp.lv])}">${esc(a.exp.n)} ${esc(a.exp.txt)}</span></div>`:''}
     <div><span class="bal${esc(good?' okm':'')}">${esc(lab)}${m&&m.date?' · '+dateTR(m.date):''}</span>${after?`${deltaHTML(a.before,after)}${a.exp&&m.linked?(after.lv<=a.exp.lv?' · <b style="color:'+LV[1]+'">tahmine ulaşıldı</b>':' · <b style="color:'+LV[3]+'">tahminin gerisinde</b>'):''}`:'<span class="muted">—</span>'}</div>
     ${three}
     ${m&&m.linked&&m.miss.length?`<div class="vmiss">Eksik: ${esc(m.miss.join('; '))}</div>`:''}
@@ -3764,8 +3764,8 @@ function renderStations(){
   const cols=MAP_COLS.filter(c=>c in AREA_N&&(['pos','mmh','rep','off'].includes(c)||recs.some(r=>AREA_OF[r.type]===c)));
   $('#riskMap').innerHTML=sts.length?`<div class="tblwrap"><table class="rmap"><thead><tr><th>İstasyon</th>${cols.map(c=>`<th>${AREA_N[c]}</th>`).join('')}<th>Şikâyet</th><th>Çalışan</th><th>Açık önlem</th></tr></thead><tbody>${sts.map(s=>{
       const rs=recsOfStation(s.id), w=areaWorst(rs), nr=nmqRate(rs,s.workers,s.site), ao=S.actions.filter(a=>a.st===s.id&&(a.status==='plan'||a.status==='prog')).length;
-      return `<tr><td><button class="linkbtn" data-goto="${esc(s.id)}">${esc(s.name)}</button>${s.dept?`<div class="muted" style="font-size:12px">${esc(s.dept)}</div>`:''}</td>${cols.map(c=>{const x=w[c]; return x?`<td style="background:${esc(LV[x.m.lv])};color:#fff"><b>${LVT[x.m.lv]}</b><div style="font-size:12.5px">${esc(x.n)} ${x.m.txt}${remeasuredBy(x.rec)?' · yeniden ölçüldü':''}</div></td>`:'<td class="muted">—</td>';}).join('')}
-        <td>${nr?`<b style="color:${esc(nmqColor(nr.p,nr.low))}">%${Math.round(nr.p*100)}</b><div class="muted" style="font-size:12.5px">${nr.any}/${cnt(nr.n,'yanıtlayan')}</div>${nr.w?`<div class="muted" style="font-size:12px">katılım ${nr.n}/${nr.w} çalışan (%${Math.round(nr.cov*100)})</div>`:''}${nr.low?'<div class="muted" style="font-size:12px">az katılım: oran temsil edici değil</div>':''}`:'<span class="muted">—</span>'}</td><td>${s.workers||'—'}</td><td>${ao||'—'}</td></tr>`;}).join('')}</tbody></table></div><p class="muted" style="margin:6px 0 0">Her hücre o alandaki güncel en kötü sonucu gösterir (her görevde her yöntemin son ölçümü; duruşta son günün kareleri, önleme bağlı yeniden ölçüm varsa ondan sonraki kareler). Şikâyet: Nordik anketinde son 12 ayda en az bir bölgede şikâyet bildirenlerin oranı; ${esc(nmqRuleLine(siteRules(site)))}.</p>`
+      return `<tr><td><button class="linkbtn" data-goto="${esc(s.id)}">${esc(s.name)}</button>${s.dept?`<div class="muted" style="font-size:12px">${esc(s.dept)}</div>`:''}</td>${cols.map(c=>{const x=w[c]; return x?`<td style="background:${esc(LV[x.m.lv])};color:#fff"><b>${LVT[x.m.lv]}</b><div style="font-size:12.5px">${esc(x.n)} ${esc(x.m.txt)}${remeasuredBy(x.rec)?' · yeniden ölçüldü':''}</div></td>`:'<td class="muted">—</td>';}).join('')}
+        <td>${nr?`<b style="color:${esc(nmqColor(nr.p,nr.low))}">%${Math.round(nr.p*100)}</b><div class="muted" style="font-size:12.5px">${nr.any}/${cnt(nr.n,'yanıtlayan')}</div>${nr.w?`<div class="muted" style="font-size:12px">katılım ${nr.n}/${nr.w} çalışan (%${Math.round(nr.cov*100)})</div>`:''}${nr.low?'<div class="muted" style="font-size:12px">az katılım: oran temsil edici değil</div>':''}`:'<span class="muted">—</span>'}</td><td>${esc(s.workers||'—')}</td><td>${ao||'—'}</td></tr>`;}).join('')}</tbody></table></div><p class="muted" style="margin:6px 0 0">Her hücre o alandaki güncel en kötü sonucu gösterir (her görevde her yöntemin son ölçümü; duruşta son günün kareleri, önleme bağlı yeniden ölçüm varsa ondan sonraki kareler). Şikâyet: Nordik anketinde son 12 ayda en az bir bölgede şikâyet bildirenlerin oranı; ${esc(nmqRuleLine(siteRules(site)))}.</p>`
     :'<div class="empty">Henüz istasyon yok. “+ İstasyon” ile başla ya da bir analizi kaydederken yeni istasyon oluştur.</div>';
   $('#stList').innerHTML=sts.map(s=>stationCard(s)).join('');
   sts.forEach(s=>S.tasks.filter(t=>t.st===s.id).forEach(t=>{const pr=recsOfTask(t.id).filter(r=>r.type==='posture'&&r.time!=null); const el=$('#chart_'+t.id); if(el&&pr.length>=2){const M=chartOf(t.id,pr); renderChart(el,pr.filter(r=>hasM(r,M)),M);}}));
@@ -3797,7 +3797,7 @@ function exposureHTML(s){
   const E=exposureData(s); if(!E.tks.length)return '';
   const prof=`<div class="exrow"><b>Vardiya profili</b> <span class="muted">· ${String(+s.shiftH||8).replace('.',',')} saat = ${E.shiftMin} dk</span>
     ${stackBar([...E.timed.map((t,i)=>({w:+t.min,c:TASKC[i%TASKC.length],l:t.name+' '+t.min+' dk'})),{w:Math.max(0,E.shiftMin-E.sumMin),c:'#d6dbd5',l:'Tanımlanmamış süre'}],Math.max(E.shiftMin,E.sumMin))}
-    <div class="legend">${E.timed.map((t,i)=>`<span><i style="background:${esc(TASKC[i%TASKC.length])}"></i>${esc(t.name)} ${t.min} dk</span>`).join('')}${E.shiftMin>E.sumMin?`<span><i style="background:#d6dbd5"></i>Tanımlanmamış ${E.shiftMin-E.sumMin} dk</span>`:''}</div>
+    <div class="legend">${E.timed.map((t,i)=>`<span><i style="background:${esc(TASKC[i%TASKC.length])}"></i>${esc(t.name)} ${esc(t.min)} dk</span>`).join('')}${E.shiftMin>E.sumMin?`<span><i style="background:#d6dbd5"></i>Tanımlanmamış ${E.shiftMin-E.sumMin} dk</span>`:''}</div>
     ${E.sumMin>E.shiftMin?`<div class="gnote">Görev süreleri toplamı (${E.sumMin} dk) vardiyayı aşıyor; süreleri kontrol et.</div>`:''}
     ${E.tks.some(t=>!(+t.min>0))?`<div class="muted" style="font-size:12.5px">Süresi girilmemiş görevler: ${E.tks.filter(t=>!(+t.min>0)).map(t=>esc(t.name)).join(', ')}. Süre girersen maruziyet dakika olarak hesaplanır.</div>`:''}</div>`;
   const pnames={reba:['REBA',['Önemsiz','Düşük','Orta','Yüksek','Çok yüksek']],rula:['RULA',['','Düşük','Orta','Yüksek','Çok yüksek']],owas:['OWAS',['','AC1','AC2','AC3','AC4']]};
@@ -3807,7 +3807,7 @@ function exposureHTML(s){
       <div class="legend">${[0,1,2,3,4].filter(l=>pnames[M][1][l]&&P.tot[l]>0).map(l=>`<span><i style="background:${esc(LV[l])}"></i>${pnames[M][1][l]} %${Math.round(P.tot[l]*100)}</span>`).join('')}</div>
       <div style="font-size:13.5px;margin-top:4px">${M==='owas'?'AC3–AC4 (en kısa sürede / hemen önlem) payı':'Yüksek veya çok yüksek riskli süre payı'}: <b>%${Math.round(hi*100)}</b>${P.anMin?` · yaklaşık <b>${Math.round(hi*P.anMin)} dk/vardiya</b>`:''}</div>
       <div class="muted" style="font-size:12.5px">${P.rows.map(x=>`${esc(x.t.name)}: ${cnt(x.ps.n,'kare')}`).join(' · ')}. Kareler görevin duruşlarını temsil etmeli; düzenli aralıklarla kare almak (OWAS örnekleme yaklaşımı) sonucu güçlendirir.</div></div>`;}).join('');
-  const subH=E.subs.length?`<div class="exrow"><b>Alt faaliyetler</b> <span class="muted">· elle taşıma, tekrarlı iş ve diğer formlar</span><div class="tblwrap"><table class="cmp" style="min-width:520px"><thead><tr><th>Görev</th><th>Yöntem</th><th>Sonuç</th><th>Görev süresi</th></tr></thead><tbody>${E.subs.map(x=>`<tr><td>${esc(x.t.name)}</td><td>${esc(typeName(x.r.type))}</td><td><span class="badge" style="background:${esc(LV[x.p.m.lv])}">${x.p.m.txt}</span> ${esc(x.p.m.nm)}</td><td>${+x.t.min>0?`${x.t.min} dk (%${Math.round(x.t.min/E.shiftMin*100)})`:'—'}</td></tr>`).join('')}</tbody></table></div>
+  const subH=E.subs.length?`<div class="exrow"><b>Alt faaliyetler</b> <span class="muted">· elle taşıma, tekrarlı iş ve diğer formlar</span><div class="tblwrap"><table class="cmp" style="min-width:520px"><thead><tr><th>Görev</th><th>Yöntem</th><th>Sonuç</th><th>Görev süresi</th></tr></thead><tbody>${E.subs.map(x=>`<tr><td>${esc(x.t.name)}</td><td>${esc(typeName(x.r.type))}</td><td><span class="badge" style="background:${esc(LV[x.p.m.lv])}">${esc(x.p.m.txt)}</span> ${esc(x.p.m.nm)}</td><td>${+x.t.min>0?`${esc(x.t.min)} dk (%${Math.round(x.t.min/E.shiftMin*100)})`:'—'}</td></tr>`).join('')}</tbody></table></div>
     ${E.subs.some(x=>['kim19','kimpp'].includes(x.r.type))?'<div class="muted" style="font-size:12.5px">KIM puanları her alt faaliyet için ayrıdır; BAuA günlük toplam için ayrı bir birleştirme algoritması (LMM-E) kullanır, uygulamada bu toplama yapılmaz. En yüksek puanlı alt faaliyet önceliklidir.</div>':''}</div>`:'';
   return `<h3>Günlük maruziyet</h3><div class="expanel">${prof}${posH||'<div class="muted">Duruş maruziyeti için görevlere duruş analizi kaydet.</div>'}${subH}</div>`;
 }
@@ -3864,7 +3864,7 @@ const pctS=x=>'%'+x;
 function stationCard(s){
   const tks=S.tasks.filter(t=>t.st===s.id), rs=recsOfStation(s.id), acts=S.actions.filter(a=>a.st===s.id);
   const open=S.openSt&&S.openSt[s.id]!==undefined?S.openSt[s.id]:false;
-  return `<div class="group" id="st_${esc(s.id)}"><div class="ghead"><div><button class="linkbtn" data-stog="${esc(s.id)}" style="font-size:16px;text-decoration:none">${open?'▾':'▸'} ${esc(s.name)}</button> <span class="muted">· ${cnt(tks.length,'görev')} · ${cnt(rs.length,'kayıt')}${s.workers?` · ${cnt(+s.workers,'çalışan')}`:''}${s.shiftH?` · ${String(s.shiftH).replace('.',',')} sa vardiya`:''}</span></div>
+  return `<div class="group" id="st_${esc(s.id)}"><div class="ghead"><div><button class="linkbtn" data-stog="${esc(s.id)}" style="font-size:16px;text-decoration:none">${open?'▾':'▸'} ${esc(s.name)}</button> <span class="muted">· ${cnt(tks.length,'görev')} · ${cnt(rs.length,'kayıt')}${s.workers?` · ${cnt(+s.workers,'çalışan')}`:''}${s.shiftH?` · ${esc(String(s.shiftH).replace('.',','))} sa vardiya`:''}</span></div>
     <div class="row" style="gap:6px"><button class="small" data-sted="${esc(s.id)}">Düzenle</button><button class="small" data-tkadd="${esc(s.id)}">+ Görev</button><button class="small xl" data-xls="${esc(s.id)}">Rapor oluştur</button></div></div>
     ${open?`<div class="gbody">${s.desc?`<p class="about">${esc(s.desc)}</p>`:''}
       ${tks.map(t=>taskBlock(t)).join('')}
@@ -3877,7 +3877,7 @@ function stationCard(s){
 function taskBlock(t){
   const rs=recsOfTask(t.id).sort((a,b)=>(a.type==='posture'&&b.type==='posture')?((a.time??1e9)-(b.time??1e9)):a.created.localeCompare(b.created));
   const ba=beforeAfter(t.id), pr=rs.filter(r=>r.type==='posture'&&r.time!=null);
-  return `<div class="tblock"><div class="row" style="justify-content:space-between"><div><b>${esc(t.name)}</b> <span class="muted">${t.min?`· ${t.min} dk/vardiya`:'· süre girilmedi'} · ${rs.length} kayıt</span></div>
+  return `<div class="tblock"><div class="row" style="justify-content:space-between"><div><b>${esc(t.name)}</b> <span class="muted">${t.min?`· ${esc(t.min)} dk/vardiya`:'· süre girilmedi'} · ${rs.length} kayıt</span></div>
     <div class="row" style="gap:6px"><button class="small" data-tked="${esc(t.id)}">Düzenle</button><button class="small primary" data-tkgo="${esc(t.id)}">Bu görevi değerlendir</button></div></div>
     ${ba.length?`<div class="ba"><b>Önce → sonra</b>${ba.map(x=>`<div>${typeName(x.ty)} <span class="muted">(${dateTR(x.da)} → ${dateTR(x.db)})</span>: ${deltaHTML(x.a,x.b)}</div>`).join('')}</div>`:''}
     ${pr.length>=2?`<div class="row" style="margin-top:8px"><span class="muted">Zaman grafiği:</span><div class="seg" data-cg="${esc(t.id)}">${chartMs(pr).map(m=>`<button data-cm="${esc(m)}" class="${esc(chartOf(t.id,pr)===m?'on':'')}">${m.toUpperCase()}</button>`).join('')}</div></div><div class="chart" id="chart_${esc(t.id)}"></div>`:''}
@@ -3983,7 +3983,7 @@ function renderRiskTable(){
   $$('#rmSeg button').forEach(b=>b.classList.toggle('on',b.dataset.rm===(S.rm||'fk')));
   el.innerHTML=rows.length?`<div class="tblwrap"><table class="cmp rtbl"><thead><tr><th>#</th><th>İstasyon</th><th>Tehlike</th><th>Olası zarar</th><th>Mevcut durum</th><th>Etkilenen</th>${fk?'<th>O</th><th>F</th><th>Ş</th>':'<th>O</th><th>Ş</th>'}<th>Risk</th><th>Önlemler</th><th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr>
     <td>${i+1}</td><td><b>${esc(r.s.name)}</b><div class="muted" style="font-size:12px">${esc(r.t?r.t.name:'')}</div></td><td>${esc(r.hazard)}</td><td style="font-size:12.5px">${esc(r.harm)}</td>
-    <td><span class="badge" style="background:${esc(LV[r.x.m.lv])}">${esc(r.x.n)} ${r.x.m.txt}</span></td><td>${r.s.workers||'—'}</td>
+    <td><span class="badge" style="background:${esc(LV[r.x.m.lv])}">${esc(r.x.n)} ${esc(r.x.m.txt)}</span></td><td>${esc(r.s.workers||'—')}</td>
     <td>${fmtN(r.O)}</td>${fk?`<td>${fmtN(r.F)}</td>`:''}<td>${fmtN(r.S)}${r.why.hi&&r.S===r.auto.S?`<div class="muted" style="font-size:11px">${esc(r.x.n)} üst bant</div>`:''}</td>
     <td><b style="font-size:15px">${fmtN(r.R)}</b><div><span class="badge" style="background:${esc(LV[r.cls[0]])}">${r.cls[1]}</span></div></td>
     <td style="font-size:12.5px">${r.acts.length?r.acts.map(a=>`${esc(a.title)} <span class="muted">(${(ASTAT.find(x=>x[0]===a.status)||[,''])[1]})</span>`).join('<br>'):'<span class="muted">Önlem yok</span>'}</td>
@@ -3997,7 +3997,7 @@ function renderRiskTable(){
 function openRiskDlg(key){
   const r=riskRows(curSite()).find(x=>x.key===key); if(!r)return; const fk=r.fk, ov=S.riskOv[key]||{};
   const opt=(arr,v)=>arr.map(([a,b])=>[String(a),b]);
-  formDlg({title:'Risk satırı · '+esc(r.s.name)+' · '+AREA_N[r.ar],note:`Mevcut durum: ${esc(r.x.n)} ${r.x.m.txt} (${LVT[r.x.m.lv]}). Önerilen: ${fk?`O ${fmtN(r.auto.O)} × F ${fmtN(r.auto.F)} × Ş ${r.auto.S}`:`O ${r.auto.O} × Ş ${r.auto.S}`}.<span class="rwhy">${fk?`<br>F ${fmtN(r.auto.F)}: ${esc(r.why.F)}.`:''}${r.why.S?`<br>Ş ${r.auto.S}: ${esc(r.why.S)}.`:''}</span><br><i>${FK_NOTE}</i>`,fields:[
+  formDlg({title:'Risk satırı · '+esc(r.s.name)+' · '+AREA_N[r.ar],note:`Mevcut durum: ${esc(r.x.n)} ${esc(r.x.m.txt)} (${LVT[r.x.m.lv]}). Önerilen: ${fk?`O ${fmtN(r.auto.O)} × F ${fmtN(r.auto.F)} × Ş ${r.auto.S}`:`O ${r.auto.O} × Ş ${r.auto.S}`}.<span class="rwhy">${fk?`<br>F ${fmtN(r.auto.F)}: ${esc(r.why.F)}.`:''}${r.why.S?`<br>Ş ${r.auto.S}: ${esc(r.why.S)}.`:''}</span><br><i>${FK_NOTE}</i>`,fields:[
     {id:'hazard',l:'Tehlike',v:r.hazard,full:true},{id:'harm',l:'Olası zarar',t:'area',v:r.harm},
     ...(fk?[{id:'O',l:'Olasılık',t:'sel',v:String(r.O),o:opt(FK_O)},{id:'F',l:'Frekans',t:'sel',v:String(r.F),o:opt(FK_F)},{id:'S',l:'Şiddet',t:'sel',v:String(r.S),o:opt(FK_S),full:true}]
          :[{id:'O5',l:'Olasılık',t:'sel',v:String(r.O),o:opt(L5_O)},{id:'S5',l:'Şiddet',t:'sel',v:String(r.S),o:opt(L5_S)}])],

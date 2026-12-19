@@ -2,6 +2,11 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-19 (web ve masaüstü 2.0.9) · Kötü niyetli yedek
+
+- Yedek ya da telefon aktarım dosyasındaki istasyon çalışan sayısı, vardiya süresi, görev süresi ve önlem sonuç metni artık ekrana düz metin olarak basılır; dosyaya yazılmış HTML öğe oluşturmaz.
+- Yedekteki bozuk alan adı kaydı açarken sayfa hatası vermez.
+
 # 2026-12-18 (web ve masaüstü 2.0.8) · İki sekme, bozuk yedek, açılamayan saha videosu, olamayacak değerler
 
 - **İki sekme:** Duruş iki sekmede açıkken bir sekmenin kaydı ötekinin kaydını sessizce siliyordu (her sekme bütün veriyi yazıyordu). Artık başka sekmede yapılan değişiklik açık sekmeye de alınır; bu sekmenin seçili istasyonu ve görevi korunur.
