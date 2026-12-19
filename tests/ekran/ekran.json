@@ -1,0 +1,70 @@
+{
+ "_not": "Ortak ekran testi (ysfdurak.com/sablonlar/ekran-testleri). PR'da kontroller.yml koşturur. Hesap, dil, aralık ve taslak denetimleri tools/e2e/arayuz-test.py'de; burada şablonun düzen, boş form ve dosya kuralları.",
+ "diller": {
+  "tr": "",
+  "en": "en/"
+ },
+ "bekle_ms": 900,
+ "duzen": [
+  "#home",
+  "#guide",
+  "#posture",
+  "#tasks",
+  "#field",
+  "#stations",
+  "#actions",
+  "#report",
+  "#help"
+ ],
+ "bos": [
+  {
+   "ad": "Yöntem formu (NIOSH), sonuç adımına geçiş",
+   "sayfa": "#tasks",
+   "adimlar": [
+    {
+     "tikla": "#ftabs [data-ftab=\"niosh\"]"
+    },
+    {
+     "bekle": 300
+    }
+   ],
+   "gonder": "#fSteps li:last-child button",
+   "degismez": "() => window.__durus.S.records.length"
+  }
+ ],
+ "dosya": [
+  {
+   "ad": "Yöntem formu Excel",
+   "sayfa": "#tasks",
+   "adimlar": [
+    {
+     "tikla": "#ftabs [data-ftab=\"niosh\"]"
+    },
+    {
+     "tikla": "#fExample"
+    },
+    {
+     "js": "() => { const b = document.querySelector('#fRap'); if (b && b.offsetParent === null) [...document.querySelectorAll('#fSteps button')].filter(x => x.offsetParent).pop()?.click() }"
+    },
+    {
+     "yaz": [
+      "[data-yer]:visible",
+      "Rampa"
+     ]
+    },
+    {
+     "tikla": "#fRap"
+    }
+   ],
+   "indir": "#rapXl"
+  }
+ ],
+ "yok": {
+  "esit": "Aynı sayının ekranlar arası eşitliği arayuz-test.py'de (test_once_sonra, test_fine_kinney, test_tarih_kaynak_yuvarlama).",
+  "dil": "İngilizce ekran ve indirmeler arayuz-test.py'de (test_ingilizce_disa_aktarma, test_pencere_ve_dil).",
+  "gecersiz": "Aralık ve olamayacak değer arayuz-test.py'de (test_aralik_ve_odak, test_fiziksel_sinir, test_ice_aktarma_aralik).",
+  "taslak": "Sunucusuz: veri tarayıcıda; iki sekme ve yenileme arayuz-test.py'de (test_iki_sekme).",
+  "rastgele": "Tohumlu rastgele yürüyüş haftalık hoyrat testinde (hoyrat.yml, maymun bölümü)."
+ },
+ "olcek_haric": "[data-ff=\"F\"]"
+}

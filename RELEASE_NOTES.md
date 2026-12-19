@@ -2,6 +2,16 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-19 (web ve masaüstü 2.0.10) · Kullanıcı kararları
+
+- **Isı stresi (WBGT):** sıcaklık alanlarında üst sınır yok (fırın başı gibi uç ortamlar ölçülebilir). 60 °C üstündeki ölçüm hesaba girer, sonuçta "olağan dışı yüksek sıcaklık; ölçümü kontrol et" uyarısı çıkar.
+- **Tüm vücut titreşimi:** birden çok kaynak girilince sonuçta "farklı eksenli kaynaklarda sonuç güvenli yönde yüksektir" notu görünür.
+- **Kurumunda kur:** alt bilgide kurum kurulum belgesine (KURULUM.md) bağlantı (TR/EN).
+- **İçe aktarma:** yedekteki çalışan sayısı, vardiya süresi ve sayısı, görev dakikası ve risk satırının olasılık/frekans/şiddet değeri formdaki kuralla denetlenir; sayı olmayan ya da aralık dışındaki değer alınmaz (boş ya da varsayılan kalır), kaçı alınmadıysa iletide söylenir.
+- **İngilizce Excel formu:** NIOSH çarpanları metin değil sayı yazılır.
+- **Ortak ekran testi:** `tests/ekran/ekran.json` (düzen, boş form, indirilen Excel) her PR'da koşar; hoyrat testi de `tests/ekran/` altına taşındı.
+- **Koruma:** `tools/e2e/arayuz-test.py` › `test_kararlar_19_aralik`, `test_ice_aktarma_aralik`; `tests/ekran/ekran_testleri.py`.
+
 # 2026-12-19 (web ve masaüstü 2.0.9) · Kötü niyetli yedek
 
 - Yedek ya da telefon aktarım dosyasındaki istasyon çalışan sayısı, vardiya süresi, görev süresi ve önlem sonuç metni artık ekrana düz metin olarak basılır; dosyaya yazılmış HTML öğe oluşturmaz.

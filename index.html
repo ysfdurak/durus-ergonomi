@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-4KVW8Lq0oPp9cDuAX//aK1frrB61b9iXKxE6DILDKFI=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-Jc1TR0lxOnWpIFcdLcB/BvPBPA3DGaMKAshAq0Xjors=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -836,7 +836,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
   </div>
 </section>
 </main>
-<footer class="disc">Duruş bir karar destek aracıdır: sonuçlar risk değerlendirmesine girdi sağlar, iş güvenliği uzmanının ve işyeri hekiminin değerlendirmesinin yerine geçmez. <button class="linkbtn" data-help="law">Mevzuat ve sorumluluk</button> · <button class="linkbtn" data-help="limits">Sonuçların sınırları</button> · <button class="linkbtn" data-gb-ac>Geri bildirim ver</button></footer>
+<footer class="disc">Duruş bir karar destek aracıdır: sonuçlar risk değerlendirmesine girdi sağlar, iş güvenliği uzmanının ve işyeri hekiminin değerlendirmesinin yerine geçmez. <button class="linkbtn" data-help="law">Mevzuat ve sorumluluk</button> · <button class="linkbtn" data-help="limits">Sonuçların sınırları</button> · <button class="linkbtn" data-gb-ac>Geri bildirim ver</button> · <a href="https://github.com/ysfdurak/durus-ergonomi/blob/main/KURULUM.md" target="_blank" rel="noopener">Kurumunda kur</a></footer>
 <datalist id="taskList"></datalist>
 <div class="dlg" id="editDlg" hidden><div class="dlgin" id="editBody" role="dialog" aria-modal="true" aria-labelledby="editTitle" style="max-width:580px"></div></div>
 <div class="dlg" id="measDlg" hidden><div class="dlgin" id="measBody" role="dialog" aria-modal="true" aria-label="Mesafe ölç" style="max-width:960px;width:100%"></div></div>
@@ -1065,6 +1065,9 @@ function nioshTips(p,FM,prefix=''){
 }
 const fx=v=>isFinite(v)?f2(v):'∞';
 // Akla yatkınlık uyarısı: tek kişinin elle kaldırdığı yük için olağan dışı ağırlık (değer kullanılır, yalnız uyarılır)
+// WBGT: sıcaklık alanlarında üst sınır yok (fırın başı gibi uç ortam ölçülebilir); 60 °C üstü yalnız uyarılır (karar 19 Aralık 2026)
+const sicakUyari=(d,out)=>{const a=[['tnw',d.tnw],['tg',d.tg],...(out?[['ta',d.ta]]:[])].filter(([,v])=>v!==''&&+v>60).map(([k,v])=>k+' '+String(v).replace('.',',')+' °C');
+  return a.length?a.join(', ')+': olağan dışı yüksek sıcaklık; ölçümü kontrol et. Değer hesaba girer; bu koşulda ayrıntılı değerlendirme (ISO 7933) gerekir.':'';};
 const kgWarn=kg=>kg>50?`${String(kg).replace('.',',')} kg tek kişinin elle kaldırması için olağan dışı; değeri kontrol et. Bu ağırlıkta elle kaldırma NIOSH denkleminin amaçladığı işlerin dışındadır, mekanik yardım düşün.`:'';
 const nul=(nm,ac)=>({v:null,txt:'—',lv:0,nm,ac,bd:'',tips:[]});
 const CP_OPTS=[['0','İyi: tutamaklı kasa veya kolay kavranan nesne'],['1','Orta: tutamak yok ama parmaklar 90° kıvrılabiliyor'],['2','Zayıf: büyük, kaygan, düzensiz şekilli nesne']];
@@ -1227,7 +1230,7 @@ const FORMS={
         tips.push(hav?['Alet ve yöntem','Düşük titreşimli alet seç, bakım (balans, keskin uç), anti-vibrasyon tutamak; tutma kuvvetini azaltan askı ve destek.']:['Araç ve zemin','Süspansiyonlu koltuk, düzgün zemin ve yol, hız kontrolü, lastik ve süspansiyon bakımı.']);
         tips.push(['Süre ve rotasyon','Günlük kullanım süresini bölüştür; maruziyeti sürekli değil aralıklı planla.']);
       }
-      return {v:A8,txt:f2(A8),lv,tips,
+      return {v:A8,txt:f2(A8),lv,tips,warn:!hav&&ts.length>1?'Kaynaklar farklı eksenlerde baskınsa (ör. biri z, biri x) bu hesap onları aynı eksende toplar: farklı eksenli kaynaklarda sonuç güvenli yönde yüksektir.':'',
         nm:['','Eylem değerinin altında','Eylem değerine yakın','Eylem değeri aşıldı','Sınır değer aşıldı'][lv],
         ac:['','Ek önlem gerekmez.','İzlemeye devam; alet seçimi ve bakımı önemli.','Maruziyeti azaltan teknik/organizasyonel önlem programı ve sağlık gözetimi gerekli.','Sınır değer aşılmamalı: maruziyet hemen azaltılmalı.'][lv],
         bd:ts.map(t=>`${f2(t.a)} m/s² × ${String(t.T).replace('.',',')} sa`).join(' · ')+`<br>A(8) = √(Σ a²·T / 8) = <b>${f2(A8)} m/s²</b><br>Eylem ${String(EAV).replace('.',',')} · sınır ${String(ELV).replace('.',',')} m/s²`};
@@ -1254,7 +1257,7 @@ const FORMS={
       }
       if(!acc) tips.push(['Isıya alışma','Yeni ve izinden dönen çalışanlar için 1–2 haftalık kademeli alışma programı uygula.']);
       const o=v=>v.toFixed(1).replace('.',',');
-      return {v:diff,txt:o(W)+'°',lv,tips,
+      return {v:diff,txt:o(W)+'°',lv,tips,warn:sicakUyari(d,out),
         nm:['','Referans değerin altında','Referans değere yakın','Referans değer aşıldı','Referans değer belirgin aşıldı'][lv],
         ac:['','Isı stresi riski düşük.','Sınırda: su, gölge ve izleme sağla.','Isı stresi riski: iş-dinlenme düzeni ve teknik önlem gerekli; ayrıntılı değerlendirme önerilir.','Yüksek risk: işi hafiflet, süreyi kısalt, ayrıntılı değerlendirme yap.'][lv],
         bd:`WBGT = ${out?'0,7·tnw + 0,2·tg + 0,1·ta':'0,7·tnw + 0,3·tg'} = <b>${o(W)} °C</b><br>Referans (${acc?'ısıya alışık':'alışık değil'}, M = ${M} W) = ${o(lim)} °C<br>Fark ${diff>0?'+':''}${o(diff)} °C`};
@@ -2851,10 +2854,23 @@ const iceUygun={
   records:r=>kimlik(r)&&metinMi(r.task)&&(r.type==='posture'?nesne(r.points)&&Object.values(r.points).every(p=>p==null||nesne(p)):!!FORMS[r.type]&&(r.data==null||nesne(r.data))),
   sites:x=>kimlik(x)&&metinMi(x.name), stations:x=>kimlik(x)&&metinMi(x.name), tasks:x=>kimlik(x)&&metinMi(x.name),
   actions:x=>kimlik(x)&&metinMi(x.title), field:x=>kimlik(x)&&Array.isArray(x.photos)&&x.photos.every(nesne)&&(x.recs==null||Array.isArray(x.recs))};
+// Sayı alanları formdaki kuralla denetlenir: sayı olmayan ya da aralık dışındaki değer alınmaz (boş ya da varsayılan kalır),
+// kaçı alınmadıysa iletide söylenir. Kaçışlama tek başına yetmiyordu: yanlış sayı risk puanını ve raporu bozar (karar 19 Aralık 2026).
+const sayiUygun=(v,lo,hi,bos)=>{if(v===''||v==null)return bos; const n=typeof v==='number'?v:/^\s*-?\d+([.,]\d+)?\s*$/.test(String(v))?+String(v).replace(',','.'):NaN; return Number.isFinite(n)&&n>=lo&&n<=hi;};
+function iceSayilar(d){let n=0; const dz=(o,k,lo,hi,bos,yedek)=>{if(!sayiUygun(o[k],lo,hi,bos)){o[k]=yedek; n++;}};
+  (Array.isArray(d.stations)?d.stations:[]).forEach(s=>{if(!nesne(s))return; dz(s,'workers',1,1e5,true,''); dz(s,'shiftH',1,12,true,8); dz(s,'shifts',1,3,true,1);
+    if(+s.shiftH*(+s.shifts||1)>24){s.shifts=1; n++;}});
+  (Array.isArray(d.tasks)?d.tasks:[]).forEach(t=>{if(nesne(t))dz(t,'min',0,720,true,'');});
+  if(nesne(d.riskOv)){const izin={O:FK_O,F:FK_F,S:FK_S,O5:L5_O,S5:L5_S};
+    Object.entries(d.riskOv).forEach(([key,ov])=>{if(!nesne(ov)){delete d.riskOv[key]; n++; return;}
+      Object.keys(ov).forEach(k=>{if(izin[k]){if(!izin[k].some(([v])=>v===+ov[k])){delete ov[k]; n++;}} else if(k!=='hazard'&&k!=='harm'||!metinMi(ov[k])){delete ov[k]; n++;}});});}
+  else if(d.riskOv!=null){d.riskOv=null; n++;}
+  return n;}
 $('#ioLoad').onclick=()=>{
-  const once=JSON.stringify(S); let atlanan=0;
+  const once=JSON.stringify(S); let atlanan=0, sayiAlinmadi=0;
   try{const d=JSON.parse($('#ioText').value); if(!nesne(d))throw 0; const ids=new Set(S.records.map(i=>i.id)); let k=0;
     Object.entries(iceUygun).forEach(([key,uy])=>{if(Array.isArray(d[key])){const n=d[key].length; d[key]=d[key].filter(uy); atlanan+=n-d[key].length;}}); // programda olmayan yöntem ve bozuk öğe alınmaz
+    sayiAlinmadi=iceSayilar(d);
     // Yedekte işyeri varsa, “Tümünü sil”den sonra kendiliğinden açılan boş varsayılan işyerini at; yoksa geri yüklemede iki işyeri olur.
     if(Array.isArray(d.sites)&&d.sites.length) S.sites=S.sites.filter(s=>S.stations.some(st=>st.site===s.id)||S.records.length||s.addr||s.assessor||s.name!=='İşyerim');
     // Telefon ile bilgisayardaki aynı adlı işyeri tek işyerinde, aynı adlı istasyon ve görev de tek yerde birleşir.
@@ -2869,7 +2885,7 @@ $('#ioLoad').onclick=()=>{
     else if(Array.isArray(d.items)) d.items.forEach(i=>{if(i&&i.points&&!ids.has(i.id)){S.records.push({id:i.id,type:'posture',task:'İçe aktarılan',note:i.note||'',created:new Date().toISOString(),time:i.time,src:i.src,img:i.img,thumb:i.thumb,points:i.points,facing:i.facing||1,ov:i.ov||{},adj:migrateAdj(i.adj),side:''}); k++;}});
     else throw 0;
     ensureStructure(); renderAllCtx(); renderReport(); renderStations(); renderActions(); renderHome(); renderFieldList(); // biri çökerse içe aktarma bütünüyle geri alınır
-    persist(); refreshViews(); $('#ioBox').hidden=true; toast(k+' kayıt içe aktarıldı.'+(atlanan?` Bozuk ${atlanan} öğe alınmadı.`:''));}
+    persist(); refreshViews(); $('#ioBox').hidden=true; toast(k+' kayıt içe aktarıldı.'+(atlanan?` Bozuk ${atlanan} öğe alınmadı.`:'')+(sayiAlinmadi?` Sayı olmayan ya da aralık dışındaki ${sayiAlinmadi} sayı alınmadı; boş bırakıldı ya da varsayılana döndü.`:''));}
   catch(e){const o=JSON.parse(once); Object.keys(S).forEach(x=>delete S[x]); Object.assign(S,o); try{refreshViews();}catch(_){}
     toast(ioFile?`“${ioFile}” bir Duruş yedeği (.json) değil ya da bozuk. “Yedeği indir (.json)” ile alınan dosyayı seç.`:'JSON okunamadı. Duruş’tan kopyalanan metni yapıştırdığından emin ol.');}
 };
@@ -3204,7 +3220,7 @@ async function addModelSheet(wb,rec,M){
     {views:[{showGridLines:false}],pageSetup:{paperSize:9,orientation:M.yon,fitToPage:true,fitToWidth:1,fitToHeight:1,horizontalCentered:true,margins:{left:.3,right:.3,top:.3,bottom:.35,header:.1,footer:.15}}});
   const SW=M.LW, RW=M.RW, SC=1, RC=SW.length+2, BH=16; ws.columns=[...SW,1.5,...RW].map(width=>({width}));
   const ln={style:'thin',color:{argb:'FF8A928C'}}, box={top:ln,left:ln,bottom:ln,right:ln}, A=h=>'FF'+h.slice(1).toUpperCase(), px=w=>w*7+5;
-  const hucre=async(r1,c1,r2,c2,c)=>{ if(r2>r1||c2>c1)ws.mergeCells(r1,c1,r2,c2); const q=ws.getCell(r1,c1), n=/^[-+]?(0|[1-9]\d*)(,\d+)?$/.test(c.t||'')&&(c.h==='c'||c.say); q.value=n?+c.t.replace(',','.'):(c.t??''); if(n&&c.t[0]==='+')q.numFmt='"+"General'; 
+  const hucre=async(r1,c1,r2,c2,c)=>{ if(r2>r1||c2>c1)ws.mergeCells(r1,c1,r2,c2); const q=ws.getCell(r1,c1), n=/^[-+]?(0|[1-9]\d*)([.,]\d+)?$/.test(c.t||'')&&(c.h==='c'||c.say); q.value=n?+c.t.replace(',','.'):(c.t??''); /* İngilizcede ondalık nokta (19 Aralık 2026) */ if(n&&c.t[0]==='+')q.numFmt='"+"General'; 
     q.font={name:'Calibri',size:c.z||(c.k?8:10),bold:!!c.b||acik(c.f),color:{argb:acik(c.f)?'FFFFFFFF':'FF1B1F1D'}}; q.alignment={wrapText:true,vertical:'middle',horizontal:c.h==='c'?'center':'left'};
     for(let y=r1;y<=r2;y++)for(let x=c1;x<=c2;x++){const z=ws.getCell(y,x); z.border=box; if(c.f)z.fill=xfill(A(dolgu(c.f)));}
     if(c.img){const [iw,ih]=await imgSize(c.img), gw=[...Array(c2-c1+1)].reduce((a,_,i)=>a+px(ws.getColumn(c1+i).width),0), gh=(r2-r1+1)*BH*4/3, o=Math.min((gw-6)/iw,(gh-6)/ih), w=iw*o, h=ih*o; let off=(gw-w)/2, cc=c1; while(off>px(ws.getColumn(cc).width)&&cc<c2){off-=px(ws.getColumn(cc).width); cc++;}
