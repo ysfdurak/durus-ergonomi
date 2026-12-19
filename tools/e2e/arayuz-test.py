@@ -1082,6 +1082,53 @@ def test_kotu_niyetli_yedek(b, base):
     denetle(not bulunan, f'yedekteki HTML hiçbir ekranda öğe olmadı ({bulunan})')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar[:3])); pg.context.close()
 
+def test_kararlar_19_aralik(b, base):
+    print('Kullanıcı kararları 19 Aralık 2026: WBGT sınır yerine uyarı, titreşim notu, “Kurumunda kur” bağlantısı (TR/EN)')
+    for url, dil, kur, uyari, eksen in ((base + '#tasks', 'tr-TR', 'Kurumunda kur', 'olağan dışı', 'güvenli yönde'),
+                                        (base + 'en/#tasks', 'en-GB', 'Install in your organisation', 'unusual', 'on the safe side')):
+        pg = yeni_sayfa(b, url, 1300, 900, dil)
+        f = "(x)=>{const F=window.__durus.FORMS[x.k],d=Object.fromEntries(F.fields.filter(f=>f.id).map(f=>[f.id,f.def]));const m=F.calc({...d,...x.d});return [m.warn||'',m.v]}"
+        w, v = pg.evaluate(f, {'k': 'heat', 'd': {'tg': '75'}})
+        denetle(uyari in w and v == v, f'{dil}: WBGT glob 75 °C hesaplanıyor, “olağan dışı” uyarısı var ({w[:60]})')
+        w, _ = pg.evaluate(f, {'k': 'heat', 'd': {}})
+        denetle(not w, f'{dil}: olağan sıcaklıkta WBGT uyarısı yok')
+        w, _ = pg.evaluate(f, {'k': 'vib', 'd': {'kind': 'wbv'}})
+        denetle(eksen in w, f'{dil}: tüm vücut titreşiminde birden çok kaynakta eksen notu ({w[:60]})')
+        w, _ = pg.evaluate(f, {'k': 'vib', 'd': {'kind': 'hav'}})
+        denetle(not w, f'{dil}: el-kol titreşiminde eksen notu yok')
+        mx = pg.evaluate("window.__durus.FORMS.heat.fields.filter(f=>f.t==='num').map(f=>f.max)")
+        denetle(all(m is None for m in mx), f'{dil}: WBGT sıcaklık alanlarında üst sınır yok ({mx})')
+        a = pg.locator('footer.disc a', has_text=kur)
+        denetle(a.count() == 1 and 'KURULUM' in (a.get_attribute('href') or ''), f'{dil}: alt bilgide “{kur}” bağlantısı kurulum belgesine gidiyor')
+        denetle(not pg._hatalar, f'{dil}: sayfa hatası yok'); pg.context.close()
+
+def test_ice_aktarma_aralik(b, base):
+    print('İçe aktarma: sayı olmayan ya da formdaki aralık dışındaki değer alınmaz, sayısı iletide söylenir (karar 19 Aralık 2026)')
+    pg = yeni_sayfa(b, base + '#tasks', 1300, 900, 'tr-TR')
+    git(pg, 'tasks'); yontem(pg, 'niosh'); pg.click('#fExample')
+    if pg.is_hidden('#fSave'): pg.locator('#fSteps button:visible').last.click()
+    yer(pg, 'Rampa')
+    d = pg.evaluate('(S=>JSON.parse(JSON.stringify({app:"durus",v:4,records:S.records,sites:S.sites,stations:S.stations,tasks:S.tasks,actions:S.actions,riskOv:S.riskOv,field:S.field})))(window.__durus.S)')
+    pg.context.close()
+    pg = yeni_sayfa(b, base + '#report', 1300, 900, 'tr-TR')
+    pg.click('#importBtn'); pg.fill('#ioText', json.dumps(d)); pg.click('#ioLoad'); pg.wait_for_timeout(300)
+    ileti = pg.evaluate("document.querySelector('#toast')?.textContent||''"); pg.context.close()
+    denetle('sayı alınmadı' not in ileti, f'uygulamanın kendi yedeğinde sayı atılmıyor ({ileti})')
+    st, tk = d['stations'][0], d['tasks'][0]
+    st['workers'] = '-5'; st['shiftH'] = '40'; st['shifts'] = 'abc'; tk['min'] = '1e308'
+    d['riskOv'] = {st['id'] + '|lift': {'O': 999, 'S': 7, 'hazard': 'Kaldırma'}}
+    pg = yeni_sayfa(b, base + '#report', 1300, 900, 'tr-TR')
+    pg.click('#importBtn'); pg.fill('#ioText', json.dumps(d)); pg.click('#ioLoad'); pg.wait_for_timeout(300)
+    S = pg.evaluate('window.__durus.S')
+    s2 = next(x for x in S['stations'] if x['id'] == st['id']); t2 = next(x for x in S['tasks'] if x['id'] == tk['id'])
+    ov = S['riskOv'].get(st['id'] + '|lift', {})
+    denetle(s2['workers'] == '' and float(s2['shiftH']) == 8 and int(s2['shifts']) == 1, f'istasyonun aralık dışı sayıları alınmadı ({s2["workers"]!r}, {s2["shiftH"]!r}, {s2["shifts"]!r})')
+    denetle(t2['min'] == '', f'görev süresi 1e308 alınmadı ({t2["min"]!r})')
+    denetle('O' not in ov and ov.get('S') == 7 and ov.get('hazard') == 'Kaldırma', f'risk satırında olasılık 999 alınmadı, geçerli şiddet ve metin kaldı ({ov})')
+    ileti = pg.evaluate("document.querySelector('#toast')?.textContent||''")
+    denetle('5 sayı' in ileti and 'alınmadı' in ileti, f'iletide aralık dışı sayının adedi söyleniyor ({ileti})')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar[:3])); pg.context.close()
+
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()

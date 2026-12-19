@@ -28,6 +28,6 @@ jobs:
         run: |
           python3 -m http.server 8082 --bind 127.0.0.1 > hoyrat.log 2>&1 &
           sleep 8
-          python3 tools/ekran/hoyrat.py --adres http://127.0.0.1:8082/ --ayar tools/ekran/hoyrat.json --yalniz ${{ matrix.bolum }} --tohum $(date +%Y%m%d) --adet 80
+          python3 tests/ekran/hoyrat.py --adres http://127.0.0.1:8082/ --ayar tests/ekran/hoyrat.json --yalniz ${{ matrix.bolum }} --tohum $(date +%Y%m%d) --adet 80
       - if: failure()
         run: tail -n 40 hoyrat.log || true
