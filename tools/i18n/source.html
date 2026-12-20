@@ -18,6 +18,11 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="/ikon/192.png">
+<!-- Açılışta yazı tipi değişince düzen kaymasın: en çok kullanılan dört dosya erken istenir (kayma ölçümü, 20 Aralık 2026) -->
+<link rel="preload" href="/lib/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/lib/fonts/ibm-plex-sans-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/lib/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/lib/fonts/ibm-plex-sans-latin-ext-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link href="/lib/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--bg:#f4f5f2;--card:#fff;--ink:#1b1f1d;--muted:#596159;--line:#e2e5e0;--acc:#0f6b5f;--acc2:#e6f2ef;--warn:#b45309}
@@ -528,11 +533,11 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
       <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="13" cy="4" r="2"/><path d="M12 7l-3 7 3 2v5M9 14l-3 4M12 9l5 2"/></svg></div>
       <div><h1>Duruş</h1><p>Ergonomi analiz merkezi</p></div>
     </div>
-    <div class="mnav" id="mnav" role="navigation" aria-label="Ana menü"><button data-mgo="home">Analiz</button><button data-mgo="stations">Kayıtlar</button></div>
+    <div class="mnav" id="mnav" role="navigation" aria-label="Ana menü"><button data-mgo="home" class="on">Analiz</button><button data-mgo="stations">Kayıtlar</button></div>
     <button class="linkbtn" id="yardimB" data-mgo="help" aria-label="Nasıl çalışır?"><span class="pc">Nasıl çalışır?</span><span class="tel" aria-hidden="true">?</span></button>
     <!--DIL-->
   </div>
-  <nav id="nav">
+  <nav id="nav" class="bos">
     <button data-go="stations">İstasyonlar</button>
     <button data-go="actions">Önlemler</button>
     <button data-go="report" class="pc">Risk tablosu</button>
@@ -558,9 +563,9 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
   </div>
   <div class="card">
     <h2>Son kayıtlar</h2>
-    <div class="mini" id="homeRecent" style="margin-top:10px"></div>
+    <div class="mini" id="homeRecent" style="margin-top:10px"><div class="empty" style="grid-column:1/-1">Henüz kayıt yok. Yukarıdaki seçeneklerden biriyle başla.</div></div>
   </div>
-  <div class="datanote" id="dataNote"></div>
+  <div class="datanote" id="dataNote"><span>🔒 <b>Kayıtların yalnızca bu tarayıcıda saklanır</b>; hiçbir sunucuya gönderilmez. Tarayıcı verisi silinirse kaybolur, ara sıra yedek al.</span><button class="small" data-backup>Yedeği indir</button></div>
 </section>
 
 <!-- ============ REHBER ============ -->
