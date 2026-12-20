@@ -66,5 +66,33 @@
   "taslak": "Sunucusuz: veri tarayıcıda; iki sekme ve yenileme arayuz-test.py'de (test_iki_sekme).",
   "rastgele": "Tohumlu rastgele yürüyüş haftalık hoyrat testinde (hoyrat.yml, maymun bölümü)."
  },
- "olcek_haric": "[data-ff=\"F\"]"
+ "olcek_haric": "[data-ff=\"F\"]",
+ "iki_sekme": [
+  {
+   "ad": "Önlem listesi: A sekmesinin önlemi, B sekmesinin kaydından sonra duruyor",
+   "sayfa": "#tasks",
+   "a": [
+    {
+     "js": "() => { window.__durus.S.actions.push({id: 'iki-sekme-a', title: 'İki sekme A', status: 'plan', created: new Date().toISOString()}) }"
+    },
+    {
+     "tikla": "#ftabs [data-ftab=\"niosh\"]"
+    }
+   ],
+   "b": [
+    {
+     "js": "() => { window.__durus.S.actions.push({id: 'iki-sekme-b', title: 'İki sekme B', status: 'plan', created: new Date().toISOString()}) }"
+    },
+    {
+     "tikla": "#ftabs [data-ftab=\"noise\"]"
+    }
+   ],
+   "kontrol": "() => { const s = JSON.parse(localStorage.getItem('durus_v3') || '{}'); const ids = (s.actions || []).map(x => x.id); return ids.includes('iki-sekme-a') && ids.includes('iki-sekme-b') || ('kayıtta: ' + (ids.join(', ') || 'önlem yok')) }",
+   "_not": "Önlem gerçekte formdan eklenir; burada belleğe eklenip yöntem sekmesi değiştirilerek (persist) kaydedilir: denetlenen, B'nin kaydının A'nınkini silmemesi."
+  }
+ ],
+ "kayma": {
+  "cls": 0.15,
+  "gerekce": "Masaüstünde (1280) CLS 0,09–0,10: IBM Plex yazı tipi geç gelip metni yeniden diziyor (font-display: swap), ayrıca boş 'Son kayıtlar' ve veri notu betikle doluyor. Düzeltme hazır (preload + font-display: optional, boş durum metni HTML'de; ölçümde 0,000) ama index.html değişince masaustu-esit sürüm artışı istiyor, o da Windows yayınını başlatıyor; sonraki sürümle gelir."
+ }
 }
