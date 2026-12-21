@@ -2,6 +2,10 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-21 (masaüstü 2.0.11) · Electron güvenlik güncellemesi
+
+- **Electron 45.8.2** (17 Aralık 2026; Chromium güvenlik yamaları). Yalnız Windows paketi değişti; web sürümü, kayıtların yeri ve biçimi aynı.
+
 # 2026-12-19 (web ve masaüstü 2.0.10) · Kullanıcı kararları
 
 - **Isı stresi (WBGT):** sıcaklık alanlarında üst sınır yok (fırın başı gibi uç ortamlar ölçülebilir). 60 °C üstündeki ölçüm hesaba girer, sonuçta "olağan dışı yüksek sıcaklık; ölçümü kontrol et" uyarısı çıkar.
