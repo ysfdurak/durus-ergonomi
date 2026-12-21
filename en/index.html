@@ -25,6 +25,11 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="/ikon/192.png">
+<!-- Açılışta yazı tipi değişince düzen kaymasın: en çok kullanılan dört dosya erken istenir (kayma ölçümü, 20 Aralık 2026) -->
+<link rel="preload" href="/lib/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/lib/fonts/ibm-plex-sans-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/lib/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/lib/fonts/ibm-plex-sans-latin-ext-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link href="/lib/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--bg:#f4f5f2;--card:#fff;--ink:#1b1f1d;--muted:#596159;--line:#e2e5e0;--acc:#0f6b5f;--acc2:#e6f2ef;--warn:#b45309}
@@ -535,11 +540,11 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
       <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="13" cy="4" r="2"/><path d="M12 7l-3 7 3 2v5M9 14l-3 4M12 9l5 2"/></svg></div>
       <div><h1>Duruş</h1><p>Ergonomics analysis centre</p></div>
     </div>
-    <div class="mnav" id="mnav" role="navigation" aria-label="Main menu"><button data-mgo="home">Analysis</button><button data-mgo="stations">Records</button></div>
+    <div class="mnav" id="mnav" role="navigation" aria-label="Main menu"><button data-mgo="home" class="on">Analysis</button><button data-mgo="stations">Records</button></div>
     <button class="linkbtn" id="yardimB" data-mgo="help" aria-label="How it works"><span class="pc">How it works</span><span class="tel" aria-hidden="true">?</span></button>
     <a class="langsw" href="../" hreflang="tr" lang="tr" title="Türkçe sürüm" data-dil="tr">Türkçe</a>
   </div>
-  <nav id="nav">
+  <nav id="nav" class="bos">
     <button data-go="stations">Workstations</button>
     <button data-go="actions">Actions</button>
     <button data-go="report" class="pc">Risk table</button>
@@ -565,9 +570,9 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
   </div>
   <div class="card">
     <h2>Recent records</h2>
-    <div class="mini" id="homeRecent" style="margin-top:10px"></div>
+    <div class="mini" id="homeRecent" style="margin-top:10px"><div class="empty" style="grid-column:1/-1">No records yet. Start with one of the options above.</div></div>
   </div>
-  <div class="datanote" id="dataNote"></div>
+  <div class="datanote" id="dataNote"><span>🔒 <b>Your records are stored only in this browser</b>; nothing is sent to a server. They are lost if the browser data is cleared, so take a backup now and then.</span><button class="small" data-backup>Download backup</button></div>
 </section>
 
 <!-- ============ REHBER ============ -->

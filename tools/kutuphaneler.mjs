@@ -30,7 +30,10 @@ for (const [paket, kalinliklar] of [['ibm-plex-sans', [400, 500, 600, 700]], ['i
     for (const b of bloklar) {
       const ad = b.match(/files\/([\w-]+\.woff2)/)[1];
       kopya(path.join(dir, 'files', ad), path.join(LIB, 'fonts', ad));
-      css.push('/* ' + b.replace(/url\(\.\/files\/([\w-]+\.woff2)\) format\('woff2'\), url\([^)]*\) format\('woff'\)/, "url($1) format('woff2')").trim());
+      css.push('/* ' + b.replace(/url\(\.\/files\/([\w-]+\.woff2)\) format\('woff2'\), url\([^)]*\) format\('woff'\)/, "url($1) format('woff2')").trim()
+        // optional: yazı tipi ilk boyamaya yetişmezse o açılışta yedek yazı kalır, sonradan değişip düzeni kaydırmaz
+        // (kayma ölçümü, 20 Aralık 2026: masaüstünde CLS 0,09; dört dosya sayfada preload ile erken istenir)
+        .replace('font-display: swap;', 'font-display: optional;'));
     }
   }
 }

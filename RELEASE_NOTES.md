@@ -2,6 +2,11 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-21 (web ve masaüstü 2.0.12) · Açılışta kayma yok
+
+- **Açılış:** yazı tipleri önyükleniyor (`font-display: optional`); menü, "henüz kayıt yok" ve veri notu metni HTML'de hazır geliyor. Masaüstünde (1280) açılış kayması 0,09–0,10'dan 0'a indi; ekran testindeki gevşek 0,15 sınırı kaldırıldı (varsayılan 0,1).
+- **Geri bildirim:** ortak `geri-bildirim.js` sürüm 5 (üst çubuk yer tutucusu; Duruş kendi düğmesini kullandığı için görünen değişiklik yok).
+
 # 2026-12-21 (masaüstü 2.0.11) · Electron güvenlik güncellemesi
 
 - **Electron 45.8.2** (17 Aralık 2026; Chromium güvenlik yamaları). Yalnız Windows paketi değişti; web sürümü, kayıtların yeri ve biçimi aynı.
