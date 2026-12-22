@@ -49,7 +49,7 @@ jobs:
         run: node desktop/hazirla.mjs && node tools/masaustu-esit.mjs
       - name: Masaüstü uygulaması gerçek videoyla (Electron, TR ve EN, ekran kartsız)
         run: |
-          (cd desktop && npm ci --no-audit --no-fund)
+          (cd desktop && npm ci --no-audit --no-fund && node node_modules/electron/install.js && node hazirla.mjs)  # Electron 45 ikiliyi kurulumda değil ilk çalıştırmada indirir
           npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright-core@1.63.0
           xvfb-run -a node tools/e2e/masaustu-test.cjs "$RUNNER_TEMP/pw/node_modules/playwright-core"
       - name: Önbellek adı (sw.js) güncel mi
