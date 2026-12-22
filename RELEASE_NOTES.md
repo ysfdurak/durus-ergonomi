@@ -2,6 +2,10 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-22 (web ve masaüstü 2.0.14) · Ortak çatı
+
+- **Sayı alanları:** odaktaki alan, sayfa kaydırılınca fare tekerleğiyle değişmez.
+- **Rapor tarihi:** cihazın günüdür; gece 00.00–03.00 arasında bir önceki gün yazılmaz.
 # 2026-12-22 (web ve masaüstü 2.0.13) · İngilizcede yüzde yazımı
 
 - İngilizce sürüm bütün yöntemlerle (NIOSH, OCRA, KIM, titreşim, gürültü…) örnekten rapora ve Excel'e kadar gezildi. Gürültü, titreşim ve aydınlatma önerilerinde "(%95)" yazıyordu, "(95%)" oldu. Derleme artık bu yazımı İngilizce sayfada kabul etmez.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-jj6Dt3PvefMRqML1CFZ03r/2BT8vO+OykiU7MNAUcZc=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-JoMfojsTX9pNZCbkz3sbEZsJQu8Ygh0iyWHu+M7VZiE=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -852,6 +852,8 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
   <button id="rapXl"><b>Excel</b><span>To edit further</span></button></div><button class="ghost wide" id="rapX">Cancel</button></dialog>
 <div id="toast"></div>
 
+<script src="/ortak-arayuz.js"></script>
+<script src="/ortak-zaman.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -2033,7 +2035,7 @@ function markRange(el,msg=rangeMsg(el)){const bad=!!msg; el.toggleAttribute('ari
 // Kaydetmeden önce: kapsayıcıda sınır dışı alan varsa ona odaklanır ve kaydetmeyi durdurur.
 // Tarayıcı, odaktaki sayı alanını fare tekerleği ve yukarı/aşağı okla değiştirir (88 → 87,9). Tekerlek sayfayı kaydırır;
 // oklar satırlı tabloda alt/üst satıra geçer, başka yerde bir şey yapmaz.
-document.addEventListener('wheel',e=>{const a=document.activeElement; if(a&&a.type==='number'&&a===e.target)a.blur();},{passive:true,capture:true});
+OrtakArayuz.sayiAlaniKoru();
 document.addEventListener('keydown',e=>{const el=e.target; if(!el||el.type!=='number'||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return; e.preventDefault();
   if(el.dataset.rf){const [f,i,c]=el.dataset.rf.split('.'), y=$(`#fFields [data-rf="${f}.${+i+(e.key==='ArrowDown'?1:-1)}.${c}"]`); if(y){y.focus(); if(y.select)y.select();}}});
 function badField(root){const el=[...$$(root+' input[type=number].bad')].find(x=>x.offsetParent); if(!el)return false; el.focus(); toast('The value in the marked field is out of range; correct it and save again.'); return true;}
@@ -2834,7 +2836,7 @@ const sideN=x=>x==='sag'?'Right':x==='sol'?'Left':'';
 function backupJSON(){return JSON.stringify({app:'durus',v:4,records:S.records,sites:S.sites,stations:S.stations,tasks:S.tasks,actions:S.actions,riskOv:S.riskOv,field:S.field.map(c=>({...c,photos:c.photos.map(p=>({id:p.id,th:p.th,t:p.t,vname:p.vname}))}))});}
 async function downloadBackup(){
   if(!S.records.length&&!S.field.length&&!S.stations.length){toast('No records to back up.');return;}
-  const d=new Date(), name='durus-backup-'+d.toISOString().slice(0,10)+'.json';
+  const d=new Date(), name='durus-backup-'+OrtakZaman.yerelGun(d)+'.json';
   try{await DL.save({filename:name,data:new Blob([backupJSON()],{type:'application/json'})}); S.lastBk=new Date().toISOString(); persist(); if(view==='home')renderHome(); toast('Backup downloaded: '+name+'. You can load it on another device with “Import”.');}
   catch(e){go('report'); copyText(backupJSON(),'Backup');}
 }
@@ -2930,7 +2932,7 @@ const xfill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
 const lvFill=lv=>xfill('FF'+LV[lv].slice(1).toUpperCase());
 const LVN=['Neutral','Low','Medium','High','Very high'];
 const plain=h=>String(h??'').replace(/<br\s*\/?>/g,'\n').replace(/<sup>(.*?)<\/sup>/g,'^$1').replace(/<sub>(.*?)<\/sub>/g,'$1').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>OrtakZaman.yerelGun();
 const slug=s=>String(s||'kayit').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)||'kayit';
 // Sayfa adı 31 karakterle sınırlı: metni kelime ortasından değil, kelime sınırında kısalt
 function shortWords(t,n){t=String(t);if(t.length<=n)return t;const k=t.slice(0,n-1),i=k.lastIndexOf(' ');return (i>n/2?k.slice(0,i):k).replace(/[\s›·-]+$/,'')+'…';}
@@ -3291,7 +3293,7 @@ const AREA_N={pos:'Posture',mmh:'Manual handling',rep:'Repetitive work',off:'Off
 const LVT=['—','Low','Medium','High','Very high'];
 const CTRL=[['elim','Elimination / substitution'],['eng','Technical (engineering) measure'],['adm','Administrative / organisational measure'],['ppe','Personal protective equipment'],['trn','Training / information']];
 const ASTAT=[['plan','Planned'],['prog','In progress'],['done','Completed'],['cancel','Cancelled']];
-const todayISO=()=>new Date().toISOString().slice(0,10);
+const todayISO=()=>OrtakZaman.yerelGun();
 // Kullanıcı ad vermediyse “İşyerim” raporda yazmaz
 const siteAd=s=>s&&s.name!=='My site'?s.name:'';
 const curSite=()=>(S.sites.find(s=>s.id===S.ctx.site)||S.sites[0]).id;

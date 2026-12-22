@@ -23,7 +23,7 @@ for (const f of istenen) if (!YALNIZ_WEB.test(f) && !paket.includes(f)) hata.pus
 const surum = JSON.parse(readFileSync('desktop/package.json', 'utf8')).version, etiket = 'v' + surum;
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
 if (git('tag', '--list', etiket)) {
-  const fark = git('diff', '--name-only', etiket, '--', 'index.html', 'en/index.html', 'geri-bildirim.js', 'lib', 'ornek', 'desktop/main.js');
+  const fark = git('diff', '--name-only', etiket, '--', 'index.html', 'en/index.html', 'geri-bildirim.js', 'ortak-arayuz.js', 'ortak-zaman.js', 'lib', 'ornek', 'desktop/main.js');
   if (fark) hata.push(`${etiket} yayımlandıktan sonra şunlar değişti: ${fark.split('\n').join(', ')}. desktop/package.json (ve package-lock.json) sürümünü artır; birleştirilince Windows sürümü de kendiliğinden yayımlanır.`);
 }
 if (hata.length) { console.error(hata.map((h) => 'HATA: ' + h).join('\n')); process.exit(1); }
