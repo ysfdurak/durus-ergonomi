@@ -105,6 +105,7 @@ head = head
 // Yerel ayar değişimleri sessizce boşa düşmesin (kaynakta satır değişirse derleme durur).
 for (const z of ["const DTF={dateStyle:'medium'};", "{dateStyle:'medium',timeStyle:'short'}", "'d mmm yyyy'"])
   if (!js.includes(z)) err.push(`İngilizce yerel ayar uygulanamadı: ${z}`);
+if (/\(%'\+|'%'\+[a-zM]/.test(js)) err.push('İngilizce betikte başta yüzde işareti kaldı ("(%95)"); kaynakta pctS kullan');
 if (/'tr-TR'/.test(js)) err.push("İngilizce betikte 'tr-TR' kaldı");
 const en = head + js + tail;
 

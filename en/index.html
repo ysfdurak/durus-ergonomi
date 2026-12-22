@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-UvAFRvQK/YknsAkPSr8CUcvXOplsz8JP6xxX7SUmZR0=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-JoMfojsTX9pNZCbkz3sbEZsJQu8Ygh0iyWHu+M7VZiE=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -1210,7 +1210,7 @@ const FORMS={
       let lv=lex<80?1:lex<85?2:lex<87?3:4; if(pk>0)lv=Math.max(lv,pk<135?1:pk<137?2:pk<140?3:4);
       const top=ts.reduce((a,b)=>b.e>a.e?b:a), tips=[];
       if(lv>=2){
-        tips.push(['Largest contribution: exposure '+top.i+' (%'+Math.round(top.e/sum*100)+')','Reduce at this source first: enclosure, silencer, vibration isolation, maintenance; otherwise distance and barriers.']);
+        tips.push(['Largest contribution: exposure '+top.i+' ('+pctS(Math.round(top.e/sum*100))+')','Reduce at this source first: enclosure, silencer, vibration isolation, maintenance; otherwise distance and barriers.']);
         tips.push(['Reduce the time','Halving the time at a source lowers its contribution by 3 dB: rotation, quiet rest area.']);
         tips.push(['Hearing protection',lv>=3?'Hearing protection is mandatory; mark the area and enforce its use.':'Hearing protection must be provided; inform the workers.']);
       }
@@ -1233,7 +1233,7 @@ const FORMS={
       const sum=ts.reduce((s,t)=>s+t.e,0), A8=Math.sqrt(sum/8), lv=A8<.8*EAV?1:A8<EAV?2:A8<ELV?3:4;
       const top=ts.reduce((a,b)=>b.e>a.e?b:a), tE=8*(EAV/top.a)**2, tL=8*(ELV/top.a)**2, h=v=>v>=1?f2(v)+' h':Math.round(v*60)+' min', tips=[];
       if(lv>=2){
-        tips.push(['Largest contribution: source '+top.i+' (%'+Math.round(top.e/sum*100)+')',`With this source alone, the action value is reached after ${h(tE)}, the limit value after ${h(tL)} of use.`]);
+        tips.push(['Largest contribution: source '+top.i+' ('+pctS(Math.round(top.e/sum*100))+')',`With this source alone, the action value is reached after ${h(tE)}, the limit value after ${h(tL)} of use.`]);
         tips.push(hav?['Tool and method','Choose low-vibration tools, maintain them (balancing, sharp bits), anti-vibration handles; supports and balancers that reduce grip force.']:['Vehicle and ground','Suspension seat, smooth floors and roads, speed control, tyre and suspension maintenance.']);
         tips.push(['Time and rotation','Share out the daily use time; plan exposure in intervals rather than continuously.']);
       }
@@ -1281,7 +1281,7 @@ const FORMS={
       if(!(avg>0))return nul('No measurement entered','Enter the average illuminance.');
       const ratio=avg/ref[2]; let lv=ratio>=1?1:ratio>=.8?2:ratio>=.5?3:4; let u=null; const tips=[];
       if(mn>0){u=mn/avg; if(u<ref[3]){lv=Math.max(lv,2); tips.push(['Uniformity low (U₀ '+f2(u)+')','Place luminaires more densely and evenly; review shelves and machines that cast shadows.']);}}
-      if(ratio<1) tips.unshift(['Illuminance low (%'+Math.round(ratio*100)+')','Clean the luminaires, replace failed lamps, add luminaires if needed; add local lighting at the work point.']);
+      if(ratio<1) tips.unshift(['Illuminance low ('+pctS(Math.round(ratio*100))+')','Clean the luminaires, replace failed lamps, add luminaires if needed; add local lighting at the work point.']);
       return {v:ratio,txt:Math.round(avg)+' lx',lv,tips,
         nm:['','Adequate','Slightly inadequate','Inadequate','Very inadequate'][lv],
         ac:lv===1?'The measured value meets the reference.':'Below the reference or uniformity inadequate.',
@@ -2114,7 +2114,7 @@ async function scanVideo(){
         points:d.pts,facing:d.facing,a3:d.a3,yan:d.yan,ov:{},adj:workAdj(migrateAdj({loadKg:kg}),workSel),auto:true,scan:scanId});
       show(i+1);
     }
-  }catch(e){toast('The scan could not run: automatic point detection needs the model (in the web version it is downloaded on first use).');}
+  }catch(e){toast(poseHata()+' The scan could not be run.');}
   btn.disabled=false;
   if(!made.length){pr.innerHTML='<div class="muted" style="margin-top:6px">No records created: no person was found in the frames. Try a video in which the person is seen side-on and in full.</div>'; return;}
   S.records.push(...made); persist(); refreshTaskList&&refreshTaskList();
@@ -2244,6 +2244,9 @@ $('#cancelBtn').onclick=()=>{cur=null; delete SC.p; workSel=''; pstep=1; showPs(
 /* ---------- otomatik nokta bulma (MediaPipe Pose; tarayıcıda çalışır, görüntü cihazdan çıkmaz) ---------- */
 const MP_BASE='/lib/pose/'; // depodaki kopya (tools/kutuphaneler.mjs); dış adrese gidilmez
 let poseP=null;
+// Neden çalışmadı: şirket bilgisayarında (uzak masaüstü, sanal masaüstü) çoğu zaman WebGL kapalıdır, bağlantı değil
+function poseHata(){let gl=null; try{const c=document.createElement('canvas'); gl=c.getContext('webgl2')||c.getContext('webgl');}catch(e){}
+  return gl?'Automatic detection did not work: the model could not be loaded, check your internet connection.':'Automatic detection did not work: graphics acceleration (WebGL) is off on this computer; it can be turned on in the browser settings.';}
 function loadPose(){
   if(!poseP)poseP=new Promise((res,rej)=>{const s=document.createElement('script'); s.src=MP_BASE+'pose.js'; s.crossOrigin='anonymous';
     s.onload=()=>{try{const p=new window.Pose({locateFile:f=>MP_BASE+f}); p.setOptions({modelComplexity:1,staticImageMode:true,smoothLandmarks:false,enableSegmentation:true,minDetectionConfidence:.3}); res(p);}catch(e){rej(e);}};
@@ -2296,7 +2299,7 @@ async function autoPoints(){
     activeKey=null; updateAll();
     const miss=PTS.filter(p=>!d.pts[p.k]).map(p=>p.n);
     toast(Object.keys(d.pts).length+' points placed'+(miss.length?' · not found: '+miss.join(', '):'')+'. Check every point and drag it if needed.');
-  }catch(e){toast('Automatic detection did not work: on first use the model is downloaded from the internet. You can place the points by hand.');}
+  }catch(e){toast(poseHata()+' You can place the points by hand.');}
   finally{b.disabled=false; b.textContent=old;}
 }
 $('#autoBtn').onclick=autoPoints;
@@ -2923,6 +2926,7 @@ function loadExcel(){
     s.onload=()=>res(window.ExcelJS); s.onerror=()=>{ExcelP=null; rej(new Error('ExcelJS couldn’t be loaded'));}; document.head.appendChild(s);});
   return ExcelP;
 }
+const XTAR=document.documentElement.lang==='en'?'d mmm yyyy':'d mmm yyyy'; // İngilizcede ay adıyla: 02.03.2026 gün mü ay mı belli olmaz
 const XC={hd:'FF0F6B5F',sec:'FFE6F2EF',line:'FFE2E5E0',muted:'FF67706B',white:'FFFFFFFF'};
 const xfill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
 const lvFill=lv=>xfill('FF'+LV[lv].slice(1).toUpperCase());
@@ -2999,7 +3003,7 @@ function addResultsSheet(wb,recs){
   ws.columns=cols.map(([h,w])=>({header:h,width:w})); styleHeader(ws.getRow(1));
   recs.forEach(rec=>results(rec).forEach(([n,m])=>{
     const row=ws.addRow([rec.task,rec.id,rec.created?new Date(rec.created):null,typeName(rec.type),n,numOf(m),m.txt,m.lv,LVN[m.lv],m.nm,rec.time!=null?Math.round(rec.time*100)/100:null,sideN(rec.side),recNot(rec)]);
-    row.getCell(3).numFmt='d mmm yyyy'; const c=row.getCell(9); c.fill=lvFill(m.lv); c.font={color:{argb:XC.white},bold:true};}));
+    row.getCell(3).numFmt=XTAR; const c=row.getCell(9); c.fill=lvFill(m.lv); c.font={color:{argb:XC.white},bold:true};}));
   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:cols.length}};
   return ws;
 }
@@ -3015,7 +3019,7 @@ function addTypeSheet(wb,type,recs){
     const inp=Object.fromEntries(recInputs(rec).filter(x=>!x.sec).map(x=>[x.l,x.v])), rs=results(rec), rm=Object.fromEntries(rs);
     const row=ws.addRow([rec.task,rec.created?new Date(rec.created):null,recNot(rec),...(post?[rec.time!=null?fmt(rec.time):'',sideN(rec.side)]:[]),
       ...labels.map(l=>inp[l]??''),...rn.flatMap(n=>rm[n]?[rm[n].txt,rm[n].nm]:['','']),rs.map(([n,m])=>(rs.length>1?n+': ':'')+plain(m.bd)).join('\n'),recTips(rec).map(([h,t])=>'• '+h+': '+t).join('\n')]);
-    row.getCell(2).numFmt='d mmm yyyy'; row.alignment={wrapText:true,vertical:'top'};
+    row.getCell(2).numFmt=XTAR; row.alignment={wrapText:true,vertical:'top'};
     const base=3+(post?2:0)+labels.length; rn.forEach((n,i)=>{const m=rm[n]; if(!m)return; const c=row.getCell(base+1+i*2); c.fill=lvFill(m.lv); c.font={bold:true,color:{argb:XC.white}};});
   });
   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:head.length}};
@@ -4059,7 +4063,7 @@ function addActionsSheet(wb,siteId,stIds){
   const cols=[['No',5],['Action',34],['Description',40],['Workstation › task',30],['Type of measure',22],['Responsible',18],['Due date',12],['Status',14],['Completion',12],['Before (measured)',16],[EST_L,18],['On-site re-measurement',16],['Re-measurement date',12],['Measurement type',30],['Comparison conditions',40],['Result',14],['Estimated cost',14]];
   ws.columns=cols.map(([h,w])=>({header:h,width:w})); styleHeader(ws.getRow(1));
   acts.forEach((a,i)=>{const af=afterOf(a), vm=verOf(a); const row=ws.addRow([i+1,a.title,a.detail||'',tkLabel(a.tk),(CTRL.find(c=>c[0]===a.ctrl)||[,''])[1],a.owner||'',a.due?new Date(a.due+'T12:00:00'):null,(ASTAT.find(x=>x[0]===a.status)||[,''])[1],a.done?new Date(a.done+'T12:00:00'):null,a.before?`${a.before.n} ${a.before.txt}`:'',a.exp?`${a.exp.n} ${a.exp.txt}`:'',af?`${af.n} ${af.txt}`:'',vm&&vm.date?new Date(vm.date+'T12:00:00'):null,a.before?measLabel(a):'',condText(a),af&&a.before?(af.lv<a.before.lv?'Improved':af.lv>a.before.lv?'Worse':'Same level'):'',+a.cost||'']);
-    row.getCell(7).numFmt='d mmm yyyy'; row.getCell(9).numFmt='d mmm yyyy'; row.getCell(13).numFmt='d mmm yyyy';
+    row.getCell(7).numFmt=XTAR; row.getCell(9).numFmt=XTAR; row.getCell(13).numFmt=XTAR;
     if(fieldVerified(a))row.getCell(14).font={bold:true,color:{argb:'FF15803D'}}; if(a.exp)row.getCell(11).font={italic:true,color:{argb:'FF57534E'}}; row.alignment={wrapText:true,vertical:'top'}; if(overdue(a)){row.getCell(7).font={bold:true,color:{argb:'FFDC2626'}};}});
   ws.addRow([]); ws.addRow(['“'+EST_L+'” is an expectation calculated from scenario values. “Improvement re-measured on site” is only shown for a measurement linked to the action, taken at the same station and task with the same method, with its conditions, before–after photos and date recorded.']);
 }
