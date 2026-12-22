@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-Jc1TR0lxOnWpIFcdLcB/BvPBPA3DGaMKAshAq0Xjors=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-zAEaWgC/GvABDCQ9naY7YLfRJpTl9E86ljcbuq/ySFk=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -1208,7 +1208,7 @@ const FORMS={
       let lv=lex<80?1:lex<85?2:lex<87?3:4; if(pk>0)lv=Math.max(lv,pk<135?1:pk<137?2:pk<140?3:4);
       const top=ts.reduce((a,b)=>b.e>a.e?b:a), tips=[];
       if(lv>=2){
-        tips.push(['En büyük katkı: maruziyet '+top.i+' (%'+Math.round(top.e/sum*100)+')','Önce bu kaynakta azalt: kapsül, susturucu, titreşim yalıtımı, bakım; olmuyorsa mesafe ve bariyer.']);
+        tips.push(['En büyük katkı: maruziyet '+top.i+' ('+pctS(Math.round(top.e/sum*100))+')','Önce bu kaynakta azalt: kapsül, susturucu, titreşim yalıtımı, bakım; olmuyorsa mesafe ve bariyer.']);
         tips.push(['Süreyi azalt','Bir kaynaktaki süreyi yarıya indirmek o kaynağın katkısını 3 dB düşürür: rotasyon, sessiz dinlenme alanı.']);
         tips.push(['Kulak koruyucu',lv>=3?'Kulak koruyucu kullanımı zorunlu; alanı işaretle ve kullanımını denetle.':'Kulak koruyucu sağlanmalı; çalışanları bilgilendir.']);
       }
@@ -1231,7 +1231,7 @@ const FORMS={
       const sum=ts.reduce((s,t)=>s+t.e,0), A8=Math.sqrt(sum/8), lv=A8<.8*EAV?1:A8<EAV?2:A8<ELV?3:4;
       const top=ts.reduce((a,b)=>b.e>a.e?b:a), tE=8*(EAV/top.a)**2, tL=8*(ELV/top.a)**2, h=v=>v>=1?f2(v)+' sa':Math.round(v*60)+' dk', tips=[];
       if(lv>=2){
-        tips.push(['En büyük katkı: kaynak '+top.i+' (%'+Math.round(top.e/sum*100)+')',`Bu kaynakla tek başına eylem değerine ${h(tE)}, sınır değere ${h(tL)} kullanımda ulaşılır.`]);
+        tips.push(['En büyük katkı: kaynak '+top.i+' ('+pctS(Math.round(top.e/sum*100))+')',`Bu kaynakla tek başına eylem değerine ${h(tE)}, sınır değere ${h(tL)} kullanımda ulaşılır.`]);
         tips.push(hav?['Alet ve yöntem','Düşük titreşimli alet seç, bakım (balans, keskin uç), anti-vibrasyon tutamak; tutma kuvvetini azaltan askı ve destek.']:['Araç ve zemin','Süspansiyonlu koltuk, düzgün zemin ve yol, hız kontrolü, lastik ve süspansiyon bakımı.']);
         tips.push(['Süre ve rotasyon','Günlük kullanım süresini bölüştür; maruziyeti sürekli değil aralıklı planla.']);
       }
@@ -1279,7 +1279,7 @@ const FORMS={
       if(!(avg>0))return nul('Ölçüm girilmedi','Ortalama aydınlık düzeyini gir.');
       const ratio=avg/ref[2]; let lv=ratio>=1?1:ratio>=.8?2:ratio>=.5?3:4; let u=null; const tips=[];
       if(mn>0){u=mn/avg; if(u<ref[3]){lv=Math.max(lv,2); tips.push(['Düzgünlük düşük (U₀ '+f2(u)+')','Armatürleri daha sık ve dengeli yerleştir; gölge yapan raf ve makine konumlarını gözden geçir.']);}}
-      if(ratio<1) tips.unshift(['Aydınlık düzeyi düşük (%'+Math.round(ratio*100)+')','Armatürleri temizle, arızalı lambaları değiştir, gerekirse armatür ekle; iş noktasına lokal aydınlatma koy.']);
+      if(ratio<1) tips.unshift(['Aydınlık düzeyi düşük ('+pctS(Math.round(ratio*100))+')','Armatürleri temizle, arızalı lambaları değiştir, gerekirse armatür ekle; iş noktasına lokal aydınlatma koy.']);
       return {v:ratio,txt:Math.round(avg)+' lx',lv,tips,
         nm:['','Yeterli','Biraz yetersiz','Yetersiz','Çok yetersiz'][lv],
         ac:lv===1?'Ölçülen değer referansı karşılıyor.':'Referansın altında veya düzgünlük yetersiz.',
@@ -2112,7 +2112,7 @@ async function scanVideo(){
         points:d.pts,facing:d.facing,a3:d.a3,yan:d.yan,ov:{},adj:workAdj(migrateAdj({loadKg:kg}),workSel),auto:true,scan:scanId});
       show(i+1);
     }
-  }catch(e){toast('Tarama yapılamadı: otomatik nokta bulma için model gerekir (web sürümünde ilk kullanımda internetten iner).');}
+  }catch(e){toast(poseHata()+' Tarama yapılamadı.');}
   btn.disabled=false;
   if(!made.length){pr.innerHTML='<div class="muted" style="margin-top:6px">Kayıt oluşmadı: karelerde kişi bulunamadı. Kişinin yandan ve tamamen göründüğü bir video dene.</div>'; return;}
   S.records.push(...made); persist(); refreshTaskList&&refreshTaskList();
@@ -2242,6 +2242,9 @@ $('#cancelBtn').onclick=()=>{cur=null; delete SC.p; workSel=''; pstep=1; showPs(
 /* ---------- otomatik nokta bulma (MediaPipe Pose; tarayıcıda çalışır, görüntü cihazdan çıkmaz) ---------- */
 const MP_BASE='/lib/pose/'; // depodaki kopya (tools/kutuphaneler.mjs); dış adrese gidilmez
 let poseP=null;
+// Neden çalışmadı: şirket bilgisayarında (uzak masaüstü, sanal masaüstü) çoğu zaman WebGL kapalıdır, bağlantı değil
+function poseHata(){let gl=null; try{const c=document.createElement('canvas'); gl=c.getContext('webgl2')||c.getContext('webgl');}catch(e){}
+  return gl?'Otomatik bulma çalışmadı: tanıma modeli yüklenemedi, internet bağlantını kontrol et.':'Otomatik bulma çalışmadı: bu bilgisayarda grafik hızlandırma (WebGL) kapalı; tarayıcı ayarlarından açılabilir.';}
 function loadPose(){
   if(!poseP)poseP=new Promise((res,rej)=>{const s=document.createElement('script'); s.src=MP_BASE+'pose.js'; s.crossOrigin='anonymous';
     s.onload=()=>{try{const p=new window.Pose({locateFile:f=>MP_BASE+f}); p.setOptions({modelComplexity:1,staticImageMode:true,smoothLandmarks:false,enableSegmentation:true,minDetectionConfidence:.3}); res(p);}catch(e){rej(e);}};
@@ -2294,7 +2297,7 @@ async function autoPoints(){
     activeKey=null; updateAll();
     const miss=PTS.filter(p=>!d.pts[p.k]).map(p=>p.n);
     toast(Object.keys(d.pts).length+' nokta yerleştirildi'+(miss.length?' · bulunamayan: '+miss.join(', '):'')+'. Her noktayı kontrol et, gerekirse sürükle.');
-  }catch(e){toast('Otomatik bulma çalışmadı: ilk kullanımda model internetten indirilir. Noktaları elle koyabilirsin.');}
+  }catch(e){toast(poseHata()+' Noktaları elle koyabilirsin.');}
   finally{b.disabled=false; b.textContent=old;}
 }
 $('#autoBtn').onclick=autoPoints;

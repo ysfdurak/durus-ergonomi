@@ -2,6 +2,11 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-22 (web ve masaüstü 2.0.13) · İngilizcede yüzde yazımı
+
+- İngilizce sürüm bütün yöntemlerle (NIOSH, OCRA, KIM, titreşim, gürültü…) örnekten rapora ve Excel'e kadar gezildi. Gürültü, titreşim ve aydınlatma önerilerinde "(%95)" yazıyordu, "(95%)" oldu. Derleme artık bu yazımı İngilizce sayfada kabul etmez.
+- **Masaüstü:** ekran kartı hızlandırması olmayan bilgisayarda (uzak masaüstü, sanal masaüstü) "Noktaları otomatik bul" çalışmıyordu; artık yazılımla çalışır. Çalışmazsa ileti gerçek nedeni söyler (önceden her durumda "model internetten indirilir" diyordu).
+
 # 2026-12-21 (web ve masaüstü 2.0.12) · Açılışta kayma yok
 
 - **Açılış:** yazı tipleri önyükleniyor (`font-display: optional`); menü, "henüz kayıt yok" ve veri notu metni HTML'de hazır geliyor. Masaüstünde (1280) açılış kayması 0,09–0,10'dan 0'a indi; ekran testindeki gevşek 0,15 sınırı kaldırıldı (varsayılan 0,1).

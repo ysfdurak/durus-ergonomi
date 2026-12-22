@@ -8,6 +8,10 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 
+// Eklem bulma WebGL ister. Ekran kartı hızlandırması kapalı bilgisayarda (uzak masaüstü, sanal masaüstü, eski sürücü) Chromium artık
+// yazılımla çizime kendiliğinden geçmiyor ve "Noktaları otomatik bul" çalışmıyordu. Uygulama yalnız kendi sayfalarını açtığı için açılır.
+app.commandLine.appendSwitch('enable-unsafe-swiftshader');
+
 const WEB = path.join(__dirname, 'web');
 // Veri klasörü: %APPDATA%\Durus (ASCII ad; kayıtlar, ayarlar burada)
 app.setPath('userData', path.join(app.getPath('appData'), 'Durus'));
