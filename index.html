@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-Jc1TR0lxOnWpIFcdLcB/BvPBPA3DGaMKAshAq0Xjors=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-3Yg8hmeUrXebk1JekqUK5WGKCCr3umDr6dnNxMzaUR0=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -852,6 +852,8 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
   <button id="rapXl"><b>Excel</b><span>Üzerinde düzenleme yapmak için</span></button></div><button class="ghost wide" id="rapX">Vazgeç</button></dialog>
 <div id="toast"></div>
 
+<script src="/ortak-arayuz.js"></script>
+<script src="/ortak-zaman.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -2033,7 +2035,7 @@ function markRange(el,msg=rangeMsg(el)){const bad=!!msg; el.toggleAttribute('ari
 // Kaydetmeden önce: kapsayıcıda sınır dışı alan varsa ona odaklanır ve kaydetmeyi durdurur.
 // Tarayıcı, odaktaki sayı alanını fare tekerleği ve yukarı/aşağı okla değiştirir (88 → 87,9). Tekerlek sayfayı kaydırır;
 // oklar satırlı tabloda alt/üst satıra geçer, başka yerde bir şey yapmaz.
-document.addEventListener('wheel',e=>{const a=document.activeElement; if(a&&a.type==='number'&&a===e.target)a.blur();},{passive:true,capture:true});
+OrtakArayuz.sayiAlaniKoru();
 document.addEventListener('keydown',e=>{const el=e.target; if(!el||el.type!=='number'||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return; e.preventDefault();
   if(el.dataset.rf){const [f,i,c]=el.dataset.rf.split('.'), y=$(`#fFields [data-rf="${f}.${+i+(e.key==='ArrowDown'?1:-1)}.${c}"]`); if(y){y.focus(); if(y.select)y.select();}}});
 function badField(root){const el=[...$$(root+' input[type=number].bad')].find(x=>x.offsetParent); if(!el)return false; el.focus(); toast('İşaretli alandaki değer geçerli aralıkta değil; düzeltip yeniden kaydet.'); return true;}
@@ -2831,7 +2833,7 @@ const sideN=x=>x==='sag'?'Sağ':x==='sol'?'Sol':'';
 function backupJSON(){return JSON.stringify({app:'durus',v:4,records:S.records,sites:S.sites,stations:S.stations,tasks:S.tasks,actions:S.actions,riskOv:S.riskOv,field:S.field.map(c=>({...c,photos:c.photos.map(p=>({id:p.id,th:p.th,t:p.t,vname:p.vname}))}))});}
 async function downloadBackup(){
   if(!S.records.length&&!S.field.length&&!S.stations.length){toast('Yedeklenecek kayıt yok.');return;}
-  const d=new Date(), name='durus-yedek-'+d.toISOString().slice(0,10)+'.json';
+  const d=new Date(), name='durus-yedek-'+OrtakZaman.yerelGun(d)+'.json';
   try{await DL.save({filename:name,data:new Blob([backupJSON()],{type:'application/json'})}); S.lastBk=new Date().toISOString(); persist(); if(view==='home')renderHome(); toast('Yedek indirildi: '+name+'. Başka cihazda “İçe aktar” ile yükleyebilirsin.');}
   catch(e){go('report'); copyText(backupJSON(),'Yedek');}
 }
@@ -2926,7 +2928,7 @@ const xfill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
 const lvFill=lv=>xfill('FF'+LV[lv].slice(1).toUpperCase());
 const LVN=['Nötr','Düşük','Orta','Yüksek','Çok yüksek'];
 const plain=h=>String(h??'').replace(/<br\s*\/?>/g,'\n').replace(/<sup>(.*?)<\/sup>/g,'^$1').replace(/<sub>(.*?)<\/sub>/g,'$1').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>OrtakZaman.yerelGun();
 const slug=s=>String(s||'kayit').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)||'kayit';
 // Sayfa adı 31 karakterle sınırlı: metni kelime ortasından değil, kelime sınırında kısalt
 function shortWords(t,n){t=String(t);if(t.length<=n)return t;const k=t.slice(0,n-1),i=k.lastIndexOf(' ');return (i>n/2?k.slice(0,i):k).replace(/[\s›·-]+$/,'')+'…';}
@@ -3287,7 +3289,7 @@ const AREA_N={pos:'Vücut duruşu',mmh:'Elle taşıma',rep:'Tekrarlı iş',off:'
 const LVT=['—','Düşük','Orta','Yüksek','Çok yüksek'];
 const CTRL=[['elim','Ortadan kaldırma / ikame'],['eng','Teknik (mühendislik) önlem'],['adm','İdari / organizasyonel önlem'],['ppe','Kişisel koruyucu donanım'],['trn','Eğitim / bilgilendirme']];
 const ASTAT=[['plan','Planlandı'],['prog','Devam ediyor'],['done','Tamamlandı'],['cancel','İptal']];
-const todayISO=()=>new Date().toISOString().slice(0,10);
+const todayISO=()=>OrtakZaman.yerelGun();
 // Kullanıcı ad vermediyse “İşyerim” raporda yazmaz
 const siteAd=s=>s&&s.name!=='İşyerim'?s.name:'';
 const curSite=()=>(S.sites.find(s=>s.id===S.ctx.site)||S.sites[0]).id;

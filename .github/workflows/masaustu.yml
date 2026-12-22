@@ -18,10 +18,10 @@ name: Masaüstü (Windows)
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'en/**', 'lib/**', 'ornek/**', 'geri-bildirim.js', 'desktop/**', 'tools/e2e/masaustu-test.mjs', '.github/workflows/masaustu.yml']
+    paths: ['index.html', 'en/**', 'lib/**', 'ornek/**', 'geri-bildirim.js', 'ortak-*.js', 'desktop/**', 'tools/e2e/masaustu-test.mjs', '.github/workflows/masaustu.yml']
     tags: ['v*']
   pull_request:
-    paths: ['index.html', 'en/**', 'lib/**', 'ornek/**', 'geri-bildirim.js', 'desktop/**', 'tools/e2e/masaustu-test.mjs', '.github/workflows/masaustu.yml']
+    paths: ['index.html', 'en/**', 'lib/**', 'ornek/**', 'geri-bildirim.js', 'ortak-*.js', 'desktop/**', 'tools/e2e/masaustu-test.mjs', '.github/workflows/masaustu.yml']
   workflow_dispatch:
     inputs:
       surum:
