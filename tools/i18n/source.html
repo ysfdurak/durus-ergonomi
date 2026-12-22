@@ -2917,6 +2917,7 @@ function loadExcel(){
     s.onload=()=>res(window.ExcelJS); s.onerror=()=>{ExcelP=null; rej(new Error('ExcelJS yüklenemedi'));}; document.head.appendChild(s);});
   return ExcelP;
 }
+const XTAR=document.documentElement.lang==='en'?'d mmm yyyy':'dd.mm.yyyy'; // İngilizcede ay adıyla: 02.03.2026 gün mü ay mı belli olmaz
 const XC={hd:'FF0F6B5F',sec:'FFE6F2EF',line:'FFE2E5E0',muted:'FF67706B',white:'FFFFFFFF'};
 const xfill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
 const lvFill=lv=>xfill('FF'+LV[lv].slice(1).toUpperCase());
@@ -2993,7 +2994,7 @@ function addResultsSheet(wb,recs){
   ws.columns=cols.map(([h,w])=>({header:h,width:w})); styleHeader(ws.getRow(1));
   recs.forEach(rec=>results(rec).forEach(([n,m])=>{
     const row=ws.addRow([rec.task,rec.id,rec.created?new Date(rec.created):null,typeName(rec.type),n,numOf(m),m.txt,m.lv,LVN[m.lv],m.nm,rec.time!=null?Math.round(rec.time*100)/100:null,sideN(rec.side),recNot(rec)]);
-    row.getCell(3).numFmt='dd.mm.yyyy'; const c=row.getCell(9); c.fill=lvFill(m.lv); c.font={color:{argb:XC.white},bold:true};}));
+    row.getCell(3).numFmt=XTAR; const c=row.getCell(9); c.fill=lvFill(m.lv); c.font={color:{argb:XC.white},bold:true};}));
   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:cols.length}};
   return ws;
 }
@@ -3009,7 +3010,7 @@ function addTypeSheet(wb,type,recs){
     const inp=Object.fromEntries(recInputs(rec).filter(x=>!x.sec).map(x=>[x.l,x.v])), rs=results(rec), rm=Object.fromEntries(rs);
     const row=ws.addRow([rec.task,rec.created?new Date(rec.created):null,recNot(rec),...(post?[rec.time!=null?fmt(rec.time):'',sideN(rec.side)]:[]),
       ...labels.map(l=>inp[l]??''),...rn.flatMap(n=>rm[n]?[rm[n].txt,rm[n].nm]:['','']),rs.map(([n,m])=>(rs.length>1?n+': ':'')+plain(m.bd)).join('\n'),recTips(rec).map(([h,t])=>'• '+h+': '+t).join('\n')]);
-    row.getCell(2).numFmt='dd.mm.yyyy'; row.alignment={wrapText:true,vertical:'top'};
+    row.getCell(2).numFmt=XTAR; row.alignment={wrapText:true,vertical:'top'};
     const base=3+(post?2:0)+labels.length; rn.forEach((n,i)=>{const m=rm[n]; if(!m)return; const c=row.getCell(base+1+i*2); c.fill=lvFill(m.lv); c.font={bold:true,color:{argb:XC.white}};});
   });
   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:head.length}};
@@ -4053,7 +4054,7 @@ function addActionsSheet(wb,siteId,stIds){
   const cols=[['No',5],['Önlem',34],['Açıklama',40],['İstasyon › görev',30],['Önlem türü',22],['Sorumlu',18],['Termin',12],['Durum',14],['Tamamlanma',12],['Önce (ölçüm)',16],[EST_L,18],['Sahada yeniden ölçüm',16],['Yeniden ölçüm tarihi',12],['Ölçüm türü',30],['Karşılaştırma koşulları',40],['Sonuç',14],['Tahmini maliyet',14]];
   ws.columns=cols.map(([h,w])=>({header:h,width:w})); styleHeader(ws.getRow(1));
   acts.forEach((a,i)=>{const af=afterOf(a), vm=verOf(a); const row=ws.addRow([i+1,a.title,a.detail||'',tkLabel(a.tk),(CTRL.find(c=>c[0]===a.ctrl)||[,''])[1],a.owner||'',a.due?new Date(a.due+'T12:00:00'):null,(ASTAT.find(x=>x[0]===a.status)||[,''])[1],a.done?new Date(a.done+'T12:00:00'):null,a.before?`${a.before.n} ${a.before.txt}`:'',a.exp?`${a.exp.n} ${a.exp.txt}`:'',af?`${af.n} ${af.txt}`:'',vm&&vm.date?new Date(vm.date+'T12:00:00'):null,a.before?measLabel(a):'',condText(a),af&&a.before?(af.lv<a.before.lv?'İyileşti':af.lv>a.before.lv?'Kötüleşti':'Aynı seviye'):'',+a.cost||'']);
-    row.getCell(7).numFmt='dd.mm.yyyy'; row.getCell(9).numFmt='dd.mm.yyyy'; row.getCell(13).numFmt='dd.mm.yyyy';
+    row.getCell(7).numFmt=XTAR; row.getCell(9).numFmt=XTAR; row.getCell(13).numFmt=XTAR;
     if(fieldVerified(a))row.getCell(14).font={bold:true,color:{argb:'FF15803D'}}; if(a.exp)row.getCell(11).font={italic:true,color:{argb:'FF57534E'}}; row.alignment={wrapText:true,vertical:'top'}; if(overdue(a)){row.getCell(7).font={bold:true,color:{argb:'FFDC2626'}};}});
   ws.addRow([]); ws.addRow(['“'+EST_L+'” senaryo değerlerinden hesaplanan beklentidir. “Sahada yeniden ölçülen iyileşme” yalnız önleme bağlanmış, aynı istasyon, görev ve yöntemle yapılmış; koşulları, önce–sonra fotoğrafı ve tarihi kaydedilmiş ölçümde yazılır.']);
 }

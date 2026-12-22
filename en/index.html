@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-GyGjvpKK0HVCtWzPOwAIFXR9AXVKZEwB9/Md4UjewGw=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-jj6Dt3PvefMRqML1CFZ03r/2BT8vO+OykiU7MNAUcZc=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -2924,6 +2924,7 @@ function loadExcel(){
     s.onload=()=>res(window.ExcelJS); s.onerror=()=>{ExcelP=null; rej(new Error('ExcelJS couldn’t be loaded'));}; document.head.appendChild(s);});
   return ExcelP;
 }
+const XTAR=document.documentElement.lang==='en'?'d mmm yyyy':'d mmm yyyy'; // İngilizcede ay adıyla: 02.03.2026 gün mü ay mı belli olmaz
 const XC={hd:'FF0F6B5F',sec:'FFE6F2EF',line:'FFE2E5E0',muted:'FF67706B',white:'FFFFFFFF'};
 const xfill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
 const lvFill=lv=>xfill('FF'+LV[lv].slice(1).toUpperCase());
@@ -3000,7 +3001,7 @@ function addResultsSheet(wb,recs){
   ws.columns=cols.map(([h,w])=>({header:h,width:w})); styleHeader(ws.getRow(1));
   recs.forEach(rec=>results(rec).forEach(([n,m])=>{
     const row=ws.addRow([rec.task,rec.id,rec.created?new Date(rec.created):null,typeName(rec.type),n,numOf(m),m.txt,m.lv,LVN[m.lv],m.nm,rec.time!=null?Math.round(rec.time*100)/100:null,sideN(rec.side),recNot(rec)]);
-    row.getCell(3).numFmt='d mmm yyyy'; const c=row.getCell(9); c.fill=lvFill(m.lv); c.font={color:{argb:XC.white},bold:true};}));
+    row.getCell(3).numFmt=XTAR; const c=row.getCell(9); c.fill=lvFill(m.lv); c.font={color:{argb:XC.white},bold:true};}));
   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:cols.length}};
   return ws;
 }
@@ -3016,7 +3017,7 @@ function addTypeSheet(wb,type,recs){
     const inp=Object.fromEntries(recInputs(rec).filter(x=>!x.sec).map(x=>[x.l,x.v])), rs=results(rec), rm=Object.fromEntries(rs);
     const row=ws.addRow([rec.task,rec.created?new Date(rec.created):null,recNot(rec),...(post?[rec.time!=null?fmt(rec.time):'',sideN(rec.side)]:[]),
       ...labels.map(l=>inp[l]??''),...rn.flatMap(n=>rm[n]?[rm[n].txt,rm[n].nm]:['','']),rs.map(([n,m])=>(rs.length>1?n+': ':'')+plain(m.bd)).join('\n'),recTips(rec).map(([h,t])=>'• '+h+': '+t).join('\n')]);
-    row.getCell(2).numFmt='d mmm yyyy'; row.alignment={wrapText:true,vertical:'top'};
+    row.getCell(2).numFmt=XTAR; row.alignment={wrapText:true,vertical:'top'};
     const base=3+(post?2:0)+labels.length; rn.forEach((n,i)=>{const m=rm[n]; if(!m)return; const c=row.getCell(base+1+i*2); c.fill=lvFill(m.lv); c.font={bold:true,color:{argb:XC.white}};});
   });
   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:head.length}};
@@ -4060,7 +4061,7 @@ function addActionsSheet(wb,siteId,stIds){
   const cols=[['No',5],['Action',34],['Description',40],['Workstation › task',30],['Type of measure',22],['Responsible',18],['Due date',12],['Status',14],['Completion',12],['Before (measured)',16],[EST_L,18],['On-site re-measurement',16],['Re-measurement date',12],['Measurement type',30],['Comparison conditions',40],['Result',14],['Estimated cost',14]];
   ws.columns=cols.map(([h,w])=>({header:h,width:w})); styleHeader(ws.getRow(1));
   acts.forEach((a,i)=>{const af=afterOf(a), vm=verOf(a); const row=ws.addRow([i+1,a.title,a.detail||'',tkLabel(a.tk),(CTRL.find(c=>c[0]===a.ctrl)||[,''])[1],a.owner||'',a.due?new Date(a.due+'T12:00:00'):null,(ASTAT.find(x=>x[0]===a.status)||[,''])[1],a.done?new Date(a.done+'T12:00:00'):null,a.before?`${a.before.n} ${a.before.txt}`:'',a.exp?`${a.exp.n} ${a.exp.txt}`:'',af?`${af.n} ${af.txt}`:'',vm&&vm.date?new Date(vm.date+'T12:00:00'):null,a.before?measLabel(a):'',condText(a),af&&a.before?(af.lv<a.before.lv?'Improved':af.lv>a.before.lv?'Worse':'Same level'):'',+a.cost||'']);
-    row.getCell(7).numFmt='d mmm yyyy'; row.getCell(9).numFmt='d mmm yyyy'; row.getCell(13).numFmt='d mmm yyyy';
+    row.getCell(7).numFmt=XTAR; row.getCell(9).numFmt=XTAR; row.getCell(13).numFmt=XTAR;
     if(fieldVerified(a))row.getCell(14).font={bold:true,color:{argb:'FF15803D'}}; if(a.exp)row.getCell(11).font={italic:true,color:{argb:'FF57534E'}}; row.alignment={wrapText:true,vertical:'top'}; if(overdue(a)){row.getCell(7).font={bold:true,color:{argb:'FFDC2626'}};}});
   ws.addRow([]); ws.addRow(['“'+EST_L+'” is an expectation calculated from scenario values. “Improvement re-measured on site” is only shown for a measurement linked to the action, taken at the same station and task with the same method, with its conditions, before–after photos and date recorded.']);
 }
