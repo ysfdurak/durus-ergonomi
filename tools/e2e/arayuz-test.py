@@ -1055,6 +1055,41 @@ def test_iki_sekme(b, base):
     denetle(sorted(x.split(' › ')[0] for x in a.evaluate('window.__durus.S.records.map(r=>r.task)')) == ['Rampa A', 'Rampa B'], 'ilk sekme ikincinin kaydını gördü')
     denetle(not hata, 'sayfa hatası yok ' + '; '.join(hata[:3])); ctx.close()
 
+def test_dolu_depo(b, base):
+    print('Dolu depo: saklanamayan kayıt "Kaydedildi" demez, tam kareler kaybolmaz (denetim DUR-01, DUR-02)')
+    pg = yeni_sayfa(b, base + '#tasks', 1300, 900, 'tr-TR')
+    git(pg, 'tasks'); yontem(pg, 'niosh'); pg.click('#fExample')
+    if pg.is_hidden('#fSave'): pg.locator('#fSteps button:visible').last.click()
+    yer(pg, 'Rampa')
+    # 45 fotoğraflı kayıt: her kare ~140 bin harf, toplam 6,3 milyon (eski sınırın üstünde)
+    pg.evaluate("""async()=>{const c=document.createElement('canvas');c.width=1280;c.height=720;const g=c.getContext('2d'),S=window.__durus.S;
+      for(let i=0;i<45;i++){const im=g.createImageData(1280,720);for(let k=0;k<im.data.length;k+=4){const v=((k>>2)*(i+3)*7919>>5)&63;im.data[k]=im.data[k+1]=im.data[k+2]=96+v;im.data[k+3]=255;}g.putImageData(im,0,0);
+        let q=.9,u=c.toDataURL('image/jpeg',q);while(u.length>150000&&q>.1){q-=.1;u=c.toDataURL('image/jpeg',q)}
+        S.records.push({id:'foto'+i,type:'posture',task:'Rampa',taskId:S.tasks[0].id,note:'',side:'',created:new Date().toISOString(),time:i,src:'v',img:u,thumb:u.slice(0,2000),points:{},facing:1,ov:{},adj:{...(S.records[0].adj||{}),work:'move'}});
+        document.querySelector('#fps').dispatchEvent(new Event('change'));await new Promise(r=>setTimeout(r,15));}}""")
+    pg.wait_for_function("window.__durus.S.records.filter(r=>r.imgDb&&!r.img).length===45", timeout=20000); pg.wait_for_timeout(400)
+    pg.reload(); pg.wait_for_function('window.__durus&&window.__durus.S')
+    n = pg.evaluate("""async()=>{const db=await new Promise(r=>{const q=indexedDB.open('durus_media');q.onsuccess=()=>r(q.result)});const S=window.__durus.S;let n=0;
+      for(const r of S.records.filter(r=>r.imgDb)){const v=await new Promise(o=>{const q=db.transaction('m').objectStore('m').get('r_'+r.id);q.onsuccess=()=>o(q.result)});if(v&&v.startsWith('data:image/jpeg'))n++}return n}""")
+    denetle(n == 45, f'45 fotoğraflı kayıttan sonra tam karelerin hepsi duruyor ({n}/45)')
+    denetle(pg.is_hidden('#depoUyari'), 'depo dolmadan uyarı yok')
+    with pg.expect_download() as ind: pg.evaluate("document.querySelector('[data-backup]').click()")
+    yedek = json.load(open(ind.value.path(), encoding='utf-8'))
+    denetle(sum(1 for r in yedek['records'] if (r.get('img') or '').startswith('data:')) == 45 and not any('imgDb' in r for r in yedek['records']), 'yedekte tam kareler var')
+    # Depoyu doldur, sonra ekrandan kaydet
+    pg.evaluate("()=>{let k='x'.repeat(200000),i=0;while(k.length>20){try{localStorage.setItem('dolgu'+i++,k)}catch(e){k=k.slice(0,k.length>>1)}}}")
+    once = pg.evaluate("JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>/^durus_v/.test(k)&&localStorage.getItem(k).includes('records')))).records.length")
+    git(pg, 'tasks'); yontem(pg, 'niosh'); pg.click('#fExample')
+    if pg.is_hidden('#fSave'): pg.locator('#fSteps button:visible').last.click()
+    pg.click('#fSave'); pg.wait_for_timeout(300)
+    denetle(pg.is_visible('#depoUyari') and 'SAKLANMADI' in pg.inner_text('#depoUyari') and pg.is_hidden('#depoKapat'), 'kapanmayan uyarı çıktı')
+    denetle(not pg.evaluate("(e=>e.classList.contains('on')&&/Kaydedildi/.test(e.textContent))(document.querySelector('#toast'))"), '"Kaydedildi" denmiyor')
+    pg.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('dolgu')).forEach(k=>localStorage.removeItem(k))")
+    pg.evaluate("document.querySelector('#fps').dispatchEvent(new Event('change'))"); pg.wait_for_timeout(200)
+    son = pg.evaluate("JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>/^durus_v/.test(k)&&localStorage.getItem(k).includes('records')))).records.length")
+    denetle(pg.is_hidden('#depoUyari') and son == once + 1, f'yer açılınca kayıt yazıldı, uyarı kalktı ({once} → {son})')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar[:3])); pg.context.close()
+
 def test_kotu_niyetli_yedek(b, base):
     print('Kötü niyetli yedek: sayı alanlarına ve önlemin önce/beklenen metnine yazılmış HTML ekranda çalışmaz (tur 2, 19 Aralık 2026)')
     pg = yeni_sayfa(b, base + '#tasks', 1300, 900, 'tr-TR')

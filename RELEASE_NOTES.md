@@ -2,11 +2,13 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
-# 2026-12-23 (web ve masaüstü 2.0.15) · RULA Tablo A'da bir hücre düzeldi
+# 2026-12-23 (web ve masaüstü 2.0.15) · RULA Tablo A'da bir hücre düzeldi, kayıtlar sessizce kaybolmuyor
 
+- **Fotoğraflar kaybolmuyor:** 37. fotoğraflı kayıtta önceki bütün tam kareler sessizce siliniyordu. Tam kareler artık tarayıcının büyük deposunda durur; eski kayıtlarınki ilk açılışta oraya taşınır. Yedeğe yine girerler.
+- **Kayıt saklanamazsa söylenir:** depo doluyken "Kaydedildi" yazıp saklamıyordu. Artık yedek indirme düğmesiyle kapanmayan bir uyarı çıkar; depo %80 dolunca da önceden söyler.
 - **RULA:** üst kol 2, ön kol 1, bilek 3 ve bilek dönüşü 2 birlikteyken Tablo A puanı 3 yerine 4. Bu duruşta toplam puan bir basamak artabilir; örnek: tekrarlı paketlemede RULA 6 yerine 7 ("Hemen inceleme ve değişiklik gerekli"). Eski kayıtlar açılışta yeniden hesaplanır, bu yüzden bazı kayıtlarda puan değişmiş görünebilir.
 - **Denetim:** bağımsız karşılaştırma artık bilek dönüşünü ve orta hattı geçen kolu da deniyor, ayrıca elle hesaplanmış bir örneği.
-- **English:** one RULA Table A cell was corrected (upper arm 2, lower arm 1, wrist 3, twist 2: 4 instead of 3), so some saved assessments may show a higher score.
+- **English:** full frames now live in the browser database, so they are no longer dropped after about 36 photo records, and a record that cannot be saved shows a lasting warning instead of "Saved". One RULA Table A cell was corrected (upper arm 2, lower arm 1, wrist 3, twist 2: 4 instead of 3), so some saved assessments may show a higher score.
 
 # 2026-12-22 (web ve masaüstü 2.0.14) · Ortak çatı
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-u9NvE/w3Syp5NqXX5DHgBc2Ydl/CJC7/qsXKNgzbbJQ=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-QdEosUx72YTh8DeWF8sB6aj7Ovf0j5cgI4vzUk0eDgA=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -331,6 +331,7 @@ table.rmap td{padding:6px 8px;border-radius:8px;background:#f6f7f5;vertical-alig
 textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:10px;padding:8px;font:12px "IBM Plex Mono",monospace}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b1f1d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;width:max-content;max-width:calc(100vw - 24px)}.ncz{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}.ncz svg{width:100%;height:auto}@media (max-width:560px){.ncz{grid-template-columns:1fr 1fr}}.sectam{font-size:13px;color:var(--muted);font-weight:400;line-height:1.35;margin-top:4px;text-align:left}
 #toast.on{opacity:1}
+#depoUyari{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 24px);padding:12px 16px;border-radius:12px;background:#8f1d14;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}#depoUyari[hidden]{display:none}#depoUyari.sari{background:#7a4b00}#depoUyari span{flex:1 1 260px;max-width:560px}#depoUyari button{background:#fff;color:#1b1f1d;border-color:#fff}
 
 /* ===== Kullanılabilirlik iyileştirmeleri (Kas 2026) ===== */
 :root{--hh:108px}
@@ -850,6 +851,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
 <dialog id="rapDlg" aria-labelledby="rapT"><h2 id="rapT">Create report</h2><p class="muted" id="rapN"></p><div class="telis">
   <button id="rapPdf"><b>PDF</b><span>To print, sign and send</span></button>
   <button id="rapXl"><b>Excel</b><span>To edit further</span></button></div><button class="ghost wide" id="rapX">Cancel</button></dialog>
+<div id="depoUyari" role="alert" hidden><span id="depoMetin"></span><button type="button" class="small" data-backup>Download the backup now</button><button type="button" class="small ghost" id="depoKapat">Close</button></div>
 <div id="toast"></div>
 
 <script src="/ortak-arayuz.js"></script>
@@ -862,7 +864,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const LV=['#4b5563','#15803d','#a16207','#c2410c','#b91c1c'];
 const f2=v=>(+v).toFixed(2).replace('.','.');
 const fmt=t=>{if(t==null||isNaN(t))return '—'; const m=Math.floor(t/60), s=t-m*60; return m+':'+s.toFixed(2).padStart(5,'0');};
-let toastT; function toast(m){const e=$('#toast'); e.textContent=m; e.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('on'),2800);}
+let toastT, depoHataZ=0; function toast(m){if(Date.now()-depoHataZ<1500)return; /* kayıt yazılamadıysa “Kaydedildi” iletisi çıkmaz, kalıcı uyarı durur */ const e=$('#toast'); e.textContent=m; e.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('on'),2800);}
 
 /* =====================================================================
    1) DURUŞ YÖNTEMLERİ: REBA, RULA, OWAS
@@ -1827,10 +1829,31 @@ addEventListener('storage',e=>{if(e.key!==LS||e.newValue==null)return;
     if(S.ctx&&((S.ctx.st&&!S.stations.some(x=>x.id===S.ctx.st))||(S.ctx.tk&&!S.tasks.some(x=>x.id===S.ctx.tk))))S.ctx={site:S.sites.some(x=>x.id===S.ctx.site)?S.ctx.site:undefined};
     ensureStructure(); refreshViews(); toast('A change made in another tab was brought into this one.');}
   catch(_){}});
+// Kayıtlar localStorage'da (~5 milyon harf), duruş kayıtlarının tam kareleri IndexedDB'de durur (r.imgDb). Kare önce kayıtla
+// birlikte yazılır, IndexedDB'ye geçince kayıttan çıkar. Eskiden kareler de localStorage'daydı: 37. fotoğraflı kayıtta hepsi
+// siliniyor, depo dolunca “Kaydedildi” yazıp saklamıyordu (denetim DUR-01, DUR-02, 23 Aralık 2026).
+const DEPO_UYARI=4200000; let idbVar=null, depoGec=false, kareT=0; const kareYolda=new Set();
+function depoUyar(tur,n){const u=$('#depoUyari'); if(!u)return; if(!tur){u.hidden=true; return;}
+  u.classList.toggle('sari',tur!=='yok'); $('#depoKapat').hidden=tur==='yok';
+  $('#depoMetin').textContent=tur==='yok'?'The last record was NOT SAVED: browser storage is full or blocked. Download the backup before you close this page, then delete old records.'
+    :tur==='frames'?n+' records could not keep their full frame; scores and thumbnails are intact. Download the backup and delete old records.'
+    :'Browser storage is almost full (percent used: '+n+'). Download the backup and delete old records.';
+  u.hidden=false;}
+$('#depoKapat').onclick=()=>{depoGec=true; $('#depoUyari').hidden=true;};
+/** Yazar; yazılamadıysa false döner ve kalıcı uyarı gösterir. */
 function persist(){
-  try{localStorage.setItem(LS,JSON.stringify(S));}
-  catch(e){try{localStorage.setItem(LS,JSON.stringify({...S,records:S.records.map(r=>({...r,img:null}))})); toast('Browser storage is full: thumbnails were saved instead of full frames.');}catch(_){toast('The record could not be written to the browser. Don’t forget to make a JSON backup.');}}
+  let ok=true, uyari='', n=0, j=JSON.stringify(S);
+  try{localStorage.setItem(LS,j);}
+  catch(e){n=S.records.filter(r=>r.img).length;
+    try{if(!n)throw e; j=JSON.stringify({...S,records:S.records.map(r=>r.img?{...r,img:null,...(idbVar?{imgDb:true}:{})}:r)}); localStorage.setItem(LS,j); if(!idbVar)uyari='frames';}catch(_){ok=false;}}
+  if(ok&&!uyari&&j.length>DEPO_UYARI&&!depoGec){uyari='yakin'; n=Math.min(99,Math.round(j.length/52428.8));}
+  depoHataZ=ok?0:Date.now(); depoUyar(ok?uyari:'yok',n); kareleriTasi(); return ok;
 }
+function kareleriTasi(){if(!idbVar)return;
+  S.records.forEach(r=>{if(!r.img||kareYolda.has(r.id))return; const id=r.id, v=r.img; kareYolda.add(id);
+    MDB.put('r_'+id,v).then(()=>{const x=S.records.find(q=>q.id===id); if(x&&x.img===v){x.img=null; x.imgDb=true; clearTimeout(kareT); kareT=setTimeout(persist,150);}}).catch(()=>{}).finally(()=>kareYolda.delete(id));});}
+/** Duruş kaydının tam karesi (veri adresi) ya da null */
+const kareAl=r=>r.img?Promise.resolve(r.img):r.imgDb?MDB.get('r_'+r.id).then(v=>v||null).catch(()=>null):Promise.resolve(null);
 function results(rec){
   if(rec.type==='posture'){const r=postureCompute(rec); const all=[['REBA',r.reba],['RULA',r.rula],['OWAS',r.owas]]; return r.m?all.filter(([n])=>n===r.m.toUpperCase()):all;}
   const F=FORMS[rec.type]; return F?[[F.short,F.calc(rec.data)]]:[];
@@ -1898,7 +1921,7 @@ function bindItemActions(root){
   root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(b.dataset.sure){dropRecord(b.dataset.del); persist(); go(view);} else {b.dataset.sure=1; b.textContent='Are you sure?';}});
 }
 // Kayıt silinince: önlemdeki yeniden ölçüm bağı kalkar; önceki/sonraki fotoğraf bu kaydın küçük resmiyse o kopya da silinir.
-function dropRecord(id){const r=S.records.find(x=>x.id===id); S.records=S.records.filter(x=>x.id!==id);
+function dropRecord(id){const r=S.records.find(x=>x.id===id); if(r&&(r.imgDb||r.img))MDB.del('r_'+id).catch(()=>{}); S.records=S.records.filter(x=>x.id!==id);
   (S.actions||[]).forEach(a=>{const v=a.ver; if(!v)return; if(v.after===id){delete v.after; delete v.phA;}
     if(r&&r.thumb){if(v.phB===r.thumb)delete v.phB; if(v.phA===r.thumb)delete v.phA;}});
   (S.field||[]).forEach(c=>{if(c.recs)c.recs=c.recs.filter(x=>x!==id);});}
@@ -2117,9 +2140,9 @@ async function scanVideo(){
   }catch(e){toast(poseHata()+' The scan could not be run.');}
   btn.disabled=false;
   if(!made.length){pr.innerHTML='<div class="muted" style="margin-top:6px">No records created: no person was found in the frames. Try a video in which the person is seen side-on and in full.</div>'; return;}
-  S.records.push(...made); persist(); refreshTaskList&&refreshTaskList();
+  S.records.push(...made); const yazildi=persist(); refreshTaskList&&refreshTaskList();
   const lv=[0,0,0,0,0], MN=WORK[workSel].toUpperCase(), ms=made.map(r=>primary(r).m); ms.forEach(m=>lv[m.lv]++); const hi=(lv[3]+lv[4])/made.length;
-  pr.innerHTML=`<div class="scanres"><b>${made.length} frames saved</b> <span class="muted">· ${esc(tkLabel(tk.id))}${scanStop?' · scan stopped':''}</span>
+  pr.innerHTML=`<div class="scanres"><b>${made.length} ${yazildi?'frames saved':'frames analysed but not saved'}</b> <span class="muted">· ${esc(tkLabel(tk.id))}${scanStop?' · scan stopped':''}</span>
     ${stackBar([0,1,2,3,4].map(l=>({w:lv[l],c:LV[l],l:MN+' '+LVT[l]})),made.length)}
     <div style="font-size:13px">High or very high risk: <b>${Math.round(hi*100)}%</b> of frames. Worst frame: <b>${MN} ${ms.reduce((a,b)=>b.v>a.v?b:a).txt}</b>.</div>
     ${made.some(r=>r.a3&&r.yan===false)?`<div class="muted" style="font-size:12.5px;margin-top:4px">${made.filter(r=>r.a3&&r.yan===false).length} frames the person was not seen from the side, so the angles were taken from the model's 3D estimate.</div>`:''}
@@ -2506,7 +2529,7 @@ function kaydetDurus(){
   if(!cur)return null; if(badField('#workCard'))return null; const tk=ctxTask(); if(!tk)return null;
   draw(); cur.thumb=makeThumb(); cur.taskId=tk.id; cur.task=tkLabel(tk.id); cur.note=$('#pNote').value.trim(); cur.side=$('#pSide').value;
   const r=postureCompute(cur); if(!r.m||r.none){goStep(r.m?3:1); return null;}
-  if(cur.id){const i=S.records.findIndex(x=>x.id===cur.id); if(i>=0)S.records[i]=JSON.parse(JSON.stringify(cur)); else S.records.push(JSON.parse(JSON.stringify(cur)));} /* ekranda açıkken listeden silinmiş kayıt yeniden eklenir */
+  if(cur.id){const i=S.records.findIndex(x=>x.id===cur.id); const k=JSON.parse(JSON.stringify(cur)); if(k.imgDb&&i>=0)k.img=null; else delete k.imgDb; if(i>=0)S.records[i]=k; else S.records.push(k);} /* ekranda açıkken listeden silinmiş kayıt yeniden eklenir */
   else {cur.id=uid(); cur.created=new Date().toISOString(); if(PEND&&PEND.k==='posture')cur.fieldId=PEND.cap; S.records.push(JSON.parse(JSON.stringify(cur)));}
   linkPending('posture',cur.id); linkRemeasure('posture',cur);
   persist(); toast('Saved · '+r.m.toUpperCase()+' '+r[r.m].txt+'. You can create actions from the suggestions.');
@@ -2790,6 +2813,7 @@ function openRecord(id){
   const r=S.records.find(x=>x.id===id); if(!r)return;
   if(r.type==='posture'){
     setCtxFromRec(r); go('posture'); cur=JSON.parse(JSON.stringify(r)); cur.adj=migrateAdj(cur.adj);
+    if(!cur.img&&cur.imgDb){const bu=cur; kareAl(r).then(v=>{if(cur!==bu)return; if(v)bu.img=v; else delete bu.imgDb; openCur(5);}); return;}
     if(!cur.img&&cur.time!=null&&vid.videoWidth){vid.pause(); const f=()=>{vid.removeEventListener('seeked',f); cur.img=frameFrom(vid,vid.videoWidth,vid.videoHeight); openCur(5);}; vid.addEventListener('seeked',f); vid.currentTime=cur.time; return;}
     openCur(5);
   } else {
@@ -2833,18 +2857,20 @@ async function copyText(txt,label){
 const n1=v=>v==null||!isFinite(v)?'':(Math.round(v*100)/100).toString().replace('.','.');
 // Kayıtta taraf kod olarak tutulur (sag/sol); dışa aktarmada görünen ad yazılır.
 const sideN=x=>x==='sag'?'Right':x==='sol'?'Left':'';
-function backupJSON(){return JSON.stringify({app:'durus',v:4,records:S.records,sites:S.sites,stations:S.stations,tasks:S.tasks,actions:S.actions,riskOv:S.riskOv,field:S.field.map(c=>({...c,photos:c.photos.map(p=>({id:p.id,th:p.th,t:p.t,vname:p.vname}))}))});}
+// Tam kareler IndexedDB'den okunup kayda konur: yedek başka cihazda da kareyle açılır.
+async function backupJSON(){const records=[]; for(const r of S.records){if(!r.imgDb){records.push(r); continue;} const {imgDb,...k}=r; k.img=await kareAl(r); records.push(k);}
+  return JSON.stringify({app:'durus',v:4,records,sites:S.sites,stations:S.stations,tasks:S.tasks,actions:S.actions,riskOv:S.riskOv,field:S.field.map(c=>({...c,photos:c.photos.map(p=>({id:p.id,th:p.th,t:p.t,vname:p.vname}))}))});}
 async function downloadBackup(){
   if(!S.records.length&&!S.field.length&&!S.stations.length){toast('No records to back up.');return;}
   const d=new Date(), name='durus-backup-'+OrtakZaman.yerelGun(d)+'.json';
-  try{await DL.save({filename:name,data:new Blob([backupJSON()],{type:'application/json'})}); S.lastBk=new Date().toISOString(); persist(); if(view==='home')renderHome(); toast('Backup downloaded: '+name+'. You can load it on another device with “Import”.');}
-  catch(e){go('report'); copyText(backupJSON(),'Backup');}
+  try{await DL.save({filename:name,data:new Blob([await backupJSON()],{type:'application/json'})}); S.lastBk=new Date().toISOString(); persist(); if(view==='home')renderHome(); toast('Backup downloaded: '+name+'. You can load it on another device with “Import”.');}
+  catch(e){go('report'); copyText(await backupJSON(),'Backup');}
 }
 /* Telefon → bilgisayar: yedekle aynı dosya, saha fotoğraflarının tam boyu da içinde (foto: {id: veri}). Sunucu yok; dosyayı
    kullanıcı kendi yoluyla gönderir. Paylaşım menüsü .json kabul etmediği için dosya adı .txt'dir, içe aktarma ikisini de okur. */
 $('#aktarBtn').onclick=async()=>{
   if(!S.records.length&&!S.field.length){toast('No records to transfer.');return;}
-  const d=JSON.parse(backupJSON()), foto={}; for(const c of S.field)for(const p of c.photos){const x=await getPhoto(p); if(x&&x!==p.th)foto[p.id]=x;} d.foto=foto;
+  const d=JSON.parse(await backupJSON()), foto={}; for(const c of S.field)for(const p of c.photos){const x=await getPhoto(p); if(x&&x!==p.th)foto[p.id]=x;} d.foto=foto;
   const f=new File([JSON.stringify(d)],'durus-aktarim-'+today()+'.txt',{type:'text/plain'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]}); return;}catch(e){if(e.name==='AbortError')return;}}
   if(!DL){toast('File download isn’t available in this view.');return;}
@@ -2891,7 +2917,7 @@ $('#ioLoad').onclick=()=>{
     ['sites','stations','tasks','actions','field'].forEach(key=>{if(Array.isArray(d[key])){const have=new Set(S[key].map(x=>x.id)); d[key].forEach(x=>{if(x&&x.id&&!have.has(x.id))S[key].push(x);});}});
     // İşyeri kuralları işyeri kaydıyla gelir; aynı işyeri zaten varsa ve kendi kuralı yoksa yedektekiler alınır (var olan ezilmez).
     if(Array.isArray(d.sites))d.sites.forEach(x=>{const h=x&&x.rules&&S.sites.find(s=>s.id===x.id); if(h&&!h.rules)h.rules={...x.rules};}); if(d.riskOv)S.riskOv={...d.riskOv,...S.riskOv};
-    if(Array.isArray(d.records)) d.records.forEach(r=>{if(r&&r.type&&!ids.has(r.id)){if(r.type==='posture')r.adj=migrateAdj(r.adj); S.records.push(r); k++;}});
+    if(Array.isArray(d.records)) d.records.forEach(r=>{if(r&&r.type&&!ids.has(r.id)){if(r.type==='posture')r.adj=migrateAdj(r.adj); if(!r.img)delete r.imgDb; S.records.push(r); k++;}});
     else if(Array.isArray(d.items)) d.items.forEach(i=>{if(i&&i.points&&!ids.has(i.id)){S.records.push({id:i.id,type:'posture',task:'Imported',note:i.note||'',created:new Date().toISOString(),time:i.time,src:i.src,img:i.img,thumb:i.thumb,points:i.points,facing:i.facing||1,ov:i.ov||{},adj:migrateAdj(i.adj),side:''}); k++;}});
     else throw 0;
     ensureStructure(); renderAllCtx(); renderReport(); renderStations(); renderActions(); renderHome(); renderFieldList(); // biri çökerse içe aktarma bütünüyle geri alınır
@@ -4189,8 +4215,8 @@ async function mzPick(){
   const srcs=[];
   if(cur&&cur.img)srcs.push({l:'Frame in posture analysis',src:cur.img,cal:cur.cal,save:c=>{cur.cal=c;}});
   const tk=S.ctx.tk;
-  S.records.filter(r=>r.type==='posture'&&r.img&&(!tk||r.taskId===tk)).slice(-6).reverse().forEach(r=>{ if(cur&&r.id===cur.id)return;
-    srcs.push({l:'Posture record'+(r.time!=null?' · t = '+fmt(r.time):''),src:r.img,cal:r.cal,save:c=>{r.cal=c; persist();}});});
+  S.records.filter(r=>r.type==='posture'&&(r.img||r.imgDb)&&(!tk||r.taskId===tk)).slice(-6).reverse().forEach(r=>{ if(cur&&r.id===cur.id)return;
+    srcs.push({l:'Posture record'+(r.time!=null?' · t = '+fmt(r.time):''),thumb:r.thumb,load:()=>kareAl(r),src:r.img,cal:r.cal,save:c=>{r.cal=c; persist();}});});
   for(const c of S.field.filter(c=>!tk||c.taskId===tk).slice(-8).reverse())for(const [i,p] of c.photos.entries()){
     srcs.push({l:'Field record · '+new Date(c.created).toLocaleDateString('en-GB',DTF),thumb:p.th,load:()=>getPhoto(p),cal:c.cal&&c.cal[i],save:v=>{c.cal=c.cal||{}; c.cal[i]=v; persist();}});}
   $('#measBody').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Measure distance · choose image</h2><button class="ghost" data-mzx>✕</button></div>
@@ -4283,6 +4309,7 @@ function thumbOf(src,w=240){return new Promise(res=>{const im=new Image(); im.on
 const MDB=(()=>{let p=null; const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('durus_media',1); r.onupgradeneeded=()=>r.result.createObjectStore('m'); r.onsuccess=()=>{const db=r.result; db.onversionchange=()=>{db.close(); p=null;}; res(db);}; r.onerror=()=>rej(r.error);}catch(e){rej(e);}}));
   const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('m',mode), q=fn(t.objectStore('m')); t.oncomplete=()=>res(q&&q.result); t.onerror=()=>rej(t.error);}));
   return {put:(k,v)=>tx('readwrite',s=>s.put(v,k)),get:k=>tx('readonly',s=>s.get(k)),del:k=>tx('readwrite',s=>s.delete(k))};})();
+MDB.get('_').then(()=>{idbVar=true; kareleriTasi();}).catch(()=>{idbVar=false;});
 async function storePhoto(src,meta={}){const p={id:uid(),th:await thumbOf(src),...meta}; try{await MDB.put(p.id,src);}catch(e){p.src=src;} return p;}
 function getPhoto(p){return p.src?Promise.resolve(p.src):MDB.get(p.id).then(v=>v||p.th).catch(()=>p.th);}
 const TAGS=[['lift','Lifting / lowering',['niosh','kim19']],['carry','Carrying',['lmm','kim19']],['push','Pushing-pulling',['kimpp','lmm']],['hold','Holding loads',['kim19']],
@@ -4460,7 +4487,7 @@ const HELP=[
   <li><b>Interval:</b> 1–2 seconds for fast, short-cycle work; 5–10 seconds for slow work. A shorter interval means more records and a longer scan.</li>
   <li><b>Load and side:</b> The load and side entered are applied to all frames. Observations such as twisting, side bending and repetition cannot be detected automatically; open important frames and add them by hand if needed.</li>
   <li><b>Checking:</b> Frames in which no person is found are skipped and counted. Automatic points can slip; open and check the worst frames. If you are not happy, “Undo this scan” deletes all records of the scan.</li>
-  <li><b>Privacy and size:</b> The image never leaves your device. Only a small thumbnail is stored with each record; if the full frame is needed, it is taken again from the video when you open the record with the same video loaded.</li>
+  <li><b>Privacy and size:</b> The image never leaves your device. A record’s full frame stays in this device’s browser database; the automatic scan stores only a thumbnail, and the frame is taken again from the video when you open the record with the same video loaded.</li>
 </ul>`},
  {id:'scen',t:'Try a scenario: “what if I change this?”',b:`<p>In the forms and in posture analysis, the “Try a scenario” button below the result fixes the current values. You can then change the values to see how an action would affect the result, without saving.</p>
 <ol>
@@ -4521,7 +4548,7 @@ const HELP=[
   <li><b>Shared device:</b> When you finish, Risk table → Export / import → “Delete all” removes every analysis record, field record and full-size photo, action and definition on this device. Delete a single field record with its photos using “Delete” on the Field page.</li>
   <li><b>Backup:</b> “Download backup” on the Start or Risk table page downloads all records to a .json file. On another device, choose this file with Risk table → “Import” (the same record is never added twice). “Copy JSON” puts the same backup on the clipboard.</li>
   <li>Full-size field photos are not included in the backup, only thumbnails. The “Transfer to computer” file from a phone does carry the full-size photos.</li>
-  <li>If storage fills up, the app keeps thumbnails instead of full frames and warns you. You can clean up old records after exporting them to Excel.</li>
+  <li>When browser storage is nearly full, or a record cannot be saved, a warning stays on the screen. Download the backup and delete old records to free space.</li>
   <li>If several people need to work with the same data or a central backup is needed, the app has to run on a server.</li></ul>`},
  {id:'feedback',t:'Give feedback',b:`<p>Duruş is in open beta. If you see an error in a method, a missing step or a choice that does not match your practice in the field, I would like to know; the views of ergonomics and occupational safety specialists are especially valuable.</p>
 <p><b>Your records are not sent.</b> The app sends no data to any server; only the message you write leaves, from your own email program or GitHub account.</p>
