@@ -2,6 +2,12 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-23 (web ve masaüstü 2.0.15) · RULA Tablo A'da bir hücre düzeldi
+
+- **RULA:** üst kol 2, ön kol 1, bilek 3 ve bilek dönüşü 2 birlikteyken Tablo A puanı 3 yerine 4. Bu duruşta toplam puan bir basamak artabilir; örnek: tekrarlı paketlemede RULA 6 yerine 7 ("Hemen inceleme ve değişiklik gerekli"). Eski kayıtlar açılışta yeniden hesaplanır, bu yüzden bazı kayıtlarda puan değişmiş görünebilir.
+- **Denetim:** bağımsız karşılaştırma artık bilek dönüşünü ve orta hattı geçen kolu da deniyor, ayrıca elle hesaplanmış bir örneği.
+- **English:** one RULA Table A cell was corrected (upper arm 2, lower arm 1, wrist 3, twist 2: 4 instead of 3), so some saved assessments may show a higher score.
+
 # 2026-12-22 (web ve masaüstü 2.0.14) · Ortak çatı
 
 - **Sayı alanları:** odaktaki alan, sayfa kaydırılınca fare tekerleğiyle değişmez.
