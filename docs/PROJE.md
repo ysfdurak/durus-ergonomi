@@ -108,16 +108,18 @@ Tablo C 9 + aktivite 1 = REBA 10
 
 Bu üç satır iki işe yarar. Uzman, basılı tabloyu açıp aynı sayıya ulaşır; program "bana güven" demez. Süreç geliştirmeci de puanı neyin yükselttiğini görür: burada en büyük pay 73° eğilen gövdede ve 12 kiloluk yükte. Önlem de oradan başlar. "Önlemi dene" ile koli yükseltilmiş palete konunca gövde 20°'ye iner, REBA 10'dan 6'ya düşer.
 
-**Kontrol nasıl yapılıyor?** Tablolar bağımsız bir kopyayla karşılaştırılır:
+**Kontrol nasıl yapılıyor?** Önce tablolar, yayımlanmış tablolarla hücre hücre; sonra kurallar, ikinci bir yazımla:
 
 ```
+$ node tools/e2e/tablo-karsilastir.mjs
+1536 hücre (üç dosyada altışar tablo) · yayımlanmış tablodan farklı: 0
 $ node tools/e2e/puan-karsilastir.mjs
 20000 rastgele duruş · REBA/RULA farkı: 0
 $ node tools/e2e/yayimlanmis-ornekler.mjs
 12 örnek · 0 hata
 ```
 
-Bu denetim yetmediği bir gün oldu: 23 Aralık 2026'da RULA Tablo A'da bir hücrenin yanlış yazıldığı bulundu. Karşılaştırma bilek dönüşünü denemiyordu; artık deniyor.
+Bu denetim yetmediği bir gün oldu: 23 Aralık 2026'da RULA Tablo A'da bir hücrenin yanlış yazıldığı bulundu. Karşılaştırma bilek dönüşünü denemiyordu, üstelik karşılaştırılan tablo da aynı yanlışı taşıyordu. Artık tablolar iki üniversite ve kurum yayınından alınan hâliyle karşılaştırılır (RULA: Valensiya Politeknik, Ergonautas; REBA: INSST NTP 601).
 
 ### 5.2 "Kaydedildi" ne demek?
 
@@ -195,6 +197,7 @@ Gerekçe basit: farklı yöntemle ya da daha hafif yükle ölçülen "sonra" de�
 | Kontrol | Ne sınar |
 |---|---|
 | `tools/e2e/arayuz-test.py` | 41 sınama, gerçek tarayıcı: yöntem seçimi, taşma, video tarama, yeniden ölçüm, dolu depo, yardım metni |
+| `tablo-karsilastir.mjs` | REBA ve RULA tablolarının her hücresi, yayımlanmış tabloyla |
 | `puan-karsilastir.mjs`, `yayimlanmis-ornekler.mjs` | REBA, RULA, NIOSH hesabı |
 | `aci3b-kontrol.mjs`, `lux-kontrol.mjs` | 3B açılar, aydınlatma değerleri |
 | `masaustu-test.cjs`, `masaustu-esit.mjs` | Windows uygulaması web ile aynı mı |
@@ -277,6 +280,7 @@ CI durur; iki sürüm farklılaşmadan yayına çıkamaz.
 
 | Tarih | Ne oldu |
 |---|---|
+| 2026-12-24 | REBA ve RULA tabloları yayımlanmış tablolarla hücre hücre karşılaştırılıyor (sürüm değişmedi, fark çıkmadı) |
 | 2026-12-24 | 2.0.17: yedek açıklaması ve yardım gerçeğe uydu, fotoğraf deposu dolunca fotoğraf kaybolmuyor; bu belge yazıldı |
 | 2026-12-23 | 2.0.15–2.0.16: RULA Tablo A hücresi, dolu depoda sessiz kayıp |
 | 2026-12-22 | 2.0.13–2.0.14: İngilizce yüzde, ekran kartsız bilgisayarda otomatik bulma, ortak çatı |

@@ -332,7 +332,10 @@ Uygulama imzasız olduğu için Windows ilk açılışta SmartScreen uyarısı v
 
 ## 7. Uçtan uca denetim · 23 Kasım 2026 (masaüstü 1.4.5)
 
-- **Puan doğrulaması:** REBA ve RULA, uygulamadan bağımsız yazılmış çalışma kâğıdı tablolarıyla (Hignett ve McAtamney 2000; McAtamney ve Corlett 1993) 20.000 rastgele duruş ve düzeltme seçeneği üzerinde karşılaştırıldı. Fark çıkmadı.
+- **Puan doğrulaması iki adımdır** (24 Aralık 2026, DUR-04):
+  - *Tablolar:* TR ve EN sayfadaki altı tablo (512 hücre) yayımlanmış tablolarla hücre hücre karşılaştırılır (`tools/e2e/tablo-karsilastir.mjs`). RULA: Ergonautas, Universitat Politècnica de València. REBA: INSST NTP 601. Adresler ve erişim tarihi `tools/e2e/yayin-tablolari.mjs` başında. Fark yok. Özgün makaleler (1993, 2000) ücretli olduğu için onlara bakılmadı.
+  - *Kurallar:* `puan-karsilastir.mjs` 20.000 rastgele duruşu ikinci bir yazımla karşılaştırır; formdaki her işaretin ve bacak seçeneğinin denenmesi zorunludur.
+  - Eskiden yalnız ikincisi vardı ve referans tablo uygulamayla aynı yanlış hücreyi taşıdığı için yeşil kalıyordu.
 - **Tarayıcıda uçtan uca (TR ve EN):** Örnekle dene, otomatik nokta bulma, kaydetme, 10 formun sonucu, PDF ve Excel rapor, yedek indir, tümünü sil, yedekten geri yükle. İngilizce PDF'te Türkçe metin kalmadı.
 - **Düzeltme:** "Tümünü sil"den sonra kendiliğinden boş bir "İşyerim" açılıyordu; yedek geri yüklenince yedekteki işyeri onun yanına ekleniyor, iki işyeri oluyordu. İçe aktarmada yedekte işyeri varsa bu boş varsayılan işyeri atılıyor (kaynak: `tools/i18n/source.html`, `#ioLoad`).
 
