@@ -32,7 +32,7 @@ jobs:
           grep -q "çevrilmemiş Türkçe metin 0" /tmp/derleme.txt || (echo "İngilizce sayfada çevrilmemiş metin var." && exit 1)
           cd .. && git diff --exit-code -- index.html en/index.html tools/i18n/en.json || (echo "Sayfalar güncel değil: tools klasöründe i18n/extract.mjs ve i18n/build.mjs çalıştırıp gönder." && exit 1)
       - name: REBA/RULA bağımsız tablolarla aynı mı
-        run: node tools/e2e/puan-karsilastir.mjs && node tools/e2e/yayimlanmis-ornekler.mjs
+        run: node tools/e2e/tablo-karsilastir.mjs && node tools/e2e/puan-karsilastir.mjs && node tools/e2e/yayimlanmis-ornekler.mjs
       - name: Aydınlatma referansları EN 12464-1 ile aynı mı
         run: node tools/lux-kontrol.mjs
       - name: 3B açılar bilinen duruşlarla tutuyor mu
