@@ -2,6 +2,12 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-24 (web ve masaüstü 2.0.18) · Binlerce fotoğraflı kayda yer var
+
+- **Yer:** kayıt alanı 523. fotoğraflı kayıtta doluyordu. Küçük resimler de tarayıcının büyük deposuna geçti; 1.500 fotoğraflı kayıt artık bu alanın altıda birini kaplıyor. Eski kayıtlar ilk açılışta kendiliğinden taşınır, yedeğe yine girer.
+- **Masaüstünde yedek:** kaydetme penceresinden vazgeçilse de "Son yedek bugün alındı" yazıyordu. Artık yalnız dosya kaydedilince yazar.
+- **English:** thumbnails moved to the browser database, so storage no longer fills up at about 520 photo records. On the desktop, a cancelled backup is no longer reported as taken. One Turkish unit ("dk.") left in the English risk note is now "min.".
+
 # 2026-12-24 (web ve masaüstü 2.0.17) · Yedek açıklaması gerçeği söylüyor
 
 - **Yedek:** "Yedeği indir tam yedektir" yazıyordu; saha fotoğraflarının yalnız küçük resmi giriyor. Açıklama artık bunu ve tam boy fotoğrafın telefondaki "Bilgisayara aktar" ile taşındığını söylüyor.

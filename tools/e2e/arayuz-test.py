@@ -1090,6 +1090,46 @@ def test_dolu_depo(b, base):
     denetle(pg.is_hidden('#depoUyari') and son == once + 1, f'yer açılınca kayıt yazıldı, uyarı kalktı ({once} → {son})')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar[:3])); pg.context.close()
 
+def test_cok_fotografli(b, base):
+    print('1.500 fotoğraflı kayıt: küçük resimler büyük depoda, kayıt alanı dolmaz (büyük veri denemesi, 24 Aralık 2026)')
+    pg = yeni_sayfa(b, base + '#tasks', 1300, 900, 'tr-TR')
+    git(pg, 'tasks'); yontem(pg, 'niosh'); pg.click('#fExample')
+    if pg.is_hidden('#fSave'): pg.locator('#fSteps button:visible').last.click()
+    yer(pg, 'Rampa')
+    KAYIT = "JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>/^durus_v/.test(k)&&localStorage.getItem(k).includes('records')))).records"
+    pg.evaluate("""async()=>{const {S,ADJ0}=window.__durus,c=document.createElement('canvas');c.width=320;c.height=180;const g=c.getContext('2d');
+      for(let i=0;i<1500;i++){if(i%50===0){const im=g.createImageData(320,180);for(let k=0;k<im.data.length;k+=4){im.data[k]=im.data[k+1]=im.data[k+2]=((k>>2)*(i+3)*7919>>5)&127;im.data[k+3]=255;}g.putImageData(im,0,0);}
+        g.fillStyle='hsl('+i*7%360+' 60% 50%)';g.fillRect(i%300,i%160,40,40);
+        S.records.push({id:'cok'+i,type:'posture',task:'Rampa',taskId:S.tasks[0].id,note:'kayıt '+i,side:'',created:new Date(Date.now()-i*6e4).toISOString(),time:null,src:'foto',img:null,thumb:c.toDataURL('image/jpeg',.5),points:{},facing:1,ov:{},adj:{...ADJ0,work:'move'}});
+        if(i%100===99){document.querySelector('#fps').dispatchEvent(new Event('change'));await new Promise(r=>setTimeout(r,250));}}}""")
+    pg.wait_for_function("window.__durus.S.records.filter(r=>r.thDb).length===1500", timeout=30000); pg.wait_for_timeout(500)
+    ham = pg.evaluate("window.__durus.S.records.reduce((n,r)=>n+(r.thumb||'').length,0)")
+    denetle(ham > 5_300_000, f'küçük resimlerin toplamı eski sınırı aşıyor ({ham:,} harf)')
+    yazili = pg.evaluate(f"(r=>[r.length,r.filter(x=>x.thumb).length,JSON.stringify(r).length])({KAYIT})")
+    denetle(yazili[0] == 1501 and yazili[1] == 0 and yazili[2] < 2_500_000, f'1.501 kayıt yazıldı, küçük resim kayıt alanında yok ({yazili})')
+    denetle(pg.is_hidden('#depoUyari'), 'depo uyarısı yok')
+    pg.reload(); pg.wait_for_function("window.__durus&&window.__durus.S.records.filter(r=>r.thumb).length===1500", timeout=20000)
+    git(pg, 'home'); pg.wait_for_timeout(300)
+    denetle(pg.evaluate("[...document.querySelectorAll('#homeRecent img')].filter(i=>i.naturalWidth===320).length") >= 3, 'yenilemeden sonra kartlarda resimler görünüyor')
+    ikinci = pg.context.new_page(); ikinci.goto(base + '#home'); ikinci.wait_for_function("window.__durus&&window.__durus.S.records.filter(r=>r.thumb).length===1500", timeout=20000)
+    ikinci.evaluate("document.querySelector('#fps').dispatchEvent(new Event('change'))"); pg.wait_for_timeout(500)
+    denetle(pg.evaluate("window.__durus.S.records.filter(r=>r.thumb).length") == 1500, 'başka sekme yazınca resimler kaybolmuyor'); ikinci.close()
+    with pg.expect_download() as ind: pg.evaluate("document.querySelector('[data-backup]').click()")
+    yedek = json.load(open(ind.value.path(), encoding='utf-8'))
+    denetle(sum(1 for r in yedek['records'] if (r.get('thumb') or '').startswith('data:')) == 1500 and not any('thDb' in r for r in yedek['records']), 'yedekte küçük resimler var')
+    yeni = yeni_sayfa(b, base + '#report', 1300, 900, 'tr-TR'); yeni.click('#importBtn'); yeni.evaluate("v=>{document.querySelector('#ioText').value=v}", json.dumps(yedek)); yeni.click('#ioLoad')
+    yeni.wait_for_function("window.__durus.S.records.filter(r=>r.thDb).length===1500", timeout=30000)
+    denetle(True, 'yedek başka tarayıcıda resimleriyle açıldı'); yeni.context.close()
+    # Hiç ara vermeden eklenen 800 kayıt: büyük depoya yazma sırası birikirken de kayıt reddedilmez
+    seri = yeni_sayfa(b, base + '#home', 1300, 900, 'tr-TR'); seri.wait_for_timeout(500)
+    seri.evaluate("""()=>{const {S,ADJ0}=window.__durus; for(let i=0;i<800;i++){S.records.push({id:'seri'+i,type:'posture',task:'Rampa',taskId:S.tasks[0]&&S.tasks[0].id,note:'',side:'',created:new Date().toISOString(),time:null,src:'foto',img:null,thumb:'data:image/jpeg;base64,'+String(i).padStart(4,'0').repeat(2400),points:{},facing:1,ov:{},adj:{...ADJ0,work:'move'}});
+      if(i%20===19)document.querySelector('#fps').dispatchEvent(new Event('change'));}}""")
+    denetle(seri.is_hidden('#depoUyari') and seri.evaluate(f'{KAYIT}.length') == 800, 'ara vermeden eklenen 800 kaydın hepsi yazıldı')
+    seri.wait_for_function("window.__durus.S.records.filter(r=>r.thDb).length===800", timeout=20000); seri.reload()
+    seri.wait_for_function("window.__durus&&window.__durus.S.records.length===800", timeout=10000); seri.wait_for_timeout(1500)
+    denetle(seri.evaluate("window.__durus.S.records.filter(r=>r.thumb).length") == 800, 'yenilemeden sonra 800 küçük resim de duruyor'); seri.context.close()
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar[:3])); pg.context.close()
+
 def test_yardim_guncel(b, base):
     print('Yardım metni bugünkü ekranı anlatıyor (denetim DUR-05, DUR-06)')
     kaynak = open(os.path.join(KOK, 'tools', 'i18n', 'source.html'), encoding='utf-8').read()
