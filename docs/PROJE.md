@@ -281,6 +281,7 @@ CI durur; iki sürüm farklılaşmadan yayına çıkamaz.
 | Tarih | Ne oldu |
 |---|---|
 | 2026-12-24 | REBA ve RULA tabloları yayımlanmış tablolarla hücre hücre karşılaştırılıyor (sürüm değişmedi, fark çıkmadı) |
+| 2026-12-24 | 2.0.18: masaüstü yeni sürümü her açılışta değil haftada bir denetler (`DENETIM_GUN`) |
 | 2026-12-24 | 2.0.17: yedek açıklaması ve yardım gerçeğe uydu, fotoğraf deposu dolunca fotoğraf kaybolmuyor; bu belge yazıldı |
 | 2026-12-23 | 2.0.15–2.0.16: RULA Tablo A hücresi, dolu depoda sessiz kayıp |
 | 2026-12-22 | 2.0.13–2.0.14: İngilizce yüzde, ekran kartsız bilgisayarda otomatik bulma, ortak çatı |

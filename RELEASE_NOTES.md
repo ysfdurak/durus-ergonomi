@@ -2,6 +2,11 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-24 (masaüstü 2.0.18) · Güncelleme sorusu haftada bir
+
+- **Güncelleme:** Windows programı yeni sürümü her açılışta değil, haftada bir denetler; sık sürüm çıkınca her açılışta pencere çıkıyordu. Yardım → Güncellemeleri denetle istediğiniz an bakar.
+- **English:** the desktop app now checks for a new version once a week instead of on every start; Help → Check for updates still checks at any time.
+
 # 2026-12-24 (web ve masaüstü 2.0.17) · Yedek açıklaması gerçeği söylüyor
 
 - **Yedek:** "Yedeği indir tam yedektir" yazıyordu; saha fotoğraflarının yalnız küçük resmi giriyor. Açıklama artık bunu ve tam boy fotoğrafın telefondaki "Bilgisayara aktar" ile taşındığını söylüyor.

@@ -34,12 +34,18 @@ const SURUMLER = 'https://github.com/ysfdurak/durus-ergonomi/releases/latest';
 const sayi = (v) => String(v).replace(/^v/, '').split('.').map((x) => +x || 0);
 const yeniMi = (a, b) => { const x = sayi(a), y = sayi(b); for (let i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; };
 const otomatikDenetimKapali = () => /^(kapali|kapalı|0|false|off)$/i.test(String(process.env.DURUS_GUNCELLEME || ''));
+// Otomatik denetim haftada bir (karar 24 Aralık 2026: her açılışta sorması bıktırıyordu; projeler oturunca günlüğe iner).
+// Kayıt yok, bozuk ya da ileri tarihliyse (saat değişmiş) denetlenir. Elle denetim her zaman çalışır.
+const DENETIM_GUN = 7;
+const zamaniMi = (son, simdi) => { const gecen = simdi - Date.parse(son || ''); return !(gecen >= 0 && gecen < DENETIM_GUN * 864e5); };
 async function guncellemeDenetle(win, elle) {
+  if (!elle && !zamaniMi(ayarOku().sonDenetim, Date.now())) return;
   const en = ayarOku().dil === 'en';
   try {
     const r = await net.fetch('https://api.github.com/repos/ysfdurak/durus-ergonomi/releases/latest', { headers: { 'User-Agent': 'Durus-masaustu', Accept: 'application/vnd.github+json' } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const son = String((await r.json()).tag_name || '').replace(/^v/, ''), simdi = app.getVersion();
+    if (son) ayarYaz({ sonDenetim: new Date().toISOString() });   // internet yoksa yazılmaz: sonraki açılışta yeniden bakılır
     if (son && yeniMi(son, simdi) && (elle || ayarOku().atla !== son)) {
       const { response } = await dialog.showMessageBox(win, {
         type: 'info', title: 'Duruş', noLink: true, defaultId: 0, cancelId: 1,
