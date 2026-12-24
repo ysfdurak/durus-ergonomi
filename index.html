@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-6aX2vd9OTFXagK3Ksae77g89cAc5U0YbE+M7ypUSqFs=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-JqD52TOhr4WFvOK+rwOeENLwwupqeUhPEsVZw1Mu9B8=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -829,7 +829,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
   </div>
   <div class="card">
     <h2>Dışa / içe aktar</h2>
-    <details class="ack"><summary>Açıklama</summary><p class="about"><b>Excel raporu</b> özet, sonuçlar ve her yöntem için ayrı sayfa içerir; bir görevin kendi raporunu görev başlığından, tek bir kaydın değerlendirme formunu kayıt kartından indirebilirsin. “Yedeği indir” tam yedektir.</p></details>
+    <details class="ack"><summary>Açıklama</summary><p class="about"><b>Excel raporu</b> özet, sonuçlar ve her yöntem için ayrı sayfa içerir; bir görevin kendi raporunu görev başlığından, tek bir kaydın değerlendirme formunu kayıt kartından indirebilirsin. “Yedeği indir” bütün kayıtları ve duruş karelerini içerir; saha fotoğraflarının yalnız küçük resmi girer. Fotoğrafların tam boyu için telefondaki “Bilgisayara aktar”ı kullan.</p></details>
     <div class="row">
       <button class="primary xl" id="xlAll">Excel raporu indir</button><span class="muted xl-off">Excel indirme bu görünümde kullanılamıyor.</span>
       <button id="jsonDl" data-backup>Yedeği indir (.json)</button><button id="importBtn">Yedekten / JSON’dan içe aktar</button><input type="file" id="jsonFile" accept=".json,.txt,application/json,text/plain" hidden><button id="wipeBtn" class="ghost danger">Tümünü sil</button>
@@ -4307,7 +4307,7 @@ function thumbOf(src,w=240){return new Promise(res=>{const im=new Image(); im.on
    ===================================================================== */
 // Tam boy fotoğraflar IndexedDB'de; localStorage'da yalnız küçük resim ve bilgiler
 const MDB=(()=>{let p=null; const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('durus_media',1); r.onupgradeneeded=()=>r.result.createObjectStore('m'); r.onsuccess=()=>{const db=r.result; db.onversionchange=()=>{db.close(); p=null;}; res(db);}; r.onerror=()=>rej(r.error);}catch(e){rej(e);}}));
-  const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('m',mode), q=fn(t.objectStore('m')); t.oncomplete=()=>res(q&&q.result); t.onerror=()=>rej(t.error);}));
+  const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('m',mode), q=fn(t.objectStore('m')); t.oncomplete=()=>res(q&&q.result); t.onerror=t.onabort=()=>rej(t.error||new Error('depo'));}));
   return {put:(k,v)=>tx('readwrite',s=>s.put(v,k)),get:k=>tx('readonly',s=>s.get(k)),del:k=>tx('readwrite',s=>s.delete(k))};})();
 MDB.get('_').then(()=>{idbVar=true; kareleriTasi();}).catch(()=>{idbVar=false;});
 async function storePhoto(src,meta={}){const p={id:uid(),th:await thumbOf(src),...meta}; try{await MDB.put(p.id,src);}catch(e){p.src=src;} return p;}
@@ -4546,7 +4546,7 @@ const HELP=[
  {id:'data',t:'Veriler nerede, nasıl yedeklenir?',b:`<ul>
   <li>Tüm kayıtlar bu cihazdaki tarayıcıda saklanır; sunucuya gönderilmez. Tarayıcı verilerini silersen kayıtlar da silinir.</li>
   <li><b>Ortak cihaz:</b> İşin bitince Risk tablosu → Dışa / içe aktar → “Tümünü sil” bu cihazdaki bütün analiz kayıtlarını, saha kayıtlarını ve tam boy fotoğraflarını, önlemleri ve tanımları siler. Tek bir saha kaydını fotoğraflarıyla Saha sayfasındaki “Sil” ile silebilirsin.</li>
-  <li><b>Yedek:</b> Başlangıç ya da Risk tablosu sayfasındaki “Yedeği indir” tüm kayıtları bir .json dosyasına indirir. Başka cihazda Risk tablosu → “İçe aktar” ile bu dosyayı seç (aynı kayıt iki kez eklenmez). “JSON kopyala” da aynı yedeği panoya alır.</li>
+  <li><b>Yedek:</b> Başlangıç ya da Risk tablosu sayfasındaki “Yedeği indir” tüm kayıtları bir .json dosyasına indirir. Başka cihazda Risk tablosu → “İçe aktar” ile bu dosyayı seç (aynı kayıt iki kez eklenmez).</li>
   <li>Saha fotoğraflarının tam boyları yedeğe girmez, yalnız küçük resimleri girer. Telefondaki “Bilgisayara aktar” dosyası tam boy fotoğrafları da taşır.</li>
   <li>Tarayıcının deposu dolmaya yaklaşınca ve bir kayıt saklanamazsa ekranda kapanmayan bir uyarı çıkar. Yedeği indirip eski kayıtları silince yer açılır.</li>
   <li>Birden fazla kişinin aynı verilerle çalışması veya merkezî yedek gerekiyorsa uygulamanın bir sunucuda çalışması gerekir.</li></ul>`},

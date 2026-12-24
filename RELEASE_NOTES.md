@@ -2,6 +2,13 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-24 (web ve masaüstü 2.0.17) · Yedek açıklaması gerçeği söylüyor
+
+- **Yedek:** "Yedeği indir tam yedektir" yazıyordu; saha fotoğraflarının yalnız küçük resmi giriyor. Açıklama artık bunu ve tam boy fotoğrafın telefondaki "Bilgisayara aktar" ile taşındığını söylüyor.
+- **Yardım:** 2.0.0'da kalkan "JSON kopyala" düğmesi metinden çıktı.
+- **Fotoğraf deposu dolarsa:** tarayıcı bunu işlem kapanırken bildirdiğinde eklenen fotoğraf hiç görünmüyordu; artık kaydın içinde tutulur.
+- **English:** the backup note now says site photos are included only as thumbnails; the removed "Copy JSON" button is gone from Help; a photo is no longer lost when the browser's photo store fills up.
+
 # 2026-12-23 (web ve masaüstü 2.0.16) · Depo dolunca kayıtlar sessizce kaybolmuyor
 
 - **Fotoğraflar kaybolmuyor:** 37. fotoğraflı kayıtta önceki bütün tam kareler sessizce siliniyordu. Tam kareler artık tarayıcının büyük deposunda durur; eski kayıtlarınki ilk açılışta oraya taşınır. Yedeğe yine girerler.

@@ -35,7 +35,7 @@ Tek HTML dosyası. Türkçe ve İngilizce sayfalar aynı kaynaktan derleniyor; W
 Form bir kez tanımlı: `formModels` satırları üretiyor, Excel ve PDF aynı satırları basıyor. Rehberden indirilen boş formlar da bu modelden üretiliyor.
 
 **9. Hesabın doğru olduğunu nereden biliyorsun?**
-Yöntem tabloları yayımlanmış kaynaklardan. Uygulama her değişiklikte gerçek tarayıcıda 29 sınamadan geçiyor. Sitedeki hesaplayan formların dokuzunda 60'ar rastgele girdi, ayrı yazılmış bir hesapla karşılaştırılıyor.
+Yöntem tabloları yayımlanmış kaynaklardan. Uygulama her değişiklikte gerçek tarayıcıda baştan sona sınanıyor. Sitedeki hesaplayan formların dokuzunda 60'ar rastgele girdi, ayrı yazılmış bir hesapla karşılaştırılıyor.
 
 ## Zor sorular
 

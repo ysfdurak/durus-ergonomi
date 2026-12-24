@@ -1,0 +1,283 @@
+# Duruş · Proje rehberi
+
+Yaşayan belge: kod değişince aynı commit'te güncellenir. Burada ürünün ne yaptığı, neden böyle kurulduğu ve soru gelince nasıl anlatılacağı var. Kodun ince ayrıntısı ve geçmişi [GELISTIRME.md](GELISTIRME.md)'de, mülakat kartı [MULAKAT.md](MULAKAT.md)'de, çekim öncesi bilgilendirme [KVKK_VE_CALISAN_BILGILENDIRME.md](KVKK_VE_CALISAN_BILGILENDIRME.md)'dedir.
+
+**Nasıl okunur.** 15 dakika: 1, 2 ve 5.1. Bir saat: hepsi. Kod değiştireceksen önce 5.4.
+
+## 1. Bir bakışta
+
+| | |
+|---|---|
+| **Ne** | Bir işin ergonomik riskini fotoğraftan, videodan ya da ölçümden hesaplar; sonucu imzalanabilir Excel ya da PDF formu olarak verir |
+| **Kimin için** | İSG uzmanı, süreç geliştirme, yalın ekip, ergonomi değerlendirmesi yapan herkes |
+| **Yöntem** | 21: duruş analizinde REBA, RULA, OWAS; formlarda 18 yöntem (NIOSH, KIM, OCRA, QEC, Liberty Mutual…); RSI, HAL, DUET, LiFFT "Uzman yöntemleri" altında |
+| **Üç yerde** | Tarayıcı, telefon tarayıcısı, Windows uygulaması (Electron); hepsi aynı dosya |
+| **Canlı adres** | https://durus.ysfdurak.com/ (TR), `/en/` (EN) |
+| **Sürüm ve durum** | [DURUM.md](../DURUM.md), [RELEASE_NOTES.md](../RELEASE_NOTES.md) |
+| **Lisans** | PolyForm Shield 1.0.0 |
+
+## 2. Sorun ve kararlar
+
+**Sorun.** Ergonomi formu çoğunlukla kâğıtta doldurulur, açı göz kararı yazılır. Tablo okumak zaman alır. Yanlış yöntem seçilirse yanlış iş öne geçer.
+
+**Olay.** İlk sürüm her kareyi üç yöntemle puanlayıp en yükseğini risk tablosuna yazıyordu. Koli kaldırmada tabloya RULA giriyor, aynı iş Fine-Kinney'de 126 yerine 540 görünüyordu.
+
+| Karar | Neden | Bedeli |
+|---|---|---|
+| Önce **iş türü** sorulur, tek yöntem puanlar | Yöntemi bilmeyen yanlış seçer | Eski kayıtlar yeniden sınıflanmadı, üç yöntemle görünür |
+| 2.0'da **alan kaldırıldı** (rotasyon, maliyet, ofis listesi) | Ekran analiz dışı işlerle dolmuştu | O hesabı isteyen başka araç kullanır |
+| **Form bir kez** tanımlı; Excel, PDF ve rehber aynı modelden | Rehberdeki form uygulamadakinden farklı çıkmıştı | Form değişince site de yeniden üretilir |
+| Çalışanın **adı tutulmaz** | Puan işe aittir | Ad çıktıda elle yazılır |
+| **Senaryo ile ölçüm** ayrı yazılır | Tahmin, sahada ölçülmüş gibi okunmasın | Raporda bir sütun daha |
+| Yöntem, başkasının cevaplamadığı soruya cevap veriyorsa kalır | Liste uzadıkça kimse bulamıyor | KIM 2001 ve ilk Strain Index kalktı |
+| EAWS **yok** | Puan tabloları lisanslı | Otomotivde bunu isteyen olabilir |
+| Saha fotoğrafının tam boyu **yedeğe girmez**, ekran bunu söyler (24 Aralık 2026) | Yedek dosyası büyümesin | Bilgisayar değiştiren, telefondaki "Bilgisayara aktar"ı kullanmalı |
+
+## 3. Mimari ve veri akışı
+
+```mermaid
+flowchart LR
+  F[Fotoğraf / video / elle açı] --> P[MediaPipe Pose<br/>cihazda]
+  P --> N[Eklem noktaları<br/>sürüklenip düzeltilir]
+  N --> A[Açılar] --> T[İş türüne uyan yöntem<br/>REBA / RULA / OWAS]
+  G[Gözlem: yük, tekrar, kavrama] --> T
+  T --> S[Puan ve hesap dökümü]
+  S --> R[(Kayıt: yalnız bu cihaz)]
+  R --> X[Excel, PDF, risk tablosu]
+  R --> O[Önlem → yeniden ölçüm]
+```
+
+Sunucu yoktur. Kaynak tek dosyadır: `tools/i18n/source.html`. Ondan iki sayfa üretilir:
+
+```
+source.html → extract.mjs (yeni metinleri sözlüğe yazar) → en.json (çeviri) → build.mjs
+            → index.html (TR), en/index.html (EN) → Cloudflare
+                                                  → desktop/hazirla.mjs → Windows uygulaması
+```
+
+### 3a. Veri modeli: ne nerede durur?
+
+| Kayıt | Yeri | Neden |
+|---|---|---|
+| İstasyon, görev, kayıt, önlem | `localStorage` (tek JSON) | Hızlı ve basit; yaklaşık 5 MB sınırı var |
+| Duruş kaydının tam karesi | IndexedDB `durus_media`, anahtar `r_<kayıt>` | 37. fotoğraflı kayıtta localStorage doluyordu |
+| Saha fotoğrafının tam boyu | IndexedDB, anahtar fotoğraf kimliği | Aynı neden |
+| Küçük resim | Kaydın içinde | Liste hızlı açılsın |
+
+**Yedekte ne var?** "Yedeği indir" bütün kayıtları ve duruş karelerini alır. Saha fotoğraflarının yalnız küçük resmi girer. Telefondaki "Bilgisayara aktar" dosyası tam boy fotoğrafları da taşır.
+
+## 4. Teknoloji seçimleri
+
+| Seçim | Neden | Elenen |
+|---|---|---|
+| Her şey tarayıcıda | Çalışan görüntüsü cihazdan çıkmaz | Sunucu ve veritabanı: ekip aynı kaydı görürdü ama görüntü de giderdi |
+| Tek HTML kaynağı | Üç yerde aynı sürüm | React gibi bir çatı: derleme zinciri; mağaza uygulaması: ayrı kod ve onay |
+| MediaPipe Pose | Tarayıcıda çalışır, Apache 2.0 | Bulut servis (görüntü gider), giyilebilir sensör (donanım) |
+| Electron | Web'in aynısını Windows'ta açar | Ayrı C# uygulaması: iki kez yazmak |
+| Kütüphaneler depoda (`lib/`) | İnternetsiz çalışır, dış adres yok | CDN |
+
+**Tasarım kararları.** Ekran tek soruyla açılır. Uzun form yerine her adımda bir soru vardır, canlı puan altta durur. Renk tek başına anlam taşımaz; düzeyin adı da yazar. Örnek değerle ya da eksik açıyla kaydedilen form bunu başlığında söyler, çünkü kâğıt el değiştirir, ekrandaki uyarı değiştirmez.
+
+**Ya şöyle olsaydı?** Ekip ortak kayıt isterse sunucu, giriş, yetki ve görüntü için saklama süresi gerekir. Bugün paylaşım dosyayladır. Bildirim (ör. "önlemin süresi geçti") istenseydi de sunucu ya da takvim dosyası gerekirdi; bugün geciken önlem açılışta gösterilir.
+
+## 5. Kod turu
+
+### 5.1 Kareden puana: koli kaldırma örneği
+
+**Neden var.** REBA kâğıtta üç tablo okutur. Bir satır kaydırmak puanı değiştirir.
+
+Örnek karede gövde 73° eğik, yük 12 kg, dakikada dörtten fazla tekrar var. Kodun yaptığı (`calcREBA`):
+
+```js
+let t = 1;                                  // gövde puanı
+… t = v <= 20 ? 2 : v <= 60 ? 3 : 4;        // 73° → 4
+const load = (kg < 5 ? 0 : kg <= 10 ? 1 : 2) + (j.shock ? 1 : 0);   // 12 kg → 2
+const A = clamp(REBA_A[n-1][t-1][l-1] + load, 1, 12);               // skor A = 7
+const B = clamp(REBA_B[la-1][u-1][w-1] + cp, 1, 12);                // skor B = 5
+const C = REBA_C[A-1][B-1];                                         // Tablo C = 9
+const s = C + act;                                                  // tekrar +1 → REBA 10
+```
+
+Ekrandaki hesap dökümü aynı yolu üç satırda yazar:
+
+```
+Gövde 4 · Boyun 1 · Bacak 2 → Tablo A 5 + yük 2 = Skor A 7
+Üst kol 3 · Ön kol 2 · Bilek 1 → Tablo B 4 + kavrama 1 = Skor B 5
+Tablo C 9 + aktivite 1 = REBA 10
+```
+
+Bu üç satır iki işe yarar. Uzman, basılı tabloyu açıp aynı sayıya ulaşır; program "bana güven" demez. Süreç geliştirmeci de puanı neyin yükselttiğini görür: burada en büyük pay 73° eğilen gövdede ve 12 kiloluk yükte. Önlem de oradan başlar. "Önlemi dene" ile koli yükseltilmiş palete konunca gövde 20°'ye iner, REBA 10'dan 6'ya düşer.
+
+**Kontrol nasıl yapılıyor?** Tablolar bağımsız bir kopyayla karşılaştırılır:
+
+```
+$ node tools/e2e/puan-karsilastir.mjs
+20000 rastgele duruş · REBA/RULA farkı: 0
+$ node tools/e2e/yayimlanmis-ornekler.mjs
+12 örnek · 0 hata
+```
+
+Bu denetim yetmediği bir gün oldu: 23 Aralık 2026'da RULA Tablo A'da bir hücrenin yanlış yazıldığı bulundu. Karşılaştırma bilek dönüşünü denemiyordu; artık deniyor.
+
+### 5.2 "Kaydedildi" ne demek?
+
+**Kavram.** Tarayıcının deposu bir raftır. Dolunca yeni koli reddedilir, ama bazen rafa koyduktan sonra geri düşer. İki durumu da izlemek gerekir.
+
+```js
+// Yanlış: yalnız hatayı dinlemek. Depo işlem kapanırken dolarsa söz hiç dönmez, fotoğraf ekranda görünmez.
+t.oncomplete = () => res(…); t.onerror = () => rej(t.error);
+// Doğru: iptal de dinlenir
+t.onerror = t.onabort = () => rej(t.error || new Error('depo'));
+```
+
+Fotoğraf büyük depoya yazılamazsa kaydın içinde tutulur (`storePhoto`). Kayıt da yazılamazsa kapanmayan bir uyarı çıkar ve yedek düğmesi verir (`depoUyar`).
+
+**Karar ve sonucu.** Tam kareler küçük çekmeceden (localStorage) büyük depoya (IndexedDB) taşındı. Kazancı, 36 fotoğrafta tıkanan kaydın 45 fotoğrafta da eksiksiz kalması. Bedeli, veri iki yerde durur: yedek alırken ikisi birleştirilmek zorunda (`backupJSON`). Biri unutulursa yedek eksik olur; sınama yedeğin içindeki kareleri tek tek sayar.
+
+**Kontrol soruları**
+
+<details><summary>Depo doluyken "Kaydedildi" yazarsa ne kaybedilir?</summary>
+Kullanıcı sayfayı kapatır, kayıt yoktur. Bu yüzden ileti, yazma gerçekten bittiyse çıkar.
+</details>
+<details><summary>Tarayıcı verisi silinince neler gider?</summary>
+Hepsi: kayıtlar, kareler, saha fotoğrafları. Tek güvence indirilen yedektir.
+</details>
+
+### 5.3 İki dil tek kaynaktan
+
+Türkçe metin anahtardır, karşılığı `en.json`'dadır. `build.mjs` metni değiştirir, ondalık virgülü noktaya, `%49`'u `49%`'a çevirir. Çevrilmemiş Türkçe kalırsa sayısını yazar; CI 0 olmasını ister. Metin değişince anahtar da değişir, bu yüzden her Türkçe düzeltmeden sonra sözlükteki karşılık da yazılır.
+
+### 5.4 Aynı dosya, üç yer: masaüstü neden geride kalmıyor?
+
+**Neden var.** Aynı ürünün iki sürümü ayrı elden yürürse biri unutulur. Kullanıcı Windows'ta başka, webde başka puan görür.
+
+**Kavram.** İki depoya aynı ürün ağacını dağıtmak gibi. Merkezde ağaç değişince iki depo da aynı sürüm numarasını almak zorunda; numara aynı kalırsa sevkiyat durur.
+
+**İçeride ne oluyor.**
+
+1. `desktop/hazirla.mjs` web dosyalarını olduğu gibi `desktop/web/` içine kopyalar. Masaüstüne özel ekran kodu yoktur.
+2. `tools/masaustu-esit.mjs` iki tarafı dosya dosya karşılaştırır. Web değişmiş, `desktop/package.json` sürümü artmamışsa CI durur.
+3. `masaustu-test.cjs` gerçek Electron penceresini açar, aynı adımları tarayıcıyla karşılaştırır.
+4. Değişiklik `main`'e gelince Windows kurulum dosyası kendiliğinden yayımlanır.
+
+**Karar ve sonucu.** Masaüstü ince bir kabuktur: dil seçimi, dosya kaydetme penceresi ve güncelleme uyarısı dışında kendi işi yoktur. Bedeli, tek bir cümle değişse bile yeni Windows sürümü çıkmasıdır. Uygulama kendini güncellemez, yeni sürüm olduğunu söyler; imzasız programın kendini değiştirmesi Windows uyarılarına takılıyordu.
+
+### 5.5 Önce ve sonra: iyileşme ne zaman iyileşmedir?
+
+Önlem kartında üç değer ayrı durur: önce (ölçüm), tahmini senaryo, sahada yeniden ölçüm. "Yeniden ölçülen iyileşme" yazısı ancak şu koşullar tutunca çıkar:
+
+- Yeni kayıt önleme bağlı, istasyon, görev ve yöntem aynı.
+- Aynı tutulan koşullar işaretli: benzer çalışan, aynı yük, aynı hız, aynı vardiya dönemi, aynı çekim açısı.
+- Önce ve sonra fotoğrafı ile yeniden ölçüm tarihi girili.
+
+Gerekçe basit: farklı yöntemle ya da daha hafif yükle ölçülen "sonra" değeri iyileşme değil, başka bir ölçümdür. Bedeli, kullanıcının birkaç kutu daha işaretlemesidir.
+
+### 5.6 "Şunu değiştirmek istersem"
+
+| İstek | Dokunulacak yer, sırasıyla |
+|---|---|
+| Ekran yazısı | `source.html` → `node i18n/extract.mjs` → `en.json` → `node i18n/build.mjs` |
+| Yeni yöntem | `FORMS` + `ORD`, `FG`, `AREA_OF`, `LIB` → `tools/e2e/arayuz-test.py` |
+| Forma satır | `formModels` → site `scripts/rehber_formlari_durus.py` yeniden çalışır |
+| Yardım metni | `HELP`; “…” içindeki her ad ekranda bulunmalı, sınama denetler |
+| Yeni sürüm | `desktop/package.json` ve kilit dosyası + `sw.js CACHE` + `RELEASE_NOTES.md` |
+
+**Şöyle daha iyi olur:** `source.html` 4.600 satır. Yöntem tabloları ayrı bir dosyaya alınırsa sitedeki hesaplayan formlar da aynı tabloyu okuyabilir.
+
+## 6. Yayın
+
+- **Web:** `main`'e gönderim → Cloudflare. `.assetsignore` belgeleri, araçları ve `tests/` klasörünü dışarıda bırakır.
+- **Windows:** Web içeriği değişince `desktop/package.json` sürümü artmak zorunda; artmazsa CI durur. `main`'e gelince kurulum dosyası kendiliğinden yayımlanır.
+- **Önbellek:** `sw.js` içindeki ad değişmezse ziyaretçi eski sayfayı görür; CI denetler.
+
+## 7. Testler ve ölçülmüş sayılar
+
+| Kontrol | Ne sınar |
+|---|---|
+| `tools/e2e/arayuz-test.py` | 41 sınama, gerçek tarayıcı: yöntem seçimi, taşma, video tarama, yeniden ölçüm, dolu depo, yardım metni |
+| `puan-karsilastir.mjs`, `yayimlanmis-ornekler.mjs` | REBA, RULA, NIOSH hesabı |
+| `aci3b-kontrol.mjs`, `lux-kontrol.mjs` | 3B açılar, aydınlatma değerleri |
+| `masaustu-test.cjs`, `masaustu-esit.mjs` | Windows uygulaması web ile aynı mı |
+| `tests/ekran/` | Telefon ve bilgisayar düzeni, iki dil |
+
+12 yayımlanmış örnekte REBA ve RULA aynı çıktı; NIOSH sınırları %2–4 daha düşük. Nedeni kılavuzun inç ve libre, Duruş'un santimetre ve kilo kullanması. 45 fotoğraflı kayıtta tam karelerin 45'i de yerinde kaldı.
+
+**Örneklem (24 Aralık 2026, yerel, gerçek tarayıcı):**
+
+| Adım | Beklenen | Gözlenen | Durum |
+|---|---|---|---|
+| Kayıtlar › Dışa aktar açıklaması, TR ve EN | Saha fotoğrafının küçük resmi söylenir | Aynı | Geçti |
+| Yardımdaki 54 düğme ve alan adı | Hepsi ekranda bulunur | Aynı | Geçti |
+| Fotoğraf deposu kapanışta dolar, fotoğraf eklenir | Fotoğraf listede görünür | Eski kodda görünmüyordu, yenide görünüyor | Geçti |
+| Depo tamamen dolu, form kaydedilir | Kapanmayan uyarı, "Kaydedildi" yok | Aynı | Geçti |
+| Telefondan aktarım dosyası bilgisayarda açılır | Tam boy fotoğraf geçer, kayıt çoğalmaz | Aynı | Geçti |
+
+**Burada bir test daha yapalım:** Aynı on kareyi iki kişi ayrı ayrı işaretlesin, puan farkına bakılsın. Hesap doğru, ölçüm farkı bilinmiyor.
+
+### Sorun giderme
+
+| Belirti | Olası neden | Ne yap |
+|---|---|---|
+| Video açılmıyor | HEVC/H.265 | MP4 (H.264) yap ya da telefonda "En uyumlu" seç |
+| Açı kısa çıkıyor | Kişi yandan görünmüyor | Yandan çek ya da "yandan görünmüyor" işaretle |
+| "SAKLANMADI" uyarısı | Depo dolu | Yedeği indir, eski kayıtları sil |
+| Noktalar otomatik bulunmuyor | Model dosyası inmedi | İnternetle bir kez aç; ya da elle işaretle |
+| Kamera yerine galeri açılıyor | Sohbet uygulamasının içindeki tarayıcı | Sayfayı Chrome ya da Safari'de aç |
+
+## 8. Sınırlar
+
+- Poz tahmini yardımcıdır. Puanlar ergonomi uzmanınca doğrulanmadı.
+- Kayıt tek cihazdadır.
+- Videodan okunan açı, uzman ölçümüyle karşılaştırılmadı.
+- Sonuç karar desteğidir; İSG uzmanının değerlendirmesinin yerine geçmez.
+
+## 9. Sorular ve cevaplar
+
+Cevaplar örnektir; söylemeden önce kendi deneyimine göre düzelt. Daha fazlası [MULAKAT.md](MULAKAT.md)'de.
+
+- **"Neden yöntemi kullanıcıya bırakmadın?"** Bıraktığımızda yanlış iş öne geçti: 126 olması gereken risk 540 göründü.
+- **"Ayakta paketlemede neden RULA?"** RULA yalnız oturan için değildir. Yer sabit, yük az, zorlanan kol ve bilek.
+- **"Mobil uygulama neden yok?"** Aynı sayfa telefonda dar düzenle açılıyor. Ayrı uygulama ikinci bir kod demek.
+- **"1000 kişi aynı anda kullansa?"** Site yalnız dosya sunar; hesap herkesin kendi cihazında.
+- **"Hiç yanlış puan verdin mi?"** Evet. RULA Tablo A'da bir hücre yanlış yazılmıştı; belirli bir duruşta puan bir eksik çıkıyordu. Bağımsız denetim o sütunu denemiyordu. Hücre düzeldi, denetim genişledi, eski kayıtlar açılışta yeniden hesaplanıyor.
+- **"Sadeleştirirken bir şey bozdun mu?"** Yer adı alanını son adıma taşıyınca yeni kullanıcı video taramayı başlatamadı. Bizde eski kayıt olduğu için görmedik. Şimdi ana akışlar boş tarayıcıda sınanıyor.
+- **"BAuA'nın formunu mu kopyaladın?"** Hayır. Puanlar yayımlanmış yöntemden, çizim ve düzen bize ait. Formda resmî belge olmadığı yazıyor.
+- **"En zayıf yanı?"** Ölçüm farkı. Hesabı 20.000 rastgele duruşla sınadık, iki kişinin aynı kareyi nasıl işaretlediğini sınamadık.
+
+<details><summary>Senaryo REBA'yı 6'ya düşürdü. Raporda "iyileşme" yazabilir miyim?</summary>
+Hayır, tahmin olarak yazılır. İyileşme, aynı istasyon ve yöntemle sahada yeniden ölçülünce yazılır.
+</details>
+<details><summary>Bilgisayarını değiştiriyorsun, saha fotoğrafların ne olacak?</summary>
+Yedekte yalnız küçük resimleri var. Tam boyları için telefondaki "Bilgisayara aktar" dosyasını kullan.
+</details>
+<details><summary>Web değişti, masaüstü sürümünü artırmadın. Ne olur?</summary>
+CI durur; iki sürüm farklılaşmadan yayına çıkamaz.
+</details>
+
+**Bozarak öğren (yerel kopyada).** `source.html`'de yardım metnine “JSON kopyala” yaz, derle, `python3 tools/e2e/arayuz-test.py` koş. Yardım sınaması "olmayan: ['JSON kopyala']" der. Geri al.
+
+**5 dakikalık anlatım:** Örnek kareyi aç → noktaları göster, birini kaydır → REBA 10 ve dökümü → Önlemi dene: 6 → formu PDF indir → "görüntü bu cihazdan çıkmadı".
+
+## 10. Kavram sözlüğü
+
+| Terim | Anlamı |
+|---|---|
+| REBA / RULA / OWAS | Bütün vücut / kol, boyun ağırlıklı / çok sayıda duruş için puanlama |
+| NIOSH | Elle kaldırmada önerilen ağırlık sınırı |
+| Fine-Kinney | Risk = olasılık × frekans × şiddet |
+| Poz tahmini | Görüntüde omuz, dirsek, kalça gibi noktaları bulma |
+| localStorage | Tarayıcının küçük çekmecesi |
+| IndexedDB | Tarayıcının büyük deposu |
+| Skor A / Skor B | REBA'da gövde-boyun-bacak ve kol tarafının ara puanları |
+| Hesap dökümü | Sonuca hangi satırdan gelindiğini gösteren liste |
+| Service worker (`sw.js`) | Sayfayı internetsiz açan önbellek görevlisi |
+| Electron | Web sayfasını Windows programı gibi açan kabuk |
+
+## 11. Değişiklik günlüğü
+
+| Tarih | Ne oldu |
+|---|---|
+| 2026-12-24 | 2.0.17: yedek açıklaması ve yardım gerçeğe uydu, fotoğraf deposu dolunca fotoğraf kaybolmuyor; bu belge yazıldı |
+| 2026-12-23 | 2.0.15–2.0.16: RULA Tablo A hücresi, dolu depoda sessiz kayıp |
+| 2026-12-22 | 2.0.13–2.0.14: İngilizce yüzde, ekran kartsız bilgisayarda otomatik bulma, ortak çatı |
+| 2026-12-21 | 2.0.12: açılışta kayma yok |

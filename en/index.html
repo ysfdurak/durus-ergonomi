@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-QdEosUx72YTh8DeWF8sB6aj7Ovf0j5cgI4vzUk0eDgA=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-nfeWIqbQP/IIic0e61S4R3nbkyvBWg0FzTlitNzragw=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -829,7 +829,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
   </div>
   <div class="card">
     <h2>Export / import</h2>
-    <details class="ack"><summary>Description</summary><p class="about"><b>The Excel report</b> contains a summary, results and a separate sheet for each method; download a task’s own report from the task header and a single record’s assessment form from its record card. “Download backup” is a full backup.</p></details>
+    <details class="ack"><summary>Description</summary><p class="about"><b>The Excel report</b> contains a summary, results and a separate sheet for each method; download a task’s own report from the task header and a single record’s assessment form from its record card. “Download backup” contains all records and posture frames; site photos are included only as thumbnails. For full-size photos use “Transfer to computer” on the phone.</p></details>
     <div class="row">
       <button class="primary xl" id="xlAll">Download Excel report</button><span class="muted xl-off">Excel download isn’t available in this view.</span>
       <button id="jsonDl" data-backup>Download backup (.json)</button><button id="importBtn">Import from backup / JSON</button><input type="file" id="jsonFile" accept=".json,.txt,application/json,text/plain" hidden><button id="wipeBtn" class="ghost danger">Delete all</button>
@@ -4307,7 +4307,7 @@ function thumbOf(src,w=240){return new Promise(res=>{const im=new Image(); im.on
    ===================================================================== */
 // Tam boy fotoğraflar IndexedDB'de; localStorage'da yalnız küçük resim ve bilgiler
 const MDB=(()=>{let p=null; const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('durus_media',1); r.onupgradeneeded=()=>r.result.createObjectStore('m'); r.onsuccess=()=>{const db=r.result; db.onversionchange=()=>{db.close(); p=null;}; res(db);}; r.onerror=()=>rej(r.error);}catch(e){rej(e);}}));
-  const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('m',mode), q=fn(t.objectStore('m')); t.oncomplete=()=>res(q&&q.result); t.onerror=()=>rej(t.error);}));
+  const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('m',mode), q=fn(t.objectStore('m')); t.oncomplete=()=>res(q&&q.result); t.onerror=t.onabort=()=>rej(t.error||new Error('depo'));}));
   return {put:(k,v)=>tx('readwrite',s=>s.put(v,k)),get:k=>tx('readonly',s=>s.get(k)),del:k=>tx('readwrite',s=>s.delete(k))};})();
 MDB.get('_').then(()=>{idbVar=true; kareleriTasi();}).catch(()=>{idbVar=false;});
 async function storePhoto(src,meta={}){const p={id:uid(),th:await thumbOf(src),...meta}; try{await MDB.put(p.id,src);}catch(e){p.src=src;} return p;}
@@ -4546,7 +4546,7 @@ const HELP=[
  {id:'data',t:'Where is the data, and how do I back it up?',b:`<ul>
   <li>All records are stored in the browser on this device; nothing is sent to a server. If you clear browser data, the records are deleted too.</li>
   <li><b>Shared device:</b> When you finish, Risk table → Export / import → “Delete all” removes every analysis record, field record and full-size photo, action and definition on this device. Delete a single field record with its photos using “Delete” on the Field page.</li>
-  <li><b>Backup:</b> “Download backup” on the Start or Risk table page downloads all records to a .json file. On another device, choose this file with Risk table → “Import” (the same record is never added twice). “Copy JSON” puts the same backup on the clipboard.</li>
+  <li><b>Backup:</b> “Download backup” on the Start or Risk table page downloads all records to a .json file. On another device, choose this file with Risk table → “Import” (the same record is never added twice).</li>
   <li>Full-size field photos are not included in the backup, only thumbnails. The “Transfer to computer” file from a phone does carry the full-size photos.</li>
   <li>When browser storage is nearly full, or a record cannot be saved, a warning stays on the screen. Download the backup and delete old records to free space.</li>
   <li>If several people need to work with the same data or a central backup is needed, the app has to run on a server.</li></ul>`},
