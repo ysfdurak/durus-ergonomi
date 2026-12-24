@@ -1090,6 +1090,30 @@ def test_dolu_depo(b, base):
     denetle(pg.is_hidden('#depoUyari') and son == once + 1, f'yer açılınca kayıt yazıldı, uyarı kalktı ({once} → {son})')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar[:3])); pg.context.close()
 
+def test_yardim_guncel(b, base):
+    print('Yardım metni bugünkü ekranı anlatıyor (denetim DUR-05, DUR-06)')
+    kaynak = open(os.path.join(KOK, 'tools', 'i18n', 'source.html'), encoding='utf-8').read()
+    i = kaynak.index('const HELP=['); j = kaynak.index('];\n', i); yardim, ekran = kaynak[i:j], kaynak[:i] + kaynak[j:]
+    # Yardımda “…” içinde geçen her ad ekranda da bulunmalı; düğme olmayan anlatım sözleri burada tek tek yazılır.
+    anlatim = {'En uyumlu', 'H = 42 cm', 'istasyon ve görevi seç', 'meslek hastalığı / kalıcı hasar', 'şunu değiştirsem ne olur?'}
+    adlar = {re.sub(r'<[^>]+>', '', x).strip().rstrip('.…') for x in re.findall('“([^”]{2,60})”', yardim)}
+    yok = sorted(x for x in adlar if x not in ekran and x not in anlatim)
+    denetle(len(adlar) > 40 and not yok, f'yardımda adı geçen {len(adlar)} düğme ve alan ekranda var (olmayan: {yok})')
+    for ek, tam, kucuk in (('', 'tam yedektir', 'küçük resmi'), ('en/', 'is a full backup', 'thumbnail')):
+        pg = yeni_sayfa(b, base + ek + '#report', 1300, 900, 'tr-TR' if not ek else 'en-GB')
+        m = pg.evaluate("document.querySelector('#jsonDl').closest('.card,section,main').textContent")
+        denetle(tam not in m and kucuk in m, f'{ek or "tr/"} yedek açıklaması saha fotoğrafının küçük resmini söylüyor'); pg.context.close()
+
+def test_dolu_fotograf_deposu(b, base):
+    print('Fotoğraf deposu işlem kapanırken dolarsa eklenen fotoğraf kaybolmaz (türdeş: video-zaman-etudu VZE-04)')
+    pg = yeni_sayfa(b, base + '#field', 390, 844, 'tr-TR')
+    pg.evaluate("""()=>{const p=IDBObjectStore.prototype.put; IDBObjectStore.prototype.put=function(...a){const r=p.apply(this,a),t=this.transaction; r.onsuccess=()=>t.abort(); return r;}}""")
+    png = __import__('base64').b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
+    once = pg.locator('#sThumbs img').count()
+    pg.set_input_files('#sPhoto', {'name': 'a.png', 'mimeType': 'image/png', 'buffer': png}); pg.wait_for_timeout(1200)
+    sonra = pg.locator('#sThumbs img').count()
+    denetle(sonra > once, f'fotoğraf listede görünüyor ({once} → {sonra})'); pg.context.close()
+
 def test_kotu_niyetli_yedek(b, base):
     print('Kötü niyetli yedek: sayı alanlarına ve önlemin önce/beklenen metnine yazılmış HTML ekranda çalışmaz (tur 2, 19 Aralık 2026)')
     pg = yeni_sayfa(b, base + '#tasks', 1300, 900, 'tr-TR')
