@@ -124,11 +124,17 @@ def test_is_turu(b, base):
     denetle(pg.is_visible('#res_owas') and pg.is_hidden('#res_rula'), 'iş türü değişince yöntem OWAS’a döndü')
     pg.click('[data-scgo]'); denetle(pg.is_visible('[data-ang="trunk"]') and pg.is_visible('.scen'), 'senaryoda değerler ve karşılaştırma birlikte görünüyor')
     pg.click('[data-scx]'); denetle(pg.is_hidden('[data-ang="trunk"]'), 'senaryodan çıkınca adım görünümüne dönüldü')
-    # iş türü olmayan eski kayıt: sonuçları değişmez, açılınca iş türü sorulur
-    pg.evaluate("""()=>{const S=window.__durus.S,r=JSON.parse(JSON.stringify(S.records[0]));r.id='eski1';delete r.adj.work;S.records.push(r);}""")
-    git(pg, 'home'); pg.click('#homeRecent [data-open="eski1"]')
+    # iş türü olmayan eski kayıt: puan ve rapor verilmez, kartta iş türü sorulur; seçilince yalnız o yöntem çıkar
+    pg.evaluate("""()=>{const S=window.__durus.S,r=JSON.parse(JSON.stringify(S.records[0]));r.id='eski1';delete r.adj.work;r.img=null;r.thumb='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';S.records.push(r);}""")
+    git(pg, 'home'); kart = pg.locator('#homeRecent .item', has=pg.locator('[data-open="eski1"]'))
+    metin = kart.inner_text(); denetle(not re.search(r'(REBA|RULA|OWAS) ', metin) and 'İş türünü seç' in metin, 'iş türü olmayan kayıtta üç yöntemin puanı yan yana çıkmıyor')
+    git(pg, 'report'); denetle(pg.is_visible('#riskTbl') and 'RULA' not in pg.inner_text('#riskTbl'), 'iş türü olmayan kayıt risk tablosuna yanlış yöntemle girmiyor')
+    git(pg, 'home'); kart.locator('button', has_text='İş türünü seç').click()
     denetle(pg.is_visible('#pWork'), 'eski kayıt açılınca iş türü soruluyor')
     denetle(pg.evaluate("(()=>{const D=window.__durus,r=D.postureCompute(D.S.records.find(x=>x.id==='eski1'));return r.m})()") is None, 'eski kaydın yöntemi sessizce değiştirilmedi')
+    pg.click('[data-work="lift"]'); adim(pg, 5); pg.click('#saveBtn'); pg.wait_for_timeout(200)
+    denetle(pg.evaluate("(()=>{const r=window.__durus.S.records.find(x=>x.id==='eski1');return r.adj.work==='lift'&&(r.thumb||'').startsWith('data:image/gif')})()"), 'iş türü seçilip kaydedilince tam karesi olmayan kaydın küçük resmi korunuyor')
+    adim(pg, 1)
     # telefon: yatay taşma yok
     pg.set_viewport_size({'width': 360, 'height': 740}); pg.click('[data-work="move"]'); pg.wait_for_timeout(150)
     denetle(pg.evaluate('document.documentElement.scrollWidth') <= 360, '360 px genişlikte yatay taşma yok')

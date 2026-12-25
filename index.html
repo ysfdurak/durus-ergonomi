@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-JqD52TOhr4WFvOK+rwOeENLwwupqeUhPEsVZw1Mu9B8=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-NmKrCUxp0aDeCzVFkGXCaMyT3oEbNugbrilN2y/hpt8=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -1017,7 +1017,7 @@ function postureCompute(rec){
   const j=rec.adj, M=workM(j), miss=ANG.filter(d=>a[d.k]==null&&d.k!=='kn'&&usesAng(M,d.k)).map(d=>d.n);
   const r={a,au,miss,reba:calcREBA(a,j),rula:calcRULA(a,j),owas:calcOWAS(a,j)};
   r.m=M; r.none=miss.length>=ANG.filter(d=>d.k!=='kn'&&usesAng(M,d.k)).length;
-  r.tips=postureTips(r,j); if(M)r.tips=r.tips.map(([h,x])=>[h,x,M.toUpperCase()]); return r;
+  r.tips=M?postureTips(r,j).map(([h,x])=>[h,x,M.toUpperCase()]):[]; return r;
 }
 // Yöntemin kullandığı açılar: OWAS gövde, üst kol ve dize; RULA diz dışındakilere bakar.
 function usesAng(M,k){return M==='owas'?['trunk','ua','kn'].includes(k):M==='rula'?k!=='kn':true;}
@@ -1855,7 +1855,7 @@ function kareleriTasi(){if(!idbVar)return;
 /** Duruş kaydının tam karesi (veri adresi) ya da null */
 const kareAl=r=>r.img?Promise.resolve(r.img):r.imgDb?MDB.get('r_'+r.id).then(v=>v||null).catch(()=>null):Promise.resolve(null);
 function results(rec){
-  if(rec.type==='posture'){const r=postureCompute(rec); const all=[['REBA',r.reba],['RULA',r.rula],['OWAS',r.owas]]; return r.m?all.filter(([n])=>n===r.m.toUpperCase()):all;}
+  if(rec.type==='posture'){const r=postureCompute(rec); return r.m?[[r.m.toUpperCase(),r[r.m]]]:[];} // iş türü yoksa yöntem belli değil: puan verilmez
   const F=FORMS[rec.type]; return F?[[F.short,F.calc(rec.data)]]:[];
 }
 const tasks=()=>[...new Set(S.records.map(r=>r.task).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
@@ -1909,7 +1909,7 @@ function itemCard(rec,actions=true){
   const img=rec.thumb?`<img src="${esc(rec.thumb)}" alt="">`:'';
   const when=rec.type==='posture'&&rec.time!=null?'t = '+fmt(rec.time):new Date(rec.created).toLocaleDateString('tr-TR',DTF);
   return `<div class="item">${img}<div class="meta"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(typeName(rec.type))}</b><span class="mono muted" style="font-size:12px">${when}</span></div>
-    <div class="badges">${badges||'<span class="muted">Sonuç yok</span>'}</div>
+    <div class="badges">${isTuruYok(rec)?`<button class="small primary" data-open="${esc(rec.id)}">İş türünü seç</button>`:badges||'<span class="muted">Sonuç yok</span>'}</div>
     <div style="font-size:13px">${recUyari(rec)?`<b style="color:#9a3412">${esc(recUyari(rec))}</b><br>`:''}${esc(rec.note)||'<span class="muted">Not yok</span>'}${rec.side?` <span class="muted">· ${rec.side==='sag'?'sağ taraf':'sol taraf'}</span>`:''}</div>
     ${actions?`<div class="acts"><button data-open="${esc(rec.id)}">Aç</button><button data-kopya="${esc(rec.id)}">Yeniden ölç</button>${rec.type==='posture'&&rec.time!=null?`<button data-seek="${esc(rec.id)}">Videoda git</button>`:''}<button class="xl" data-xl="${esc(rec.id)}">Rapor</button><button class="danger" data-del="${esc(rec.id)}">Sil</button></div>`:`<div class="acts"><button data-open="${esc(rec.id)}">Aç</button><button data-kopya="${esc(rec.id)}">Yeniden ölç</button></div>`}
   </div></div>`;
@@ -2354,7 +2354,7 @@ let corr=null, corrLast=null;
 function corrDiff(c,after){
   const a=[], sc=[];
   ANG.forEach(d=>{const x=c.r.a[d.k], y=after.a[d.k]; if(x==null&&y==null)return; if(x==null||y==null||Math.abs(x-y)>=1)a.push({n:d.n,x,y,ov:cur.ov[d.k]!=null});});
-  (after.m?[after.m]:['reba','rula','owas']).forEach(k=>{const x=c.r[k], y=after[k]; if(x.txt!==y.txt)sc.push({m:k.toUpperCase(),x:x.txt,y:y.txt,nx:x.nm,ny:y.nm,up:y.lv>x.lv,down:y.lv<x.lv});});
+  (after.m?[after.m]:[]).forEach(k=>{const x=c.r[k], y=after[k]; if(x.txt!==y.txt)sc.push({m:k.toUpperCase(),x:x.txt,y:y.txt,nx:x.nm,ny:y.nm,up:y.lv>x.lv,down:y.lv<x.lv});});
   return {k:c.k,a,sc,dist:Math.round(Math.hypot(cur.points[c.k].x-c.pt.x,cur.points[c.k].y-c.pt.y))};
 }
 function corrShow(c,after){
@@ -2527,7 +2527,7 @@ function makeThumb(){if(!imgEl)return null; const t=document.createElement('canv
 // Kaydeder ve kaydı döndürür; eksik varsa uyarıp null döner. “Rapor oluştur” da bunu çağırır: rapor ile kayıt hep aynıdır.
 function kaydetDurus(){
   if(!cur)return null; if(badField('#workCard'))return null; const tk=ctxTask(); if(!tk)return null;
-  draw(); cur.thumb=makeThumb(); cur.taskId=tk.id; cur.task=tkLabel(tk.id); cur.note=$('#pNote').value.trim(); cur.side=$('#pSide').value;
+  draw(); cur.thumb=makeThumb()||cur.thumb; /* tam karesi olmayan eski kayıtta küçük resim korunur */ cur.taskId=tk.id; cur.task=tkLabel(tk.id); cur.note=$('#pNote').value.trim(); cur.side=$('#pSide').value;
   const r=postureCompute(cur); if(!r.m||r.none){goStep(r.m?3:1); return null;}
   if(cur.id){const i=S.records.findIndex(x=>x.id===cur.id); const k=JSON.parse(JSON.stringify(cur)); if(k.imgDb&&i>=0)k.img=null; else delete k.imgDb; if(i>=0)S.records[i]=k; else S.records.push(k);} /* ekranda açıkken listeden silinmiş kayıt yeniden eklenir */
   else {cur.id=uid(); cur.created=new Date().toISOString(); if(PEND&&PEND.k==='posture')cur.fieldId=PEND.cap; S.records.push(JSON.parse(JSON.stringify(cur)));}
@@ -2966,7 +2966,7 @@ function sheetName(wb,n){n=String(n).replace(/[\[\]:*?\/\\]/g,'-').slice(0,31); 
 const ADJ_LBL={trunkTwist:'Gövde dönük',trunkSide:'Gövde yana eğik',neckTwist:'Boyun dönük',neckSide:'Boyun yana eğik',uaAbd:'Kol yana açık/dönük',uaRaised:'Omuz kalkık',uaSupported:'Kol destekli',wristDev:'Bilek yana sapmış',shock:'Ani/darbeli kuvvet',actStatic:'1 dk’dan uzun statik duruş',actRepeat:'Dakikada 4+ tekrar',actRapid:'Hızlı duruş değişimi',laMidline:'Ön kol orta hattı geçiyor',wristTwistEnd:'Bilek dönüşü sınırda'};
 const CPL=['İyi','Orta','Zayıf','Kabul edilemez'];
 const LEGL={stand2:'Ayakta, ağırlık iki ayakta dengeli',stand1:'Ayakta, ağırlık tek ayakta / dengesiz',sit:'Oturuyor, ayaklar destekli',sit2:'Oturuyor, ayaklar desteksiz',kneel:'Diz çökmüş',walk:'Yürüyor'};
-function methodTitle(rec){return rec.type==='posture'?typeName('posture')+' ('+results(rec).map(([n])=>n).join(' · ')+')':(LIBK[rec.type]?LIBK[rec.type].full:FORMS[rec.type].n);}
+function methodTitle(rec){return rec.type==='posture'?typeName('posture')+results(rec).map(([n])=>' ('+n+')').join(''):(LIBK[rec.type]?LIBK[rec.type].full:FORMS[rec.type].n);}
 const optLabel=(o,v)=>(o.find(x=>x[0]===String(v))||[,v??'—'])[1];
 // Bir kaydın girdilerini [{sec}|{l,v}] listesi olarak verir (form ve tablo sayfaları ortak kullanır)
 function recInputs(rec){
@@ -3087,8 +3087,10 @@ function exportTask(task){
 const KIM_BANT=[['< 20','Düşük yük: fiziksel aşırı yüklenme olası değil.'],['20 – < 50','Hafif-orta artmış yük: dayanıklılığı düşük kişiler için aşırı yüklenme olası; iş düzenlemesi yararlı.'],['50 – < 100','Belirgin artmış yük: normal dayanıklılıkta da aşırı yüklenme olası; iş düzenlemesi değerlendirilmeli.'],['≥ 100','Yüksek yük: aşırı yüklenme muhtemel; iş düzenlemesi gerekli.']];
 const VEH_K={wb:'El arabası',ht:'Çuval arabası',bin:'Çöp konteyneri',sw:'Kafes araba',cont:'Büyük konteyner',fx4:'Sabit + döner teker',fx6:'6 tekerlekli',drw:'Transpalet, çeki kollu',rail:'Monoray',crane:'Askılı vinç'};
 // Çıktı tek başına okunur: örnek değerle ya da eksik açıyla hesaplanan kayıt bunu formun başlığında ve listelerde söyler.
+// Aralık 2026'dan önceki kayıtlarda iş türü sorulmuyordu; seçilene kadar yöntem de puan da yoktur.
+const isTuruYok=rec=>rec.type==='posture'&&!workM(rec.adj);
 function recUyari(rec){
-  const o=[]; if(rec.type==='posture'){const r=postureCompute(rec); if(rec.sample)o.push('ÖRNEK KARE, gerçek ölçüm değil'); if(r.miss.length&&!r.none)o.push('EKSİK AÇI: '+r.miss.join(', ')+' (nötr sayıldı, puan düşük çıkabilir)');}
+  const o=[]; if(rec.type==='posture'){const r=postureCompute(rec); if(rec.sample)o.push('ÖRNEK KARE, gerçek ölçüm değil'); if(!r.m)o.push('İŞ TÜRÜ SEÇİLMEDİ, puan verilmedi'); else if(r.miss.length&&!r.none)o.push('EKSİK AÇI: '+r.miss.join(', ')+' (nötr sayıldı, puan düşük çıkabilir)');}
   else if((rec.ornek||[]).length)o.push('ÖRNEK DEĞER İÇERİR, gerçek ölçüm değil');
   return o.join(' · ');
 }
@@ -3305,7 +3307,7 @@ $('#xlAll').onclick=exportAll;
 /* Tek çıktı kapısı: “Rapor oluştur” her yerde aynı pencereyi açar, PDF ya da Excel seçilir. */
 function raporSec(ad,pdf,xl){const D=$('#rapDlg'); $('#rapN').textContent=ad; const sec=f=>()=>{D.close(); f();}; $('#rapPdf').onclick=sec(pdf); $('#rapXl').onclick=sec(xl); D.showModal();}
 $('#rapX').onclick=()=>$('#rapDlg').close(); $('#rapDlg').onclick=e=>{if(e.target.id==='rapDlg')e.target.close();};
-const raporKayit=(r,yeni)=>raporSec([yeni?'Kaydedildi':'',results(r).map(([n,m])=>n+' '+m.txt).join(' · '),r.task].filter(Boolean).join(' · '),()=>exportFormPdf(r),()=>exportRecord(r));
+const raporKayit=(r,yeni)=>isTuruYok(r)?(openRecord(r.id),toast('Önce iş türünü seç; rapor ona uyan yöntemle hazırlanır.')):raporSec([yeni?'Kaydedildi':'',results(r).map(([n,m])=>n+' '+m.txt).join(' · '),r.task].filter(Boolean).join(' · '),()=>exportFormPdf(r),()=>exportRecord(r));
 $('#fRap').onclick=()=>{const r=kaydetForm(); if(r)raporKayit(r,true);};
 $('#pRap').onclick=()=>{const r=kaydetDurus(); if(r)raporKayit(r,true);};
 
@@ -3344,14 +3346,14 @@ function ensureStructure(){
   if(S.ctx.tk&&!tkOf(S.ctx.tk))S.ctx.tk='';
   if(S.ctx.st&&!stOf(S.ctx.st))S.ctx={site:S.ctx.site};
 }
-// Bir kaydın ana sonucu (önce-sonra ve özetler için): duruşta en kötü seviyeli yöntem
+// Bir kaydın ana sonucu (önce-sonra ve özetler için): duruşta iş türüne uyan yöntem
 function primary(rec){const rs=results(rec).filter(([,m])=>m.v!=null); if(!rs.length)return null; const [n,m]=rs.reduce((a,b)=>b[1].lv>a[1].lv?b:a); return {n,m,type:rec.type};}
 function snap(rec){const p=primary(rec); return p?{type:rec.type,n:p.n,txt:p.m.txt,lv:p.m.lv,v:p.m.v}:null;}
 // Bir kaydın belirli yöntemdeki sonucu: önce ve sonra aynı yöntemle karşılaştırılır (OWAS→OWAS, REBA→REBA).
 // Yöntem verilmezse ana sonuç; kayıtta o yöntem yoksa null (başka yöntemle karşılaştırma yapılmaz).
 function snapM(rec,n){if(!n)return snap(rec); const x=results(rec).find(([k,m])=>k===n&&m.v!=null); return x?{type:rec.type,n,txt:x[1].txt,lv:x[1].lv,v:x[1].v}:null;}
 const worstSnap=ss=>ss.filter(Boolean).reduce((x,y)=>!x||y.lv>x.lv||(y.lv===x.lv&&y.v>x.v)?y:x,null);
-// Duruş kaydında üç yöntemin sonucu yan yana (önlem kartında ve zincirde bilgi için)
+// Duruş kaydının iş türüne uyan yöntemle puanı (önlem kartında ve zincirde bilgi için)
 const allM=rec=>rec&&rec.type==='posture'?results(rec).filter(([,m])=>m.v!=null).map(([n,m])=>n+' '+m.txt).join(' · '):'';
 
 /* ---------- genel düzenleme penceresi ---------- */
@@ -3735,10 +3737,10 @@ function chainBlock(a){
   try{ if(rb&&ra) ch=rb.type==='posture'?postureDiff(rb,ra):FORMS[rb.type]?formDiff(rb.type,rb.data||{},ra.data||{}):[]; }catch(e){ ch=[]; chErr=true; }
   const badge=x=>x?`<span class="badge" style="background:${esc(LV[x.lv])}">${esc(x.n)} ${esc(x.txt)}</span>`:'';
   return `<details class="chain"${after?' open':''}><summary>Değerlendirme zinciri</summary><ol class="chol">
-    <li><b>Gözlenen</b><span>${badge(a.before)}${rb&&rb.created?' · '+dateTR(rb.created.slice(0,10)):''}</span>${rb&&rb.type==='posture'?`<div class="muted" style="font-size:12.5px">Üç yöntem: ${esc(allM(rb))}</div>`:''}</li>
+    <li><b>Gözlenen</b><span>${badge(a.before)}${rb&&rb.created?' · '+dateTR(rb.created.slice(0,10)):''}</span>${allM(rb)?`<div class="muted" style="font-size:12.5px">Kaydın bugünkü puanı: ${esc(allM(rb))}</div>`:''}</li>
     <li><b>Değerlendirme gerekçesi</b>${why(pb)||'<span class="muted">Önceki kayıt bulunamadı.</span>'}</li>
     <li><b>Önerilen iş düzenlemesi</b><span>${esc(a.title||'')}${a.detail?` <span class="muted">· ${esc(a.detail)}</span>`:''}</span></li>
-    <li><b>Yeniden değerlendirme</b>${after?`<span>${deltaHTML(a.before,after)}</span>${ra&&ra.type==='posture'?`<div class="muted" style="font-size:12.5px">Üç yöntem: ${esc(allM(ra))}</div>`:''}${ra?(ch.length?`<div class="chdiff"><b>Sonucu değiştiren girdiler</b><ul>${ch.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:(chErr?'<span class="muted">Girdi farkları hesaplanamadı.</span>':'<span class="muted">İki kayıt arasında girdi farkı yok.</span>'))+(pa?'<div class="chnew">Yeni hesap</div>'+why(pa):''):'<span class="muted">Bu sonuç önleme bağlı değil; girdi farkları için “Ölçümü bağla”.</span>'}`:'<span class="muted">Henüz yeniden ölçülmedi. “Yeniden ölç” ile aynı görevi ölçünce, sonucu değiştiren girdiler burada listelenir.</span>'}</li>
+    <li><b>Yeniden değerlendirme</b>${after?`<span>${deltaHTML(a.before,after)}</span>${allM(ra)?`<div class="muted" style="font-size:12.5px">Kaydın bugünkü puanı: ${esc(allM(ra))}</div>`:''}${ra?(ch.length?`<div class="chdiff"><b>Sonucu değiştiren girdiler</b><ul>${ch.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:(chErr?'<span class="muted">Girdi farkları hesaplanamadı.</span>':'<span class="muted">İki kayıt arasında girdi farkı yok.</span>'))+(pa?'<div class="chnew">Yeni hesap</div>'+why(pa):''):'<span class="muted">Bu sonuç önleme bağlı değil; girdi farkları için “Ölçümü bağla”.</span>'}`:'<span class="muted">Henüz yeniden ölçülmedi. “Yeniden ölç” ile aynı görevi ölçünce, sonucu değiştiren girdiler burada listelenir.</span>'}</li>
   </ol></details>`;
 }
 // Önlem kartında üç ayrı satır: önceki ölçüm, tahmini senaryo, sahadaki yeniden ölçüm
@@ -3746,7 +3748,7 @@ function baBlock(a){
   const m=verOf(a), after=m&&m.s, lab=measLabel(a), good=fieldVerified(a);
   const b=`<span class="badge" style="background:${esc(LV[a.before.lv])}">${esc(a.before.n)} ${esc(a.before.txt)}</span>`;
   const rb=a.rec?S.records.find(r=>r.id===a.rec):null, ra=m&&m.linked?m.rec:null;
-  const three=rb&&rb.type==='posture'?`<div class="muted" style="font-size:12.5px">Aynı yöntemle karşılaştırılır (${esc(a.before.n)}). Üç yöntem · önce: ${esc(allM(rb))}${ra?' · sonra: '+esc(allM(ra)):''}</div>`:'';
+  const three=rb&&rb.type==='posture'?`<div class="muted" style="font-size:12.5px">Aynı yöntemle karşılaştırılır (${esc(a.before.n)}).</div>`:'';
   return `<div class="ba2">
     <div><span class="bal">Önce (ölçüm)</span>${b}</div>
     ${a.exp?`<div><span class="bal est">${EST_L}</span><span class="badge" style="background:${esc(LV[a.exp.lv])}">${esc(a.exp.n)} ${esc(a.exp.txt)}</span></div>`:''}
@@ -3830,7 +3832,7 @@ const TASKC=['#0f6b5f','#2563eb','#b45309','#7c3aed','#0e7490','#be185d','#4d7c0
 function stackBar(parts,total){ // parts: [{w,c,l}]
   return `<div class="sbar">${parts.filter(p=>p.w>0).map(p=>`<i style="width:${esc(Math.max(.5,p.w/total*100))}%;background:${p.c}" title="${esc(p.l)}"></i>`).join('')}</div>`;}
 // Karenin puanlandığı yöntemler (iş türü olmayan eski kayıtta üçü de)
-const hasM=(r,M)=>r.type==='posture'&&(workM(r.adj)||M)===M;
+const hasM=(r,M)=>r.type==='posture'&&workM(r.adj)===M;
 // Bir görevin güncel duruş karelerinde yöntemin seviye payları
 function postureShares(tkId,M){const rs=currentRecs(recsOfTask(tkId)).filter(r=>hasM(r,M)); if(!rs.length)return null;
   const c=[0,0,0,0,0]; rs.forEach(r=>{c[postureCompute(r)[M].lv]++;}); return {n:rs.length,sh:c.map(x=>x/rs.length)};}
@@ -3874,7 +3876,7 @@ const NMQ_BR={neck:'neck',sh:'sh',ub:'back',lb:'back',elb:'elb',hw:'wr',hip:'leg
 const REG_OF={niosh:['back'],cli:['back'],kim19:['back'],lifft:['back'],kimpp:['back','sh'],ocra:['sh','elb','wr'],duet:['elb','wr'],rsi:['wr'],hal:['wr'],rosa:['neck','back','wr'],height:['back','sh']};
 function regionLv(rec){
   const o={}, put=(k,l)=>{if(l>0&&(o[k]==null||l>o[k]))o[k]=l;};
-  if(rec.type==='posture'){const r=postureCompute(rec), p=r.reba.p, a=r.a;
+  if(rec.type==='posture'){const r=postureCompute(rec), p=r.reba.p, a=r.a; if(!r.m)return o;
     if(a.trunk!=null)put('back',Math.min(4,p.trunk)); if(a.neck!=null)put('neck',p.neck);
     if(a.ua!=null)put('sh',Math.min(4,p.ua)); if(a.la!=null)put('elb',p.la); if(a.wr!=null)put('wr',p.wr); if(a.kn!=null)put('leg',p.legs);
     return o;}
@@ -4144,7 +4146,7 @@ function pdfReport(stIds){
       content.push(tbl([110,'*',70,'*'],['Görev','Yöntem','Sonuç','Değerlendirme'],body));
       Object.entries(E.pos).forEach(([M,P])=>{const hi=P.tot[3]+P.tot[4]; content.push({text:`Duruş maruziyeti (${M.toUpperCase()}, ${P.useMin?'süre ağırlıklı':'eşit ağırlıklı'}): ${M==='owas'?'AC3–AC4':'yüksek/çok yüksek'} payı %${Math.round(hi*100)}${P.anMin&&hi>0?`, yaklaşık ${Math.round(hi*P.anMin)} dk/vardiya`:''}.`,fontSize:9});});
       const nr=nmqRate(recsOfStation(s.id),s.workers,site.id); if(nr)content.push({text:`Nordik anketi: ${cnt(nr.n,'yanıtlayan')}${nr.w?` (${cnt(nr.w,'çalışan')} içinde katılım %${Math.round(nr.cov*100)})`:''}; şikâyet bildiren ${cnt(nr.any,'kişi')} (yanıtlayanlar içinde %${Math.round(nr.p*100)}).${nr.low?` Katılım düşük; oran istasyonu temsil etmeyebilir (${nmqRuleLine(nr.R)}).`:''}`,fontSize:9});
-      const worstPost=rs.filter(r=>r.type==='posture'&&(r.thumb||r.img)).map(r=>({r,p:primary(r)})).sort((a,b)=>b.p.m.lv-a.p.m.lv||b.p.m.v-a.p.m.v)[0];
+      const worstPost=rs.filter(r=>r.type==='posture'&&(r.thumb||r.img)).map(r=>({r,p:primary(r)})).filter(x=>x.p).sort((a,b)=>b.p.m.lv-a.p.m.lv||b.p.m.v-a.p.m.v)[0];
       const tips=[...new Map(rs.flatMap(r=>(primary(r)&&primary(r).m.lv>=2)?recTips(r):[]).map(t=>[t[0],t])).values()].slice(0,6);
       const left=tips.length?[{text:'Öneriler',bold:true,fontSize:9,margin:[0,4,0,2]},{ul:tips.map(([h,x])=>({text:[{text:h+': ',bold:true},x],fontSize:8.5}))}]:[];
       if(worstPost)content.push({columns:[{width:'*',stack:left},{width:200,stack:[{image:worstPost.r.thumb||worstPost.r.img,width:200},{text:`En kötü kare: ${worstPost.p.n} ${worstPost.p.m.txt}`,fontSize:8,color:'#67706b'}]}],columnGap:12,margin:[0,4,0,6]});
