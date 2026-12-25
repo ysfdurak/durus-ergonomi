@@ -168,6 +168,9 @@ async function baslat() {
     // Başlık verilmezse Windows pencere başlığında blob:app://... adresi görünüyordu.
     const en = ayarOku().dil === 'en';
     item.setSaveDialogOptions({ title: en ? 'Save file' : 'Dosyayı kaydet', defaultPath: path.join(app.getPath('documents'), item.getFilename()) });
+    // Sayfa yedeğin gerçekten kaydedilip kaydedilmediğini bilsin; vazgeçilince "Son yedek bugün alındı" yazıyordu (24 Aralık 2026).
+    const ad = item.getFilename();
+    item.once('done', (_o, durum) => win.webContents.executeJavaScript(`window.indirmeBitti && window.indirmeBitti(${JSON.stringify(ad)}, ${durum === 'completed'})`).catch(() => {}));
   });
 
   // Kurum geri bildirim ayarı her sayfa yüklemesinde (dil değişimi dahil) sayfadaki ortak düğmeye verilir

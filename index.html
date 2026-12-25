@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-NmKrCUxp0aDeCzVFkGXCaMyT3oEbNugbrilN2y/hpt8=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-pTg9ER+w9PomNlmeQmTugkJeRX/pe/BoYOOiXT+l49c=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -1825,7 +1825,7 @@ function load(){
 const VERI_ANAHTARLARI=['records','sites','stations','tasks','actions','field','riskOv'];
 addEventListener('storage',e=>{if(e.key!==LS||e.newValue==null)return;
   try{const d=JSON.parse(e.newValue); if(!d||typeof d!=='object')return;
-    VERI_ANAHTARLARI.forEach(k=>{if(k in d)S[k]=d[k];}); S.records=(S.records||[]).filter(r=>r&&(r.type==='posture'||FORMS[r.type])); S.records.forEach(r=>{if(r.type==='posture')r.adj=migrateAdj(r.adj);});
+    const kk=new Map(S.records.map(r=>[r.id,r.thumb])); VERI_ANAHTARLARI.forEach(k=>{if(k in d)S[k]=d[k];}); let eksik=false; S.records=(S.records||[]).filter(r=>r&&(r.type==='posture'||FORMS[r.type])); S.records.forEach(r=>{if(r.type==='posture')r.adj=migrateAdj(r.adj); if(r.thDb&&!r.thumb){r.thumb=kk.get(r.id)||null; eksik=eksik||!r.thumb;}}); if(eksik)kucukleriAl();
     if(S.ctx&&((S.ctx.st&&!S.stations.some(x=>x.id===S.ctx.st))||(S.ctx.tk&&!S.tasks.some(x=>x.id===S.ctx.tk))))S.ctx={site:S.sites.some(x=>x.id===S.ctx.site)?S.ctx.site:undefined};
     ensureStructure(); refreshViews(); toast('Başka bir sekmede yapılan değişiklik buraya da alındı.');}
   catch(_){}});
@@ -1840,18 +1840,28 @@ function depoUyar(tur,n){const u=$('#depoUyari'); if(!u)return; if(!tur){u.hidde
     :'Tarayıcı deposu dolmak üzere (%'+n+'). Yedeği indir ve eski kayıtları sil.';
   u.hidden=false;}
 $('#depoKapat').onclick=()=>{depoGec=true; $('#depoUyari').hidden=true;};
+// Küçük resimler de IndexedDB'de (r.thDb, anahtar k_<kayıt>); bellekte r.thumb olarak durur, ekran ve raporlar oradan okur.
+// localStorage'da kalırken depo 500 küsur fotoğraflı kayıtta doluyordu (büyük veri denemesi, 24 Aralık 2026).
+const depoYaz=karesiz=>JSON.stringify({...S,records:S.records.map(r=>{const k=karesiz&&r.img, t=r.thumb&&(r.thDb||(karesiz&&idbVar)); if(!k&&!t)return r;
+  const y={...r}; if(k){y.img=null; if(idbVar)y.imgDb=true;} if(t){y.thumb=null; y.thDb=true;} return y;})});
 /** Yazar; yazılamadıysa false döner ve kalıcı uyarı gösterir. */
 function persist(){
-  let ok=true, uyari='', n=0, j=JSON.stringify(S);
+  let ok=true, uyari='', n=0, j=depoYaz();
   try{localStorage.setItem(LS,j);}
-  catch(e){n=S.records.filter(r=>r.img).length;
-    try{if(!n)throw e; j=JSON.stringify({...S,records:S.records.map(r=>r.img?{...r,img:null,...(idbVar?{imgDb:true}:{})}:r)}); localStorage.setItem(LS,j); if(!idbVar)uyari='kare';}catch(_){ok=false;}}
+  catch(e){n=S.records.filter(r=>r.img||(idbVar&&r.thumb&&!r.thDb)).length;
+    try{if(!n)throw e; j=depoYaz(true); localStorage.setItem(LS,j); if(!idbVar)uyari='kare';}catch(_){ok=false;}}
   if(ok&&!uyari&&j.length>DEPO_UYARI&&!depoGec){uyari='yakin'; n=Math.min(99,Math.round(j.length/52428.8));}
   depoHataZ=ok?0:Date.now(); depoUyar(ok?uyari:'yok',n); kareleriTasi(); return ok;
 }
 function kareleriTasi(){if(!idbVar)return;
-  S.records.forEach(r=>{if(!r.img||kareYolda.has(r.id))return; const id=r.id, v=r.img; kareYolda.add(id);
-    MDB.put('r_'+id,v).then(()=>{const x=S.records.find(q=>q.id===id); if(x&&x.img===v){x.img=null; x.imgDb=true; clearTimeout(kareT); kareT=setTimeout(persist,150);}}).catch(()=>{}).finally(()=>kareYolda.delete(id));});}
+  const yaz=()=>{clearTimeout(kareT); kareT=setTimeout(persist,150);}, tasi=(k,v,bitti)=>{if(kareYolda.has(k))return; kareYolda.add(k);
+    MDB.put(k,v).then(()=>{kareYolda.delete(k); const x=S.records.find(q=>q.id===k.slice(2)); if(x)bitti(x); else MDB.del(k).catch(()=>{}); yaz();}).catch(()=>kareYolda.delete(k));};
+  S.records.forEach(r=>{
+    if(r.img){const v=r.img; tasi('r_'+r.id,v,x=>{if(x.img===v){x.img=null; x.imgDb=true;}});}
+    if(r.thumb&&!r.thDb){const v=r.thumb; tasi('k_'+r.id,v,x=>{if(x.thumb===v)x.thDb=true;});}});}
+/** Depodan gelen kayıtların küçük resimlerini belleğe alır (açılışta ve başka sekme yazınca). */
+async function kucukleriAl(){const e=S.records.filter(r=>r.thDb&&!r.thumb); if(!e.length)return; let m; try{m=await MDB.onEk('k_');}catch(_){return;}
+  let n=0; S.records.forEach(r=>{if(r.thDb&&!r.thumb&&m.has('k_'+r.id)){r.thumb=m.get('k_'+r.id); n++;}}); if(n)refreshViews();}
 /** Duruş kaydının tam karesi (veri adresi) ya da null */
 const kareAl=r=>r.img?Promise.resolve(r.img):r.imgDb?MDB.get('r_'+r.id).then(v=>v||null).catch(()=>null):Promise.resolve(null);
 function results(rec){
@@ -1921,7 +1931,7 @@ function bindItemActions(root){
   root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(b.dataset.sure){dropRecord(b.dataset.del); persist(); go(view);} else {b.dataset.sure=1; b.textContent='Emin misin?';}});
 }
 // Kayıt silinince: önlemdeki yeniden ölçüm bağı kalkar; önceki/sonraki fotoğraf bu kaydın küçük resmiyse o kopya da silinir.
-function dropRecord(id){const r=S.records.find(x=>x.id===id); if(r&&(r.imgDb||r.img))MDB.del('r_'+id).catch(()=>{}); S.records=S.records.filter(x=>x.id!==id);
+function dropRecord(id){const r=S.records.find(x=>x.id===id); if(r&&(r.imgDb||r.img))MDB.del('r_'+id).catch(()=>{}); if(r&&(r.thDb||r.thumb))MDB.del('k_'+id).catch(()=>{}); S.records=S.records.filter(x=>x.id!==id);
   (S.actions||[]).forEach(a=>{const v=a.ver; if(!v)return; if(v.after===id){delete v.after; delete v.phA;}
     if(r&&r.thumb){if(v.phB===r.thumb)delete v.phB; if(v.phA===r.thumb)delete v.phA;}});
   (S.field||[]).forEach(c=>{if(c.recs)c.recs=c.recs.filter(x=>x!==id);});}
@@ -2527,7 +2537,7 @@ function makeThumb(){if(!imgEl)return null; const t=document.createElement('canv
 // Kaydeder ve kaydı döndürür; eksik varsa uyarıp null döner. “Rapor oluştur” da bunu çağırır: rapor ile kayıt hep aynıdır.
 function kaydetDurus(){
   if(!cur)return null; if(badField('#workCard'))return null; const tk=ctxTask(); if(!tk)return null;
-  draw(); cur.thumb=makeThumb()||cur.thumb; /* tam karesi olmayan eski kayıtta küçük resim korunur */ cur.taskId=tk.id; cur.task=tkLabel(tk.id); cur.note=$('#pNote').value.trim(); cur.side=$('#pSide').value;
+  draw(); {const kr=makeThumb(); if(kr){cur.thumb=kr; delete cur.thDb;}} /* tam karesi olmayan eski kayıtta küçük resim (ve depodaki yeri) korunur */ cur.taskId=tk.id; cur.task=tkLabel(tk.id); cur.note=$('#pNote').value.trim(); cur.side=$('#pSide').value;
   const r=postureCompute(cur); if(!r.m||r.none){goStep(r.m?3:1); return null;}
   if(cur.id){const i=S.records.findIndex(x=>x.id===cur.id); const k=JSON.parse(JSON.stringify(cur)); if(k.imgDb&&i>=0)k.img=null; else delete k.imgDb; if(i>=0)S.records[i]=k; else S.records.push(k);} /* ekranda açıkken listeden silinmiş kayıt yeniden eklenir */
   else {cur.id=uid(); cur.created=new Date().toISOString(); if(PEND&&PEND.k==='posture')cur.fieldId=PEND.cap; S.records.push(JSON.parse(JSON.stringify(cur)));}
@@ -2858,12 +2868,16 @@ const n1=v=>v==null||!isFinite(v)?'':(Math.round(v*100)/100).toString().replace(
 // Kayıtta taraf kod olarak tutulur (sag/sol); dışa aktarmada görünen ad yazılır.
 const sideN=x=>x==='sag'?'Sağ':x==='sol'?'Sol':'';
 // Tam kareler IndexedDB'den okunup kayda konur: yedek başka cihazda da kareyle açılır.
-async function backupJSON(){const records=[]; for(const r of S.records){if(!r.imgDb){records.push(r); continue;} const {imgDb,...k}=r; k.img=await kareAl(r); records.push(k);}
+async function backupJSON(){await kucukleriAl(); const records=[]; for(const r of S.records){if(!r.imgDb&&!r.thDb){records.push(r); continue;} const {imgDb,thDb,...k}=r; if(imgDb)k.img=await kareAl(r); records.push(k);}
   return JSON.stringify({app:'durus',v:4,records,sites:S.sites,stations:S.stations,tasks:S.tasks,actions:S.actions,riskOv:S.riskOv,field:S.field.map(c=>({...c,photos:c.photos.map(p=>({id:p.id,th:p.th,t:p.t,vname:p.vname}))}))});}
 async function downloadBackup(){
   if(!S.records.length&&!S.field.length&&!S.stations.length){toast('Yedeklenecek kayıt yok.');return;}
   const d=new Date(), name='durus-yedek-'+OrtakZaman.yerelGun(d)+'.json';
-  try{await DL.save({filename:name,data:new Blob([await backupJSON()],{type:'application/json'})}); S.lastBk=new Date().toISOString(); persist(); if(view==='home')renderHome(); toast('Yedek indirildi: '+name+'. Başka cihazda “İçe aktar” ile yükleyebilirsin.');}
+  try{const veri=new Blob([await backupJSON()],{type:'application/json'});
+    // Masaüstünde “Farklı kaydet” penceresi açılır: vazgeçilirse yedek alınmış sayılmaz (sonucu desktop/main.js bildirir).
+    const sonuc=location.protocol==='app:'?new Promise(r=>{window.indirmeBitti=(ad,ok)=>{if(ad===name)r(ok);};}):true;
+    await DL.save({filename:name,data:veri}); if(!await sonuc){toast('Yedek kaydedilmedi: kaydetme penceresinde vazgeçildi.'); return;}
+    S.lastBk=new Date().toISOString(); persist(); if(view==='home')renderHome(); toast('Yedek indirildi: '+name+'. Başka cihazda “İçe aktar” ile yükleyebilirsin.');}
   catch(e){go('report'); copyText(await backupJSON(),'Yedek');}
 }
 /* Telefon → bilgisayar: yedekle aynı dosya, saha fotoğraflarının tam boyu da içinde (foto: {id: veri}). Sunucu yok; dosyayı
@@ -2917,7 +2931,7 @@ $('#ioLoad').onclick=()=>{
     ['sites','stations','tasks','actions','field'].forEach(key=>{if(Array.isArray(d[key])){const have=new Set(S[key].map(x=>x.id)); d[key].forEach(x=>{if(x&&x.id&&!have.has(x.id))S[key].push(x);});}});
     // İşyeri kuralları işyeri kaydıyla gelir; aynı işyeri zaten varsa ve kendi kuralı yoksa yedektekiler alınır (var olan ezilmez).
     if(Array.isArray(d.sites))d.sites.forEach(x=>{const h=x&&x.rules&&S.sites.find(s=>s.id===x.id); if(h&&!h.rules)h.rules={...x.rules};}); if(d.riskOv)S.riskOv={...d.riskOv,...S.riskOv};
-    if(Array.isArray(d.records)) d.records.forEach(r=>{if(r&&r.type&&!ids.has(r.id)){if(r.type==='posture')r.adj=migrateAdj(r.adj); if(!r.img)delete r.imgDb; S.records.push(r); k++;}});
+    if(Array.isArray(d.records)) d.records.forEach(r=>{if(r&&r.type&&!ids.has(r.id)){if(r.type==='posture')r.adj=migrateAdj(r.adj); if(!r.img)delete r.imgDb; delete r.thDb; S.records.push(r); k++;}});
     else if(Array.isArray(d.items)) d.items.forEach(i=>{if(i&&i.points&&!ids.has(i.id)){S.records.push({id:i.id,type:'posture',task:'İçe aktarılan',note:i.note||'',created:new Date().toISOString(),time:i.time,src:i.src,img:i.img,thumb:i.thumb,points:i.points,facing:i.facing||1,ov:i.ov||{},adj:migrateAdj(i.adj),side:''}); k++;}});
     else throw 0;
     ensureStructure(); renderAllCtx(); renderReport(); renderStations(); renderActions(); renderHome(); renderFieldList(); // biri çökerse içe aktarma bütünüyle geri alınır
@@ -4307,11 +4321,13 @@ function thumbOf(src,w=240){return new Promise(res=>{const im=new Image(); im.on
 /* =====================================================================
    17) SAHA KAYDI: önce topla, sonra analiz et
    ===================================================================== */
-// Tam boy fotoğraflar IndexedDB'de; localStorage'da yalnız küçük resim ve bilgiler
+// Saha kayıtlarının tam boy fotoğrafları IndexedDB'de; localStorage'da yalnız küçük resim ve bilgiler
 const MDB=(()=>{let p=null; const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('durus_media',1); r.onupgradeneeded=()=>r.result.createObjectStore('m'); r.onsuccess=()=>{const db=r.result; db.onversionchange=()=>{db.close(); p=null;}; res(db);}; r.onerror=()=>rej(r.error);}catch(e){rej(e);}}));
   const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('m',mode), q=fn(t.objectStore('m')); t.oncomplete=()=>res(q&&q.result); t.onerror=t.onabort=()=>rej(t.error||new Error('depo'));}));
-  return {put:(k,v)=>tx('readwrite',s=>s.put(v,k)),get:k=>tx('readonly',s=>s.get(k)),del:k=>tx('readwrite',s=>s.delete(k))};})();
-MDB.get('_').then(()=>{idbVar=true; kareleriTasi();}).catch(()=>{idbVar=false;});
+  return {put:(k,v)=>tx('readwrite',s=>s.put(v,k)),get:k=>tx('readonly',s=>s.get(k)),del:k=>tx('readwrite',s=>s.delete(k)),
+    /** Adı ön ekle başlayan her şey: Map(anahtar → değer) */
+    onEk:o=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('m'), s=t.objectStore('m'), a=IDBKeyRange.bound(o,o+'~'), k=s.getAllKeys(a), v=s.getAll(a); t.oncomplete=()=>res(new Map(k.result.map((x,i)=>[x,v.result[i]]))); t.onerror=t.onabort=()=>rej(t.error||new Error('depo'));}))};})();
+MDB.get('_').then(async()=>{idbVar=true; await kucukleriAl(); kareleriTasi();}).catch(()=>{idbVar=false;});
 async function storePhoto(src,meta={}){const p={id:uid(),th:await thumbOf(src),...meta}; try{await MDB.put(p.id,src);}catch(e){p.src=src;} return p;}
 function getPhoto(p){return p.src?Promise.resolve(p.src):MDB.get(p.id).then(v=>v||p.th).catch(()=>p.th);}
 const TAGS=[['lift','Kaldırma / indirme',['niosh','kim19']],['carry','Taşıma',['lmm','kim19']],['push','İtme-çekme',['kimpp','lmm']],['hold','Yük tutma',['kim19']],

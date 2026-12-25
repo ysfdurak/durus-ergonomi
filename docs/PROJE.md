@@ -62,7 +62,8 @@ source.html → extract.mjs (yeni metinleri sözlüğe yazar) → en.json (çevi
 | İstasyon, görev, kayıt, önlem | `localStorage` (tek JSON) | Hızlı ve basit; yaklaşık 5 MB sınırı var |
 | Duruş kaydının tam karesi | IndexedDB `durus_media`, anahtar `r_<kayıt>` | 37. fotoğraflı kayıtta localStorage doluyordu |
 | Saha fotoğrafının tam boyu | IndexedDB, anahtar fotoğraf kimliği | Aynı neden |
-| Küçük resim | Kaydın içinde | Liste hızlı açılsın |
+| Duruş kaydının küçük resmi | IndexedDB, anahtar `k_<kayıt>`; açılışta belleğe alınır | Kaydın içindeyken 523. fotoğraflı kayıtta localStorage doluyordu |
+| Saha fotoğrafının küçük resmi | Kaydın içinde | Az sayıda; liste hızlı açılsın |
 
 **Yedekte ne var?** "Yedeği indir" bütün kayıtları ve duruş karelerini alır. Saha fotoğraflarının yalnız küçük resmi girer. Telefondaki "Bilgisayara aktar" dosyası tam boy fotoğrafları da taşır.
 
@@ -281,6 +282,7 @@ CI durur; iki sürüm farklılaşmadan yayına çıkamaz.
 | Tarih | Ne oldu |
 |---|---|
 | 2026-12-24 | REBA ve RULA tabloları yayımlanmış tablolarla hücre hücre karşılaştırılıyor (sürüm değişmedi, fark çıkmadı) |
+| 2026-12-25 | 2.0.20: duruş kayıtlarının küçük resimleri de IndexedDB'de; masaüstünde vazgeçilen yedek alınmış sayılmıyor |
 | 2026-12-25 | 2.0.19: iş türü olmayan eski kayıtta üç yöntemin puanı yerine "İş türünü seç" (`isTuruYok`, `results`) |
 | 2026-12-24 | 2.0.18: masaüstü yeni sürümü her açılışta değil haftada bir denetler (`DENETIM_GUN`) |
 | 2026-12-24 | 2.0.17: yedek açıklaması ve yardım gerçeğe uydu, fotoğraf deposu dolunca fotoğraf kaybolmuyor; bu belge yazıldı |

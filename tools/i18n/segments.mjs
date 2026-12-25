@@ -23,7 +23,7 @@ function isUiText(raw) {
   if (/^[a-z][A-Za-z0-9_-]*$/.test(raw) && !TR_CHAR.test(raw)) return false;  // tanımlayıcı: 'mmh', 'click'
   if (/^[A-Z0-9_]+$/.test(raw)) return false;                         // sabit adı / kısaltma kodu: 'REBA' ayrıca ele alınır
   if (/^[\w-]+(:[^;]+;)+[\w-]*(:[^;]*)?$/.test(raw.replace(/\s/g, ''))) return false; // satır içi CSS
-  if (/^[\w\s.#:>\-\[\]="',()*]+$/.test(raw) && !/\s\S+\s/.test(raw) && !TR_CHAR.test(raw) && /[#.\[\]>]/.test(raw)) return false; // seçici listesi
+  if (/^[\w\s.#:>\-\[\]="',()*]+$/.test(raw) && !/\s\S+\s/.test(raw) && !TR_CHAR.test(raw) && /[#.\[\]>]/.test(raw) && !/[a-zçğıöşü]{2}\.$/i.test(raw)) return false; // seçici listesi (noktayla biten kısa cümle değil)
   return true;
 }
 

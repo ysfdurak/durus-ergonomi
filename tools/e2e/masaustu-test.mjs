@@ -69,6 +69,7 @@ if (!process.env.YALNIZ_TARAYICI) {
   const kl = fs.mkdtempSync(path.join(os.tmpdir(), 'durus-'));
   // “Farklı kaydet” penceresi yerine belirli klasöre kaydet (pencere sınamayı bekletir)
   await app.evaluate(({ session }, kl) => {
+    globalThis.__asilIndirme = session.defaultSession.listeners('will-download');
     session.defaultSession.removeAllListeners('will-download');
     session.defaultSession.on('will-download', (_e, i) => i.setSavePath(kl + '/' + Date.now() + '-' + i.getFilename()));
   }, kl);
@@ -81,6 +82,20 @@ if (!process.env.YALNIZ_TARAYICI) {
     }
     throw new Error(tur + ' inmedi');
   });
+  // Yedek: “Farklı kaydet”te vazgeçilirse "Son yedek bugün alındı" yazmamalı; kaydedilirse yazmalı (24 Aralık 2026).
+  // Uygulamanın kendi dinleyicisi geri takılır; yalnız pencerenin yerine kayıt yeri ya da vazgeçme konur.
+  const yedekle = async (iptal) => {
+    await app.evaluate(({ session }, { kl, iptal }) => {
+      const s = session.defaultSession; s.removeAllListeners('will-download'); globalThis.__asilIndirme.forEach((f) => s.on('will-download', f));
+      s.on('will-download', (_e, i) => { i.setSavePath(kl + '/yedek-' + Date.now() + '.json'); if (iptal) i.cancel(); });
+    }, { kl, iptal });
+    await mp.evaluate(() => { location.hash = '#home'; }); await mp.waitForTimeout(400);
+    await mp.evaluate(() => document.querySelector('#dataNote [data-backup]').click()); await mp.waitForTimeout(2000);
+    return mp.locator('#dataNote').innerText();
+  };
+  const vaz = await yedekle(true), kay = await yedekle(false);
+  bak(/Henüz yedek alınmadı/.test(vaz), 'vazgeçilen yedek alınmış sayılmıyor');
+  bak(/Son yedek bugün alındı/.test(kay), 'kaydedilen yedek yazılıyor');
   await app.close();
   bak(JSON.stringify(mas.menu) === JSON.stringify(web.menu), 'menü aynı: ' + web.menu.join(' · '));
   bak(mas.duru === web.duru, 'duruş sonucu aynı');
