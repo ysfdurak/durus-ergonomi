@@ -2,11 +2,23 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
-# 2026-12-24 (web ve masaüstü 2.0.18) · Binlerce fotoğraflı kayda yer var
+# 2026-12-25 (web ve masaüstü 2.0.20) · Binlerce fotoğraflı kayda yer var
 
 - **Yer:** kayıt alanı 523. fotoğraflı kayıtta doluyordu. Küçük resimler de tarayıcının büyük deposuna geçti; 1.500 fotoğraflı kayıt artık bu alanın altıda birini kaplıyor. Eski kayıtlar ilk açılışta kendiliğinden taşınır, yedeğe yine girer.
 - **Masaüstünde yedek:** kaydetme penceresinden vazgeçilse de "Son yedek bugün alındı" yazıyordu. Artık yalnız dosya kaydedilince yazar.
 - **English:** thumbnails moved to the browser database, so storage no longer fills up at about 520 photo records. On the desktop, a cancelled backup is no longer reported as taken. One Turkish unit ("dk.") left in the English risk note is now "min.".
+
+# 2026-12-25 (web ve masaüstü 2.0.19) · İş türü yoksa puan da yok
+
+- **Tek yöntem:** iş türü sorulmadan önceki eski kayıtlarda REBA, RULA ve OWAS yan yana yazıyor, raporda ve risk tablosunda en yüksek olan alınıyordu; koli kaldıran kişide RULA öne çıkabiliyordu. Artık bu kayıtlarda puan yerine "İş türünü seç" çıkar; seçilince yalnız işe uyan yöntem hesaplanır. Kayıtlar, fotoğraflar ve noktalar korunur.
+- **Küçük resim:** tam karesi olmayan eski bir kayıt düzeltilip kaydedilince küçük fotoğrafı siliniyordu; artık kalır.
+- **Raporlar:** iş türü seçilmemiş kayıt PDF, Excel, vardiya dağılımı ve vücut haritasına puanla girmez.
+- **English:** records saved before the work type question no longer show REBA, RULA and OWAS side by side; they ask for the work type first and then show only the method that fits the job.
+
+# 2026-12-24 (masaüstü 2.0.18) · Güncelleme sorusu haftada bir
+
+- **Güncelleme:** Windows programı yeni sürümü her açılışta değil, haftada bir denetler; sık sürüm çıkınca her açılışta pencere çıkıyordu. Yardım → Güncellemeleri denetle istediğiniz an bakar.
+- **English:** the desktop app now checks for a new version once a week instead of on every start; Help → Check for updates still checks at any time.
 
 # 2026-12-24 (web ve masaüstü 2.0.17) · Yedek açıklaması gerçeği söylüyor
 

@@ -63,7 +63,7 @@ Bilerek alınmayanlar: çok kullanıcılı bulut veritabanı ve kullanıcı giri
 
 **Raporlardaki yeni bölümler:** PDF'te bölüm numaraları artık sayaçla (`N()`) verilir; vücut bölgeleri (`taskRegions`) ekran ile aynı fonksiyonları kullanır. Excel'de `addBodySheet` sayfası eklenir; önlem planında “Senaryoda beklenen” ve “Tahmini maliyet” sütunları vardır.
 
-**Masaüstü güncelleme denetimi:** `main.js` içindeki `guncellemeDenetle`, GitHub API'den son sürümü alır ve `app.getVersion()` ile karşılaştırır. Yeni sürüm varsa indirme sayfasını önerir; “Bu sürümü atla” seçimi `ayar.json`'a yazılır. Kendini otomatik güncellemez, çünkü imzasız uygulamalarda otomatik güncelleme Windows uyarılarıyla sorun çıkarır.
+**Masaüstü güncelleme denetimi:** `main.js` içindeki `guncellemeDenetle`, GitHub API'den son sürümü alır ve `app.getVersion()` ile karşılaştırır. Yeni sürüm varsa indirme sayfasını önerir; “Bu sürümü atla” seçimi ve son denetim tarihi `ayar.json`'a yazılır; otomatik denetim haftada birdir (`DENETIM_GUN`), elle denetim her zaman çalışır. Kendini otomatik güncellemez, çünkü imzasız uygulamalarda otomatik güncelleme Windows uyarılarıyla sorun çıkarır.
 
 **Rehber (Aralık 2026):** `AREAS` tablosu: her alan ya doğrudan yöntem (`rec`) ya da tek soru (`q`, `o`) verir; ortam alanı `multi`. Alt soru yalnız cevap yöntemi değiştiriyorsa sorulur. `planList` aynı yönteme giden alanları birleştirir. `test_rehber` 16 yolun hepsini dener.
 

@@ -51,7 +51,7 @@
 ## Yayın
 - Canlı adres **durus.ysfdurak.com**: Cloudflare Workers, `main` dalına her gönderimde otomatik yayın (ayarlar `wrangler.jsonc`, yayın dışı dosyalar `.assetsignore`).
 - Kendi bilgisayarında: depo kökünde `python -m http.server 8000`, sonra http://localhost:8000/ (İngilizce: /en/).
-- **Masaüstü güncellemeleri:** Uygulama açılışta yeni sürüm olup olmadığını sessizce denetler, varsa indirme sayfasını önerir (Yardım → Güncellemeleri denetle). Kendini değiştirmez; yeni kurulum dosyası kayıtları korur.
+- **Masaüstü güncellemeleri:** Uygulama haftada bir, açılışta yeni sürüm olup olmadığını sessizce denetler, varsa indirme sayfasını önerir (Yardım → Güncellemeleri denetle). Kendini değiştirmez; yeni kurulum dosyası kayıtları korur.
 - **Masaüstü web ile aynı:** Web içeriği değişince `desktop/package.json` sürümü de artırılır (artırılmazsa CI durdurur); değişiklik `main`'e gelince Windows sürümü kendiliğinden yayımlanır. Yayından önce aynı adımlar tarayıcıda ve gerçek masaüstü penceresinde yapılıp sonuçlar karşılaştırılır. Yayımlanmış bir sürümün dosyaları sonradan değiştirilmez (ayrıntı: [docs/GELISTIRME.md](docs/GELISTIRME.md)). Elle denemek için: `cd desktop && npm install && npm start`.
 
 ## Nasıl yapıldı?

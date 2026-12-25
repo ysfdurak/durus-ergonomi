@@ -28,3 +28,16 @@ if (git('tag', '--list', etiket)) {
 }
 if (hata.length) { console.error(hata.map((h) => 'HATA: ' + h).join('\n')); process.exit(1); }
 console.log(`Masaüstü = web: ${paket.length} dosya birebir aynı, ${istenen.size} istenen dosya tamam, sürüm ${surum}.`);
+
+// Güncelleme denetimi haftada bir (karar 24 Aralık 2026): kuralın kendisi main.js'ten alınıp denenir.
+{
+  const { readFileSync } = await import('node:fs');
+  const kaynak = readFileSync(new URL('../desktop/main.js', import.meta.url), 'utf8');
+  const parca = /const DENETIM_GUN = \d+;\nconst zamaniMi = .*;/.exec(kaynak)?.[0];
+  if (!parca) { console.error('HATA: desktop/main.js içinde DENETIM_GUN / zamaniMi yok'); process.exit(1); }
+  const { zamaniMi, DENETIM_GUN } = new Function(parca + ' return { zamaniMi, DENETIM_GUN };')();
+  const an = Date.parse('2026-12-24T12:00:00Z'), once = (gun) => new Date(an - gun * 864e5).toISOString();
+  const beklenen = [[undefined, true], ['bozuk', true], [once(-1), true], [once(0.5), false], [once(DENETIM_GUN - 0.1), false], [once(DENETIM_GUN), true]];
+  for (const [son, sonuc] of beklenen) if (zamaniMi(son, an) !== sonuc) { console.error(`HATA: güncelleme zamanı (${son}) ${sonuc} olmalı`); process.exit(1); }
+  console.log(`Güncelleme denetimi ${DENETIM_GUN} günde bir.`);
+}

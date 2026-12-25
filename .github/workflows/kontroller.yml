@@ -28,6 +28,7 @@ jobs:
         run: cd tools && npm ci --no-audit --no-fund
       - name: Derlenmiş sayfalar kaynakla aynı mı
         run: |
+          set -o pipefail   # derleme düşerse tee çıkış kodunu yutmasın (Actions varsayılan kabuğunda pipefail yok)
           cd tools && node i18n/extract.mjs && node i18n/build.mjs | tee /tmp/derleme.txt
           grep -q "çevrilmemiş Türkçe metin 0" /tmp/derleme.txt || (echo "İngilizce sayfada çevrilmemiş metin var." && exit 1)
           cd .. && git diff --exit-code -- index.html en/index.html tools/i18n/en.json || (echo "Sayfalar güncel değil: tools klasöründe i18n/extract.mjs ve i18n/build.mjs çalıştırıp gönder." && exit 1)
@@ -50,6 +51,7 @@ jobs:
           python3 -m http.server 8083 --bind 127.0.0.1 > ekran-sunucu.log 2>&1 &
           sleep 3
           python3 tests/ekran/ekran_testleri.py --adres http://127.0.0.1:8083/ --ayar tests/ekran/ekran.json
+          python3 tests/ekran/zaman_matrisi.py --adres http://127.0.0.1:8083/ --ayar tests/ekran/ekran.json   # zaman matrisi: 38 an (ay/yıl sonu, gece yarısı, vardiya, boş dönem), aynı sunucu
       - name: Masaüstü paketi ve sürümü web ile aynı mı
         run: node desktop/hazirla.mjs && node tools/masaustu-esit.mjs
       - name: Masaüstü uygulaması gerçek videoyla (Electron, TR ve EN, ekran kartsız)
@@ -58,4 +60,7 @@ jobs:
           npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright-core@1.63.0
           xvfb-run -a node tools/e2e/masaustu-test.cjs "$RUNNER_TEMP/pw/node_modules/playwright-core"
       - name: Önbellek adı (sw.js) güncel mi
-        run: node tools/sw-kontrol.mjs "${{ github.event.before || github.event.pull_request.base.sha }}"
+        # PR'da taban base.sha; github.event.before PR'da önceki itmedir (yalnız son itmeye bakardı)
+        run: |
+          node --test tools/sw-kontrol.test.mjs
+          node tools/sw-kontrol.mjs "${{ github.event.pull_request.base.sha || github.event.before }}"
