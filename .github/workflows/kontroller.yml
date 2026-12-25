@@ -50,6 +50,7 @@ jobs:
           python3 -m http.server 8083 --bind 127.0.0.1 > ekran-sunucu.log 2>&1 &
           sleep 3
           python3 tests/ekran/ekran_testleri.py --adres http://127.0.0.1:8083/ --ayar tests/ekran/ekran.json
+          python3 tests/ekran/zaman_matrisi.py --adres http://127.0.0.1:8083/ --ayar tests/ekran/ekran.json   # zaman matrisi: 38 an (ay/yıl sonu, gece yarısı, vardiya, boş dönem), aynı sunucu
       - name: Masaüstü paketi ve sürümü web ile aynı mı
         run: node desktop/hazirla.mjs && node tools/masaustu-esit.mjs
       - name: Masaüstü uygulaması gerçek videoyla (Electron, TR ve EN, ekran kartsız)
