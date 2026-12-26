@@ -2,11 +2,15 @@
 
 **Bir iş istasyonunu videodan, fotoğraftan ya da ölçümden ergonomik olarak değerlendiren uygulama. Türkçe ve İngilizce; tarayıcıda ya da Windows masaüstü uygulaması olarak çalışır. Hesap yok.**
 
-- **Web (Türkçe):** https://durus.ysfdurak.com/
-- **Web (English):** https://durus.ysfdurak.com/en/
-- **Windows masaüstü:** [Sürümler (Releases)](https://github.com/ysfdurak/durus-ergonomi/releases/latest) sayfasından `Durus-…-kurulum.exe` (kurulumlu) ya da `Durus-…-tasinabilir.exe` (kurulumsuz). İnternet gerekmez.
+| | Üç kullanım yolu |
+|---|---|
+| **1. Dene** | [durus.ysfdurak.com](https://durus.ysfdurak.com/) adresini aç, **örnekle dene**'ye bas: kurulum yok, hesap yok. ([English](https://durus.ysfdurak.com/en/)) |
+| **2. Kendi bilgisayarında çalıştır** | Hangisini kullanabiliyorsan; ikisi aynı işi yapar ve aynı yedek dosyasını açar. **Tarayıcı uygulaması:** aynı adresi Chrome ya da Edge'de aç, **Yükle**'yi seç (adres çubuğundaki simge ya da menü → *Yükle*). Kendi penceresinde açılır, internetsiz de çalışır (otomatik nokta bulma, internet varken bir kez kullanıldıktan sonra), yönetici izni istemez. **Windows programı:** [Sürümler](https://github.com/ysfdurak/durus-ergonomi/releases/latest) sayfasından `Durus-…-kurulum.exe` (kurulumlu) ya da `Durus-…-tasinabilir.exe` (kurulumsuz); internet gerekmez. Program imzasız olduğu için Windows ilk açılışta "Tanınmayan yayımcı" uyarısı verir: **Ek bilgi → Yine de çalıştır**. Önce dosyayı `SHA256SUMS.txt` ile doğrulayabilirsin ([nasıl](KURULUM.md)). Görüntüler ve kayıtlar iki sürümde de cihazından çıkmaz. |
+| **3. Kurumda kur** | Tek bilgisayar, Intune/SCCM/GPO ile dağıtım ve BT bilgi tablosu: [KURULUM.md](KURULUM.md). |
 
-> **English:** Duruş is an ergonomic risk analysis app (REBA, RULA, OWAS, QEC, NIOSH lifting equation, KIM, Liberty Mutual, OCRA, ROSA, Nordic questionnaire and more) with Excel/PDF reports. Use it in the browser at durus.ysfdurak.com/en/ or download the Windows app from Releases. Records stay on your device.
+Windows programı tarayıcı sürümünün dosyalarını birebir taşır; her değişiklikte `tools/masaustu-esit.mjs` ikisinin aynı olduğunu denetler.
+
+> **English:** Duruş is an ergonomic risk analysis app (REBA, RULA, OWAS, QEC, NIOSH lifting equation, KIM, Liberty Mutual, OCRA, ROSA, Nordic questionnaire and more) with Excel/PDF reports. **Three ways to use it:** (1) *Try it* at [durus.ysfdurak.com/en/](https://durus.ysfdurak.com/en/), nothing to install; (2) *Run it on your own computer*, whichever you can use: install it from the browser (Chrome or Edge → *Install*; works offline, automatic joint detection after it has been used once online; no administrator rights) or download the Windows program from [Releases](https://github.com/ysfdurak/durus-ergonomi/releases/latest) (unsigned, so Windows shows an "unrecognised publisher" notice: *More info → Run anyway*; verify the file with `SHA256SUMS.txt` first). Both do the same work and open the same backup file; (3) *Deploy it in your organisation*: [KURULUM.md](KURULUM.md). Images and records stay on your device.
 
 ![Duruş analizi: gerçek bir depo videosunda koliyi yerden alan çalışanın eklemleri otomatik bulunmuş; gövde 73°; 12 kg yük ve tekrarla REBA 10](docs/ekran/durus-analizi.webp)
 
