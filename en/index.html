@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-nAel28G8yVHa1lu0y0o9rjiMOUbcf4ZJCsjtlHUTSlc=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-ACUmmtXKQGowpaT7YKXFTS9sLWiIMg5/+HBexvJKaT4=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -881,7 +881,7 @@ const ANG=[
   {k:'neck',n:'Neck',h:'relative to trunk; + forward, − backward',at:'ear'},
   {k:'ua',n:'Upper arm',h:'relative to trunk; + forward raise',at:'sh'},
   {k:'la',n:'Forearm (elbow)',h:'elbow flexion',at:'el'},
-  {k:'wr',n:'Wrist',h:'deviation from straight',at:'wr'},
+  {k:'wr',n:'Wrist',h:'deviation from straight; either direction',at:'wr'},
   {k:'kn',n:'Knee',h:'knee flexion',at:'kn'}];
 // Puanı değiştiren eşikler (REBA ve RULA tablolarındaki açı sınırları).
 const EDGES={trunk:[5,20,60],neck:[5,10,20],ua:[20,45,90],la:[60,100],wr:[5,15],kn:[30,60]};
@@ -964,7 +964,7 @@ function calcREBA(a,j){
   if(a.kn!=null&&!sitting(j)){if(a.kn>60)l+=2; else if(a.kn>=30)l+=1;}
   let u=uaBase(a.ua); if(j.uaAbd)u++; if(j.uaRaised)u++; if(j.uaSupported)u--;
   let la=1; if(a.la!=null)la=(a.la>=60&&a.la<=100)?1:2;
-  let w=1; if(a.wr!=null)w=a.wr<=15?1:2; if(j.wristDev)w++;
+  let w=1; if(a.wr!=null)w=Math.abs(a.wr)<=15?1:2; if(j.wristDev)w++; // bilek: fleksiyon YA DA ekstansiyon; eksi açı (geriye bükme) nötr sayılıyordu (27 Aralık 2026)
   t=clamp(t,1,5); n=clamp(n,1,3); l=clamp(l,1,4); u=clamp(u,1,6); w=clamp(w,1,3);
   const kg=+j.loadKg||0, load=(kg<5?0:kg<=10?1:2)+(j.shock?1:0);
   const tA=REBA_A[n-1][t-1][l-1], A=clamp(tA+load,1,12);
@@ -980,7 +980,7 @@ function calcREBA(a,j){
 function calcRULA(a,j){
   let u=uaBase(a.ua); if(j.uaAbd)u++; if(j.uaRaised)u++; if(j.uaSupported)u--; u=clamp(u,1,6);
   let la=1; if(a.la!=null)la=(a.la>=60&&a.la<=100)?1:2; if(j.laMidline)la++; la=clamp(la,1,3);
-  let w=1; if(a.wr!=null)w=a.wr<=5?1:a.wr<=15?2:3; if(j.wristDev)w++; w=clamp(w,1,4);
+  let w=1; if(a.wr!=null){const v=Math.abs(a.wr); w=v<=5?1:v<=15?2:3;} if(j.wristDev)w++; w=clamp(w,1,4); // bilek iki yönde aynı puanlanır
   const wt=j.wristTwistEnd?2:1, sr=j.actStatic||j.actRepeat, mu=sr?1:0, kg=+j.loadKg||0;
   const fo=j.shock?3:kg<2?0:kg<=10?(sr?2:1):(sr?3:2);
   const tA=RULA_A[u-1][la-1][w-1][wt-1], D=tA+mu+fo;
@@ -3142,7 +3142,7 @@ function durusModel(rec,mt){
     const kg=+j.loadKg||0; bol(sol,'Load / force · '+fmtN(kg)+' kg'); sira(sol,0,[['Less than 5 kg',0],['5–10 kg',1],['More than 10 kg',2]],kg<5?0:kg<=10?1:2,[[j.shock,'Shock or rapid build-up of force','+1']]); top(sol,`SCORE A = Table A ${REBA_A[p.neck-1][p.trunk-1][p.legs-1]} + load ${p.load}`,p.A);
     bol(sag,'Upper arms','ua'); sira(sag,0,USTKOL,uq,UEK); top(sag,'Upper arm score',p.ua);
     bol(sag,'Lower arms','la'); sira(sag,0,[['60–100° flexion',1],['Less than 60° or more than 100° flexion',2]],p.la-1); top(sag,'Lower arm score',p.la);
-    bol(sag,'Wrists','wr'); sira(sag,0,[['0–15° flexion or extension',1],['More than 15° flexion or extension',2]],a.wr!=null&&a.wr>15?1:0,[[j.wristDev,'If deviated or twisted','+1']]); top(sag,'Wrist score',p.wr);
+    bol(sag,'Wrists','wr'); sira(sag,0,[['0–15° flexion or extension',1],['More than 15° flexion or extension',2]],a.wr!=null&&Math.abs(a.wr)>15?1:0,[[j.wristDev,'If deviated or twisted','+1']]); top(sag,'Wrist score',p.wr);
     bas(sag,'TABLE B','gb'); sag.push([{t:'Lower arms',s:1,f:'gr',b:1},...[1,2].map(x=>({t:String(x),s:3,h:'c',b:1,f:x===p.la?'on':'gr'}))]); sag.push([{t:'Wrist',s:1,f:'gr',b:1},...[0,1].flatMap(x=>[1,2,3].map(y=>({t:String(y),s:1,h:'c',b:1,f:x+1===p.la&&y===p.wr?'on':'gr'})))]);
     for(let u=1;u<=6;u++)sag.push([{t:'Upper arm '+u,s:1,b:1,f:u===p.ua?'on':'gr'},...[0,1].flatMap(l=>[0,1,2].map(w=>{const on=u===p.ua&&l+1===p.la&&w+1===p.wr; return {t:isr(on,String(REBA_B[l][u-1][w])),s:1,h:'c',b:on,f:on?'sec':''};}))]);
     bol(sag,'Coupling'); sira(sag,0,[['Good: well-fitting handle and a mid-range power grip',0],['Fair: hand hold not ideal, or coupling via another part of the body',1],['Poor: hand hold not acceptable although possible',2],['Unacceptable: awkward, unsafe grip, no handles',3]],p.cp); top(sag,`SCORE B = Table B ${REBA_B[p.la-1][p.ua-1][p.wr-1]} + coupling ${p.cp}`,p.B);
@@ -3156,7 +3156,7 @@ function durusModel(rec,mt){
     bas(sol,'GROUP A · arm and wrist','ga'); bas(sag,'GROUP B · neck, trunk and legs','gb'); cizim(sol,[['ua',4],['la',3],['wr',3]]); cizim(sag,[['neck',7],['trunk',6]]);
     bol(sol,'Upper arms','ua'); sira(sol,0,USTKOL,uq,UEK); top(sol,'Upper arm score',p.ua);
     bol(sol,'Lower arms','la'); sira(sol,0,[['60–100° flexion',1],['Less than 60° or more than 100° flexion',2]],a.la==null||a.la>=60&&a.la<=100?0:1,[[j.laMidline,'Arm crosses the midline or works out to the side','+1']]); top(sol,'Lower arm score',p.la);
-    bol(sol,'Wrists','wr'); sira(sol,0,[['Neutral',1],['0–15° flexion or extension',2],['More than 15° flexion or extension',3]],a.wr==null||a.wr<=5?0:a.wr<=15?1:2,[[j.wristDev,'If deviated','+1']]); top(sol,'Wrist score',p.wr);
+    bol(sol,'Wrists','wr'); sira(sol,0,[['Neutral',1],['0–15° flexion or extension',2],['More than 15° flexion or extension',3]],a.wr==null||Math.abs(a.wr)<=5?0:Math.abs(a.wr)<=15?1:2,[[j.wristDev,'If deviated','+1']]); top(sol,'Wrist score',p.wr);
     bol(sol,'Wrist twist'); sira(sol,0,[['In mid-range',1],['At or near the end of range',2]],p.wt-1);
     bas(sol,'TABLE A','ga'); sol.push([{t:'Wrist',s:2,f:'gr',b:1},...[1,2,3,4].map(x=>({t:String(x),s:2,h:'c',b:1,f:x===p.wr?'on':'gr'}))]); sol.push([{t:'Upper arm',s:1,f:'gr',b:1,k:1},{t:'Lower arm',s:1,f:'gr',b:1,k:1},...[1,2,3,4].flatMap(x=>[1,2].map(y=>({t:'Twist '+y,s:1,h:'c',k:1,f:x===p.wr&&y===p.wt?'on':'gr'})))]);
     RULA_A.forEach((U,u)=>U.forEach((L,l)=>{const r=u+1===p.ua&&l+1===p.la; sol.push([{t:String(u+1),s:1,h:'c',b:1,f:r?'on':'gr'},{t:String(l+1),s:1,h:'c',b:1,f:r?'on':'gr'},...L.flatMap((W,w)=>W.map((x,t)=>{const on=r&&w+1===p.wr&&t+1===p.wt; return {t:isr(on,String(x)),s:1,h:'c',b:on,f:on?'sec':''};}))]);}));

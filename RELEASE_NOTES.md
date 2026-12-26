@@ -2,6 +2,11 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# Sıradaki sürüm (yayımlanmadı)
+
+- **Geriye bükülen bilek:** elle ya da çizime dokunarak girilen eksi bilek açısı (geriye bükme) REBA ve RULA'da düz bilek sayılıyordu; çizim "2" ya da "3" derken puan 1 hesaplanıyordu. Bilek artık iki yönde aynı puanlanır: REBA'da 15°'ye kadar 1, üstü 2; RULA'da nötr 1, 15°'ye kadar 2, üstü 3. Çalışma kâğıdındaki bilek satırı da doğru satırı işaretler. Otomatik ölçüm eksi bilek açısı üretmediği için fotoğraftan ölçülen kayıtlar değişmez; eksi bilek açısı elle girilmiş kayıtların puanı aynı kalır ya da yükselir.
+- **English:** a negative wrist angle (bent backwards), typed or picked on the angle drawing, was scored as a straight wrist in REBA and RULA. The wrist is now scored the same in both directions.
+
 # 2026-12-25 (web ve masaüstü 2.0.20) · Binlerce fotoğraflı kayda yer var
 
 - **Yer:** kayıt alanı 523. fotoğraflı kayıtta doluyordu. Küçük resimler de tarayıcının büyük deposuna geçti; 1.500 fotoğraflı kayıt artık bu alanın altıda birini kaplıyor. Eski kayıtlar ilk açılışta kendiliğinden taşınır, yedeğe yine girer.
