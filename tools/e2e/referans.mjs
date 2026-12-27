@@ -14,14 +14,14 @@ export function reba(a,j){
   let n=(a.neck>=-5&&a.neck<=20)?1:2; if(j.neckTwist||j.neckSide)n++;
   let l=['stand1','kneel'].includes(j.legMode)?2:1; if(!['sit','sit2'].includes(j.legMode))l+=a.kn>60?2:a.kn>=30?1:0;   // NTP 601: diz eklemesi oturana uygulanmaz
   let u=ua(a.ua); if(j.uaAbd)u++; if(j.uaRaised)u++; if(j.uaSupported)u--;
-  const la=(a.la>=60&&a.la<=100)?1:2, w=(a.wr<=15?1:2)+(j.wristDev?1:0);
+  const la=(a.la>=60&&a.la<=100)?1:2, w=(Math.abs(a.wr)<=15?1:2)+(j.wristDev?1:0);   // bilek: 0–15° fleksiyon YA DA ekstansiyon 1, 15° üstü (iki yönde) 2
   const kg=j.loadKg, load=(kg<5?0:kg<=10?1:2)+(j.shock?1:0);
   const A=c(RA[c(n,1,3)][c(t,1,5)-1][c(l,1,4)-1]+load,1,12), B=c(RB[la][c(u,1,6)-1][c(w,1,3)-1]+j.coupling,1,12);
   return RC[A-1][B-1]+(j.actStatic?1:0)+(j.actRepeat?1:0)+(j.actRapid?1:0);
 }
 export function rula(a,j){
   let u=ua(a.ua); if(j.uaAbd)u++; if(j.uaRaised)u++; if(j.uaSupported)u--; u=c(u,1,6);
-  const la=((a.la>=60&&a.la<=100)?1:2)+(j.laMidline?1:0), w=c((a.wr<=5?1:a.wr<=15?2:3)+(j.wristDev?1:0),1,4);
+  const la=((a.la>=60&&a.la<=100)?1:2)+(j.laMidline?1:0), w=c((Math.abs(a.wr)<=5?1:Math.abs(a.wr)<=15?2:3)+(j.wristDev?1:0),1,4);   // bilek: nötr 1, 0–15° iki yönde 2, 15° üstü iki yönde 3
   const sr=j.actStatic||j.actRepeat, mu=sr?1:0, kg=j.loadKg, fo=j.shock?3:kg<2?0:kg<=10?(sr?2:1):(sr?3:2);
   const D=UA_A[u][la-1][w-1][j.wristTwistEnd?1:0]+mu+fo;
   let n=a.neck<-5?4:a.neck<=10?1:a.neck<=20?2:3; if(j.neckTwist)n++; if(j.neckSide)n++;   // RULA: dönme ve yana eğilme ayrı ayrı +1
