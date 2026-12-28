@@ -1,0 +1,64 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type=module>
+import * as T from 'three';import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
+const V=T.Vector3,D=Math.PI/180;const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(960,720);r.shadowMap.enabled=true;r.outputColorSpace=T.SRGBColorSpace;document.body.append(r.domElement);
+let S,av,B,bind,bilgi;const cam=new T.PerspectiveCamera(50,960/720,.05,60);
+const TX={};const tl=new T.TextureLoader();
+async function doku(u){const t=await tl.loadAsync(u);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;return t;}
+window.kur=async(ad,dos)=>{ // dos: doku dosyaları
+  S=new T.Scene();const m=new T.LoadingManager();m.setURLModifier(u=>/\.fbx/.test(u)?u:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+  av=await new FBXLoader(m).loadAsync('/av/'+ad+'/a.fbx');const mats=[];
+  const t={};for(const f of dos)t[f]=await doku('/av/'+ad+'/'+f);
+  const sec=n=>{n=n.toLowerCase();for(const k of['opacity','helmet','tools','head','body'])if(n.includes(k)){const f=dos.find(x=>x.includes(k));if(f)return[f,k];}return[dos.find(x=>x.includes('body')),'body'];};
+  av.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;const f=x=>{const[u,k]=sec(x.name);mats.push(x.name+'>'+k);return new T.MeshStandardMaterial({map:t[u],roughness:.85,name:k,transparent:k==='opacity',alphaTest:k==='opacity'?.4:0,side:k==='opacity'?T.DoubleSide:T.FrontSide});};o.material=Array.isArray(o.material)?o.material.map(f):f(o.material);}});
+  const b0=new T.Box3().setFromObject(av),h=b0.max.y-b0.min.y;if(h>10)av.scale.multiplyScalar(.01);S.add(av);av.updateMatrixWorld(true);
+  B={};av.traverse(o=>{if(o.isBone)B[o.name.replace(/^Bip01_?\s*/,'').replace(/[\s_]/g,'')||'Root']=o;});
+  bind={};for(const k in B)bind[k]=[B[k].quaternion.clone(),B[k].position.clone()];
+  // kulak ve burun: baş malzemesindeki en yanda ve en önde duran köşeler, baş kemiğine göre saklanır
+  const P=k=>B[k].getWorldPosition(new V());const lat=P('LUpperArm').sub(P('RUpperArm')).normalize(),fw=new V().crossVectors(lat,new V(0,1,0)).normalize();
+  let L=null,R=null,N=null;const hd=P('Head');
+  av.traverse(o=>{if(!o.isSkinnedMesh)return;const g=o.geometry,p=g.attributes.position,gr=g.groups.length?g.groups:[{start:0,count:g.index?g.index.count:p.count,materialIndex:0}],mm=Array.isArray(o.material)?o.material:[o.material];
+    for(const q of gr){if(mm[q.materialIndex].name!=='head')continue;for(let i=q.start;i<q.start+q.count;i++){const j=g.index?g.index.getX(i):i,v=o.getVertexPosition(j,new V());o.localToWorld(v);const d=v.clone().sub(hd);if(d.y<.02||d.y>.14)continue;const x=d.dot(lat),z=d.dot(fw);if(Math.abs(x)<.05&&(!N||z>N[0]))N=[z,v.clone()];if(z>-.03&&z<.05){if(!L||x>L[0])L=[x,v.clone()];if(!R||x<R[0])R=[x,v.clone()];}}}});
+  bilgi={};for(const[k,x]of[['ear7',L],['ear8',R],['nose',N]])bilgi[k]=B.Head.worldToLocal(x[1].clone());
+  S.add(new T.HemisphereLight(0xffffff,0x887766,1.6));const g=new T.DirectionalLight(0xffffff,2);g.position.set(2,4,3);g.castShadow=true;g.shadow.mapSize.set(1024,1024);S.add(g);
+  window.sahne=new T.Group();S.add(window.sahne);return{mats,h,kemik:Object.keys(B).slice(0,70),ear:[L[0],R[0],N[0]],fw:fw.toArray()};};
+const wp=k=>B[k].getWorldPosition(new V());
+function don(b,ax,deg){b.updateWorldMatrix(true,false);const w=b.getWorldQuaternion(new T.Quaternion()),q=new T.Quaternion().setFromAxisAngle(ax,deg*D).multiply(w),p=b.parent.getWorldQuaternion(new T.Quaternion()).invert();b.quaternion.copy(p.multiply(q));b.updateMatrixWorld(true);}
+function yon(b,c,dir){const d=wp(c).sub(wp(b)).normalize(),q=new T.Quaternion().setFromUnitVectors(d,dir.clone().normalize()),w=B[b].getWorldQuaternion(new T.Quaternion()),p=B[b].parent.getWorldQuaternion(new T.Quaternion()).invert();B[b].quaternion.copy(p.multiply(q.multiply(w)));B[b].updateMatrixWorld(true);}
+const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+window.poz=(p,cs)=>{ // p: duruş, cs: {az,h,uz,tohum,masa}
+  for(const k in B){B[k].quaternion.copy(bind[k][0]);B[k].position.copy(bind[k][1]);}av.position.set(0,0,0);av.rotation.set(0,0,0);av.updateMatrixWorld(true);
+  const Y=new V(0,1,0);let lat=wp('LUpperArm').sub(wp('RUpperArm'));lat.y=0;lat.normalize();const fw=new V().crossVectors(lat,Y).normalize(); // lat: sol taraf
+  const sp=['Spine','Spine1','Spine2'].filter(k=>B[k]);const pay=.45;
+  don(B.Pelvis,lat,p.trunk*pay);for(const k of sp){don(B[k],lat,p.trunk*(1-pay)/sp.length);}
+  const eks=()=>wp('Neck').sub(wp('Pelvis')).normalize();
+  for(const k of sp){don(B[k],fw,p.side/sp.length);don(B[k],eks(),p.twist/sp.length);}
+  const mid=(a,b)=>wp(a).add(wp(b)).multiplyScalar(.5);const tu=mid('LUpperArm','RUpperArm').sub(mid('LThigh','RThigh')).normalize();
+  const om=wp('LUpperArm').sub(wp('RUpperArm'));const lt=om.sub(tu.clone().multiplyScalar(om.dot(tu))).normalize(),on=new V().crossVectors(lt,tu).normalize();
+  for(const s of['L','R']){const u=s==='L'?p.uaL:p.uaR,l=s==='L'?p.laL:p.laR,yan=s==='L'?1:-1;
+    const dir=(a)=>tu.clone().multiplyScalar(-Math.cos(a*D)).add(on.clone().multiplyScalar(Math.sin(a*D)));
+    const ab=v=>v.multiplyScalar(Math.cos(p.abd*D)).add(lt.clone().multiplyScalar(yan*Math.sin(p.abd*D)));
+    yon(s+'UpperArm',s+'Forearm',ab(dir(u)));yon(s+'Forearm',s+'Hand',ab(dir(u+l)));yon(s+'Hand',s+'Finger2',ab(dir(u+l+p.wr)));
+    const bd=(a,yy)=>Y.clone().multiplyScalar(-Math.cos(a*D)).add(fw.clone().multiplyScalar(Math.sin(a*D))).add(lat.clone().multiplyScalar(yan*yy));
+    const kn=s==='L'?p.knL:p.knR,ad=s==='L'?p.adim:-p.adim;yon(s+'Thigh',s+'Calf',bd(kn*.55+ad,.06));yon(s+'Calf',s+'Foot',bd(-kn*.45+ad,.03));yon(s+'Foot',s+'Toe0',fw.clone().add(new V(0,-.35,0)));}
+  don(B.Neck,lat,p.neck*.5);don(B.Head,lat,p.neck*.5);
+  const alt=Math.min(...['LFoot','RFoot','LToe0','RToe0'].map(k=>wp(k).y));av.position.y-=alt-.05;av.updateMatrixWorld(true);
+  // sahne
+  const q=rnd(cs.tohum*7919+13);while(sahne.children.length)sahne.remove(sahne.children[0]);
+  const c=new V().addVectors(mid('LThigh','RThigh'),mid('LUpperArm','RUpperArm')).multiplyScalar(.5);
+  const a=cs.az*D,yn=fw.clone().multiplyScalar(Math.cos(a)).add(lat.clone().multiplyScalar(-Math.sin(a))); // 0 ön, 90 sağ yan
+  cam.position.copy(new V(c.x,0,c.z).add(yn.clone().multiplyScalar(cs.uz)));cam.position.y=cs.h;cam.lookAt(new V(c.x,cs.h<1.8?Math.min(cs.h,1.05):.95,c.z));cam.updateMatrixWorld(true);
+  const renk=()=>new T.Color().setHSL(q(),.15+.4*q(),.35+.35*q());S.background=renk();
+  const ekle=(w,h,d,x,y,z,col)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:col,roughness:.9}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;sahne.add(m);return m;};
+  ekle(14,.02,14,c.x,-.01,c.z,new T.Color().setHSL(.08,.05,.35+.3*q()));
+  const sag=new V().crossVectors(yn,Y);const ger=(s,d)=>new V(c.x,0,c.z).add(yn.clone().multiplyScalar(-d)).add(sag.clone().multiplyScalar(s));
+  for(let i=0;i<26;i++){const g=ger((q()-.5)*7,1.6+q()*1.6),s=.25+q()*.55,m=ekle(s,s*(.6+q()),s,g.x,q()*2.4,g.z,renk());m.rotation.y=a+q();}
+  if(cs.masa){const g=new V(c.x,0,c.z).add(fw.clone().multiplyScalar(.62));const m=ekle(.7,.85,1.5,g.x,.425,g.z,renk());m.rotation.y=Math.atan2(fw.z,-fw.x)*-1;m.rotation.y=Math.atan2(-fw.z,fw.x);}
+  r.render(S,cam);
+  const ear=k=>B.Head.localToWorld(bilgi[k].clone()),hd=(s,f)=>wp(s+'Finger'+f);
+  const N={0:ear('nose'),7:ear('ear7'),8:ear('ear8')};for(const[s,o]of[['L',0],['R',1]]){N[11+o]=wp(s+'UpperArm');N[13+o]=wp(s+'Forearm');N[15+o]=wp(s+'Hand');N[17+o]=hd(s,4);N[19+o]=hd(s,1);N[23+o]=wp(s+'Thigh');N[25+o]=wp(s+'Calf');N[27+o]=wp(s+'Foot');}
+  const W={},P2={};for(const k in N){const v=N[k];W[k]={x:v.x,y:-v.y,z:-v.z};const s=v.clone().project(cam);P2[k]={x:(s.x+1)/2,y:(1-s.y)/2};}
+  return{W,P2};};
+window.hazir=1;
+</script>

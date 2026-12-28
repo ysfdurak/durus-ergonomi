@@ -441,6 +441,41 @@ def test_makale_kareleri(b, base):
     y, on = M(); denetle(y == '' and not on, '"Hayır" soruyu kapatır, puana girmez')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_acisi_bilinen_kareler(b, base):
+    print('Açısı bilinen kareler: otomatik açı hatası, açı birleştirme kuralı, nokta taşıma, ikinci ölçüm uyarısı (28 Aralık 2026)')
+    pg = yeni_sayfa(b, base + '#posture', 1280, 900, 'tr-TR'); kl = os.path.join(KOK, 'tools', 'e2e', 'acili-kareler')
+    K = json.load(open(os.path.join(kl, 'acilar.json'), encoding='utf-8')); hata = {'trunk': [], 'neck': [], 'kn': []}
+    for k in K:
+        if pg.evaluate('!!window.__durus.cur'): pg.evaluate("document.querySelector('#cancelBtn').click()")
+        pg.evaluate("document.querySelector('[data-work=fixed]').click()"); pg.set_input_files('#fileIn', os.path.join(kl, k['kare'])); pg.wait_for_timeout(900)
+        pg.click('#autoBtn'); pg.wait_for_function("!document.querySelector('#autoBtn').disabled", timeout=90000)
+        r = pg.evaluate("()=>{const c=window.__durus.cur;return Object.keys(c.points||{}).length?{a:window.__durus.postureCompute(c).a,s:c.side,o:c.oran}:null}")
+        if not r: continue
+        for x in hata:
+            if r['a'].get(x) is not None and k[r['s']].get(x) is not None: hata[x].append(abs((r['a'][x] - k[r['s']][x] + 540) % 360 - 180))
+    ort = {x: sorted(v)[len(v) // 2] for x, v in hata.items()}; print('   ', {x: [round(e) for e in v] for x, v in hata.items()})
+    denetle(len(hata['trunk']) >= 7, f"sekiz karenin en az yedisinde gövde okundu ({len(hata['trunk'])})")
+    denetle(ort['trunk'] <= 10 and ort['neck'] <= 15 and ort['kn'] <= 18, f"ortanca hata sınırda: gövde {ort['trunk']:.0f}°, boyun {ort['neck']:.0f}°, diz {ort['kn']:.0f}°")
+    # Kural: oranı olan kayıt yeni, olmayan eski kuralla açılır
+    h = lambda yan, oran: pg.evaluate("([yan,oran])=>{const r=window.__durus.postureCompute({type:'posture',ov:{},adj:{...window.__durus.ADJ0,work:'fixed'},facing:1,yan,...(oran==null?{}:{oran}),a3:{trunk:40,neck:5,ua:50,la:60,wr:30,kn:40},points:{hip:{x:0,y:100},sh:{x:0,y:0},ear:{x:20,y:-34.64},kn:{x:0,y:200},an:{x:0,y:300}}});return [r.a.trunk,r.a.neck,r.a.kn].map(Math.round)}", [yan, oran])
+    denetle([h(True, .1), h(False, .6), h(False, 1.0)] == [[0, 5, 0], [20, 5, 0], [20, 5, 20]], f'boyun hep 3B, gövde çaprazda orta, diz önden bakışa kadar çizimden ({[h(True, .1), h(False, .6), h(False, 1.0)]})')
+    denetle([h(True, None), h(False, None)] == [[0, 30, 0], [40, 5, 40]], f'eski kayıt eski kuralla ({[h(True, None), h(False, None)]})')
+    y = pg.evaluate("()=>{const r=window.__durus.postureCompute({type:'posture',ov:{},adj:{...window.__durus.ADJ0,work:'fixed'},facing:1,oran:1,a3:{trunk:80},points:{hip:{x:0,y:100},sh:{x:0,y:0}}});return Math.round(r.a.trunk)}")
+    denetle(y == 80, f'iki okuma 60 dereceden çok ayrılınca ortası alınmıyor ({y})')
+    # Yandan görünen kare (4.jpg) yeniden açılır
+    pg.evaluate("document.querySelector('#cancelBtn').click()"); pg.evaluate("document.querySelector('[data-work=fixed]').click()"); pg.set_input_files('#fileIn', os.path.join(kl, '4.jpg')); pg.wait_for_timeout(900)
+    pg.click('#autoBtn'); pg.wait_for_function("!document.querySelector('#autoBtn').disabled", timeout=90000)
+    # Ayak noktası taşınınca yalnız diz çizimden okunur; boyun değişmez
+    pg.evaluate("()=>{const c=window.__durus.cur;c.oran=.1;c.a3={...c.a3,neck:33,kn:77};c.sapan=[{k:'trunk',a:20,b:48}];document.querySelector('[data-adj=shock]').dispatchEvent(new Event('change'))}")
+    denetle('Gövde açısı kesin değil' in pg.inner_text('#pWarn') and '20° ve 48°' in pg.inner_text('#pWarn'), 'iki ölçüm ayrılınca iki açı da yazıyor')
+    kut = pg.evaluate("()=>{const e=document.querySelector('#cv');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),p=window.__durus.cur.points.an;return p?[r.left+p.x*r.width/e.width,r.top+p.y*r.height/e.height]:null}")
+    denetle(kut is not None, 'son karede ayak bileği noktası var')
+    if kut:
+        pg.mouse.move(*kut); pg.mouse.down(); pg.mouse.move(kut[0] + 14, kut[1] + 4, steps=3); pg.mouse.up(); pg.wait_for_timeout(200)
+        z = pg.evaluate("()=>{const c=window.__durus.cur;return [c.a3.neck,c.a3.kn??null,Math.round(window.__durus.postureCompute(c).a.neck),c.sapan??null]}")
+        denetle(z == [33, None, 33, None], f'ayak bileği taşınınca boyun aynı, diz çizimden, uyarı kalkıyor ({z})')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_ondalik_virgul(b, base):
     print('Dökümlerde ondalık: Türkçede virgül, İngilizcede nokta (gürültü rehberindeki 83,9 dB(A) noktalı çıkmıştı)')
     for dil, url, bek, yanlis in (('tr', base, '83,9 dB(A)', '83.9'), ('en', base + 'en/', '83.9 dB(A)', '83,9')):

@@ -197,7 +197,7 @@ Gerekçe basit: farklı yöntemle ya da daha hafif yükle ölçülen "sonra" de�
 
 | Kontrol | Ne sınar |
 |---|---|
-| `tools/e2e/arayuz-test.py` | 41 sınama, gerçek tarayıcı: yöntem seçimi, taşma, video tarama, yeniden ölçüm, dolu depo, yardım metni |
+| `tools/e2e/arayuz-test.py` | 46 sınama, gerçek tarayıcı: yöntem seçimi, taşma, video tarama, yeniden ölçüm, dolu depo, yardım metni |
 | `tablo-karsilastir.mjs` | REBA ve RULA tablolarının her hücresi, yayımlanmış tabloyla |
 | `puan-karsilastir.mjs`, `yayimlanmis-ornekler.mjs` | REBA, RULA, NIOSH hesabı |
 | `aci3b-kontrol.mjs`, `lux-kontrol.mjs` | 3B açılar, aydınlatma değerleri |
@@ -218,6 +218,32 @@ Gerekçe basit: farklı yöntemle ya da daha hafif yükle ölçülen "sonra" de�
 
 **Burada bir test daha yapalım:** Aynı on kareyi iki kişi ayrı ayrı işaretlesin, puan farkına bakılsın. Hesap doğru, ölçüm farkı bilinmiyor.
 
+### Otomatik açı ne kadar şaşıyor? (28 Aralık 2026)
+
+Gerçek fotoğrafta doğru açıyı bilmediğimiz için hatayı ölçemiyorduk. Tersinden gittik: insan modelini bilinen açıda pozladık, bilinen yönden
+çizdik ve programa okuttuk (`tools/aci-sinavi/`). Kural 6 kişinin 432 karesinde yazıldı, hiç kullanılmamış 3 kişinin 216 karesinde sınandı.
+
+| Açı | 20°'den büyük hata, eski | yeni |
+|---|---|---|
+| Gövde | %17 | %10 |
+| Boyun | %23 | %17 |
+| Dirsek | %32 | %25 |
+| Bilek | %11 | %6 |
+| Diz | %16 | %11 |
+| Üst kol | %26 | %26 |
+
+**Neden iki okuma var?** Model her eklemi hem resimde (2B) hem tahmini uzayda (3B) verir. Yandan bakışta 2B diz ve bilek için çok iyidir. Boyunda
+kötüdür: kol öne uzanınca yakın omuz da öne gelir ve 2B bunu boyun eğilmesi sanır. Önden bakışta 2B gövdeyi az, 3B çok eğik gösterir; ortası
+gerçeğe daha yakın çıkar. `aciBirlestir` bu seçimi yapar.
+
+**Denendi, alınmadı:**
+- **Büyük model** (28 MB, orta boy 6 MB): gövdede biraz iyi (%13 yerine %12), boyunda çok kötü (20° üstü hata %22 yerine %57); iki kat yavaş.
+- **Aynı kareyi birkaç kez ölçüp ortalamak:** hata küçülmedi. Hata rastgele değil, aynı yöne kayıyor. Ama iki ölçümün ayrışması yanlışı haber veriyor: gövdede 20°'den çok ayrılanların %58'i, 10°'den az ayrılanların %3'ü 20°'den fazla yanlıştı. Uyarı buradan geldi.
+- **Videoda komşu karelerin ortancası:** 96 kısa dizide fark 0,3° oldu; taramayı 3–5 kat yavaşlatmaya değmez.
+
+**Hangi yönden çekmeli?** Yandan. Gövdede tipik hata yandan 2°, çaprazdan 8°, önden 13°. **Sınırı:** kareler üretilmiş; toz, kapanma ve gerçek
+kıyafet kırışığı yok. Gerçek fotoğrafta küçük bir kontrol hâlâ gerekli.
+
 ### Sorun giderme
 
 | Belirti | Olası neden | Ne yap |
@@ -232,7 +258,7 @@ Gerekçe basit: farklı yöntemle ya da daha hafif yükle ölçülen "sonra" de�
 
 - Poz tahmini yardımcıdır. Puanlar ergonomi uzmanınca doğrulanmadı.
 - Kayıt tek cihazdadır.
-- Videodan okunan açı, uzman ölçümüyle karşılaştırılmadı.
+- Otomatik açı üretilmiş karelerde ölçüldü; gerçek fotoğrafta uzman ölçümüyle karşılaştırılmadı. En zayıf açı üst kol.
 - Sonuç karar desteğidir; İSG uzmanının değerlendirmesinin yerine geçmez.
 
 ## 9. Sorular ve cevaplar
