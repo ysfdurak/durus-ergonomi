@@ -18,4 +18,4 @@ export const med=x=>{const s=[...x].sort((a,b)=>a-b),n=s.length;return n?(n%2?s[
 const or=(a,b,w=.5)=>a==null?b:b==null?a:Math.abs(fark(b,a))>60?b:a+fark(b,a)*w;
 // Yeni kural: her açı en az şaşan okumadan
 export function yeni(m,W,H,rs){const r=prog(m,W,H,rs);if(!r||!r.a3)return r;const o=r.oran,A=r.a2,B=r.a3,a={};
- a.trunk=o<.35?A.trunk??B.trunk:or(A.trunk,B.trunk,2/3);a.neck=B.neck??A.neck;a.ua=o<.5?A.ua??B.ua:B.ua??A.ua;a.la=o<.5?A.la??B.la:or(A.la,B.la);a.wr=o<.5?A.wr??B.wr:or(A.wr,B.wr);a.kn=A.kn??B.kn;if(o>=.7&&B.kn!=null&&B.kn>a.kn)a.kn=B.kn;return{...r,a};}
+ a.trunk=o<.35?A.trunk??B.trunk:or(A.trunk,B.trunk,2/3+Math.max(0,Math.min(1,(Math.abs(B.trunk)-15)/20))/3);a.neck=B.neck??A.neck;a.ua=o<.5?A.ua??B.ua:B.ua??A.ua;a.la=o<.5?A.la??B.la:or(A.la,B.la);a.wr=o<.5?A.wr??B.wr:or(A.wr,B.wr);a.kn=A.kn??B.kn;if(o>=.7&&B.kn!=null&&B.kn>a.kn)a.kn=B.kn;return{...r,a};}

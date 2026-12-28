@@ -225,7 +225,7 @@ Gerçek fotoğrafta doğru açıyı bilmediğimiz için hatayı ölçemiyorduk. 
 
 | Açı | 20°'den büyük hata, eski | yeni |
 |---|---|---|
-| Gövde | %17 | %12 |
+| Gövde | %17 | %16 |
 | Boyun | %23 | %17 |
 | Dirsek | %32 | %25 |
 | Bilek | %11 | %6 |
@@ -243,16 +243,24 @@ orada büyük olan alınır. `aciBirlestir` bu seçimi yapar.
 - **Videoda komşu karelerin ortancası:** 96 kısa dizide fark 0,3° oldu; taramayı 3–5 kat yavaşlatmaya değmez.
 
 **Gerçek videoda da tutuyor mu? (29 Aralık 2026)** Stanford OpenCap'in açık sınama verisi: iki gerçek kişi, çömelme, kol kaldırma, yürüme;
-aynı an birkaç telefondan çekilmiş, eklemler bu görüntülerin birleşiminden 3B hesaplanmış. 808 karede ortalama hata:
+aynı an birkaç telefondan çekilmiş, eklemler bu görüntülerin birleşiminden 3B hesaplanmış. 805 karede ortalama hata:
 
 | Çekim yönü | Gövde, eski → yeni | Üst kol | Dirsek, eski → yeni | Diz, eski → yeni |
 |---|---|---|---|---|
-| Yandan | 3,7° → 3,2° | 5° | 9° → 8° | 6° → 6° |
-| Çaprazdan | 4,0° → 5,8° | 10° | 16° → 9° | 9° → 8° |
-| Önden | 12,0° → 7,0° | 20° | 6° → 8° | 13° → 13° |
+| Yandan | 5,0° → 4,3° | 7° | 9° → 8° | 8° → 9° |
+| Çaprazdan | 4,6° → 5,2° | 12° | 17° → 9° | 9° → 9° |
+| Önden | 7,8° → 5,2° | 16° | 6° → 8° | 12° → 12° |
 
 **Gerçek video neyi değiştirdi?** Yalnız üretilmiş karelere bakınca diz için çizim (2B) seçilebilirdi. Gerçekte önden bakışta çizim, 30°'den çok
-bükülü 245 dizin 189'unu düz gösterdi. Gövdede de 3B'nin payı yarıdan üçte ikiye çıktı. Üretilmiş veri yön gösterir, son sözü gerçek veri söyler.
+bükülü 275 dizin 219'unu düz gösterdi. Gövdede de yarı yarıya karışım çapraz çekimi kötüleştiriyordu; şimdi 3B'nin payı dik duruşta üçte iki, kişi
+eğildikçe tama çıkıyor. Üretilmiş veri yön gösterir, son sözü gerçek veri söyler.
+
+**YouTube'daki depo görüntüleri:** 10 iş güvenliği videosunun kapak karesinde kişi ve eklemler hepsinde yerine oturdu (gözle bakıldı; doğru açı
+bilinmediği için ölçüm sayılmaz, bazıları yapay zekâ üretimi olabilir). Önden eğilmiş iki kişide çizim gövdeyi yanlış okuyordu; program 3B'yi aldı ve
+"açı kesin değil" diye uyardı.
+
+**Referansa da güvenme, sına:** ilk karşılaştırmada dik duran kişi 9° geriye yatık görünüyordu. Zemin düzdü; fark, kalçanın tanımından geliyordu
+(resimdeki kalça noktası ile anatomik kalça eklemi). Anatomik olan esas alınınca kazanç küçüldü ve kural yeniden yazıldı.
 
 **Hangi yönden çekmeli?** Yandan; özellikle kol açısı için. **Sınırları:** iki kişi, laboratuvar; karşılaştırılan değer işaretleyicili hareket
 yakalama değil, çok kameralı hesap (onun da birkaç derece hatası var). Boyun ve bilek bu veride ölçülemedi. Video depoya konmadı, lisansı belirtilmemiş.

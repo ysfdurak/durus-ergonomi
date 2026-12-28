@@ -3,7 +3,7 @@ const K=JSON.parse(fs.readFileSync('g.json')),O={...JSON.parse(fs.readFileSync('
 const T={};function trc(p){if(T[p])return T[p];const L=fs.readFileSync(p,'utf8').split('\n'),h=L[3].trim().split('\t').filter(x=>x.trim()).slice(2).map(s=>s.trim());const R=L.slice(5).filter(x=>x.trim()).map(l=>l.trimEnd().split('\t').map(Number));return T[p]={h,R};}
 // Program tanımıyla gerçek açılar: OpenCap'in çok kameralı 3B eklemleri (y yukarı)
 function ger(p,i,right){const{h,R}=trc(p),r=R[i];if(!r)return null;const g=n=>{const j=h.indexOf(n)*3+2;return[r[j],r[j+1],r[j+2]];};const s=x=>({x:x[0],y:-x[1],z:-x[2],visibility:1});const W=[];for(let q=0;q<33;q++)W[q]={x:0,y:0,z:0,visibility:0};
- const M={11:'LShoulder',12:'RShoulder',13:'LElbow',14:'RElbow',15:'LWrist',16:'RWrist',23:'LHip',24:'RHip',25:'LKnee',26:'RKnee',27:'LAnkle',28:'RAnkle'};for(const q in M)W[q]=s(g(M[q]));
+ const M={11:'LShoulder',12:'RShoulder',13:'LElbow',14:'RElbow',15:'LWrist',16:'RWrist',23:'LHJC_study',24:'RHJC_study',25:'LKnee',26:'RKnee',27:'LAnkle',28:'RAnkle'};for(const q in M)W[q]=s(g(M[q]));
  // yön: ayak uçları öne bakar; burun ve kulak yerine boyun + ileri vektör
  const n=g('Neck'),t=g('RBigToe'),e=g('RHeel'),f=[t[0]-e[0],0,t[2]-e[2]],m=Math.hypot(...f)||1;W[7]=W[8]=s([n[0],n[1]+.15,n[2]]);W[0]=s([n[0]+f[0]/m*.1,n[1]+.15,n[2]+f[2]/m*.1]);const a=angles3(W,right);delete a.neck;return a;}
 const G={};for(const k of K)(G[k.set+'|'+k.cam]??=[]).push(k);
