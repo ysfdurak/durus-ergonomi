@@ -229,12 +229,13 @@ Gerçek fotoğrafta doğru açıyı bilmediğimiz için hatayı ölçemiyorduk. 
 | Boyun | %23 | %17 |
 | Dirsek | %32 | %25 |
 | Bilek | %11 | %6 |
-| Diz | %16 | %11 |
+| Diz | %16 | %14 |
 | Üst kol | %26 | %26 |
 
 **Neden iki okuma var?** Model her eklemi hem resimde (2B) hem tahmini uzayda (3B) verir. Yandan bakışta 2B diz ve bilek için çok iyidir. Boyunda
 kötüdür: kol öne uzanınca yakın omuz da öne gelir ve 2B bunu boyun eğilmesi sanır. Önden bakışta 2B gövdeyi az, 3B çok eğik gösterir; ortası
-gerçeğe daha yakın çıkar. `aciBirlestir` bu seçimi yapar.
+gerçeğe daha yakın çıkar. Dizde ortalama hata için 2B daha iyiydi, ama önden bakışta çok bükülü 41 dizin 21'ini düz gösteriyordu; riski kaçırmamak için
+orada büyük olan alınır. `aciBirlestir` bu seçimi yapar.
 
 **Denendi, alınmadı:**
 - **Büyük model** (28 MB, orta boy 6 MB): gövdede biraz iyi (%13 yerine %12), boyunda çok kötü (20° üstü hata %22 yerine %57); iki kat yavaş.

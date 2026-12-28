@@ -455,10 +455,10 @@ def test_acisi_bilinen_kareler(b, base):
             if r['a'].get(x) is not None and k[r['s']].get(x) is not None: hata[x].append(abs((r['a'][x] - k[r['s']][x] + 540) % 360 - 180))
     ort = {x: sorted(v)[len(v) // 2] for x, v in hata.items()}; print('   ', {x: [round(e) for e in v] for x, v in hata.items()})
     denetle(len(hata['trunk']) >= 7, f"sekiz karenin en az yedisinde gövde okundu ({len(hata['trunk'])})")
-    denetle(ort['trunk'] <= 10 and ort['neck'] <= 15 and ort['kn'] <= 18, f"ortanca hata sınırda: gövde {ort['trunk']:.0f}°, boyun {ort['neck']:.0f}°, diz {ort['kn']:.0f}°")
+    denetle(ort['trunk'] <= 10 and ort['neck'] <= 15 and ort['kn'] <= 25, f"ortanca hata sınırda: gövde {ort['trunk']:.0f}°, boyun {ort['neck']:.0f}°, diz {ort['kn']:.0f}°")
     # Kural: oranı olan kayıt yeni, olmayan eski kuralla açılır
     h = lambda yan, oran: pg.evaluate("([yan,oran])=>{const r=window.__durus.postureCompute({type:'posture',ov:{},adj:{...window.__durus.ADJ0,work:'fixed'},facing:1,yan,...(oran==null?{}:{oran}),a3:{trunk:40,neck:5,ua:50,la:60,wr:30,kn:40},points:{hip:{x:0,y:100},sh:{x:0,y:0},ear:{x:20,y:-34.64},kn:{x:0,y:200},an:{x:0,y:300}}});return [r.a.trunk,r.a.neck,r.a.kn].map(Math.round)}", [yan, oran])
-    denetle([h(True, .1), h(False, .6), h(False, 1.0)] == [[0, 5, 0], [20, 5, 0], [20, 5, 20]], f'boyun hep 3B, gövde çaprazda orta, diz önden bakışa kadar çizimden ({[h(True, .1), h(False, .6), h(False, 1.0)]})')
+    denetle([h(True, .1), h(False, .6), h(False, 1.0)] == [[0, 5, 0], [20, 5, 0], [20, 5, 40]], f'boyun hep 3B, gövde çaprazda orta, diz çizimden, önden bakışta büyük olan ({[h(True, .1), h(False, .6), h(False, 1.0)]})')
     denetle([h(True, None), h(False, None)] == [[0, 30, 0], [40, 5, 40]], f'eski kayıt eski kuralla ({[h(True, None), h(False, None)]})')
     y = pg.evaluate("()=>{const r=window.__durus.postureCompute({type:'posture',ov:{},adj:{...window.__durus.ADJ0,work:'fixed'},facing:1,oran:1,a3:{trunk:80},points:{hip:{x:0,y:100},sh:{x:0,y:0}}});return Math.round(r.a.trunk)}")
     denetle(y == 80, f'iki okuma 60 dereceden çok ayrılınca ortası alınmıyor ({y})')

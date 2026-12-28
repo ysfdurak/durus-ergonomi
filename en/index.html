@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-OWFRBzc5N+3Zmwi8YXbIKW3v2r22c0PEDeC6fyvEoi0=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-COS61TPZ63kAiw3ah6RwPxgobKkz5NyxsXP7Dp4pA9I=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -969,12 +969,13 @@ function angles3(W,right){
 /* Hangi açı hangi okumadan (28 Aralık 2026): açısı bilinen 432 üretilmiş karede (6 kişi, 72 duruş, 6 kamera yönü) ölçüldü, 3 yeni
    kişinin 216 karesinde sınandı. oran = omuz genişliğinin görünen payı: yandan 0'a, önden 1'e yakın.
    Boyun: 2B, yakın omuzun öne gelmesini boyun eğilmesi sanıyor; 3B iki omuzun ve iki kulağın ortasını kullanır.
-   Diz ve bilek: 3B fazla büküyor; 2B, önden bakış dışında daha doğru. Gövde ve dirsekte önden bakışta 2B az, 3B çok gösterir; ortası alınır.
+   Diz ve bilek: 3B fazla büküyor; 2B, önden bakış dışında daha doğru. Önden bakışta çizim kameraya doğru bükülen dizi düz gösterir
+   (45°'den çok bükülü 41 dizin 21'i kaçıyordu): ikisinin büyüğü alınır. Gövde ve dirsekte önden bakışta 2B az, 3B çok gösterir; ortası alınır.
    İkisi 60°'den çok ayrılırsa ortası anlamsızdır (ters seçilen yön): 3B alınır ve uyarılır. */
 const AYRIK=60, aciFark=(a,b)=>((b-a+540)%360+360)%360-180;
 function aciBirlestir(au,a3,oran){
   const al=(k,ilk)=>{const a=au[k], b=a3[k]; if(a==null&&b==null)return; au[k]=ilk==='2'?a??b:ilk==='3'?b??a:a==null?b:b==null?a:Math.abs(aciFark(a,b))>AYRIK?b:a+aciFark(a,b)/2;};
-  al('trunk',oran<.35?'2':'o'); al('neck','3'); al('ua',oran<.5?'2':'3'); al('la',oran<.5?'2':'o'); al('wr',oran<.5?'2':'o'); al('kn',oran<.9?'2':'o');
+  al('trunk',oran<.35?'2':'o'); al('neck','3'); al('ua',oran<.5?'2':'3'); al('la',oran<.5?'2':'o'); al('wr',oran<.5?'2':'o'); al('kn','2'); if(oran>=.7&&a3.kn!=null&&!(au.kn>a3.kn))au.kn=a3.kn;
 }
 const A3_NOKTA={ear:['neck'],sh:['trunk','neck','ua','la'],el:['ua','la','wr'],wr:['la','wr'],hd:['wr'],hip:['trunk','neck','ua','kn'],kn:['kn'],an:['kn']};
 /* Görüntüden gözlem önerisi (28 Aralık 2026): dönme, yana eğilme ve kolun yana açılması 3B tahminden okunur ama puana kendiliğinden girmez.
