@@ -20,3 +20,6 @@ Kaynak: [stanfordnmbl/opencap-test-data](https://github.com/stanfordnmbl/opencap
 1. Depoyu `otd` adıyla çalışma klasörüne al, `python kareler.py` → `k/` ve `g.json`.
 2. `olc.py 1 g.json`, çıktısı ikiye bölünerek `og0.json` ve `og1.json`.
 3. `node <depo>/tools/aci-sinavi/gercek.mjs`. Kamera ile ölçüm arasındaki zaman kayması diz hareketinden bulunur.
+
+**Önce referansı sına:** dik duran kişide gövde ve diz sıfıra yakın çıkmalı. İlk denemede resimdeki kalça noktası kullanılınca gövde 9° geriye
+yatık çıktı; bu yüzden anatomik kalça merkezi (`RHJC_study`, `LHJC_study`) esas alınır.
