@@ -10,7 +10,7 @@
 |---|---|
 | **1. Try it** | Open [durus.ysfdurak.com/en](https://durus.ysfdurak.com/en/) and use the sample frame. Nothing to install. |
 | **2. Run it on your own computer** | Either install it from Chrome or Edge (*Install*), or download the [Windows program](https://github.com/ysfdurak/durus-ergonomi/releases/latest). Both work offline and open the same backup file. |
-| **3. Set it up for an institution** | [KURULUM.md](KURULUM.md) covers single machines and Intune, SCCM or GPO (in Turkish; ask for help at contact@ysfdurak.com). It is a static site, so it can also be hosted on a department server. |
+| **3. Set it up for an institution** | [KURULUM.md](KURULUM.md) covers single machines and Intune, SCCM or GPO (it has an English summary; for help write to contact@ysfdurak.com). It is a static site, so it can also be hosted on a department server. |
 
 ![A real warehouse video frame: joints found automatically, trunk 73°, 12 kg load, REBA 10](docs/ekran/durus-analizi.webp)
 
