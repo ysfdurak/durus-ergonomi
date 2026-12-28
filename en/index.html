@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-ACUmmtXKQGowpaT7YKXFTS9sLWiIMg5/+HBexvJKaT4=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-t1KWU5KgdtokAN+/OlP+JYPyP2yqsqIsm02shHo5t4Y=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -371,9 +371,13 @@ footer.disc{max-width:1280px;margin:0 auto;padding:0 18px 90px;color:var(--muted
 .scentop{margin:-2px 0 10px}
 .scentop.on,#pScenTop.on{background:#fffbea;border-color:#ecd98a}
 .datanote.warn{border-color:#ecd98a;background:#fffbea}
+.tekkare{margin:14px 0 8px}
+.scanayar{margin-top:8px}.scanayar summary{cursor:pointer;color:var(--muted);font-size:13px}
+@media (pointer:coarse){.scanayar summary{min-height:44px;display:flex;align-items:center}}
 .scanbox{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfcfb}
 .scanbox label{display:flex;flex-direction:column;gap:3px;font-size:12.5px}
 .scanres{margin-top:8px}
+.scanbox input[type=number]{min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit}
 .scenbtn{width:100%;text-align:left;margin-top:10px;border:1px dashed #b9c2bb;background:#fbfcfb;border-radius:12px;padding:10px 12px;font-weight:600}
 .scenbtn span{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
 .scen{margin-top:10px;border:1px solid #c8d6d1;background:#f4f9f7;border-radius:12px;padding:10px 12px}
@@ -617,6 +621,23 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
       <span class="muted">The file stays on your device; nothing is uploaded.</span>
     </div>
     <div id="player" hidden>
+      <div class="scanbox">
+        <b>Scan the whole video</b> <button class="linkbtn hl" data-help="scan">How?</button>
+        <div class="muted">The riskiest moment is found for you; the frames are saved to the task you choose.</div>
+        <div class="ctxpick" id="vCtx" style="margin:8px 0 10px"></div>
+        <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+          <label>Load carried (kg)<input id="scanKg" type="number" min="0" step="any" inputmode="decimal" placeholder="0" style="width:90px"></label>
+          <button class="primary" id="scanBtn">Scan video</button>
+        </div>
+        <details class="scanayar"><summary>Interval and side</summary>
+          <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:6px">
+            <label>Interval<select id="scanStep"><option value="1">1 second</option><option value="2" selected>2 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
+            <label>Side<select id="scanSide"><option value="">Automatic</option><option value="sag">Right</option><option value="sol">Left</option></select></label>
+          </div>
+        </details>
+        <div id="scanProg"></div>
+      </div>
+      <p class="tekkare"><b>Or choose a single frame yourself</b></p>
       <video id="vid" playsinline muted preload="auto"></video>
       <input type="range" id="seek" min="0" max="1" step="any" value="0">
       <div class="ctrls">
@@ -632,16 +653,6 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
         </div>
       </div>
       <button class="primary wide" id="grabBtn">Analyse this frame</button>
-      <details class="scanbox"><summary><b>Scan the video automatically</b></summary>
-        <div class="ctxpick" id="vCtx" style="margin:8px 0 10px"></div>
-        <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
-          <label>Interval<select id="scanStep"><option value="1">1 second</option><option value="2" selected>2 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
-          <label>Side<select id="scanSide"><option value="">Automatic</option><option value="sag">Right</option><option value="sol">Left</option></select></label>
-          <label>Load carried (kg)<input id="scanKg" type="number" min="0" step="any" inputmode="decimal" placeholder="0" style="width:90px"></label>
-          <button class="primary" id="scanBtn">Scan video</button><button class="linkbtn hl" data-help="scan">How?</button>
-        </div>
-        <div id="scanProg"></div>
-      </details>
     </div>
   </div>
 
@@ -2151,13 +2162,14 @@ async function scanVideo(){
   btn.disabled=false;
   if(!made.length){pr.innerHTML='<div class="muted" style="margin-top:6px">No records created: no person was found in the frames. Try a video in which the person is seen side-on and in full.</div>'; return;}
   S.records.push(...made); const yazildi=persist(); refreshTaskList&&refreshTaskList();
-  const lv=[0,0,0,0,0], MN=WORK[workSel].toUpperCase(), ms=made.map(r=>primary(r).m); ms.forEach(m=>lv[m.lv]++); const hi=(lv[3]+lv[4])/made.length;
+  const lv=[0,0,0,0,0], MN=WORK[workSel].toUpperCase(), ms=made.map(r=>primary(r).m), kotu=ms.reduce((a,m,i)=>m.lv>ms[a].lv||m.lv===ms[a].lv&&m.v>ms[a].v?i:a,0); ms.forEach(m=>lv[m.lv]++); const hi=(lv[3]+lv[4])/made.length;
   pr.innerHTML=`<div class="scanres"><b>${made.length} ${yazildi?'frames saved':'frames analysed but not saved'}</b> <span class="muted">· ${esc(tkLabel(tk.id))}${scanStop?' · scan stopped':''}</span>
     ${stackBar([0,1,2,3,4].map(l=>({w:lv[l],c:LV[l],l:MN+' '+LVT[l]})),made.length)}
-    <div style="font-size:13px">High or very high risk: <b>${Math.round(hi*100)}%</b> of frames. Worst frame: <b>${MN} ${ms.reduce((a,b)=>b.v>a.v?b:a).txt}</b>.</div>
+    <div style="font-size:13px">High or very high risk: <b>${Math.round(hi*100)}%</b> of frames. Worst frame: <b>${MN} ${ms[kotu].txt}</b> · ${fmt(made[kotu].time)}</div>
     ${made.some(r=>r.a3&&r.yan===false)?`<div class="muted" style="font-size:12.5px;margin-top:4px">${made.filter(r=>r.a3&&r.yan===false).length} frames the person was not seen from the side, so the angles were taken from the model's 3D estimate.</div>`:''}
     <div class="muted" style="font-size:12.5px;margin-top:4px">The points were found automatically; open doubtful frames on the Workstations page and correct them. The load and other observations (twisting, repetition) were applied equally to all frames.</div>
-    <div class="row" style="gap:6px;margin-top:6px"><button class="small primary" id="scanGo">See results at the workstation</button><button class="small ghost danger" id="scanUndo">Undo this scan</button></div></div>`;
+    <div class="row" style="gap:6px;margin-top:6px"><button class="primary" id="scanKotu">Open the worst frame</button><button class="small" id="scanGo">See results at the workstation</button><button class="small ghost danger" id="scanUndo">Undo this scan</button></div></div>`;
+  $('#scanKotu').onclick=()=>openRecord(made[kotu].id);
   $('#scanGo').onclick=()=>{const t=tkOf(tk.id); S.openSt=S.openSt||{}; S.openSt[t.st]=true; go('stations'); setTimeout(()=>{const e=$('#st_'+t.st); if(e)e.scrollIntoView({behavior:'smooth'});},60);};
   $('#scanUndo').onclick=e=>{const b=e.currentTarget; if(!b.dataset.sure){b.dataset.sure=1; b.textContent=made.length+' records will be deleted. Press again'; return;} S.records=S.records.filter(r=>r.scan!==scanId); persist(); pr.innerHTML='<div class="muted" style="margin-top:6px">Scan undone.</div>';};
   toast(made.length+' frames saved'+(miss?` · ${miss} frames with no person found`:'')+'.');
@@ -4498,7 +4510,7 @@ const HELP=[
   <li>The “Link measurement” window shows that the re-measurement uses the same station, task and method as the earlier one. Tick the conditions kept the same (worker, load, work pace, shift, camera angle), pick the before and after photos and enter the re-measurement date.</li>
   <li>The card and the reports keep three things apart: <b>before (measured)</b>, <b>estimated scenario (not a measurement)</b> and <b>on-site re-measurement</b>. “Improvement re-measured on site” is only shown for a linked measurement with complete conditions and photos, and only if the risk level went down. A later measurement that is not linked shows as “not linked to the action”.</li>
   <li>The risk map always uses the latest measurement.</li></ol>`},
- {id:'scan',t:'Scan the video automatically',b:`<p>When a video is open in Posture analysis, “Scan video” below the player takes a frame at the interval you choose (e.g. every 2 seconds) from start to end, finds the points in each frame automatically and saves the result of the method that fits the work type to the selected task.</p>
+ {id:'scan',t:'Scan the video automatically',b:`<p>When a video is open in Posture analysis, “Scan video” above the player takes a frame at the interval you choose (e.g. every 2 seconds) from start to end, finds the points in each frame automatically and saves the result of the method that fits the work type to the selected task.</p>
 <ul>
   <li><b>Why:</b> A single frame shows a single moment. Frames taken at regular intervals represent the whole job (the OWAS sampling approach). On the Workstations page, the task's time chart and the share of high-risk time in the shift are calculated from these frames.</li>
   <li><b>Choose the task first:</b> Records go to the workstation and task selected in the box. If the task duration is entered, risky time is also given in minutes.</li>
@@ -4624,7 +4636,7 @@ load(); S.records=S.records.filter(r=>r.type==='posture'||FORMS[r.type]); ensure
   $('#fMini').onclick=()=>{const m=$('#fMini'); (m.dataset.sc?$('#fScen'):$('#fResult')).scrollIntoView({behavior:'smooth',block:m.dataset.sc?'start':'center'});};
   addEventListener('resize',()=>updMini());
 })();
-window.__durus={aciSvg,aciBolge,postureCompute,FORMS,ADJ0,migrateAdj,S};
+window.__durus={aciSvg,aciBolge,postureCompute,primary,FORMS,ADJ0,migrateAdj,S,get cur(){return cur;}};
 go(location.hash.slice(1)||'home');
 })();
 

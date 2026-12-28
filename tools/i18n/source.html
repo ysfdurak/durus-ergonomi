@@ -364,9 +364,13 @@ footer.disc{max-width:1280px;margin:0 auto;padding:0 18px 90px;color:var(--muted
 .scentop{margin:-2px 0 10px}
 .scentop.on,#pScenTop.on{background:#fffbea;border-color:#ecd98a}
 .datanote.warn{border-color:#ecd98a;background:#fffbea}
+.tekkare{margin:14px 0 8px}
+.scanayar{margin-top:8px}.scanayar summary{cursor:pointer;color:var(--muted);font-size:13px}
+@media (pointer:coarse){.scanayar summary{min-height:44px;display:flex;align-items:center}}
 .scanbox{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfcfb}
 .scanbox label{display:flex;flex-direction:column;gap:3px;font-size:12.5px}
 .scanres{margin-top:8px}
+.scanbox input[type=number]{min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit}
 .scenbtn{width:100%;text-align:left;margin-top:10px;border:1px dashed #b9c2bb;background:#fbfcfb;border-radius:12px;padding:10px 12px;font-weight:600}
 .scenbtn span{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
 .scen{margin-top:10px;border:1px solid #c8d6d1;background:#f4f9f7;border-radius:12px;padding:10px 12px}
@@ -610,6 +614,23 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
       <span class="muted">Dosya cihazında kalır, hiçbir yere yüklenmez.</span>
     </div>
     <div id="player" hidden>
+      <div class="scanbox">
+        <b>Videonun tamamını tara</b> <button class="linkbtn hl" data-help="scan">Nasıl?</button>
+        <div class="muted">En riskli an kendiliğinden bulunur; kareler seçtiğin göreve kaydedilir.</div>
+        <div class="ctxpick" id="vCtx" style="margin:8px 0 10px"></div>
+        <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+          <label>Taşınan yük (kg)<input id="scanKg" type="number" min="0" step="any" inputmode="decimal" placeholder="0" style="width:90px"></label>
+          <button class="primary" id="scanBtn">Videoyu tara</button>
+        </div>
+        <details class="scanayar"><summary>Aralık ve taraf</summary>
+          <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:6px">
+            <label>Aralık<select id="scanStep"><option value="1">1 saniye</option><option value="2" selected>2 saniye</option><option value="5">5 saniye</option><option value="10">10 saniye</option></select></label>
+            <label>Taraf<select id="scanSide"><option value="">Otomatik</option><option value="sag">Sağ</option><option value="sol">Sol</option></select></label>
+          </div>
+        </details>
+        <div id="scanProg"></div>
+      </div>
+      <p class="tekkare"><b>Ya da tek bir kareyi kendin seç</b></p>
       <video id="vid" playsinline muted preload="auto"></video>
       <input type="range" id="seek" min="0" max="1" step="any" value="0">
       <div class="ctrls">
@@ -625,16 +646,6 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
         </div>
       </div>
       <button class="primary wide" id="grabBtn">Bu kareyi analiz et</button>
-      <details class="scanbox"><summary><b>Videoyu otomatik tara</b></summary>
-        <div class="ctxpick" id="vCtx" style="margin:8px 0 10px"></div>
-        <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
-          <label>Aralık<select id="scanStep"><option value="1">1 saniye</option><option value="2" selected>2 saniye</option><option value="5">5 saniye</option><option value="10">10 saniye</option></select></label>
-          <label>Taraf<select id="scanSide"><option value="">Otomatik</option><option value="sag">Sağ</option><option value="sol">Sol</option></select></label>
-          <label>Taşınan yük (kg)<input id="scanKg" type="number" min="0" step="any" inputmode="decimal" placeholder="0" style="width:90px"></label>
-          <button class="primary" id="scanBtn">Videoyu tara</button><button class="linkbtn hl" data-help="scan">Nasıl?</button>
-        </div>
-        <div id="scanProg"></div>
-      </details>
     </div>
   </div>
 
@@ -2144,13 +2155,14 @@ async function scanVideo(){
   btn.disabled=false;
   if(!made.length){pr.innerHTML='<div class="muted" style="margin-top:6px">Kayıt oluşmadı: karelerde kişi bulunamadı. Kişinin yandan ve tamamen göründüğü bir video dene.</div>'; return;}
   S.records.push(...made); const yazildi=persist(); refreshTaskList&&refreshTaskList();
-  const lv=[0,0,0,0,0], MN=WORK[workSel].toUpperCase(), ms=made.map(r=>primary(r).m); ms.forEach(m=>lv[m.lv]++); const hi=(lv[3]+lv[4])/made.length;
+  const lv=[0,0,0,0,0], MN=WORK[workSel].toUpperCase(), ms=made.map(r=>primary(r).m), kotu=ms.reduce((a,m,i)=>m.lv>ms[a].lv||m.lv===ms[a].lv&&m.v>ms[a].v?i:a,0); ms.forEach(m=>lv[m.lv]++); const hi=(lv[3]+lv[4])/made.length;
   pr.innerHTML=`<div class="scanres"><b>${made.length} ${yazildi?'kare kaydedildi':'kare incelendi ama saklanamadı'}</b> <span class="muted">· ${esc(tkLabel(tk.id))}${scanStop?' · tarama durduruldu':''}</span>
     ${stackBar([0,1,2,3,4].map(l=>({w:lv[l],c:LV[l],l:MN+' '+LVT[l]})),made.length)}
-    <div style="font-size:13px">Yüksek veya çok yüksek risk: <b>%${Math.round(hi*100)}</b> karede. En kötü kare: <b>${MN} ${ms.reduce((a,b)=>b.v>a.v?b:a).txt}</b>.</div>
+    <div style="font-size:13px">Yüksek veya çok yüksek risk: <b>%${Math.round(hi*100)}</b> karede. En kötü kare: <b>${MN} ${ms[kotu].txt}</b> · ${fmt(made[kotu].time)}</div>
     ${made.some(r=>r.a3&&r.yan===false)?`<div class="muted" style="font-size:12.5px;margin-top:4px">${made.filter(r=>r.a3&&r.yan===false).length} karede kişi yandan görünmediği için açılar modelin 3B tahmininden hesaplandı.</div>`:''}
     <div class="muted" style="font-size:12.5px;margin-top:4px">Noktalar otomatik bulundu; şüpheli kareleri İstasyonlar sayfasında açıp düzelt. Yük ve diğer gözlemler (dönme, tekrar) tüm karelere aynı girildi.</div>
-    <div class="row" style="gap:6px;margin-top:6px"><button class="small primary" id="scanGo">Sonuçları istasyonda gör</button><button class="small ghost danger" id="scanUndo">Bu taramayı geri al</button></div></div>`;
+    <div class="row" style="gap:6px;margin-top:6px"><button class="primary" id="scanKotu">En kötü kareyi aç</button><button class="small" id="scanGo">Sonuçları istasyonda gör</button><button class="small ghost danger" id="scanUndo">Bu taramayı geri al</button></div></div>`;
+  $('#scanKotu').onclick=()=>openRecord(made[kotu].id);
   $('#scanGo').onclick=()=>{const t=tkOf(tk.id); S.openSt=S.openSt||{}; S.openSt[t.st]=true; go('stations'); setTimeout(()=>{const e=$('#st_'+t.st); if(e)e.scrollIntoView({behavior:'smooth'});},60);};
   $('#scanUndo').onclick=e=>{const b=e.currentTarget; if(!b.dataset.sure){b.dataset.sure=1; b.textContent=made.length+' kayıt silinsin mi? Tekrar bas'; return;} S.records=S.records.filter(r=>r.scan!==scanId); persist(); pr.innerHTML='<div class="muted" style="margin-top:6px">Tarama geri alındı.</div>';};
   toast(made.length+' kare kaydedildi'+(miss?` · ${miss} karede kişi bulunamadı`:'')+'.');
@@ -4491,7 +4503,7 @@ const HELP=[
   <li>“Ölçümü bağla” penceresinde yeniden ölçümün önceki ölçümle aynı istasyon, görev ve yöntemle yapıldığı gösterilir. Aynı tutulan koşulları (çalışan, yük, iş hızı, vardiya, çekim açısı) işaretle, önce ve sonra fotoğrafını seç, yeniden ölçüm tarihini gir.</li>
   <li>Kart ve raporlar üç şeyi ayrı yazar: <b>önce (ölçüm)</b>, <b>tahmini senaryo (ölçüm değil)</b> ve <b>sahada yeniden ölçüm</b>. “Sahada yeniden ölçülen iyileşme” yalnız bağlı, koşulları ve fotoğrafları tamam olan ölçümde ve risk düzeyi düştüyse yazılır. Bağlanmamış sonraki ölçüm “önleme bağlanmadı” diye görünür.</li>
   <li>Risk haritası her zaman en son ölçümü kullanır.</li></ol>`},
- {id:'scan',t:'Videoyu otomatik tara',b:`<p>Duruş analizinde bir video açınca oynatıcının altındaki “Videoyu tara”, videonun başından sonuna seçtiğin aralıkla (ör. 2 saniyede bir) kare alır, her karede noktaları otomatik bulur ve iş türüne uyan yöntemin sonucuyla seçili göreve kaydeder.</p>
+ {id:'scan',t:'Videoyu otomatik tara',b:`<p>Duruş analizinde bir video açınca oynatıcının üstündeki “Videoyu tara”, videonun başından sonuna seçtiğin aralıkla (ör. 2 saniyede bir) kare alır, her karede noktaları otomatik bulur ve iş türüne uyan yöntemin sonucuyla seçili göreve kaydeder.</p>
 <ul>
   <li><b>Neden:</b> Tek kare tek bir anı gösterir. Düzenli aralıklarla alınan kareler işin tamamını temsil eder (OWAS’ın örnekleme yaklaşımı). İstasyonlar sayfasında görevin zaman grafiği ve vardiyadaki yüksek riskli süre payı bu karelerden hesaplanır.</li>
   <li><b>Önce görevi seç:</b> Kayıtlar kutudaki istasyon ve göreve gider. Görev süresi girilmişse riskli süre dakika olarak da hesaplanır.</li>
@@ -4617,7 +4629,7 @@ load(); S.records=S.records.filter(r=>r.type==='posture'||FORMS[r.type]); ensure
   $('#fMini').onclick=()=>{const m=$('#fMini'); (m.dataset.sc?$('#fScen'):$('#fResult')).scrollIntoView({behavior:'smooth',block:m.dataset.sc?'start':'center'});};
   addEventListener('resize',()=>updMini());
 })();
-window.__durus={aciSvg,aciBolge,postureCompute,FORMS,ADJ0,migrateAdj,S};
+window.__durus={aciSvg,aciBolge,postureCompute,primary,FORMS,ADJ0,migrateAdj,S,get cur(){return cur;}};
 go(location.hash.slice(1)||'home');
 })();
 

@@ -4,6 +4,12 @@ Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yay
 
 # Sıradaki sürüm (yayımlanmadı)
 
+- **Videoyu tara öne çıktı:** video açılınca "Videonun tamamını tara" oynatıcının üstünde açık durur; eskiden sayfanın altında kapalı bir kutudaydı. Tek kare seçmek yine hemen altında.
+- **En kötü kare tek dokunuşla:** tarama bitince en kötü puanın yanında videodaki anı yazar, "En kötü kareyi aç" o kareyi noktaları ve sonucuyla açar.
+- **English:** "Scan the whole video" now sits open above the player, and "Open the worst frame" takes you straight to the riskiest moment after a scan.
+
+# 2026-12-27 (masaüstü 2.0.21) · Geriye bükülen bilek
+
 - **Geriye bükülen bilek:** elle ya da çizime dokunarak girilen eksi bilek açısı (geriye bükme) REBA ve RULA'da düz bilek sayılıyordu; çizim "2" ya da "3" derken puan 1 hesaplanıyordu. Bilek artık iki yönde aynı puanlanır: REBA'da 15°'ye kadar 1, üstü 2; RULA'da nötr 1, 15°'ye kadar 2, üstü 3. Çalışma kâğıdındaki bilek satırı da doğru satırı işaretler. Otomatik ölçüm eksi bilek açısı üretmediği için fotoğraftan ölçülen kayıtlar değişmez; eksi bilek açısı elle girilmiş kayıtların puanı aynı kalır ya da yükselir.
 - **English:** a negative wrist angle (bent backwards), typed or picked on the angle drawing, was scored as a straight wrist in REBA and RULA. The wrist is now scored the same in both directions.
 

@@ -281,6 +281,7 @@ CI durur; iki sürüm farklılaşmadan yayına çıkamaz.
 
 | Tarih | Ne oldu |
 |---|---|
+| 2026-12-28 | Rakip karşılaştırması (ViveLab, Ergo Assess, ErgoRisk): tarama oynatıcının üstüne alındı, bitince en kötü kare tek dokunuşla açılıyor (sıradaki sürüm) |
 | 2026-12-24 | REBA ve RULA tabloları yayımlanmış tablolarla hücre hücre karşılaştırılıyor (sürüm değişmedi, fark çıkmadı) |
 | 2026-12-25 | 2.0.20: duruş kayıtlarının küçük resimleri de IndexedDB'de; masaüstünde vazgeçilen yedek alınmış sayılmıyor |
 | 2026-12-25 | 2.0.19: iş türü olmayan eski kayıtta üç yöntemin puanı yerine "İş türünü seç" (`isTuruYok`, `results`) |
