@@ -1,0 +1,51 @@
+# Duruş: ergonomic assessment from video
+
+**Score a work task from a phone video, a photo or your own measurements, with 21 established methods. Runs in the browser or on Windows. No account; the video never leaves the device.**
+
+*Türkçe: [README.md](README.md)*
+
+## Three ways to use it
+
+| | |
+|---|---|
+| **1. Try it** | Open [durus.ysfdurak.com/en](https://durus.ysfdurak.com/en/) and use the sample frame. Nothing to install. |
+| **2. Run it on your own computer** | Either install it from Chrome or Edge (*Install*), or download the [Windows program](https://github.com/ysfdurak/durus-ergonomi/releases/latest). Both work offline and open the same backup file. |
+| **3. Set it up for an institution** | [KURULUM.md](KURULUM.md) covers single machines and Intune, SCCM or GPO (in Turkish; ask for help at contact@ysfdurak.com). It is a static site, so it can also be hosted on a department server. |
+
+![A real warehouse video frame: joints found automatically, trunk 73°, 12 kg load, REBA 10](docs/ekran/durus-analizi.webp)
+
+<sub>Real warehouse footage (Pexels Licence, faces blurred). The interface is available in English; this screenshot is in Turkish.</sub>
+
+## What it covers
+
+| Kind of work | Methods |
+|---|---|
+| Posture, from video or photo | REBA, RULA, OWAS |
+| Lifting, carrying, pushing, pulling | NIOSH lifting equation (single and multi-task), KIM-LHC and KIM-PP (BAuA 2019), Liberty Mutual equations, LiFFT |
+| Repetitive hand and arm work | OCRA checklist, Revised Strain Index, HAL, DUET |
+| Whole-job screening | QEC, Nordic questionnaire |
+| Office and workstation | ROSA, working height |
+| Environment | Noise, vibration, heat stress (WBGT), lighting |
+
+- Joints are found with MediaPipe Pose on the device. Every point can be dragged, and the tool shows which angle and which score changed.
+- Each result lists the table look-ups behind it, so it can be checked by hand.
+- Reports come out as Excel or PDF.
+
+## Using it in a course
+
+- Students can work on the same clip, mark the points separately and compare scores. That makes observer differences visible.
+- *Try a scenario* changes one input, such as the load, and shows the effect on the score.
+- Schools may use it free of charge under the licence below.
+
+## How far it has been checked
+
+- REBA and RULA tables are compared cell by cell with published tables, and 12 published worked examples (REBA, RULA, NIOSH) run as automated tests.
+- **Not yet done:** angles read from video have not been compared with expert or laboratory measurements. Treat the scores as decision support, not as a measurement.
+
+Corrections are welcome: open an [issue](https://github.com/ysfdurak/durus-ergonomi/issues) or write to contact@ysfdurak.com.
+
+## About
+
+Yusuf Durak, an industrial engineer working in warehouse operations, set the scope and chose the methods. The code was written with AI (Claude) and is covered by automated tests.
+
+[PolyForm Shield 1.0.0](LICENSE.md): free for individuals, schools and companies in their own work. Selling it or offering a competing product needs written permission.
