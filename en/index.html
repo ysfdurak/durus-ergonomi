@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-t1KWU5KgdtokAN+/OlP+JYPyP2yqsqIsm02shHo5t4Y=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-MCFgimpFWjF8MHbe/JhQzyBxdeW+vEg2CfUHY777BTE=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -2155,17 +2155,18 @@ async function scanVideo(){
       if(!d||n<5||!d.pts.sh||!d.pts.hip){miss++; show(i+1); continue;}
       tg.drawImage(c,0,0,th.width,th.height);
       made.push({id:uid(),type:'posture',task:tkLabel(tk.id),taskId:tk.id,note:'',side:side||(d.right?'sag':'sol'),created:new Date(base+i).toISOString(),time:times[i],src:videoName,img:null,thumb:th.toDataURL('image/jpeg',.6),
-        points:d.pts,facing:d.facing,a3:d.a3,yan:d.yan,ov:{},adj:workAdj(migrateAdj({loadKg:kg}),workSel),auto:true,scan:scanId});
+        points:d.pts,facing:d.facing,a3:d.a3,yan:d.yan,kararsiz:d.kararsiz,ov:{},adj:workAdj(migrateAdj({loadKg:kg}),workSel),auto:true,scan:scanId});
       show(i+1);
     }
   }catch(e){toast(poseHata()+' The scan could not be run.');}
   btn.disabled=false;
   if(!made.length){pr.innerHTML='<div class="muted" style="margin-top:6px">No records created: no person was found in the frames. Try a video in which the person is seen side-on and in full.</div>'; return;}
   S.records.push(...made); const yazildi=persist(); refreshTaskList&&refreshTaskList();
-  const lv=[0,0,0,0,0], MN=WORK[workSel].toUpperCase(), ms=made.map(r=>primary(r).m), kotu=ms.reduce((a,m,i)=>m.lv>ms[a].lv||m.lv===ms[a].lv&&m.v>ms[a].v?i:a,0); ms.forEach(m=>lv[m.lv]++); const hi=(lv[3]+lv[4])/made.length;
+  const lv=[0,0,0,0,0], MN=WORK[workSel].toUpperCase(), ms=made.map(r=>primary(r).m), sira=i=>[made[i].kararsiz?0:1,ms[i].lv,ms[i].v], kotu=ms.reduce((a,m,i)=>{const x=sira(i),y=sira(a),k=x.findIndex((v,j)=>v!==y[j]); return k>=0&&x[k]>y[k]?i:a;},0); ms.forEach(m=>lv[m.lv]++); const hi=(lv[3]+lv[4])/made.length;
   pr.innerHTML=`<div class="scanres"><b>${made.length} ${yazildi?'frames saved':'frames analysed but not saved'}</b> <span class="muted">· ${esc(tkLabel(tk.id))}${scanStop?' · scan stopped':''}</span>
     ${stackBar([0,1,2,3,4].map(l=>({w:lv[l],c:LV[l],l:MN+' '+LVT[l]})),made.length)}
     <div style="font-size:13px">High or very high risk: <b>${Math.round(hi*100)}%</b> of frames. Worst frame: <b>${MN} ${ms[kotu].txt}</b> · ${fmt(made[kotu].time)}</div>
+    ${made.some(r=>r.kararsiz)?`<div class="muted" style="font-size:12.5px;margin-top:4px">${made.filter(r=>r.kararsiz).length} frames: the person could not be found reliably; check the points.</div>`:''}
     ${made.some(r=>r.a3&&r.yan===false)?`<div class="muted" style="font-size:12.5px;margin-top:4px">${made.filter(r=>r.a3&&r.yan===false).length} frames the person was not seen from the side, so the angles were taken from the model's 3D estimate.</div>`:''}
     <div class="muted" style="font-size:12.5px;margin-top:4px">The points were found automatically; open doubtful frames on the Workstations page and correct them. The load and other observations (twisting, repetition) were applied equally to all frames.</div>
     <div class="row" style="gap:6px;margin-top:6px"><button class="primary" id="scanKotu">Open the worst frame</button><button class="small" id="scanGo">See results at the workstation</button><button class="small ghost danger" id="scanUndo">Undo this scan</button></div></div>`;
@@ -2277,13 +2278,13 @@ function openCur(step){
   if(cur.img){imgEl=new Image(); imgEl.onload=done; imgEl.src=cur.img;} else {imgEl=null; done();}
 }
 function sizeCanvas(){const w=imgEl?imgEl.naturalWidth:960, h=imgEl?imgEl.naturalHeight:600; cv.width=buf.width=w; cv.height=buf.height=h;}
-$$('#facingSeg button').forEach(b=>b.onclick=()=>{if(!cur)return; cur.facing=+b.dataset.f; updateAll();});
+$$('#facingSeg button').forEach(b=>b.onclick=()=>{if(!cur)return; const f=+b.dataset.f; if(cur.a3&&f!==cur.facing)['trunk','neck','ua'].forEach(k=>{if(cur.a3[k])cur.a3[k]=-cur.a3[k];}); cur.facing=f; updateAll();});
 $$('[data-adj]').forEach(el=>el.addEventListener(el.type==='number'?'input':'change',()=>{
   if(!cur)return; const k=el.dataset.adj;
   cur.adj[k]=el.type==='checkbox'?el.checked:el.type==='number'?Math.max(0,+el.value||0):(/^(owBack|owArms|owLegs|legMode)$/.test(k)?el.value:+el.value);
   if(k==='loadKg')cur.yukOk=el.value!==''?1:0; yukSync(); updateScores();}));
 $('#undoBtn').onclick=()=>{if(!cur)return; const ks=PTS.map(p=>p.k).filter(k=>cur.points[k]); const k=ks[ks.length-1]; if(k){delete cur.points[k]; updateAll();}};
-$('#clearBtn').onclick=()=>{if(!cur)return; cur.points={}; activeKey=null; updateAll();};
+$('#clearBtn').onclick=()=>{if(!cur)return; cur.points={}; delete cur.a3; delete cur.yan; delete cur.kararsiz; activeKey=null; updateAll();};
 $('#cancelBtn').onclick=()=>{cur=null; delete SC.p; workSel=''; pstep=1; showPs(); window.scrollTo({top:0});};
 
 /* ---------- otomatik nokta bulma (MediaPipe Pose; tarayıcıda çalışır, görüntü cihazdan çıkmaz) ---------- */
@@ -2294,7 +2295,7 @@ function poseHata(){let gl=null; try{const c=document.createElement('canvas'); g
   return gl?'Automatic detection did not work: the model could not be loaded, check your internet connection.':'Automatic detection did not work: graphics acceleration (WebGL) is off on this computer; it can be turned on in the browser settings.';}
 function loadPose(){
   if(!poseP)poseP=new Promise((res,rej)=>{const s=document.createElement('script'); s.src=MP_BASE+'pose.js'; s.crossOrigin='anonymous';
-    s.onload=()=>{try{const p=new window.Pose({locateFile:f=>MP_BASE+f}); p.setOptions({modelComplexity:1,staticImageMode:true,smoothLandmarks:false,enableSegmentation:true,minDetectionConfidence:.3}); res(p);}catch(e){rej(e);}};
+    s.onload=()=>{try{const p=new window.Pose({locateFile:f=>MP_BASE+f}); p.setOptions({modelComplexity:1,smoothLandmarks:false,enableSegmentation:true,minDetectionConfidence:.3}); res(p);}catch(e){rej(e);}};
     s.onerror=()=>rej(new Error('pose')); document.head.appendChild(s);}).catch(e=>{poseP=null; throw e;});
   return poseP;
 }
@@ -2305,9 +2306,26 @@ function maskOf(m){
   try{const w=160, h=Math.max(1,Math.round(w*(m.height||1)/(m.width||1))), c=document.createElement('canvas'); c.width=w; c.height=h;
     const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(m,0,0,w,h); return {w,h,d:g.getImageData(0,0,w,h).data};}catch(e){return null;}
 }
+// Bu kitaplıkta tek fotoğraf kipi yok ("staticImageMode" Python sürümünün ayarı, burada etkisiz): sıfırlanmazsa model önceki
+// görüntüdeki kişinin yerinden devam eder; ikinci fotoğrafta kişi bulunamıyor ya da noktalar başka yere konuyordu (28 Aralık 2026).
+// Aynı görüntü birkaç kez verilir: omuz ve kalça yerine oturunca durur; beş denemede oturmuyorsa kare güvenilmezdir (iki kişi, kapalı baş).
+const GERI_SUPHE=-15; // geriye 15°'den fazla eğilme işte seyrek; çoğu ters seçilen yöndür (baş ve ayaklar görünmeyince)
+const POZ_EN_COK=5, POZ_OYNAMA=.05;
+async function pozBul(pose,img){
+  pose.reset(); let res=null, kararsiz=true;
+  for(let n=0;n<POZ_EN_COK&&kararsiz;n++){
+    const y=await new Promise((ok,no)=>{pose.onResults(ok); pose.send({image:img}).catch(no);});
+    if(!y.poseLandmarks)return res?{res,kararsiz:true}:{res:y,kararsiz:false};
+    if(res)kararsiz=pozOynama(res.poseLandmarks,y.poseLandmarks,(img.naturalWidth||img.width)/(img.naturalHeight||img.height))>POZ_OYNAMA;
+    res=y;
+  }
+  return {res,kararsiz};
+}
+// İki deneme arasında omuz ve kalça ortasının kayması, gövde boyuna oranla.
+function pozOynama(A,B,en){const o=(L,a,b)=>[(L[a].x+L[b].x)/2*en,(L[a].y+L[b].y)/2], u=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+  const g=u(o(B,11,12),o(B,23,24)); return g>0?Math.max(u(o(A,11,12),o(B,11,12)),u(o(A,23,24),o(B,23,24)))/g:1;}
 async function detectPose(img,side=cur&&cur.side){
-  const pose=await loadPose();
-  const res=await new Promise((ok,no)=>{pose.onResults(ok); pose.send({image:img}).catch(no);});
+  const pose=await loadPose(), {res,kararsiz}=await pozBul(pose,img);
   const L=res.poseLandmarks; if(!L)return null;
   const W=img.naturalWidth||img.width, H=img.naturalHeight||img.height, v=i=>L[i].visibility??1;
   const RS={ear:8,sh:12,el:14,wr:16,pk:18,ix:20,hip:24,kn:26,an:28}, LS_={ear:7,sh:11,el:13,wr:15,pk:17,ix:19,hip:23,kn:25,an:27};
@@ -2330,7 +2348,7 @@ async function detectPose(img,side=cur&&cur.side){
   if(WL){const d2=(a,b)=>Math.hypot((L[a].x-L[b].x)*W,(L[a].y-L[b].y)*H), d3=(a,b)=>Math.hypot(WL[a].x-WL[b].x,WL[a].y-WL[b].y,WL[a].z-WL[b].z);
     const t2=Math.hypot(((L[11].x+L[12].x)-(L[23].x+L[24].x))/2*W,((L[11].y+L[12].y)-(L[23].y+L[24].y))/2*H), t3=Math.hypot(((WL[11].x+WL[12].x)-(WL[23].x+WL[24].x))/2,((WL[11].y+WL[12].y)-(WL[23].y+WL[24].y))/2,((WL[11].z+WL[12].z)-(WL[23].z+WL[24].z))/2);
     if(t2>0&&t3>0)yan=(d2(11,12)/t2)/(d3(11,12)/t3)<.5;}
-  return {pts,right,facing,a3,yan};
+  return {pts,right,facing,a3,yan,kararsiz};
 }
 async function autoPoints(){
   if(!cur||!imgEl){toast('Pick a frame first.');return;}
@@ -2340,7 +2358,7 @@ async function autoPoints(){
   try{
     const d=await detectPose(imgEl);
     if(!d||!Object.keys(d.pts).length){toast('No person found in the frame. Try a side-on frame in which the whole person is visible, or place the points by hand.');return;}
-    cur.points=d.pts; cur.facing=d.facing; cur.auto=true; cur.a3=d.a3; cur.yan=d.yan; if(!cur.side){cur.side=d.right?'sag':'sol'; $('#pSide').value=cur.side;}
+    cur.points=d.pts; cur.facing=d.facing; cur.auto=true; cur.a3=d.a3; cur.yan=d.yan; cur.kararsiz=d.kararsiz; if(!cur.side){cur.side=d.right?'sag':'sol'; $('#pSide').value=cur.side;}
     activeKey=null; updateAll();
     const miss=PTS.filter(p=>!d.pts[p.k]).map(p=>p.n);
     toast(Object.keys(d.pts).length+' points placed'+(miss.length?' · not found: '+miss.join(', '):'')+'. Check every point and drag it if needed.');
@@ -2365,7 +2383,7 @@ cv.addEventListener('pointerdown',e=>{if(pstep!==3&&!SC.p)return;
   if(!activeKey&&near&&miss)toast(PTS.find(x=>x.k===near).n+' point was moved. '+PTS.find(x=>x.k===miss).n+': tap a little further away or pick it from the chips above.');
   // Var olan nokta taşınıyorsa düzeltme sayılır: önceki yer ve önceki sonuç saklanır, bırakınca fark gösterilir.
   corr=cur.points[drag]?{k:drag,pt:{...cur.points[drag]},r:postureCompute(cur)}:null;
-  if(cur.a3){delete cur.a3; delete cur.yan;} // elle düzeltilen noktalar esas alınır
+  delete cur.kararsiz; if(cur.a3){delete cur.a3; delete cur.yan;} // elle düzeltilen noktalar esas alınır
   if(cur.auto)cur.pointsEdited=true; // raporda "otomatik, kontrol edilmedi" uyarısı kalkar (GH-007)
   cur.points[drag]=p; dragPos=p; cv.setPointerCapture(e.pointerId); e.preventDefault(); reqDraw(); updateScores();
 });
@@ -2486,6 +2504,10 @@ function updateScores(){
     if(near!=null){if(!tag){tag=document.createElement('span'); tag.className='edge'; cell.querySelector('b').after(tag);} tag.textContent='borderline ('+near+'°)'; tag.title='Threshold that changes the score: '+near+'°. Measurement error can shift the score by one step.';}
     else if(tag)tag.remove();});
   const W=[], j=cur.adj||{}, M=r.m||'reba';
+  if(pstep===3||pstep===5||SC.p){
+    if(cur.kararsiz)W.push('<b>The person could not be found reliably in this frame.</b> Points may be on another person or an object. Check all of them; if needed, crop the frame so only this person is left.');
+    if(cur.auto&&r.a.trunk<GERI_SUPHE)W.push('<b>The trunk came out leaning back '+Math.round(-r.a.trunk)+'°.</b> This is rare at work. If the person faces the other way, change the direction in the Angles step.');
+  }
   if(pstep===3||SC.p){
     if(cur.a3&&cur.yan===false)W.push('<b>The person is not seen from the side.</b> Angles come from a 3D estimate; check them.');
     if(cur.auto)W.push('<b>Points were found automatically.</b> Check their positions; hand, wrist and ear drift most often.');

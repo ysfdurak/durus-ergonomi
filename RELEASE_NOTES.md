@@ -6,7 +6,10 @@ Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yay
 
 - **Videoyu tara öne çıktı:** video açılınca "Videonun tamamını tara" oynatıcının üstünde açık durur; eskiden sayfanın altında kapalı bir kutudaydı. Tek kare seçmek yine hemen altında.
 - **En kötü kare tek dokunuşla:** tarama bitince en kötü puanın yanında videodaki anı yazar, "En kötü kareyi aç" o kareyi noktaları ve sonucuyla açar.
-- **English:** "Scan the whole video" now sits open above the player, and "Open the worst frame" takes you straight to the riskiest moment after a scan.
+- **Her fotoğraf sıfırdan çözülür:** otomatik nokta bulma, önce açılan fotoğraftaki kişinin yerinden devam ediyordu; ikinci fotoğrafta kişi bulunamıyor ya da noktalar kayıyordu. Artık her kare tek başına çözülür.
+- **Güvenilmez karede uyarı:** kişi güvenilir bulunamadıysa (karede iki kişi, kapatılmış baş) "8 nokta yerleştirildi" demekle kalmaz, noktaların başka birine konmuş olabileceğini söyler. Taramada bu kareler sayılır ve en kötü kare önce güvenilir karelerden seçilir.
+- **Ters yön uyarısı:** gövde 15°'den fazla geriye eğik çıkarsa yönü kontrol etmeni ister; yön değişince 3B açılar da çevrilir.
+- **English:** "Scan the whole video" now sits open above the player, and "Open the worst frame" takes you straight to the riskiest moment after a scan. Each photo is now analysed from scratch (before, the result could depend on the photo opened earlier), and frames where the person cannot be found reliably, or the trunk comes out leaning back, show a warning.
 
 # 2026-12-27 (masaüstü 2.0.21) · Geriye bükülen bilek
 

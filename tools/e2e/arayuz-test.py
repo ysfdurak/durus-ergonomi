@@ -185,13 +185,36 @@ def test_video_tarama(b, base):
     pg.click('#scanBtn'); denetle(pg.locator('[data-yer].need:visible').count() == 1, 'yer yazılmadan taranınca görünen bir yer alanı işaretleniyor')
     pg.fill('[data-yer]:visible', 'Rampa'); pg.click('#scanBtn'); pg.wait_for_selector('#scanGo', timeout=180000)
     n = pg.evaluate("window.__durus.S.records.filter(r=>r.scan).length"); denetle(n >= 2, f'{n} kare kaydedildi')
-    puanlar = pg.evaluate("window.__durus.S.records.filter(r=>r.scan).map(r=>{const m=window.__durus.primary(r).m; return [m.lv,m.v,r.time,r.id]})"); en = max(puanlar, key=lambda x: (x[0], x[1]))
+    puanlar = pg.evaluate("window.__durus.S.records.filter(r=>r.scan).map(r=>{const m=window.__durus.primary(r).m; return [m.lv,m.v,r.time,r.id,r.kararsiz?0:1]})"); en = max(puanlar, key=lambda x: (x[4], x[0], x[1]))
     pg.click('#scanKotu'); pg.wait_for_function("window.__durus.cur&&window.__durus.cur.img")
     acik = pg.evaluate("[window.__durus.cur.id,window.__durus.primary(window.__durus.cur).m.v,window.__durus.cur.time]")
     denetle(acik[1] == en[1] and any(x[3] == acik[0] for x in puanlar), f'en kötü kare açıldı: {acik} (en yüksek {en[:3]})')
     denetle(pg.is_visible('#cv') and pg.is_visible('#pRap'), 'kare sonucuyla açık, rapor düğmesi yanında')
     kare = pg.evaluate("[document.querySelector('#vid').currentTime,window.__durus.cur.time]"); denetle(abs(kare[0] - kare[1]) < .1, f'görüntü o anın karesi {kare}')
     git(pg, 'stations'); pg.wait_for_timeout(200); denetle('Rampa' in pg.inner_text('#stList'), 'sonuçlar Rampa istasyonunda')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
+def test_model_sifirlama(b, base):
+    print('Otomatik nokta: sonuç daha önce açılan fotoğrafa bağlı değil; geriye eğik gövdede yön uyarısı, güvenilmez karede uyarı')
+    kok = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    def coz(pg, ad):
+        pg.goto(base + '#posture'); pg.evaluate("document.querySelector('[data-work=lift]').click()"); pg.set_input_files('#fileIn', os.path.join(kok, 'ornek', ad)); pg.wait_for_timeout(700)
+        pg.click('#autoBtn'); pg.wait_for_function("!document.querySelector('#autoBtn').disabled", timeout=90000)
+        return pg.evaluate("Object.fromEntries(Object.entries(window.__durus.cur.points).map(([k,p])=>[k,[Math.round(p.x),Math.round(p.y)]]))")
+    yalniz = yeni_sayfa(b, base + '#posture', 1200, 900, 'tr-TR'); tek = coz(yalniz, 'uzanma.jpg'); yalniz.context.close()
+    pg = yeni_sayfa(b, base + '#posture', 1200, 900, 'tr-TR'); ilk = coz(pg, 'kaldirma.jpg'); pg.click('#cancelBtn', force=True) if pg.is_visible('#cancelBtn') else None
+    pg.evaluate("location.hash='#stations'"); pg.evaluate("location.hash='#posture'")
+    pg.evaluate("document.querySelector('[data-work=lift]').click()"); pg.set_input_files('#fileIn', os.path.join(kok, 'ornek', 'uzanma.jpg')); pg.wait_for_timeout(700)
+    pg.click('#autoBtn'); pg.wait_for_function("!document.querySelector('#autoBtn').disabled", timeout=90000)
+    ikinci = pg.evaluate("Object.fromEntries(Object.entries(window.__durus.cur.points).map(([k,p])=>[k,[Math.round(p.x),Math.round(p.y)]]))")
+    fark = max([abs(a - c) for k in tek for a, c in zip(tek[k], ikinci.get(k, [9999, 9999]))] or [9999])
+    denetle(len(ilk) >= 5 and len(tek) >= 5 and fark <= 3, f'ikinci açılan fotoğraf tek başına açılanla aynı çözülüyor (en büyük fark {fark} piksel)')
+    denetle(not pg.evaluate("!!window.__durus.cur.kararsiz") and 'güvenilir bulunamadı' not in pg.inner_text('#pWarn'), 'düzgün karede "güvenilir bulunamadı" uyarısı yok')
+    g0 = pg.evaluate("window.__durus.postureCompute(window.__durus.cur).a.trunk"); yon = pg.evaluate("window.__durus.cur.facing")
+    pg.click(f'#facingSeg [data-f="{-yon}"]'); g1 = pg.evaluate("window.__durus.postureCompute(window.__durus.cur).a.trunk")
+    denetle(abs(g0 + g1) < 1 and g0 > 15 and 'geriye' in pg.inner_text('#pWarn'), f'yön ters seçilince gövde {g0:.0f}° → {g1:.0f}° ve uyarı çıkıyor')
+    pg.evaluate("(()=>{const c=window.__durus.cur; c.kararsiz=true;})()"); pg.click(f'#facingSeg [data-f="{yon}"]')
+    denetle('güvenilir bulunamadı' in pg.inner_text('#pWarn') and 'geriye' not in pg.inner_text('#pWarn'), 'güvenilmez karede uyarı çıkıyor, yön düzelince geriye uyarısı kalkıyor')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
 def test_yontem_uyusmazligi(b, base):
