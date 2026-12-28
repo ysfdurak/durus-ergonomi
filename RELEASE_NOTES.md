@@ -2,6 +2,21 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-29 (web ve masaüstü 2.0.23) · Daha doğru otomatik açılar, video tarama önde
+
+- **Videoyu tara öne çıktı:** video açılınca "Videonun tamamını tara" oynatıcının üstünde açık durur; eskiden sayfanın altında kapalı bir kutudaydı. Tek kare seçmek yine hemen altında.
+- **En kötü kare tek dokunuşla:** tarama bitince en kötü puanın yanında videodaki anı yazar, "En kötü kareyi aç" o kareyi noktaları ve sonucuyla açar.
+- **Her fotoğraf sıfırdan çözülür:** otomatik nokta bulma, önce açılan fotoğraftaki kişinin yerinden devam ediyordu; ikinci fotoğrafta kişi bulunamıyor ya da noktalar kayıyordu. Artık her kare tek başına çözülür.
+- **Güvenilmez karede uyarı:** kişi güvenilir bulunamadıysa (karede iki kişi, kapatılmış baş) "8 nokta yerleştirildi" demekle kalmaz, noktaların başka birine konmuş olabileceğini söyler. Taramada bu kareler sayılır ve en kötü kare önce güvenilir karelerden seçilir.
+- **Ters yön uyarısı:** gövde 15°'den fazla geriye eğik çıkarsa yönü kontrol etmeni ister; yön değişince 3B açılar da çevrilir.
+- **OWAS'ta sarkan kol:** gövde iyice eğilip kol aşağı sarkınca kol "omuz hizasında" sayılıyordu, sonuç bir basamak yüksek çıkabiliyordu. Artık kolun yüksekliğine bakılıyor. Eski OWAS kayıtları kendiliğinden yeniden hesaplanır.
+- **Kişi bulunamazsa ikinci deneme:** kapüşonlu, yüzü görünmeyen ya da kareyi dolduran kişide kare genişletilip, yakınlaştırılıp, aynalanıp yeniden bakılır. Böyle bulunan noktalar için "hepsini kontrol et" uyarısı çıkar.
+- **Dönme, yana eğilme ve kol açılması soruluyor:** otomatik nokta bulmadan sonra Gözlemler adımında "Gövde dönük görünüyor, sen de öyle görüyor musun?" diye sorar. İşaretlemezsen puan değişmez; yalnız unutmayı önler. El ile düzeltilen ya da güvenilmez karede sorulmaz.
+- **Otomatik açılar daha az şaşıyor:** boyun, bilek, diz, dirsek ve gövde açısı artık her biri için daha doğru çıkan okumadan alınıyor. Gerçek videoda (iki kişi, 805 kare) gövdede ortalama hata 7°'den 5°'ye, çaprazdan çekimde dirsekte 17°'den 9°'ye indi. Üst kol açısı değişmedi: önden bakışta ortalama 16° şaşıyor, kolu yandan çek. Kayıtlı ölçümler eski sonucuyla kalır.
+- **Açı kesin değilse söylüyor:** aynı kare iki kez ölçülür; gövde ya da üst kol farklı çıkarsa iki açı da yazılır ve noktaları kontrol etmen istenir.
+- **Bir noktayı düzeltince ötekiler yerinde kalıyor:** taşıdığın noktaya bağlı olmayan açılar artık değişmez.
+- **English:** automatic neck, wrist, knee, elbow and trunk angles now come from whichever reading proved more accurate on frames with known angles; if two measurements of the same frame disagree, both are shown. Saved records keep their results. In OWAS, an arm hanging down from a bent trunk is no longer counted as raised. If no person is found, the app tries again with a wider, closer and mirrored picture and asks you to check the points. After automatic points, the Observations step asks whether the trunk looks twisted or bent sideways and whether the arm is raised sideways; nothing is scored until you confirm.  "Scan the whole video" now sits open above the player, and "Open the worst frame" takes you straight to the riskiest moment after a scan. Each photo is now analysed from scratch (before, the result could depend on the photo opened earlier), and frames where the person cannot be found reliably, or the trunk comes out leaning back, show a warning.
+
 # 2026-12-28 (web ve masaüstü 2.0.22) · HAL eylem sınırı düzeltildi
 
 - **ACGIH el aktivite düzeyi (HAL):** eylem sınırı (AL) olması gerekenden yüksek hesaplanıyordu; orta ve hızlı tempolu işlerde sınırı aşan kuvvet "Eylem sınırının altında" görünebiliyordu (ör. HAL 5, kuvvet 1: sınır 0,8 iken 1,8 alınıyordu). Artık ACGIH 2018'deki gibi AL = TLV − 2. Eşik değer (TLV) doğruydu, değişmedi.
@@ -9,7 +24,7 @@ Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yay
 - **Eski kayıtlar:** sonuçlar girdiden yeniden hesaplandığı için kayıtlı HAL değerlendirmeleri kendiliğinden düzelir; düzeyi değişen olabilir, HAL kullandıysanız raporu yeniden alın.
 - **English:** the HAL action limit was too high, so some jobs above it were shown as below. It now follows ACGIH 2018 (AL = TLV − 2), and a calculated HAL is rounded to a whole number. The TLV itself was right. Saved HAL records are recalculated automatically; export your report again if you used HAL.
 
-# 2026-12-27 (web ve masaüstü 2.0.21) · Geriye bükülen bilek
+# 2026-12-27 (masaüstü 2.0.21) · Geriye bükülen bilek
 
 - **Geriye bükülen bilek:** elle ya da çizime dokunarak girilen eksi bilek açısı (geriye bükme) REBA ve RULA'da düz bilek sayılıyordu; çizim "2" ya da "3" derken puan 1 hesaplanıyordu. Bilek artık iki yönde aynı puanlanır: REBA'da 15°'ye kadar 1, üstü 2; RULA'da nötr 1, 15°'ye kadar 2, üstü 3. Çalışma kâğıdındaki bilek satırı da doğru satırı işaretler. Otomatik ölçüm eksi bilek açısı üretmediği için fotoğraftan ölçülen kayıtlar değişmez; eksi bilek açısı elle girilmiş kayıtların puanı aynı kalır ya da yükselir.
 - **English:** a negative wrist angle (bent backwards), typed or picked on the angle drawing, was scored as a straight wrist in REBA and RULA. The wrist is now scored the same in both directions.

@@ -197,7 +197,7 @@ Gerekçe basit: farklı yöntemle ya da daha hafif yükle ölçülen "sonra" de�
 
 | Kontrol | Ne sınar |
 |---|---|
-| `tools/e2e/arayuz-test.py` | 41 sınama, gerçek tarayıcı: yöntem seçimi, taşma, video tarama, yeniden ölçüm, dolu depo, yardım metni |
+| `tools/e2e/arayuz-test.py` | 46 sınama, gerçek tarayıcı: yöntem seçimi, taşma, video tarama, yeniden ölçüm, dolu depo, yardım metni |
 | `tablo-karsilastir.mjs` | REBA ve RULA tablolarının her hücresi, yayımlanmış tabloyla |
 | `puan-karsilastir.mjs`, `yayimlanmis-ornekler.mjs` | REBA, RULA, NIOSH hesabı |
 | `aci3b-kontrol.mjs`, `lux-kontrol.mjs` | 3B açılar, aydınlatma değerleri |
@@ -218,6 +218,53 @@ Gerekçe basit: farklı yöntemle ya da daha hafif yükle ölçülen "sonra" de�
 
 **Burada bir test daha yapalım:** Aynı on kareyi iki kişi ayrı ayrı işaretlesin, puan farkına bakılsın. Hesap doğru, ölçüm farkı bilinmiyor.
 
+### Otomatik açı ne kadar şaşıyor? (28 Aralık 2026)
+
+Gerçek fotoğrafta doğru açıyı bilmediğimiz için hatayı ölçemiyorduk. Tersinden gittik: insan modelini bilinen açıda pozladık, bilinen yönden
+çizdik ve programa okuttuk (`tools/aci-sinavi/`). Kural 6 kişinin 432 karesinde yazıldı, hiç kullanılmamış 3 kişinin 216 karesinde sınandı.
+
+| Açı | 20°'den büyük hata, eski | yeni |
+|---|---|---|
+| Gövde | %17 | %16 |
+| Boyun | %23 | %17 |
+| Dirsek | %32 | %25 |
+| Bilek | %11 | %6 |
+| Diz | %16 | %14 |
+| Üst kol | %26 | %26 |
+
+**Neden iki okuma var?** Model her eklemi hem resimde (2B) hem tahmini uzayda (3B) verir. Yandan bakışta 2B diz ve bilek için çok iyidir. Boyunda
+kötüdür: kol öne uzanınca yakın omuz da öne gelir ve 2B bunu boyun eğilmesi sanır. Önden bakışta 2B gövdeyi az, 3B çok eğik gösterir; ikisinin
+arası gerçeğe daha yakın çıkar. Dizde ortalama hata için 2B daha iyiydi, ama önden bakışta çok bükülü 41 dizin 21'ini düz gösteriyordu; riski kaçırmamak için
+orada büyük olan alınır. `aciBirlestir` bu seçimi yapar.
+
+**Denendi, alınmadı:**
+- **Büyük model** (28 MB, orta boy 6 MB): gövdede biraz iyi (%13 yerine %12), boyunda çok kötü (20° üstü hata %22 yerine %57); iki kat yavaş.
+- **Aynı kareyi birkaç kez ölçüp ortalamak:** hata küçülmedi. Hata rastgele değil, aynı yöne kayıyor. Ama iki ölçümün ayrışması yanlışı haber veriyor: gövdede 20°'den çok ayrılanların %58'i, 10°'den az ayrılanların %3'ü 20°'den fazla yanlıştı. Uyarı buradan geldi.
+- **Videoda komşu karelerin ortancası:** 96 kısa dizide fark 0,3° oldu; taramayı 3–5 kat yavaşlatmaya değmez.
+
+**Gerçek videoda da tutuyor mu? (29 Aralık 2026)** Stanford OpenCap'in açık sınama verisi: iki gerçek kişi, çömelme, kol kaldırma, yürüme;
+aynı an birkaç telefondan çekilmiş, eklemler bu görüntülerin birleşiminden 3B hesaplanmış. 805 karede ortalama hata:
+
+| Çekim yönü | Gövde, eski → yeni | Üst kol | Dirsek, eski → yeni | Diz, eski → yeni |
+|---|---|---|---|---|
+| Yandan | 5,0° → 4,3° | 7° | 9° → 8° | 8° → 9° |
+| Çaprazdan | 4,6° → 5,2° | 12° | 17° → 9° | 9° → 9° |
+| Önden | 7,8° → 5,2° | 16° | 6° → 8° | 12° → 12° |
+
+**Gerçek video neyi değiştirdi?** Yalnız üretilmiş karelere bakınca diz için çizim (2B) seçilebilirdi. Gerçekte önden bakışta çizim, 30°'den çok
+bükülü 275 dizin 219'unu düz gösterdi. Gövdede de yarı yarıya karışım çapraz çekimi kötüleştiriyordu; şimdi 3B'nin payı dik duruşta üçte iki, kişi
+eğildikçe tama çıkıyor. Üretilmiş veri yön gösterir, son sözü gerçek veri söyler.
+
+**YouTube'daki depo görüntüleri:** 10 iş güvenliği videosunun kapak karesinde kişi ve eklemler hepsinde yerine oturdu (gözle bakıldı; doğru açı
+bilinmediği için ölçüm sayılmaz, bazıları yapay zekâ üretimi olabilir). Önden eğilmiş iki kişide çizim gövdeyi yanlış okuyordu; program 3B'yi aldı ve
+"açı kesin değil" diye uyardı.
+
+**Referansa da güvenme, sına:** ilk karşılaştırmada dik duran kişi 9° geriye yatık görünüyordu. Zemin düzdü; fark, kalçanın tanımından geliyordu
+(resimdeki kalça noktası ile anatomik kalça eklemi). Anatomik olan esas alınınca kazanç küçüldü ve kural yeniden yazıldı.
+
+**Hangi yönden çekmeli?** Yandan; özellikle kol açısı için. **Sınırları:** iki kişi, laboratuvar; karşılaştırılan değer işaretleyicili hareket
+yakalama değil, çok kameralı hesap (onun da birkaç derece hatası var). Boyun ve bilek bu veride ölçülemedi. Video depoya konmadı, lisansı belirtilmemiş.
+
 ### Sorun giderme
 
 | Belirti | Olası neden | Ne yap |
@@ -232,7 +279,7 @@ Gerekçe basit: farklı yöntemle ya da daha hafif yükle ölçülen "sonra" de�
 
 - Poz tahmini yardımcıdır. Puanlar ergonomi uzmanınca doğrulanmadı.
 - Kayıt tek cihazdadır.
-- Videodan okunan açı, uzman ölçümüyle karşılaştırılmadı.
+- Otomatik açı iki kişinin gerçek videosunda ölçüldü; işyerinde ve uzman ölçümüyle karşılaştırılmadı. En zayıf açı, önden bakışta üst kol.
 - Sonuç karar desteğidir; İSG uzmanının değerlendirmesinin yerine geçmez.
 
 ## 9. Sorular ve cevaplar
@@ -281,6 +328,7 @@ CI durur; iki sürüm farklılaşmadan yayına çıkamaz.
 
 | Tarih | Ne oldu |
 |---|---|
+| 2026-12-28 | Rakip karşılaştırması (ViveLab, Ergo Assess, ErgoRisk): tarama oynatıcının üstüne alındı, bitince en kötü kare tek dokunuşla açılıyor (sıradaki sürüm) |
 | 2026-12-24 | REBA ve RULA tabloları yayımlanmış tablolarla hücre hücre karşılaştırılıyor (sürüm değişmedi, fark çıkmadı) |
 | 2026-12-25 | 2.0.20: duruş kayıtlarının küçük resimleri de IndexedDB'de; masaüstünde vazgeçilen yedek alınmış sayılmıyor |
 | 2026-12-25 | 2.0.19: iş türü olmayan eski kayıtta üç yöntemin puanı yerine "İş türünü seç" (`isTuruYok`, `results`) |

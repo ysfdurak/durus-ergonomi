@@ -180,11 +180,41 @@ def test_video_tarama(b, base):
     print('Videoyu tara: ilk kez gelen kullanıcı yer adını aynı yerde yazıp taramayı bitirebiliyor (gerçek video, gerçek model)')
     pg = yeni_sayfa(b, base + '#posture', 390, 844, 'tr-TR'); pg.click('[data-work="lift"]')
     pg.set_input_files('#fileIn', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kisa-video.webm')); pg.wait_for_selector('#player:not([hidden])')
-    pg.wait_for_function("document.querySelector('#vid').videoWidth>0"); pg.click('details.scanbox summary'); pg.select_option('#scanStep', '1')
+    pg.wait_for_function("document.querySelector('#vid').videoWidth>0"); denetle(pg.is_visible('#scanBtn') and pg.locator('#scanBtn').bounding_box()['y'] < pg.locator('#vid').bounding_box()['y'], 'video açılınca tarama görünür ve oynatıcının üstünde')
+    pg.click('details.scanayar summary'); pg.select_option('#scanStep', '1')
     pg.click('#scanBtn'); denetle(pg.locator('[data-yer].need:visible').count() == 1, 'yer yazılmadan taranınca görünen bir yer alanı işaretleniyor')
     pg.fill('[data-yer]:visible', 'Rampa'); pg.click('#scanBtn'); pg.wait_for_selector('#scanGo', timeout=180000)
     n = pg.evaluate("window.__durus.S.records.filter(r=>r.scan).length"); denetle(n >= 2, f'{n} kare kaydedildi')
-    pg.click('#scanGo'); pg.wait_for_timeout(200); denetle('Rampa' in pg.inner_text('#stList'), 'sonuçlar Rampa istasyonunda')
+    puanlar = pg.evaluate("window.__durus.S.records.filter(r=>r.scan).map(r=>{const m=window.__durus.primary(r).m; return [m.lv,m.v,r.time,r.id,r.kararsiz?0:1]})"); en = max(puanlar, key=lambda x: (x[4], x[0], x[1]))
+    pg.click('#scanKotu'); pg.wait_for_function("window.__durus.cur&&window.__durus.cur.img")
+    acik = pg.evaluate("[window.__durus.cur.id,window.__durus.primary(window.__durus.cur).m.v,window.__durus.cur.time]")
+    denetle(acik[1] == en[1] and any(x[3] == acik[0] for x in puanlar), f'en kötü kare açıldı: {acik} (en yüksek {en[:3]})')
+    denetle(pg.is_visible('#cv') and pg.is_visible('#pRap'), 'kare sonucuyla açık, rapor düğmesi yanında')
+    kare = pg.evaluate("[document.querySelector('#vid').currentTime,window.__durus.cur.time]"); denetle(abs(kare[0] - kare[1]) < .1, f'görüntü o anın karesi {kare}')
+    git(pg, 'stations'); pg.wait_for_timeout(200); denetle('Rampa' in pg.inner_text('#stList'), 'sonuçlar Rampa istasyonunda')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
+def test_model_sifirlama(b, base):
+    print('Otomatik nokta: sonuç daha önce açılan fotoğrafa bağlı değil; geriye eğik gövdede yön uyarısı, güvenilmez karede uyarı')
+    kok = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    def coz(pg, ad):
+        pg.goto(base + '#posture'); pg.evaluate("document.querySelector('[data-work=lift]').click()"); pg.set_input_files('#fileIn', os.path.join(kok, 'ornek', ad)); pg.wait_for_timeout(700)
+        pg.click('#autoBtn'); pg.wait_for_function("!document.querySelector('#autoBtn').disabled", timeout=90000)
+        return pg.evaluate("Object.fromEntries(Object.entries(window.__durus.cur.points).map(([k,p])=>[k,[Math.round(p.x),Math.round(p.y)]]))")
+    yalniz = yeni_sayfa(b, base + '#posture', 1200, 900, 'tr-TR'); tek = coz(yalniz, 'uzanma.jpg'); yalniz.context.close()
+    pg = yeni_sayfa(b, base + '#posture', 1200, 900, 'tr-TR'); ilk = coz(pg, 'kaldirma.jpg'); pg.click('#cancelBtn', force=True) if pg.is_visible('#cancelBtn') else None
+    pg.evaluate("location.hash='#stations'"); pg.evaluate("location.hash='#posture'")
+    pg.evaluate("document.querySelector('[data-work=lift]').click()"); pg.set_input_files('#fileIn', os.path.join(kok, 'ornek', 'uzanma.jpg')); pg.wait_for_timeout(700)
+    pg.click('#autoBtn'); pg.wait_for_function("!document.querySelector('#autoBtn').disabled", timeout=90000)
+    ikinci = pg.evaluate("Object.fromEntries(Object.entries(window.__durus.cur.points).map(([k,p])=>[k,[Math.round(p.x),Math.round(p.y)]]))")
+    fark = max([abs(a - c) for k in tek for a, c in zip(tek[k], ikinci.get(k, [9999, 9999]))] or [9999])
+    denetle(len(ilk) >= 5 and len(tek) >= 5 and fark <= 3, f'ikinci açılan fotoğraf tek başına açılanla aynı çözülüyor (en büyük fark {fark} piksel)')
+    denetle(not pg.evaluate("!!window.__durus.cur.kararsiz") and 'güvenilir bulunamadı' not in pg.inner_text('#pWarn'), 'düzgün karede "güvenilir bulunamadı" uyarısı yok')
+    g0 = pg.evaluate("window.__durus.postureCompute(window.__durus.cur).a.trunk"); yon = pg.evaluate("window.__durus.cur.facing")
+    pg.click(f'#facingSeg [data-f="{-yon}"]'); g1 = pg.evaluate("window.__durus.postureCompute(window.__durus.cur).a.trunk")
+    denetle(abs(g0 + g1) < 1 and g0 > 15 and 'geriye' in pg.inner_text('#pWarn'), f'yön ters seçilince gövde {g0:.0f}° → {g1:.0f}° ve uyarı çıkıyor')
+    pg.evaluate("(()=>{const c=window.__durus.cur; c.kararsiz=true;})()"); pg.click(f'#facingSeg [data-f="{yon}"]')
+    denetle('güvenilir bulunamadı' in pg.inner_text('#pWarn') and 'geriye' not in pg.inner_text('#pWarn'), 'güvenilmez karede uyarı çıkıyor, yön düzelince geriye uyarısı kalkıyor')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
 def test_yontem_uyusmazligi(b, base):
@@ -379,6 +409,73 @@ def test_yayimlanmis_yontemler(b, base):
     duet = lambda R: pg.evaluate("R=>{const F=window.__durus.FORMS.duet,x={};F.fields.forEach(f=>{if(f.id)x[f.id]=f.def});return F.calc({...x,rows:R}).v}", [{'o': o, 'n': n} for o, n in R])
     x, y = duet([('2', 5400)]), duet([('2', 5184), ('4', 180), ('10', 60), ('2', 3752)])
     denetle(abs(x - 26.5) < .1 and abs(y - 60.5) < .6, f'DUET örnekleri: %{x} ve %{y}')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
+def test_makale_kareleri(b, base):
+    print('Makale karşılaştırması: OWAS sarkan kol, yayımlanmış RULA puanları, gözlem önerisi, ikinci deneme (28 Aralık 2026)')
+    pg = yeni_sayfa(b, base + '#posture', 1280, 900, 'tr-TR')
+    hes = lambda w, ov, adj={}: pg.evaluate("([w,ov,adj])=>{const r=window.__durus.postureCompute({type:'posture',points:{},facing:1,ov,adj:{...window.__durus.ADJ0,work:w,...adj}});return {kol:r.owas.codes.A,rula:r.rula.v}}", [w, ov, adj])
+    denetle([hes('many', o)['kol'] for o in (dict(trunk=81, ua=91), dict(trunk=0, ua=95), dict(trunk=30, ua=100), dict(trunk=30, ua=125), dict(trunk=0, ua=80))] == [1, 2, 1, 2, 1], 'OWAS kol kodu düşeye göre: eğilmiş gövdede sarkan kol omuz altında')
+    # Pratiwi ve Romadhoni 2025 (Eng. Proc. 84, 79): açılar makaleden, yayımlanan RULA 6, 5, 6
+    P = [(dict(trunk=25.68, neck=18, ua=66.19, la=30.36, wr=16.82, kn=0), {}, 6), (dict(trunk=20.3, neck=24.18, ua=57.14, la=67.33, wr=0, kn=0), {}, 5), (dict(trunk=17.12, neck=24.23, ua=58.82, la=34.25, wr=54.46, kn=0), dict(wristDev=True, wristTwistEnd=True), 6)]
+    x = [hes('fixed', o, dict(loadKg=5, legMode='sit', **e))['rula'] for o, e, _ in P]
+    denetle(x == [6, 5, 6], f'yayımlanmış üç duruşun RULA puanı aynı ({x})')
+    # İkinci deneme: örnek karede her yol (genişlet, yakınlaştır, aynala) ilk denemeyle aynı yeri bulmalı; sol-sağ karışmamalı
+    fark = pg.evaluate("""async()=>{const Z=window.__durus._poz,img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src='/ornek/kaldirma.jpg'});
+      const p=await Z.loadPose(),A=(await Z.pozBul(p,img)).res,T=[...Z.ZOR_DENEME],o=[];
+      for(const t of T){Z.ZOR_DENEME.length=0;Z.ZOR_DENEME.push(t);const B=await Z.pozZorla(p,img);
+        o.push(B?Math.max(...[11,12,23,24,25,26].map(i=>Math.hypot(A.poseLandmarks[i].x-B.res.poseLandmarks[i].x,A.poseLandmarks[i].y-B.res.poseLandmarks[i].y))):null);}
+      Z.ZOR_DENEME.length=0;Z.ZOR_DENEME.push(...T);return o}""")
+    bulunan = [f for f in fark if f is not None]
+    denetle(len(bulunan) >= 3 and max(bulunan) < .08, f'ikinci deneme aynı yeri buluyor ({[f and round(f, 3) for f in fark]})')
+    akla = pg.evaluate("()=>{const Z=window.__durus._poz,L=(b)=>({poseLandmarks:Array.from({length:33},(_,i)=>({x:.5,y:.5+b*i/33,visibility:1}))});return [Z.pozAkla(L(.1),1,1,1.5),Z.pozAkla(L(.6),1,1,1.5)]}")
+    denetle(akla == [False, True], f'karede çok küçük "kişi" alınmıyor ({akla})')
+    # Gözlem önerisi: sorulur, onaylanmadan puana girmez
+    pg.click('[data-work="fixed"]'); pg.set_input_files('#fileIn', os.path.join(KOK, 'ornek', 'kaldirma.jpg')); pg.wait_for_timeout(1200); pg.click('#autoBtn')
+    pg.wait_for_function("Object.keys(window.__durus.cur.points||{}).length>0", timeout=60000)
+    pg.evaluate("()=>{const c=window.__durus.cur;Object.assign(c.a3,{twist:-32,side:4,abd:12});c.kararsiz=false;c.zor=false;c.oneriYok={};const x=document.querySelector('[data-adj=shock]');x.dispatchEvent(new Event('change'))}")
+    M = lambda: pg.evaluate("()=>[document.querySelector('#gozOneri').textContent,window.__durus.cur.adj.trunkTwist]")
+    y, on = M(); denetle('Gövde dönük görünüyor' in y and 'yana' not in y and not on, f'yalnız dönme soruluyor, kutu işaretsiz ({y[:60]})')
+    pg.evaluate("document.querySelector('[data-onevet=trunkTwist]').click()"); y, on = M(); denetle(y == '' and on is True, '"Evet" kutuyu işaretler, soru kapanır')
+    pg.evaluate("()=>{const c=window.__durus.cur;c.adj.trunkTwist=false;document.querySelector('[data-adj=shock]').dispatchEvent(new Event('change'));document.querySelector('[data-onhayir=trunkTwist]').click()}")
+    y, on = M(); denetle(y == '' and not on, '"Hayır" soruyu kapatır, puana girmez')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
+def test_acisi_bilinen_kareler(b, base):
+    print('Açısı bilinen kareler: otomatik açı hatası, açı birleştirme kuralı, nokta taşıma, ikinci ölçüm uyarısı (28 Aralık 2026)')
+    pg = yeni_sayfa(b, base + '#posture', 1280, 900, 'tr-TR'); kl = os.path.join(KOK, 'tools', 'e2e', 'acili-kareler')
+    K = json.load(open(os.path.join(kl, 'acilar.json'), encoding='utf-8')); hata = {'trunk': [], 'neck': [], 'kn': []}
+    for k in K:
+        if pg.evaluate('!!window.__durus.cur'): pg.evaluate("document.querySelector('#cancelBtn').click()")
+        pg.evaluate("document.querySelector('[data-work=fixed]').click()"); pg.set_input_files('#fileIn', os.path.join(kl, k['kare'])); pg.wait_for_timeout(900)
+        pg.click('#autoBtn'); pg.wait_for_function("!document.querySelector('#autoBtn').disabled", timeout=90000)
+        r = pg.evaluate("()=>{const c=window.__durus.cur;return Object.keys(c.points||{}).length?{a:window.__durus.postureCompute(c).a,s:c.side,o:c.oran}:null}")
+        if not r: continue
+        for x in hata:
+            if r['a'].get(x) is not None and k[r['s']].get(x) is not None: hata[x].append(abs((r['a'][x] - k[r['s']][x] + 540) % 360 - 180))
+    ort = {x: sorted(v)[len(v) // 2] for x, v in hata.items()}; print('   ', {x: [round(e) for e in v] for x, v in hata.items()})
+    denetle(len(hata['trunk']) >= 7, f"sekiz karenin en az yedisinde gövde okundu ({len(hata['trunk'])})")
+    denetle(ort['trunk'] <= 10 and ort['neck'] <= 15 and ort['kn'] <= 25, f"ortanca hata sınırda: gövde {ort['trunk']:.0f}°, boyun {ort['neck']:.0f}°, diz {ort['kn']:.0f}°")
+    # Kural: oranı olan kayıt yeni, olmayan eski kuralla açılır
+    h = lambda yan, oran: pg.evaluate("([yan,oran])=>{const r=window.__durus.postureCompute({type:'posture',ov:{},adj:{...window.__durus.ADJ0,work:'fixed'},facing:1,yan,...(oran==null?{}:{oran}),a3:{trunk:40,neck:5,ua:50,la:60,wr:30,kn:40},points:{hip:{x:0,y:100},sh:{x:0,y:0},ear:{x:20,y:-34.64},kn:{x:0,y:200},an:{x:0,y:300}}});return [r.a.trunk,r.a.neck,r.a.kn].map(Math.round)}", [yan, oran])
+    denetle([h(True, .1), h(False, .6), h(False, 1.0)] == [[0, 5, 0], [40, 5, 0], [40, 5, 40]], f'boyun hep 3B, eğik gövde çaprazda 3B, diz çizimden, önden bakışta büyük olan ({[h(True, .1), h(False, .6), h(False, 1.0)]})')
+    denetle([h(True, None), h(False, None)] == [[0, 30, 0], [40, 5, 40]], f'eski kayıt eski kuralla ({[h(True, None), h(False, None)]})')
+    y = pg.evaluate("()=>{const r=window.__durus.postureCompute({type:'posture',ov:{},adj:{...window.__durus.ADJ0,work:'fixed'},facing:1,oran:1,a3:{trunk:80},points:{hip:{x:0,y:100},sh:{x:0,y:0}}});return Math.round(r.a.trunk)}")
+    denetle(y == 80, f'iki okuma 60 dereceden çok ayrılınca ortası alınmıyor ({y})')
+    y = pg.evaluate("()=>{const r=window.__durus.postureCompute({type:'posture',ov:{},adj:{...window.__durus.ADJ0,work:'fixed'},facing:1,oran:1,a3:{trunk:12},points:{hip:{x:0,y:100},sh:{x:0,y:0}}});return Math.round(r.a.trunk)}")
+    denetle(y == 8, f'dik duran kişide 3B gövde üçte iki pay alır ({y})')
+    # Yandan görünen kare (4.jpg) yeniden açılır
+    pg.evaluate("document.querySelector('#cancelBtn').click()"); pg.evaluate("document.querySelector('[data-work=fixed]').click()"); pg.set_input_files('#fileIn', os.path.join(kl, '4.jpg')); pg.wait_for_timeout(900)
+    pg.click('#autoBtn'); pg.wait_for_function("!document.querySelector('#autoBtn').disabled", timeout=90000)
+    # Ayak noktası taşınınca yalnız diz çizimden okunur; boyun değişmez
+    pg.evaluate("()=>{const c=window.__durus.cur;c.oran=.1;c.a3={...c.a3,neck:33,kn:77};c.sapan=[{k:'trunk',a:20,b:48}];document.querySelector('[data-adj=shock]').dispatchEvent(new Event('change'))}")
+    denetle('Gövde açısı kesin değil' in pg.inner_text('#pWarn') and '20° ve 48°' in pg.inner_text('#pWarn'), 'iki ölçüm ayrılınca iki açı da yazıyor')
+    kut = pg.evaluate("()=>{const e=document.querySelector('#cv');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),p=window.__durus.cur.points.an;return p?[r.left+p.x*r.width/e.width,r.top+p.y*r.height/e.height]:null}")
+    denetle(kut is not None, 'son karede ayak bileği noktası var')
+    if kut:
+        pg.mouse.move(*kut); pg.mouse.down(); pg.mouse.move(kut[0] + 14, kut[1] + 4, steps=3); pg.mouse.up(); pg.wait_for_timeout(200)
+        z = pg.evaluate("()=>{const c=window.__durus.cur;return [c.a3.neck,c.a3.kn??null,Math.round(window.__durus.postureCompute(c).a.neck),c.sapan??null]}")
+        denetle(z == [33, None, 33, None], f'ayak bileği taşınınca boyun aynı, diz çizimden, uyarı kalkıyor ({z})')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
 def test_ondalik_virgul(b, base):
