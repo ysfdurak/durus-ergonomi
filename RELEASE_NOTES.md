@@ -2,7 +2,7 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
-# Sıradaki sürüm (yayımlanmadı)
+# 2026-12-29 (web ve masaüstü 2.0.23) · Daha doğru otomatik açılar, video tarama önde
 
 - **Videoyu tara öne çıktı:** video açılınca "Videonun tamamını tara" oynatıcının üstünde açık durur; eskiden sayfanın altında kapalı bir kutudaydı. Tek kare seçmek yine hemen altında.
 - **En kötü kare tek dokunuşla:** tarama bitince en kötü puanın yanında videodaki anı yazar, "En kötü kareyi aç" o kareyi noktaları ve sonucuyla açar.
