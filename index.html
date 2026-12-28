@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-Y3jG11VltgqXvktMYK2KgE4LXpE/2tqqPSNs/9w078Y=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-fYkXS7mvJKNoLwVSTz2xfKYSJKt7aucuTdEh/WBxHBM=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -1155,17 +1155,18 @@ const FORMS={
       let HAL;
       if(d.src==='rate')HAL=+d.hal;
       else {const F=(+d.freq||0)/60, D=+d.duty||0; HAL=D<=1||F<=0?0:6.56*Math.log(D)*Math.pow(F,1.31)/(1+3.18*Math.pow(F,1.31));}
-      HAL=clamp(HAL,0,10);
-      const npf=+d.npf, TLV=.56*(10-HAL), AL=.36*(10-HAL), r=TLV>0?npf/TLV:(npf>0?Infinity:0);
+      const ham=clamp(HAL,0,10); HAL=Math.round(ham);   // ACGIH 2018: hesaplanan HAL en yakın tam sayıya yuvarlanır
+      // Eylem sınırı TLV'nin 2 puan altıdır (3,6 − 0,56 × HAL); HAL 6,4'ü geçince 0'a iner, belirgin her kuvvet sınırı aşar.
+      const npf=+d.npf, TLV=.56*(10-HAL), AL=Math.max(0,TLV-2), r=TLV>0?npf/TLV:(npf>0?Infinity:0);
       const lv=npf<=AL?1:npf<=TLV?2:r<=1.5?3:4, tips=[];
       if(lv>=2){
-        if(HAL>=5) tips.push(['El aktivite düzeyi yüksek ('+HAL.toFixed(1).replace('.',',')+')','Hareket sıklığını veya kuvvet süresini azalt: işi böl, otomasyon, iki el arasında dağıt, rotasyon.']);
+        if(HAL>=5) tips.push(['El aktivite düzeyi yüksek ('+HAL+')','Hareket sıklığını veya kuvvet süresini azalt: işi böl, otomasyon, iki el arasında dağıt, rotasyon.']);
         if(npf>=3) tips.push(['Tepe kuvvet yüksek ('+npf+')','Gereken kuvveti düşür: alet bakımı, güç destekli alet, daha iyi tutamak, parça toleranslarını gevşet.']);
       }
       return {v:isFinite(r)?r:99,txt:fx(r),lv,tips,
         nm:['','Eylem sınırının altında','Eylem sınırı aşıldı','Eşik değer aşıldı','Eşik değer belirgin aşıldı'][lv],
         ac:['','Ek önlem gerekmez.','Genel önlemler ve izleme (eğitim, gözetim, şikâyet takibi) önerilir.','İşe özgü önlemlerle maruziyet TLV altına indirilmeli.','Hemen iş düzenlemesi gerekli.'][lv],
-        bd:`HAL ${HAL.toFixed(1).replace('.',',')}${d.src==='calc'?` (sıklık ${String(d.freq).replace('.',',')}/dk, görev döngüsü %${String(d.duty).replace('.',',')})`:''} · NPF ${npf}<br>TLV = 0,56 × (10 − HAL) = ${f2(TLV)} · AL = 0,36 × (10 − HAL) = ${f2(AL)}<br>NPF ÷ TLV = <b>${fx(r)}</b> (1’in üstü TLV aşımı)`};
+        bd:`HAL ${HAL}${d.src==='calc'?` (hesaplanan ${ham.toFixed(1).replace('.',',')}, tam sayıya yuvarlandı; sıklık ${String(d.freq).replace('.',',')}/dk, görev döngüsü %${String(d.duty).replace('.',',')})`:''} · NPF ${npf}<br>TLV = 0,56 × (10 − HAL) = ${f2(TLV)} · AL = TLV − 2 = ${f2(AL)}<br>NPF ÷ TLV = <b>${fx(r)}</b> (1’in üstü TLV aşımı)`};
     }},
 
   /* ---------------------------- İSTASYON TASARIMI ---------------------------- */

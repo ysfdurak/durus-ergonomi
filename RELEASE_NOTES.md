@@ -2,7 +2,14 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
-# Sıradaki sürüm (yayımlanmadı)
+# 2026-12-28 (web ve masaüstü 2.0.22) · HAL eylem sınırı düzeltildi
+
+- **ACGIH el aktivite düzeyi (HAL):** eylem sınırı (AL) olması gerekenden yüksek hesaplanıyordu; orta ve hızlı tempolu işlerde sınırı aşan kuvvet "Eylem sınırının altında" görünebiliyordu (ör. HAL 5, kuvvet 1: sınır 0,8 iken 1,8 alınıyordu). Artık ACGIH 2018'deki gibi AL = TLV − 2. Eşik değer (TLV) doğruydu, değişmedi.
+- **Yuvarlama:** sıklık ve görev döngüsünden hesaplanan HAL, belgede istendiği gibi tam sayıya yuvarlanıyor.
+- **Eski kayıtlar:** sonuçlar girdiden yeniden hesaplandığı için kayıtlı HAL değerlendirmeleri kendiliğinden düzelir; düzeyi değişen olabilir, HAL kullandıysanız raporu yeniden alın.
+- **English:** the HAL action limit was too high, so some jobs above it were shown as below. It now follows ACGIH 2018 (AL = TLV − 2), and a calculated HAL is rounded to a whole number. The TLV itself was right. Saved HAL records are recalculated automatically; export your report again if you used HAL.
+
+# 2026-12-27 (web ve masaüstü 2.0.21) · Geriye bükülen bilek
 
 - **Geriye bükülen bilek:** elle ya da çizime dokunarak girilen eksi bilek açısı (geriye bükme) REBA ve RULA'da düz bilek sayılıyordu; çizim "2" ya da "3" derken puan 1 hesaplanıyordu. Bilek artık iki yönde aynı puanlanır: REBA'da 15°'ye kadar 1, üstü 2; RULA'da nötr 1, 15°'ye kadar 2, üstü 3. Çalışma kâğıdındaki bilek satırı da doğru satırı işaretler. Otomatik ölçüm eksi bilek açısı üretmediği için fotoğraftan ölçülen kayıtlar değişmez; eksi bilek açısı elle girilmiş kayıtların puanı aynı kalır ya da yükselir.
 - **English:** a negative wrist angle (bent backwards), typed or picked on the angle drawing, was scored as a straight wrist in REBA and RULA. The wrist is now scored the same in both directions.
