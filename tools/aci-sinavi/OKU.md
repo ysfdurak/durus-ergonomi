@@ -11,3 +11,12 @@ kare programa verilir ve okunan açı gerçekle karşılaştırılır.
 
 `hesap.mjs` içindeki `yeni`, programdaki `aciBirlestir` ile aynı kuralı taşır; biri değişirse öteki de değişmeli.
 Her sürümde koşan küçük hâli: `tools/e2e/acili-kareler/`.
+
+## Gerçek videoyla
+
+Kaynak: [stanfordnmbl/opencap-test-data](https://github.com/stanfordnmbl/opencap-test-data) (`Data/labvalidation-fixtures` ve
+`Data/sync_2-cameras`). Lisansı belirtilmediği için video ve kare depoya konmaz.
+
+1. Depoyu `otd` adıyla çalışma klasörüne al, `python kareler.py` → `k/` ve `g.json`.
+2. `olc.py 1 g.json`, çıktısı ikiye bölünerek `og0.json` ve `og1.json`.
+3. `node <depo>/tools/aci-sinavi/gercek.mjs`. Kamera ile ölçüm arasındaki zaman kayması diz hareketinden bulunur.

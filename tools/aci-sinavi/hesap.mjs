@@ -15,7 +15,7 @@ export function prog(m,W=960,H=720,zorSag){if(!m)return null;const L=m.L.map(p=>
 export function dogru(k,right){const W=[];for(const i in k.W)W[i]={...k.W[i],visibility:1};return angles3(W,right);}
 export const fark=(a,b)=>{let d=a-b;while(d>180)d-=360;while(d<-180)d+=360;return d;};
 export const med=x=>{const s=[...x].sort((a,b)=>a-b),n=s.length;return n?(n%2?s[n>>1]:(s[n/2-1]+s[n/2])/2):NaN;};
-const or=(a,b)=>a==null?b:b==null?a:Math.abs(fark(b,a))>60?b:a+fark(b,a)/2;
+const or=(a,b,w=.5)=>a==null?b:b==null?a:Math.abs(fark(b,a))>60?b:a+fark(b,a)*w;
 // Yeni kural: her açı en az şaşan okumadan
 export function yeni(m,W,H,rs){const r=prog(m,W,H,rs);if(!r||!r.a3)return r;const o=r.oran,A=r.a2,B=r.a3,a={};
- a.trunk=o<.35?A.trunk??B.trunk:or(A.trunk,B.trunk);a.neck=B.neck??A.neck;a.ua=o<.5?A.ua??B.ua:B.ua??A.ua;a.la=o<.5?A.la??B.la:or(A.la,B.la);a.wr=o<.5?A.wr??B.wr:or(A.wr,B.wr);a.kn=A.kn??B.kn;if(o>=.7&&B.kn!=null&&B.kn>a.kn)a.kn=B.kn;return{...r,a};}
+ a.trunk=o<.35?A.trunk??B.trunk:or(A.trunk,B.trunk,2/3);a.neck=B.neck??A.neck;a.ua=o<.5?A.ua??B.ua:B.ua??A.ua;a.la=o<.5?A.la??B.la:or(A.la,B.la);a.wr=o<.5?A.wr??B.wr:or(A.wr,B.wr);a.kn=A.kn??B.kn;if(o>=.7&&B.kn!=null&&B.kn>a.kn)a.kn=B.kn;return{...r,a};}

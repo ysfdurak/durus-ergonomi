@@ -225,7 +225,7 @@ Gerçek fotoğrafta doğru açıyı bilmediğimiz için hatayı ölçemiyorduk. 
 
 | Açı | 20°'den büyük hata, eski | yeni |
 |---|---|---|
-| Gövde | %17 | %10 |
+| Gövde | %17 | %12 |
 | Boyun | %23 | %17 |
 | Dirsek | %32 | %25 |
 | Bilek | %11 | %6 |
@@ -233,8 +233,8 @@ Gerçek fotoğrafta doğru açıyı bilmediğimiz için hatayı ölçemiyorduk. 
 | Üst kol | %26 | %26 |
 
 **Neden iki okuma var?** Model her eklemi hem resimde (2B) hem tahmini uzayda (3B) verir. Yandan bakışta 2B diz ve bilek için çok iyidir. Boyunda
-kötüdür: kol öne uzanınca yakın omuz da öne gelir ve 2B bunu boyun eğilmesi sanır. Önden bakışta 2B gövdeyi az, 3B çok eğik gösterir; ortası
-gerçeğe daha yakın çıkar. Dizde ortalama hata için 2B daha iyiydi, ama önden bakışta çok bükülü 41 dizin 21'ini düz gösteriyordu; riski kaçırmamak için
+kötüdür: kol öne uzanınca yakın omuz da öne gelir ve 2B bunu boyun eğilmesi sanır. Önden bakışta 2B gövdeyi az, 3B çok eğik gösterir; ikisinin
+arası gerçeğe daha yakın çıkar. Dizde ortalama hata için 2B daha iyiydi, ama önden bakışta çok bükülü 41 dizin 21'ini düz gösteriyordu; riski kaçırmamak için
 orada büyük olan alınır. `aciBirlestir` bu seçimi yapar.
 
 **Denendi, alınmadı:**
@@ -242,8 +242,20 @@ orada büyük olan alınır. `aciBirlestir` bu seçimi yapar.
 - **Aynı kareyi birkaç kez ölçüp ortalamak:** hata küçülmedi. Hata rastgele değil, aynı yöne kayıyor. Ama iki ölçümün ayrışması yanlışı haber veriyor: gövdede 20°'den çok ayrılanların %58'i, 10°'den az ayrılanların %3'ü 20°'den fazla yanlıştı. Uyarı buradan geldi.
 - **Videoda komşu karelerin ortancası:** 96 kısa dizide fark 0,3° oldu; taramayı 3–5 kat yavaşlatmaya değmez.
 
-**Hangi yönden çekmeli?** Yandan. Gövdede tipik hata yandan 2°, çaprazdan 8°, önden 13°. **Sınırı:** kareler üretilmiş; toz, kapanma ve gerçek
-kıyafet kırışığı yok. Gerçek fotoğrafta küçük bir kontrol hâlâ gerekli.
+**Gerçek videoda da tutuyor mu? (29 Aralık 2026)** Stanford OpenCap'in açık sınama verisi: iki gerçek kişi, çömelme, kol kaldırma, yürüme;
+aynı an birkaç telefondan çekilmiş, eklemler bu görüntülerin birleşiminden 3B hesaplanmış. 808 karede ortalama hata:
+
+| Çekim yönü | Gövde, eski → yeni | Üst kol | Dirsek, eski → yeni | Diz, eski → yeni |
+|---|---|---|---|---|
+| Yandan | 3,7° → 3,2° | 5° | 9° → 8° | 6° → 6° |
+| Çaprazdan | 4,0° → 5,8° | 10° | 16° → 9° | 9° → 8° |
+| Önden | 12,0° → 7,0° | 20° | 6° → 8° | 13° → 13° |
+
+**Gerçek video neyi değiştirdi?** Yalnız üretilmiş karelere bakınca diz için çizim (2B) seçilebilirdi. Gerçekte önden bakışta çizim, 30°'den çok
+bükülü 245 dizin 189'unu düz gösterdi. Gövdede de 3B'nin payı yarıdan üçte ikiye çıktı. Üretilmiş veri yön gösterir, son sözü gerçek veri söyler.
+
+**Hangi yönden çekmeli?** Yandan; özellikle kol açısı için. **Sınırları:** iki kişi, laboratuvar; karşılaştırılan değer işaretleyicili hareket
+yakalama değil, çok kameralı hesap (onun da birkaç derece hatası var). Boyun ve bilek bu veride ölçülemedi. Video depoya konmadı, lisansı belirtilmemiş.
 
 ### Sorun giderme
 
@@ -259,7 +271,7 @@ kıyafet kırışığı yok. Gerçek fotoğrafta küçük bir kontrol hâlâ ger
 
 - Poz tahmini yardımcıdır. Puanlar ergonomi uzmanınca doğrulanmadı.
 - Kayıt tek cihazdadır.
-- Otomatik açı üretilmiş karelerde ölçüldü; gerçek fotoğrafta uzman ölçümüyle karşılaştırılmadı. En zayıf açı üst kol.
+- Otomatik açı iki kişinin gerçek videosunda ölçüldü; işyerinde ve uzman ölçümüyle karşılaştırılmadı. En zayıf açı, önden bakışta üst kol.
 - Sonuç karar desteğidir; İSG uzmanının değerlendirmesinin yerine geçmez.
 
 ## 9. Sorular ve cevaplar
