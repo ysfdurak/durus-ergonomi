@@ -385,6 +385,62 @@ def test_sayi_alani(b, base):
     denetle(pg.is_visible('#siteSel'), 'ikinci işyeri eklenince seçici geliyor')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_yayimlanmis_yontemler(b, base):
+    print('Yayımlanmış değerler: HAL eylem sınırı (ACGIH 2018), OWAS eylem sınıfları ve DUET örnekleri (28 Aralık 2026)')
+    pg = yeni_sayfa(b, base + '#tasks', 1280, 800, 'tr-TR')
+    hal = lambda d: pg.evaluate("d=>{const F=window.__durus.FORMS.hal,x={};F.fields.forEach(f=>{if(f.id)x[f.id]=f.def});const r=F.calc({...x,...d});return [r.lv,r.bd]}", d)
+    # ACGIH 2018: TLV = 5,6 − 0,56 × HAL · AL = 3,6 − 0,56 × HAL (Yung ve ark. 2019, denklem 1.2 ile aynı). Beklenen düzey sınırdan bağımsız hesaplanır.
+    kotu = []
+    for h in range(0, 11):
+        tlv, al = 5.6 - .56 * h, max(0, 3.6 - .56 * h)
+        for n in ('0', '1', '2', '3', '4', '5'):
+            x = float(n); bek = 1 if x <= al + 1e-9 else 2 if x <= tlv + 1e-9 else 3 if tlv > 1e-9 and x / tlv <= 1.5 + 1e-9 else 4
+            lv = hal({'src': 'rate', 'hal': str(h), 'npf': n})[0]
+            if lv != bek: kotu.append(f'HAL {h}, NPF {n}: {lv}, beklenen {bek}')
+    denetle(not kotu, 'HAL 0–10 ve NPF 0–5: düzeyler yayımlanan sınırlarla aynı ' + '; '.join(kotu[:4]))
+    lv, bd = hal({'src': 'calc', 'freq': 60, 'duty': 50, 'npf': '2'})   # sıklık 1/sn, %50: tablo 1'de HAL 6
+    denetle(lv == 2 and 'HAL 6 ' in bd and 'AL = TLV − 2 = 0,24' in bd, f'hesaplanan HAL tam sayıya yuvarlanıyor ({bd[:120]})')
+    # OWAS: hrcak.srce.hr/file/343910, tablo 1 (21 duruş kodu ve eylem sınıfı)
+    OW = {1111: 1, 1121: 1, 1131: 1, 1172: 1, 1211: 1, 1331: 1, 2111: 2, 2121: 2, 2131: 2, 2151: 3, 2152: 3, 2172: 3, 2211: 2, 2221: 2, 2231: 2, 2251: 3, 3132: 1, 3211: 2, 3232: 1, 4141: 4, 4151: 4}
+    r = pg.evaluate("""K=>K.map(k=>{const [a,b,c,d]=k;const o=window.__durus.postureCompute({type:'posture',points:{},facing:1,ov:{trunk:10,ua:10,kn:0},adj:{...window.__durus.ADJ0,work:'many',owBack:a,owArms:b,owLegs:c,loadKg:d==='1'?5:d==='2'?15:25}}).owas;return [o.code,o.lv]})""", [str(k) for k in OW])
+    fark = [f'{k}: {x}' for (k, v), x in zip(OW.items(), r) if x != [str(k), v]]
+    denetle(not fark, f'OWAS: yayımlanan {len(OW)} kodun eylem sınıfı aynı ' + '; '.join(fark))
+    # DUET: Gallagher ve ark. 2018; tek işte %26,5, dört işte toplam hasar 0,597 (makale %60,5 yazar, denklem %60,0 verir)
+    duet = lambda R: pg.evaluate("R=>{const F=window.__durus.FORMS.duet,x={};F.fields.forEach(f=>{if(f.id)x[f.id]=f.def});return F.calc({...x,rows:R}).v}", [{'o': o, 'n': n} for o, n in R])
+    x, y = duet([('2', 5400)]), duet([('2', 5184), ('4', 180), ('10', 60), ('2', 3752)])
+    denetle(abs(x - 26.5) < .1 and abs(y - 60.5) < .6, f'DUET örnekleri: %{x} ve %{y}')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
+def test_makale_kareleri(b, base):
+    print('Makale karşılaştırması: OWAS sarkan kol, yayımlanmış RULA puanları, gözlem önerisi, ikinci deneme (28 Aralık 2026)')
+    pg = yeni_sayfa(b, base + '#posture', 1280, 900, 'tr-TR')
+    hes = lambda w, ov, adj={}: pg.evaluate("([w,ov,adj])=>{const r=window.__durus.postureCompute({type:'posture',points:{},facing:1,ov,adj:{...window.__durus.ADJ0,work:w,...adj}});return {kol:r.owas.codes.A,rula:r.rula.v}}", [w, ov, adj])
+    denetle([hes('many', o)['kol'] for o in (dict(trunk=81, ua=91), dict(trunk=0, ua=95), dict(trunk=30, ua=100), dict(trunk=30, ua=125), dict(trunk=0, ua=80))] == [1, 2, 1, 2, 1], 'OWAS kol kodu düşeye göre: eğilmiş gövdede sarkan kol omuz altında')
+    # Pratiwi ve Romadhoni 2025 (Eng. Proc. 84, 79): açılar makaleden, yayımlanan RULA 6, 5, 6
+    P = [(dict(trunk=25.68, neck=18, ua=66.19, la=30.36, wr=16.82, kn=0), {}, 6), (dict(trunk=20.3, neck=24.18, ua=57.14, la=67.33, wr=0, kn=0), {}, 5), (dict(trunk=17.12, neck=24.23, ua=58.82, la=34.25, wr=54.46, kn=0), dict(wristDev=True, wristTwistEnd=True), 6)]
+    x = [hes('fixed', o, dict(loadKg=5, legMode='sit', **e))['rula'] for o, e, _ in P]
+    denetle(x == [6, 5, 6], f'yayımlanmış üç duruşun RULA puanı aynı ({x})')
+    # İkinci deneme: örnek karede her yol (genişlet, yakınlaştır, aynala) ilk denemeyle aynı yeri bulmalı; sol-sağ karışmamalı
+    fark = pg.evaluate("""async()=>{const Z=window.__durus._poz,img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src='/ornek/kaldirma.jpg'});
+      const p=await Z.loadPose(),A=(await Z.pozBul(p,img)).res,T=[...Z.ZOR_DENEME],o=[];
+      for(const t of T){Z.ZOR_DENEME.length=0;Z.ZOR_DENEME.push(t);const B=await Z.pozZorla(p,img);
+        o.push(B?Math.max(...[11,12,23,24,25,26].map(i=>Math.hypot(A.poseLandmarks[i].x-B.res.poseLandmarks[i].x,A.poseLandmarks[i].y-B.res.poseLandmarks[i].y))):null);}
+      Z.ZOR_DENEME.length=0;Z.ZOR_DENEME.push(...T);return o}""")
+    bulunan = [f for f in fark if f is not None]
+    denetle(len(bulunan) >= 3 and max(bulunan) < .08, f'ikinci deneme aynı yeri buluyor ({[f and round(f, 3) for f in fark]})')
+    akla = pg.evaluate("()=>{const Z=window.__durus._poz,L=(b)=>({poseLandmarks:Array.from({length:33},(_,i)=>({x:.5,y:.5+b*i/33,visibility:1}))});return [Z.pozAkla(L(.1),1,1,1.5),Z.pozAkla(L(.6),1,1,1.5)]}")
+    denetle(akla == [False, True], f'karede çok küçük "kişi" alınmıyor ({akla})')
+    # Gözlem önerisi: sorulur, onaylanmadan puana girmez
+    pg.click('[data-work="fixed"]'); pg.set_input_files('#fileIn', os.path.join(KOK, 'ornek', 'kaldirma.jpg')); pg.wait_for_timeout(1200); pg.click('#autoBtn')
+    pg.wait_for_function("Object.keys(window.__durus.cur.points||{}).length>0", timeout=60000)
+    pg.evaluate("()=>{const c=window.__durus.cur;Object.assign(c.a3,{twist:-32,side:4,abd:12});c.kararsiz=false;c.zor=false;c.oneriYok={};const x=document.querySelector('[data-adj=shock]');x.dispatchEvent(new Event('change'))}")
+    M = lambda: pg.evaluate("()=>[document.querySelector('#gozOneri').textContent,window.__durus.cur.adj.trunkTwist]")
+    y, on = M(); denetle('Gövde dönük görünüyor' in y and 'yana' not in y and not on, f'yalnız dönme soruluyor, kutu işaretsiz ({y[:60]})')
+    pg.evaluate("document.querySelector('[data-onevet=trunkTwist]').click()"); y, on = M(); denetle(y == '' and on is True, '"Evet" kutuyu işaretler, soru kapanır')
+    pg.evaluate("()=>{const c=window.__durus.cur;c.adj.trunkTwist=false;document.querySelector('[data-adj=shock]').dispatchEvent(new Event('change'));document.querySelector('[data-onhayir=trunkTwist]').click()}")
+    y, on = M(); denetle(y == '' and not on, '"Hayır" soruyu kapatır, puana girmez')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_ondalik_virgul(b, base):
     print('Dökümlerde ondalık: Türkçede virgül, İngilizcede nokta (gürültü rehberindeki 83,9 dB(A) noktalı çıkmıştı)')
     for dil, url, bek, yanlis in (('tr', base, '83,9 dB(A)', '83.9'), ('en', base + 'en/', '83.9 dB(A)', '83,9')):

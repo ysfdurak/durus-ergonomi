@@ -1,5 +1,7 @@
 # Duruş — Ergonomi Analiz Merkezi
 
+*English: [README.en.md](README.en.md)*
+
 **Bir iş istasyonunu videodan, fotoğraftan ya da ölçümden ergonomik olarak değerlendiren uygulama. Türkçe ve İngilizce; tarayıcıda ya da Windows masaüstü uygulaması olarak çalışır. Hesap yok.**
 
 | | Üç kullanım yolu |

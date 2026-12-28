@@ -9,7 +9,17 @@ Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yay
 - **Her fotoğraf sıfırdan çözülür:** otomatik nokta bulma, önce açılan fotoğraftaki kişinin yerinden devam ediyordu; ikinci fotoğrafta kişi bulunamıyor ya da noktalar kayıyordu. Artık her kare tek başına çözülür.
 - **Güvenilmez karede uyarı:** kişi güvenilir bulunamadıysa (karede iki kişi, kapatılmış baş) "8 nokta yerleştirildi" demekle kalmaz, noktaların başka birine konmuş olabileceğini söyler. Taramada bu kareler sayılır ve en kötü kare önce güvenilir karelerden seçilir.
 - **Ters yön uyarısı:** gövde 15°'den fazla geriye eğik çıkarsa yönü kontrol etmeni ister; yön değişince 3B açılar da çevrilir.
-- **English:** "Scan the whole video" now sits open above the player, and "Open the worst frame" takes you straight to the riskiest moment after a scan. Each photo is now analysed from scratch (before, the result could depend on the photo opened earlier), and frames where the person cannot be found reliably, or the trunk comes out leaning back, show a warning.
+- **OWAS'ta sarkan kol:** gövde iyice eğilip kol aşağı sarkınca kol "omuz hizasında" sayılıyordu, sonuç bir basamak yüksek çıkabiliyordu. Artık kolun yüksekliğine bakılıyor. Eski OWAS kayıtları kendiliğinden yeniden hesaplanır.
+- **Kişi bulunamazsa ikinci deneme:** kapüşonlu, yüzü görünmeyen ya da kareyi dolduran kişide kare genişletilip, yakınlaştırılıp, aynalanıp yeniden bakılır. Böyle bulunan noktalar için "hepsini kontrol et" uyarısı çıkar.
+- **Dönme, yana eğilme ve kol açılması soruluyor:** otomatik nokta bulmadan sonra Gözlemler adımında "Gövde dönük görünüyor, sen de öyle görüyor musun?" diye sorar. İşaretlemezsen puan değişmez; yalnız unutmayı önler. El ile düzeltilen ya da güvenilmez karede sorulmaz.
+- **English:** in OWAS, an arm hanging down from a bent trunk is no longer counted as raised. If no person is found, the app tries again with a wider, closer and mirrored picture and asks you to check the points. After automatic points, the Observations step asks whether the trunk looks twisted or bent sideways and whether the arm is raised sideways; nothing is scored until you confirm.  "Scan the whole video" now sits open above the player, and "Open the worst frame" takes you straight to the riskiest moment after a scan. Each photo is now analysed from scratch (before, the result could depend on the photo opened earlier), and frames where the person cannot be found reliably, or the trunk comes out leaning back, show a warning.
+
+# 2026-12-28 (web ve masaüstü 2.0.22) · HAL eylem sınırı düzeltildi
+
+- **ACGIH el aktivite düzeyi (HAL):** eylem sınırı (AL) olması gerekenden yüksek hesaplanıyordu; orta ve hızlı tempolu işlerde sınırı aşan kuvvet "Eylem sınırının altında" görünebiliyordu (ör. HAL 5, kuvvet 1: sınır 0,8 iken 1,8 alınıyordu). Artık ACGIH 2018'deki gibi AL = TLV − 2. Eşik değer (TLV) doğruydu, değişmedi.
+- **Yuvarlama:** sıklık ve görev döngüsünden hesaplanan HAL, belgede istendiği gibi tam sayıya yuvarlanıyor.
+- **Eski kayıtlar:** sonuçlar girdiden yeniden hesaplandığı için kayıtlı HAL değerlendirmeleri kendiliğinden düzelir; düzeyi değişen olabilir, HAL kullandıysanız raporu yeniden alın.
+- **English:** the HAL action limit was too high, so some jobs above it were shown as below. It now follows ACGIH 2018 (AL = TLV − 2), and a calculated HAL is rounded to a whole number. The TLV itself was right. Saved HAL records are recalculated automatically; export your report again if you used HAL.
 
 # 2026-12-27 (masaüstü 2.0.21) · Geriye bükülen bilek
 

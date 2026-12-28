@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-Dag0HTX+aaN1dkUr/z6awH53FGJc2EUJt3FlXuCbNkA=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-LpHrivarEGOiZ4HYyIf5TO9nie4vcnWFZm0j2mHr34E=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -692,6 +692,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
             <select data-adj="legMode" aria-label="Bacak durumu"><option value="stand2">Ayakta, ağırlık iki ayakta dengeli</option><option value="stand1">Ayakta, ağırlık tek ayakta / dengesiz</option><option value="sit">Oturuyor, ayaklar destekli</option><option value="sit2">Oturuyor, ayaklar desteksiz</option><option value="kneel">Diz çökmüş</option><option value="walk">Yürüyor</option></select>
           </fieldset>
           <fieldset><legend>Bunlardan hangisi var?</legend>
+            <div class="uyari" id="gozOneri" role="status"></div>
             <button type="button" class="wide" id="gozYok" style="margin:0 0 8px">Hiçbiri yok, sonucu göster</button>
             <div class="gts">
               <label data-g="trunkTwist"><input type="checkbox" data-adj="trunkTwist"><span>Gövde dönük</span></label>
@@ -951,15 +952,25 @@ function angles3(W,right){
   const fwd=un(cr(up,lat)), ant=un(cr(tu,lat)), r={};
   r.trunk=dg(Math.atan2(dot(t,fwd),dot(t,up)));
   r.side=dg(Math.asin(clamp(dot(tu,lat),-1,1)));
+  // Dönme: omuz çizgisi ile kalça çizgisi arasındaki açı, gövde eksenine dik düzlemde (işareti yön, puanı etkilemez).
+  const dik=a=>un(a.map((x,i)=>x-dot(a,tu)*tu[i])), kl=dik(v(W[23],W[24])), om=dik(v(W[11],W[12]));
+  r.twist=dg(Math.atan2(dot(cr(kl,om),tu),dot(kl,om)));
   const I=right?{ear:8,sh:12,el:14,wr:16,pk:18,ix:20,hip:24,kn:26,an:28}:{ear:7,sh:11,el:13,wr:15,pk:17,ix:19,hip:23,kn:25,an:27};
   if(ok(7)||ok(8)){const n=v(sh,md(W[7],W[8])); r.neck=dg(Math.atan2(dot(n,ant),dot(n,tu)));}
-  if(ok(I.el)){const u=v(W[I.sh],W[I.el]); r.ua=dg(Math.atan2(dot(u,ant),-dot(u,tu)));}
+  if(ok(I.el)){const u=v(W[I.sh],W[I.el]); r.ua=dg(Math.atan2(dot(u,ant),-dot(u,tu)));
+    // Kolun yana açılması: üst kolun ön-arka düzleminden dışarı çıktığı açı; öne uzanan kolda da sapıtmaz.
+    const dis=un(v(W[I.sh],W[right?11:12])); r.abd=dg(Math.asin(clamp(-dot(un(u),dis),-1,1)));}
   if(ok(I.el)&&ok(I.wr))r.la=ic(W[I.sh],W[I.el],W[I.wr]);
   if(ok(I.wr)&&(ok(I.ix)||ok(I.pk)))r.wr=ic(W[I.el],W[I.wr],md(W[I.ix],W[I.pk]));
   if(ok(I.kn)&&ok(I.an))r.kn=ic(W[I.hip],W[I.kn],W[I.an]);
   for(const k in r)r[k]=Math.round(r[k]);
   return r;
 }
+/* Görüntüden gözlem önerisi (28 Aralık 2026): dönme, yana eğilme ve kolun yana açılması 3B tahminden okunur ama puana kendiliğinden girmez.
+   Makale karelerinde denendi: çoğu yerinde, birkaçı açıkça yanlıştı; bu yüzden yalnız sorulur. REBA ve RULA bu ekler için derece vermez,
+   eşikler bizimdir. Güvenilmez karede hiç sorulmaz. */
+const ONERI=[['trunkTwist','twist',20,'Gövde dönük'],['trunkSide','side',15,'Gövde yana eğik'],['uaAbd','abd',30,'Kol yana açık']];
+const gozOneri=c=>!c||!c.a3||c.kararsiz||c.zor||!c.auto?[]:ONERI.filter(([k,a,e])=>!(c.adj||{})[k]&&!(c.oneriYok||{})[k]&&(a==='abd'?c.a3[a]:Math.abs(c.a3[a]??0))>=e).map(([k,a,,ad])=>({k,ad,aci:Math.abs(c.a3[a])}));
 function uaBase(v){ if(v==null)return 1; if(v>=-20&&v<=20)return 1; if(v<-20||v<=45)return 2; if(v<=90)return 3; return 4; }
 /* İş türü → yöntem (16 Aralık 2026). Bir kare yalnız işe uyan yöntemle puanlanır: RULA kol-boyun ağırlıklı, oturarak ya da
    sabit istasyonda yapılan işler; REBA tüm vücudun çalıştığı işler; OWAS çok sayıda duruşun hızlı sınıflanması. Önceden üç
@@ -1006,9 +1017,12 @@ function calcRULA(a,j){
     p:{ua:u,la,wr:w,wt,mu,fo,neck:n,trunk:t,legs:l,D,E},
     bd:`Üst kol ${u} · Ön kol ${la} · Bilek ${w} · Bilek dönüşü ${wt} → Tablo A ${tA} + kas ${mu} + kuvvet ${fo} = <b>Kol-bilek ${D}</b><br>Boyun ${n} · Gövde ${t} · Bacak ${l} → Tablo B ${tB} + kas ${mu} + kuvvet ${fo} = <b>Boyun-gövde ${E}</b><br>Tablo C → <b>RULA ${s}</b>`};
 }
+// OWAS'ta soru "kol omuz hizasının altında mı": üst kolun açısı gövdeye göre değil düşeye göre okunur. Gövdeye göre okununca iyice eğilip
+// kolunu aşağı sarkıtan kişide "omuz hizasında" çıkıyordu (28 Aralık 2026; iki uzmanın kodladığı açık veri: Fığlalı ve ark. 2026).
+const owKol=a=>a.ua==null?0:a.ua-(a.trunk||0);
 function owasCodes(a,j){
   const bent=a.trunk!=null&&Math.abs(a.trunk)>20, tw=j.trunkTwist||j.trunkSide;
-  const aB=bent&&tw?4:tw?3:bent?2:1, aA=a.ua!=null&&a.ua>=90?2:1, kb=a.kn!=null&&a.kn>30;
+  const aB=bent&&tw?4:tw?3:bent?2:1, aA=owKol(a)>=90?2:1, kb=a.kn!=null&&a.kn>30;
   const aL={sit:1,sit2:1,kneel:6,walk:7,stand2:kb?4:2,stand1:kb?5:3}[j.legMode]||2;
   const kg=+j.loadKg||0, ld=kg<10?1:kg<=20?2:3;
   return {aB,aA,aL,ld,B:j.owBack==='auto'?aB:+j.owBack,A:j.owArms==='auto'?aA:+j.owArms,L:j.owLegs==='auto'?aL:+j.owLegs};
@@ -1166,17 +1180,18 @@ const FORMS={
       let HAL;
       if(d.src==='rate')HAL=+d.hal;
       else {const F=(+d.freq||0)/60, D=+d.duty||0; HAL=D<=1||F<=0?0:6.56*Math.log(D)*Math.pow(F,1.31)/(1+3.18*Math.pow(F,1.31));}
-      HAL=clamp(HAL,0,10);
-      const npf=+d.npf, TLV=.56*(10-HAL), AL=.36*(10-HAL), r=TLV>0?npf/TLV:(npf>0?Infinity:0);
+      const ham=clamp(HAL,0,10); HAL=Math.round(ham);   // ACGIH 2018: hesaplanan HAL en yakın tam sayıya yuvarlanır
+      // Eylem sınırı TLV'nin 2 puan altıdır (3,6 − 0,56 × HAL); HAL 6,4'ü geçince 0'a iner, belirgin her kuvvet sınırı aşar.
+      const npf=+d.npf, TLV=.56*(10-HAL), AL=Math.max(0,TLV-2), r=TLV>0?npf/TLV:(npf>0?Infinity:0);
       const lv=npf<=AL?1:npf<=TLV?2:r<=1.5?3:4, tips=[];
       if(lv>=2){
-        if(HAL>=5) tips.push(['El aktivite düzeyi yüksek ('+HAL.toFixed(1).replace('.',',')+')','Hareket sıklığını veya kuvvet süresini azalt: işi böl, otomasyon, iki el arasında dağıt, rotasyon.']);
+        if(HAL>=5) tips.push(['El aktivite düzeyi yüksek ('+HAL+')','Hareket sıklığını veya kuvvet süresini azalt: işi böl, otomasyon, iki el arasında dağıt, rotasyon.']);
         if(npf>=3) tips.push(['Tepe kuvvet yüksek ('+npf+')','Gereken kuvveti düşür: alet bakımı, güç destekli alet, daha iyi tutamak, parça toleranslarını gevşet.']);
       }
       return {v:isFinite(r)?r:99,txt:fx(r),lv,tips,
         nm:['','Eylem sınırının altında','Eylem sınırı aşıldı','Eşik değer aşıldı','Eşik değer belirgin aşıldı'][lv],
         ac:['','Ek önlem gerekmez.','Genel önlemler ve izleme (eğitim, gözetim, şikâyet takibi) önerilir.','İşe özgü önlemlerle maruziyet TLV altına indirilmeli.','Hemen iş düzenlemesi gerekli.'][lv],
-        bd:`HAL ${HAL.toFixed(1).replace('.',',')}${d.src==='calc'?` (sıklık ${String(d.freq).replace('.',',')}/dk, görev döngüsü %${String(d.duty).replace('.',',')})`:''} · NPF ${npf}<br>TLV = 0,56 × (10 − HAL) = ${f2(TLV)} · AL = 0,36 × (10 − HAL) = ${f2(AL)}<br>NPF ÷ TLV = <b>${fx(r)}</b> (1’in üstü TLV aşımı)`};
+        bd:`HAL ${HAL}${d.src==='calc'?` (hesaplanan ${ham.toFixed(1).replace('.',',')}, tam sayıya yuvarlandı; sıklık ${String(d.freq).replace('.',',')}/dk, görev döngüsü %${String(d.duty).replace('.',',')})`:''} · NPF ${npf}<br>TLV = 0,56 × (10 − HAL) = ${f2(TLV)} · AL = TLV − 2 = ${f2(AL)}<br>NPF ÷ TLV = <b>${fx(r)}</b> (1’in üstü TLV aşımı)`};
     }},
 
   /* ---------------------------- İSTASYON TASARIMI ---------------------------- */
@@ -2225,6 +2240,7 @@ $$('[data-g]').forEach(e=>e.insertAdjacentHTML('afterbegin',`<svg width="64" hei
 function yukSync(){const z=!(+cur.adj.loadKg>0); $('#yukYok').classList.toggle('on',z&&!!cur.yukOk); $('#yukYok').setAttribute('aria-pressed',z&&!!cur.yukOk); $('[data-adj="coupling"]').hidden=workM(cur.adj)!=='reba'||z&&!(+cur.adj.coupling>0); if(!z||cur.yukOk)$('#fsYuk').classList.remove('need');}
 function syncAdj(){$$('[data-adj]').forEach(el=>{const v=cur.adj[el.dataset.adj]; if(el.type==='checkbox')el.checked=!!v; else el.value=el.dataset.adj==='loadKg'&&!(+v>0)?'':v;}); yukSync(); secTam('#workCard');}
 $('#yukYok').onclick=()=>{if(!cur)return; cur.adj.loadKg=0; cur.adj.shock=false; cur.yukOk=1; syncAdj(); updateScores();};
+$('#gozOneri').onclick=e=>{const b=e.target.closest('button'); if(!b||!cur)return; if(b.dataset.onevet)cur.adj[b.dataset.onevet]=true; else if(b.dataset.onhayir)(cur.oneriYok=cur.oneriYok||{})[b.dataset.onhayir]=1; syncAdj(); updateScores();};
 $('#gozYok').onclick=()=>{if(!cur)return; $$('.gts input').forEach(x=>{cur.adj[x.dataset.adj]=false;}); syncAdj(); updateScores(); ileri();};
 function ileri(){if(badField('#workCard'))return; if(pstep===4&&cur&&!(+cur.adj.loadKg>0)&&!cur.yukOk&&cur.adj.work!=='sit'){const f=$('#fsYuk'); f.classList.add('need'); f.scrollIntoView({behavior:'smooth',block:'center'}); toast('Yükü yaz ya da “Yük yok”a dokun.'); return;} goStep(pstep+1);}
 function pickWork(k){workSel=k; if(cur){workAdj(cur.adj,k); syncAdj(); setMethod(); updateScores();} goStep(cur?(cur.id?5:3):2);}
@@ -2284,7 +2300,7 @@ $$('[data-adj]').forEach(el=>el.addEventListener(el.type==='number'?'input':'cha
   cur.adj[k]=el.type==='checkbox'?el.checked:el.type==='number'?Math.max(0,+el.value||0):(/^(owBack|owArms|owLegs|legMode)$/.test(k)?el.value:+el.value);
   if(k==='loadKg')cur.yukOk=el.value!==''?1:0; yukSync(); updateScores();}));
 $('#undoBtn').onclick=()=>{if(!cur)return; const ks=PTS.map(p=>p.k).filter(k=>cur.points[k]); const k=ks[ks.length-1]; if(k){delete cur.points[k]; updateAll();}};
-$('#clearBtn').onclick=()=>{if(!cur)return; cur.points={}; delete cur.a3; delete cur.yan; delete cur.kararsiz; activeKey=null; updateAll();};
+$('#clearBtn').onclick=()=>{if(!cur)return; cur.points={}; delete cur.a3; delete cur.yan; delete cur.kararsiz; delete cur.zor; delete cur.oneriYok; activeKey=null; updateAll();};
 $('#cancelBtn').onclick=()=>{cur=null; delete SC.p; workSel=''; pstep=1; showPs(); window.scrollTo({top:0});};
 
 /* ---------- otomatik nokta bulma (MediaPipe Pose; tarayıcıda çalışır, görüntü cihazdan çıkmaz) ---------- */
@@ -2324,9 +2340,34 @@ async function pozBul(pose,img){
 // İki deneme arasında omuz ve kalça ortasının kayması, gövde boyuna oranla.
 function pozOynama(A,B,en){const o=(L,a,b)=>[(L[a].x+L[b].x)/2*en,(L[a].y+L[b].y)/2], u=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
   const g=u(o(B,11,12),o(B,23,24)); return g>0?Math.max(u(o(A,11,12),o(B,11,12)),u(o(A,23,24),o(B,23,24)))/g:1;}
-async function detectPose(img,side=cur&&cur.side){
-  const pose=await loadPose(), {res,kararsiz}=await pozBul(pose,img);
-  const L=res.poseLandmarks; if(!L)return null;
+// Kişi bulunamazsa ikinci deneme (28 Aralık 2026): kare genişletilir, yakınlaştırılır ya da aynalanır, sonuç asıl kareye geri çevrilir.
+// Kapüşonlu, yüzü kapatılmış ya da kareyi dolduran 13 makale karesinin 11'inde kişi böyle bulundu. [x, y, en, boy, ayna, güven eşiği]
+const ZOR_DENEME=[[-.25,-.25,1.5,1.5,0,.3],[.15,.05,.7,.9,0,.3],[0,0,1,1,1,.3],[-.5,-.5,2,2,0,.1],[0,0,1,1,1,.1]];
+// İkinci denemede model eşyaya da kişi diyebiliyor (tahta yığını, koli): kişi karenin beşte birinden küçükse ya da gövde baş aşağıysa alınmaz.
+function pozAkla(res,w,h,en){
+  const L=res.poseLandmarks.filter(p=>(p.visibility??1)>=.5), ar=(k,o)=>L.length?(Math.max(...L.map(p=>p[k]))-Math.min(...L.map(p=>p[k])))*o:0;
+  if(Math.max(ar('x',w*en),ar('y',h))<.2)return false;
+  const a=res.poseWorldLandmarks&&angles3(res.poseWorldLandmarks,true); return !a||Math.abs(a.trunk)<=110;
+}
+async function pozZorla(pose,img){
+  const W=img.naturalWidth||img.width, H=img.naturalHeight||img.height;
+  try{for(const [x,y,w,h,ayna,esik] of ZOR_DENEME){
+    const k=Math.max(640,Math.min(1280,Math.max(W*w,H*h)))/Math.max(W*w,H*h), c=document.createElement('canvas'), g=c.getContext('2d');
+    c.width=Math.round(W*w*k); c.height=Math.round(H*h*k); g.fillStyle='#888'; g.fillRect(0,0,c.width,c.height);
+    if(ayna){g.translate(c.width,0); g.scale(-1,1);} g.drawImage(img,-x*W*k,-y*H*k,W*k,H*k);
+    pose.setOptions({minDetectionConfidence:esik}); const {res,kararsiz}=await pozBul(pose,c); if(!res.poseLandmarks||!pozAkla(res,w,h,W/H))continue;
+    // Aynada sol ve sağ yer değiştirir: 1–3 ile 4–6 göz, sonra (7,8) … (31,32) çiftleri
+    const es=i=>!ayna||!i?i:i<=3?i+3:i<=6?i-3:i%2?i+1:i-1, cev=(A,f)=>A&&A.map((_,i)=>({...A[es(i)],...f(A[es(i)])}));
+    const m=document.createElement('canvas'), mg=m.getContext('2d'), ms=res.segmentationMask; m.width=320; m.height=Math.max(1,Math.round(320*H/W));
+    if(ms){if(ayna){mg.translate(m.width,0); mg.scale(-1,1);} mg.drawImage(ms,x*m.width,y*m.height,w*m.width,h*m.height);}
+    return {res:{poseLandmarks:cev(res.poseLandmarks,p=>({x:x+(ayna?1-p.x:p.x)*w,y:y+p.y*h})),poseWorldLandmarks:cev(res.poseWorldLandmarks,p=>({x:ayna?-p.x:p.x})),segmentationMask:ms?m:null},kararsiz};
+  }}finally{pose.setOptions({minDetectionConfidence:.3});}
+  return null;
+}
+async function detectPose(img,side=cur&&cur.side,zorla=false){
+  const pose=await loadPose(); let b=await pozBul(pose,img), zor=false;
+  if(!b.res.poseLandmarks&&zorla){b=await pozZorla(pose,img)||b; zor=!!b.res.poseLandmarks;}
+  const {res,kararsiz}=b, L=res.poseLandmarks; if(!L)return null;
   const W=img.naturalWidth||img.width, H=img.naturalHeight||img.height, v=i=>L[i].visibility??1;
   const RS={ear:8,sh:12,el:14,wr:16,pk:18,ix:20,hip:24,kn:26,an:28}, LS_={ear:7,sh:11,el:13,wr:15,pk:17,ix:19,hip:23,kn:25,an:27};
   const sum=m=>Object.values(m).reduce((a,i)=>a+v(i),0);
@@ -2348,7 +2389,7 @@ async function detectPose(img,side=cur&&cur.side){
   if(WL){const d2=(a,b)=>Math.hypot((L[a].x-L[b].x)*W,(L[a].y-L[b].y)*H), d3=(a,b)=>Math.hypot(WL[a].x-WL[b].x,WL[a].y-WL[b].y,WL[a].z-WL[b].z);
     const t2=Math.hypot(((L[11].x+L[12].x)-(L[23].x+L[24].x))/2*W,((L[11].y+L[12].y)-(L[23].y+L[24].y))/2*H), t3=Math.hypot(((WL[11].x+WL[12].x)-(WL[23].x+WL[24].x))/2,((WL[11].y+WL[12].y)-(WL[23].y+WL[24].y))/2,((WL[11].z+WL[12].z)-(WL[23].z+WL[24].z))/2);
     if(t2>0&&t3>0)yan=(d2(11,12)/t2)/(d3(11,12)/t3)<.5;}
-  return {pts,right,facing,a3,yan,kararsiz};
+  return {pts,right,facing,a3,yan,kararsiz,zor};
 }
 async function autoPoints(){
   if(!cur||!imgEl){toast('Önce bir kare seç.');return;}
@@ -2356,9 +2397,9 @@ async function autoPoints(){
     toast('Örnek karede noktalar, modelin bu kare için bulduğu konumlardan hemen yerleştirildi. Kendi fotoğraf ya da videonda model noktaları cihazında bulur.'); return;}
   const b=$('#autoBtn'), old=b.textContent; b.disabled=true; b.textContent='Aranıyor…';
   try{
-    const d=await detectPose(imgEl);
+    const d=await detectPose(imgEl,cur.side,true);
     if(!d||!Object.keys(d.pts).length){toast('Karede kişi bulunamadı. Kişinin tamamen göründüğü, yandan çekilmiş bir kare dene ya da noktaları elle koy.');return;}
-    cur.points=d.pts; cur.facing=d.facing; cur.auto=true; cur.a3=d.a3; cur.yan=d.yan; cur.kararsiz=d.kararsiz; if(!cur.side){cur.side=d.right?'sag':'sol'; $('#pSide').value=cur.side;}
+    cur.points=d.pts; cur.facing=d.facing; cur.auto=true; cur.a3=d.a3; cur.yan=d.yan; cur.kararsiz=d.kararsiz; cur.zor=d.zor; delete cur.oneriYok; if(!cur.side){cur.side=d.right?'sag':'sol'; $('#pSide').value=cur.side;}
     activeKey=null; updateAll();
     const miss=PTS.filter(p=>!d.pts[p.k]).map(p=>p.n);
     toast(Object.keys(d.pts).length+' nokta yerleştirildi'+(miss.length?' · bulunamayan: '+miss.join(', '):'')+'. Her noktayı kontrol et, gerekirse sürükle.');
@@ -2383,7 +2424,7 @@ cv.addEventListener('pointerdown',e=>{if(pstep!==3&&!SC.p)return;
   if(!activeKey&&near&&miss)toast(PTS.find(x=>x.k===near).n+' noktası taşındı. '+PTS.find(x=>x.k===miss).n+' için biraz daha uzağa dokun ya da üstteki çipten seç.');
   // Var olan nokta taşınıyorsa düzeltme sayılır: önceki yer ve önceki sonuç saklanır, bırakınca fark gösterilir.
   corr=cur.points[drag]?{k:drag,pt:{...cur.points[drag]},r:postureCompute(cur)}:null;
-  delete cur.kararsiz; if(cur.a3){delete cur.a3; delete cur.yan;} // elle düzeltilen noktalar esas alınır
+  delete cur.kararsiz; delete cur.zor; if(cur.a3){delete cur.a3; delete cur.yan;} // elle düzeltilen noktalar esas alınır
   if(cur.auto)cur.pointsEdited=true; // raporda "otomatik, kontrol edilmedi" uyarısı kalkar (GH-007)
   cur.points[drag]=p; dragPos=p; cv.setPointerCapture(e.pointerId); e.preventDefault(); reqDraw(); updateScores();
 });
@@ -2497,15 +2538,18 @@ function tipsHTML(t,empty,src){return t.length?'<b>Ne yapılabilir?</b><ul>'+((L
   return '<li><b>'+esc(h)+':</b> '+esc(x)+(done?` <button class="small tipbtn ok" data-tipopen="${esc(done.id)}" title="Önlemi aç">Önlem eklendi ✓</button>`:src?` <button class="small tipbtn" data-tipact="${esc(i)}" data-src="${esc(src)}">+ Önlem</button>`:'')+'</li>';}))+'</ul>'+(src?'':'<div class="muted" style="font-size:12.5px">Kaydettikten sonra her öneriden önlem oluşturabilirsin.</div>'):'<b>Ne yapılabilir?</b><div class="muted" style="margin-top:4px">'+empty+'</div>';}
 function updateScores(){
   if(!cur)return; const r=postureCompute(cur);
-  $$('#angTable [data-acz]').forEach(c=>{const k=c.dataset.acz, h=usesAng(r.m,k)?aciSvg(k,r.a[k],r.m||'reba',!imgEl):''; if(c._h!==h){c._h=h; c.innerHTML=h;}}); $('#acKil').hidden=!!imgEl; $('#workCard').classList.toggle('nogor',!imgEl);
+  $$('#angTable [data-acz]').forEach(c=>{const k=c.dataset.acz, h=usesAng(r.m,k)?aciSvg(k,r.m==='owas'&&k==='ua'&&r.a.ua!=null?owKol(r.a):r.a[k],r.m||'reba',!imgEl):''; if(c._h!==h){c._h=h; c.innerHTML=h;}}); $('#acKil').hidden=!!imgEl; $('#workCard').classList.toggle('nogor',!imgEl);
   ANG.forEach(d=>{const inp=$('[data-ang="'+d.k+'"]'), au=r.au[d.k]; inp.placeholder=au!=null?Math.round(au)+'°':'—'; inp.classList.toggle('ov',cur.ov[d.k]!=null);
     const near=cur.ov[d.k]==null?nearEdge(d.k,r.a[d.k]):null;
     const cell=inp.closest('tr').firstElementChild; let tag=cell.querySelector('.edge');
     if(near!=null){if(!tag){tag=document.createElement('span'); tag.className='edge'; cell.querySelector('b').after(tag);} tag.textContent='sınırda ('+near+'°)'; tag.title='Puanı değiştiren eşik '+near+'°. Ölçüm hatası puanı bir basamak değiştirebilir.';}
     else if(tag)tag.remove();});
   const W=[], j=cur.adj||{}, M=r.m||'reba';
+  { const el=$('#gozOneri'), h=gozOneri(cur).filter(o=>M!=='owas'||o.k!=='uaAbd').map(o=>`<div style="margin:0 0 8px"><b>${o.ad} görünüyor</b> (yaklaşık ${o.aci}°, görüntüden tahmin). Sen de öyle görüyor musun?<div class="row" style="margin-top:6px"><button type="button" class="small" data-onevet="${o.k}">Evet, işaretle</button><button type="button" class="small" data-onhayir="${o.k}">Hayır</button></div></div>`).join('');
+    if(el&&el._h!==h){el._h=h; el.innerHTML=h;} }
   if(pstep===3||pstep===5||SC.p){
     if(cur.kararsiz)W.push('<b>Bu karede kişi güvenilir bulunamadı.</b> Noktalar başka bir kişiye ya da eşyaya konmuş olabilir. Hepsini kontrol et; gerekirse kareyi yalnız bu kişi kalacak şekilde kırp.');
+    else if(cur.zor)W.push('<b>Kişi ancak ikinci denemede bulundu.</b> Noktaların hepsini kontrol et.');
     if(cur.auto&&r.a.trunk<GERI_SUPHE)W.push('<b>Gövde geriye '+Math.round(-r.a.trunk)+'° eğik çıktı.</b> İşte bu az görülür. Kişi ters yöne bakıyorsa Açılar adımında yönü değiştir.');
   }
   if(pstep===3||SC.p){
@@ -4658,7 +4702,7 @@ load(); S.records=S.records.filter(r=>r.type==='posture'||FORMS[r.type]); ensure
   $('#fMini').onclick=()=>{const m=$('#fMini'); (m.dataset.sc?$('#fScen'):$('#fResult')).scrollIntoView({behavior:'smooth',block:m.dataset.sc?'start':'center'});};
   addEventListener('resize',()=>updMini());
 })();
-window.__durus={aciSvg,aciBolge,postureCompute,primary,FORMS,ADJ0,migrateAdj,S,get cur(){return cur;}};
+window.__durus={aciSvg,aciBolge,postureCompute,primary,FORMS,ADJ0,migrateAdj,S,get cur(){return cur;},_poz:{loadPose,pozBul,pozZorla,pozAkla,ZOR_DENEME}};
 go(location.hash.slice(1)||'home');
 })();
 
