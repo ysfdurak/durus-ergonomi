@@ -18,16 +18,16 @@
 
 ## Where to find each method
 
-| Method | From the start screen |
+| Method (click to open it) | From the start screen |
 |---|---|
-| **OWAS** | *Working posture* → *Many postures* → photo or video |
-| **RULA** | *Working posture* → *Sitting* or *Standing, fixed station* → photo or video |
-| **REBA** | *Working posture* → the other kinds of work → photo or video |
-| **NIOSH** | *Recommended weight limit* |
-| **KIM (BAuA)** | *Lifting, holding, carrying* or *Pushing, pulling* |
-| **OCRA** | *Repetitive hand work* |
-| **LiFFT, DUET, Revised Strain Index, HAL** | *Other methods* → *Show expert methods* |
-| **QEC, ROSA, Nordic, Liberty Mutual, environment** | *Other methods* |
+| **[OWAS](https://durus.ysfdurak.com/en/#yontem-owas)** | *Working posture* → *Many postures* → photo or video |
+| **[RULA](https://durus.ysfdurak.com/en/#yontem-rula)** | *Working posture* → *Sitting* or *Standing, fixed station* → photo or video |
+| **[REBA](https://durus.ysfdurak.com/en/#yontem-reba)** | *Working posture* → the other kinds of work → photo or video |
+| **[NIOSH](https://durus.ysfdurak.com/en/#yontem-niosh)** | *Recommended weight limit* |
+| **KIM (BAuA):** [lifting, carrying](https://durus.ysfdurak.com/en/#yontem-kim19) · [pushing, pulling](https://durus.ysfdurak.com/en/#yontem-kimpp) | *Lifting, holding, carrying* or *Pushing, pulling* |
+| **[OCRA](https://durus.ysfdurak.com/en/#yontem-ocra)** | *Repetitive hand work* |
+| [LiFFT](https://durus.ysfdurak.com/en/#yontem-lifft) · [DUET](https://durus.ysfdurak.com/en/#yontem-duet) · [Revised Strain Index](https://durus.ysfdurak.com/en/#yontem-rsi) · [HAL](https://durus.ysfdurak.com/en/#yontem-hal) | *Other methods* → *Show expert methods* |
+| [QEC](https://durus.ysfdurak.com/en/#yontem-qec) · [ROSA](https://durus.ysfdurak.com/en/#yontem-rosa) · [Nordic](https://durus.ysfdurak.com/en/#yontem-nmq) · [Liberty Mutual](https://durus.ysfdurak.com/en/#yontem-lmm) · [noise](https://durus.ysfdurak.com/en/#yontem-noise) · [vibration](https://durus.ysfdurak.com/en/#yontem-vib) · [heat](https://durus.ysfdurak.com/en/#yontem-heat) · [lighting](https://durus.ysfdurak.com/en/#yontem-light) | *Other methods* |
 
 If you already have the angles, no photo is needed: pick the kind of work, then *Enter angles manually*.
 

@@ -2,6 +2,10 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-29 (web ve masaüstü 2.0.31) · Yöntemi doğrudan açan bağlantılar
+
+- **Yeni:** `#yontem-niosh` gibi biten adres o yöntemi açar. GitHub sayfasındaki "Hangi yöntem nerede?" tablosunda her yöntem artık tıklanır.
+
 # 2026-12-29 (web ve masaüstü 2.0.30) · Her yöntemin örneğini doğrudan açan bağlantı
 
 - **Yeni:** `#ornek-owas`, `#ornek-rula` ve `#ornek-reba` ile biten adres, örnek kareyi o yöntemle puanlanmış açar. GitHub sayfasındaki "Dene" satırında üçü de var.

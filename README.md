@@ -23,16 +23,16 @@ Windows programı tarayıcı sürümünün dosyalarını birebir taşır; her de
 
 ## Hangi yöntem nerede?
 
-| Yöntem | Açılış ekranından yol |
+| Yöntem (tıklayınca programda açılır) | Açılış ekranından yol |
 |---|---|
-| **OWAS** | *Çalışma duruşu* → *Çok sayıda duruş* → fotoğraf ya da video |
-| **RULA** | *Çalışma duruşu* → *Oturarak* ya da *Ayakta, sabit istasyon* → fotoğraf ya da video |
-| **REBA** | *Çalışma duruşu* → öteki iş türleri → fotoğraf ya da video |
-| **NIOSH** | *Kaldırılabilir ağırlık sınırı* |
-| **KIM (BAuA)** | *Kaldırma, tutma, taşıma* ya da *İtme, çekme* |
-| **OCRA** | *Tekrarlı el işi* |
-| **LiFFT, DUET, Revize Strain Index, HAL** | *Diğer yöntemler* → *Uzman yöntemlerini göster* |
-| **QEC, ROSA, Nordik anket, Liberty Mutual, ortam ölçümleri** | *Diğer yöntemler* |
+| **[OWAS](https://durus.ysfdurak.com/#yontem-owas)** | *Çalışma duruşu* → *Çok sayıda duruş* → fotoğraf ya da video |
+| **[RULA](https://durus.ysfdurak.com/#yontem-rula)** | *Çalışma duruşu* → *Oturarak* ya da *Ayakta, sabit istasyon* → fotoğraf ya da video |
+| **[REBA](https://durus.ysfdurak.com/#yontem-reba)** | *Çalışma duruşu* → öteki iş türleri → fotoğraf ya da video |
+| **[NIOSH](https://durus.ysfdurak.com/#yontem-niosh)** | *Kaldırılabilir ağırlık sınırı* |
+| **KIM (BAuA):** [kaldırma, taşıma](https://durus.ysfdurak.com/#yontem-kim19) · [itme, çekme](https://durus.ysfdurak.com/#yontem-kimpp) | *Kaldırma, tutma, taşıma* ya da *İtme, çekme* |
+| **[OCRA](https://durus.ysfdurak.com/#yontem-ocra)** | *Tekrarlı el işi* |
+| [LiFFT](https://durus.ysfdurak.com/#yontem-lifft) · [DUET](https://durus.ysfdurak.com/#yontem-duet) · [Revize Strain Index](https://durus.ysfdurak.com/#yontem-rsi) · [HAL](https://durus.ysfdurak.com/#yontem-hal) | *Diğer yöntemler* → *Uzman yöntemlerini göster* |
+| [QEC](https://durus.ysfdurak.com/#yontem-qec) · [ROSA](https://durus.ysfdurak.com/#yontem-rosa) · [Nordik anket](https://durus.ysfdurak.com/#yontem-nmq) · [Liberty Mutual](https://durus.ysfdurak.com/#yontem-lmm) · [gürültü](https://durus.ysfdurak.com/#yontem-noise) · [titreşim](https://durus.ysfdurak.com/#yontem-vib) · [ısı](https://durus.ysfdurak.com/#yontem-heat) · [aydınlatma](https://durus.ysfdurak.com/#yontem-light) | *Diğer yöntemler* |
 
 Açılar elindeyse fotoğraf gerekmez: iş türünü seçtikten sonra *Açıları elle gir*.
 

@@ -479,6 +479,18 @@ def test_ornek_adresten(b, base):
             denetle(r == [w, m, True, True, '#posture'], f'{dil} #{h}: {r}')
             denetle(not pg._hatalar, f'{dil} #{h}: sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_readme_baglantilari(b, base):
+    print('README tablolarındaki her bağlantı kendi yöntemini açıyor (29 Aralık 2026)')
+    for dosya, dil, yol in (('README.md', 'tr-TR', ''), ('README.en.md', 'en-GB', 'en/')):
+        metin = open(os.path.join(KOK, dosya), encoding='utf-8').read()
+        kl = re.findall(r'https://durus\.ysfdurak\.com/' + yol + r'#(yontem-\w+)', metin); denetle(len(kl) >= 17, f'{dosya}: {len(kl)} yöntem bağlantısı')
+        for h in kl:
+            k = h[7:]; pg = yeni_sayfa(b, base + yol + '#' + h, 1280, 900, dil); pg.wait_for_timeout(150)
+            if k in ('reba', 'rula', 'owas'):
+                w = {'reba': 'move', 'rula': 'fixed', 'owas': 'many'}[k]; r = pg.evaluate("w=>!document.querySelector('[data-view=posture]').hidden&&document.querySelector('[data-work='+w+']').offsetParent!==null&&document.querySelector('[data-work='+w+']').classList.contains('on')", w)
+            else: r = pg.evaluate("k=>!document.querySelector('[data-view=tasks]').hidden&&window.__durus.S.ftab===k&&document.querySelector('#fFields').offsetParent!==null", k)
+            denetle(r, f'{dosya} #{h}'); denetle(not pg._hatalar, f'#{h}: sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_acisi_bilinen_kareler(b, base):
     print('Açısı bilinen kareler: otomatik açı hatası, açı birleştirme kuralı, nokta taşıma, ikinci ölçüm uyarısı (28 Aralık 2026)')
     pg = yeni_sayfa(b, base + '#posture', 1280, 900, 'tr-TR'); kl = os.path.join(KOK, 'tools', 'e2e', 'acili-kareler')
