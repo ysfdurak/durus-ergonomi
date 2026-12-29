@@ -46,7 +46,7 @@ jobs:
       - name: Arayüz testleri (önce–sonra, İngilizce, aralık denetimi, pencereler)
         run: |
           pip install --quiet playwright pypdf
-          python -m playwright install --with-deps chromium
+          python -m playwright install chromium
           python3 tools/e2e/arayuz-test.py
       - name: Ortak ekran testi (düzen, boş form, indirilen Excel; tests/ekran/ekran.json)
         run: |
