@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-95PGliPNKxFXpLXtQ8I2ZA64xaIcMPih26IsEbGa+lM=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-aRXjDVEofqP75o8m60W7rWK+4ADYggx1U3jdb8CY5ho=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -2036,8 +2036,10 @@ function go(v,opt){
   window.scrollTo({top:0});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b){e.preventDefault(); go(b.dataset.go);}});
+// Doğrudan bağlantılar: #ornek-owas örneği, #yontem-niosh yöntemin kendisini açar (GitHub sayfasındaki tablo bunları kullanır).
 const ORNEK={'ornek-owas':'many','ornek-rula':'fixed','ornek-reba':'lift'};
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(ORNEK[h]){ornekAc(ORNEK[h]); return;} if(h!==view&&(VIEWS.includes(h)||h==='wizard'||h==='library'||h==='records'))go(h);});
+function adresAc(h){if(ORNEK[h]){ornekAc(ORNEK[h]); return true;} const k=h.startsWith('yontem-')?h.slice(7):''; if(k&&Object.hasOwn(LIBK,k)){startMethod(k); return true;} return false;}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(adresAc(h))return; if(h!==view&&(VIEWS.includes(h)||h==='wizard'||h==='library'||h==='records'))go(h);});
 function startMethod(k){const g=LIBK[k].go; if(g[0]==='tasks')go('tasks',g[1]); else {if(cur&&cur.id)$('#cancelBtn').click(); if(!cur)workSel={reba:'move',rula:'fixed',owas:'many'}[k]||''; pstep=cur?pstep:1; go('posture'); toast('Confirm the work type; the method is chosen from it.');}}
 
 /* =====================================================================
@@ -4839,7 +4841,7 @@ load(); S.records=S.records.filter(r=>r.type==='posture'||FORMS[r.type]); ensure
   addEventListener('resize',()=>updMini());
 })();
 window.__durus={otoFark,aciSvg,aciBolge,postureCompute,primary,FORMS,ADJ0,migrateAdj,S,get cur(){return cur;},_poz:{pozOku,loadPose,pozBul,pozZorla,pozAkla,ZOR_DENEME}};
-{const h=location.hash.slice(1); ORNEK[h]?ornekAc(ORNEK[h]):go(h||'home');}
+{const h=location.hash.slice(1); if(!adresAc(h))go(h||'home');}
 })();
 
 </script>
