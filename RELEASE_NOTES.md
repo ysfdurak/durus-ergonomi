@@ -2,6 +2,15 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-29 (web ve masaüstü 2.0.26) · Otomatik açılar gerçek kişilerle eğitildi
+
+- **Gövde, dirsek ve diz:** otomatik okumaya küçük bir düzeltme eklendi. Kaldırma işi yapan 19 kişinin beş kameralı ölçümüyle eğitildi. Programın hiç görmediği iki kişinin 805 karesinde dirsek hatası 8,3°'den 5,8°'ye, gövde 5,0°'den 4,7°'ye, diz 10,9°'den 10,2°'ye indi.
+- **Üst kol değişmedi:** yandan ortalama 7°, önden 16° şaşıyor. Kol açısı için yandan kare kullan.
+- **Boyun açısı:** ortalama hata 11°'den 8°'ye indi (açısı bilinen, programın hiç görmediği 9 kişi). Gerçek videolarda dik duran boynu "eğik" okuma yarıya indi (61 karede 36'dan 17'ye).
+- **Dönme ve yana eğilme:** artık her çekim yönünde soruluyor. Ayrı 23 videonun karelerinde belirgin yana eğilmelerin 10'da 9'u, belirgin dönmelerin 16'da 10'u soruldu. Hafif dönmenin çoğu hâlâ görülmez; soru çıkmasa da fotoğrafa bakılmalı. Puana ancak onaylayınca girer.
+- **Eski kayıtlar:** kayıtlı analizler değişmez. Aynı kare yeniden okunursa REBA ya da RULA puanı değişebilir.
+- **Kendi karelerinde otomatik okuma ne kadar şaşıyor:** beş karede nokta düzelttikten sonra Açılar tablosunun altında açı açı ortalama fark yazar. Yalnız cihazdaki kayıtlardan hesaplanır.
+
 # 2026-12-29 (web ve masaüstü 2.0.25) · Depo aydınlatması, OCRA'nın güncel hesabı, giysi düzeltmesi
 
 - **Aydınlatmada depo değerleri yenilendi:** EN 12464-1'in 2021 baskısında yükleme rampası 150 değil 200 lx, paketlemede düzgünlük 0,60 değil 0,50. Raf arası koridor (150 lx) ve açık stok alanı (200 lx) ayrı satır oldu. Eski rampa ve paketleme kayıtları yeni değerle değerlendirilir; 150–199 lx ölçülen rampa artık "yeterli" çıkmaz.

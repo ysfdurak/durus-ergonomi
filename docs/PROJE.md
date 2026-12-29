@@ -256,6 +256,88 @@ aynı an birkaç telefondan çekilmiş, eklemler bu görüntülerin birleşimind
 bükülü 275 dizin 219'unu düz gösterdi. Gövdede de yarı yarıya karışım çapraz çekimi kötüleştiriyordu; şimdi 3B'nin payı dik duruşta üçte iki, kişi
 eğildikçe tama çıkıyor. Üretilmiş veri yön gösterir, son sözü gerçek veri söyler.
 
+### Formül yetmeyince: küçük bir ağ (30 Aralık 2026)
+
+Boyun, dönme ve yana eğilme noktalardan formülle hesaplanıyordu ve iyi çıkmıyordu. Nokta bulma modeli bu üçünde düzenli bir hata yapıyor: dönmeyi az
+gösteriyor, boynu çekim yönüne göre kaydırıyor. Düzenli hata öğrenilebilir. 30 üretilmiş insan modeli, açıları bilinen yaklaşık 4.600 karede çizildi;
+63 sayı alan (21 noktanın kalçaya göre yeri), 32 ara düğümlü bir ağ bu üç açıyı bulmayı öğrendi. Ağ 10 KB'dir ve cihazda çalışır.
+
+| Ölçü (eğitimde olmayan 9 kişi) | Formül | Ağ |
+|---|---|---|
+| Boyun, ortalama hata | 11,3° | 8,3° |
+| Boyun, RULA basamağı doğru | %58 | %65 |
+| Dönme (15° ve üstü): yakalanan / boşuna sorulan | %12 / %2 | %39 / %3 (iki ağın ortası) |
+| Yana eğilme (10° ve üstü): yakalanan / boşuna sorulan | %26 / %9 | %57 / %4 |
+| Gerçek video, dik duran kişide boyun 10°'nin üstünde | %81 ve %2 (iki kişi) | %14 ve %2 |
+
+- **Neden gövde, kol ve dizde kullanılmıyor?** Üretilmiş karede iyi, gerçek videoda kötü çıktı (gövde 5,0° → 8–9°). Yalnız iki sınavı da geçen açılar alındı.
+- **Ağ neden ayrıca "açıldı"?** Hatayı küçültmek için uçları ortaya çekiyordu: dik boynu eğik, çok eğiği az gösteriyordu. Eğitim kişilerinden bulunan katsayıyla yarı yarıya geri açıldı.
+- **Denenip alınmayan:** kişinin dik karesini sıfır saymak. Hata 8,6°'den 12,1°'ye çıktı; tek karenin rastgele hatası öteki karelere taşınıyor.
+
+**Gerçek kişilerle sınama (29 Aralık 2026).** Üretilmiş karede iyi görünen kural gerçek kişide yanılabilir. YouTube'da oynatılan 23 egzersiz, fizyoterapi ve
+döner platform videosunun 81 karesi ölçüldü; kareler gözle "dönük, eğik, düz" diye ayrıldı, videolar indirilmedi, kareler saklanmadı.
+
+| Gerçek kişi | Yayındaki 2.0.25 | İlk taslak (yalnız ağ) | İkinci ağla son hâli |
+|---|---|---|---|
+| Dik duran boyun 10°'nin üstünde okunuyor | 36/61 | 17/61 | 17/61 |
+| Dönük olan soruluyor | 10/16 | 11/16 | 10/16 |
+| Düz duran boşuna "dönük" soruluyor | 1/50 | 10/50 | 1/50 |
+| Yana eğik olan soruluyor | 10/10 | 10/10 | 9/10 |
+| Dik duran boşuna "eğik" soruluyor | 3/70 | 6/70 | 3/70 (üçüncü ağla 2/70) |
+
+- **Bulunan hata:** ağ, arkadan görünen düz duran kişiyi dönük sanıyordu. Çözüm ikinci ağ (aşağıda) ve arkadan görünende daha yüksek eşik (20°) oldu.
+- **Sınır:** gerçek karelerin açısı ölçülü değil, gözle ayrıldı; dönmeler belirgindi. Hafif dönmenin çoğu hâlâ görülmüyor.
+
+**Gerçek kişilerle eğitim (30 Aralık 2026).** Gerçek kişinin açısını bilmek için aynı duruşu birden çok yönden görmek yeter: önden bakış sağ-solu, yandan
+bakış derinliği verir; kemik boyları sabit tutulup üç boyutlu duruş çözülür.
+
+- **Kaynak:** önden ve yandan aynı anı gösteren golf vuruşu videoları (23 oyuncu, 157 an) ve döner platformda aynı duruşta dönen bir kişi (5 duruş, 80 kare).
+  Yayınlandıkları sayfada oynatılıp duraklatıldı; video indirilmedi, kareler ölçümden sonra silindi, ağda yalnız eğitilmiş katsayılar kaldı.
+- **Doğru cevabın denetimi:** aynı kare aynalanarak iki kez çözüldü, 6–8°'den çok ayrılan anlar atıldı. Dönmede 157 anın 97'si kaldı.
+- **Sınama:** oyuncular beşe bölündü, her grup kendisini görmeyen ağla ölçüldü.
+
+| Eğitime girmeyen oyuncular | Formül | İlk ağ | İki ağın ortası |
+|---|---|---|---|
+| Yana eğilme hatası, önden | 11,7° | 10,4° | 7,5° |
+| Yana eğilme hatası, yandan ve arkadan | 7,8° | 6,5° | 5,7° |
+| Dönme hatası, önden | 9,4° | 7,0° | 6,8° |
+| Dönme hatası, yandan ve arkadan | 10,4° | 7,7° | 6,9° |
+
+- **Boyun neden bu veriyle eğitilmedi?** Dik duran kişide bile "gerçek" boyun 14–24° çıktı: nokta modelinin kulak ve omuz yeri iki yönde de aynı tarafa
+  kayık. Kayık cetvelle eğitilen ağ kaymayı öğrenir. Boyun eski ağda kaldı.
+- **Neden yalnız yeni ağ değil?** Golfte daha iyiydi ama öteki videolarda dik duranı daha sık eğik saydı. İki ağın ortası üç sınavda da dengeli kaldı.
+- **Sınır:** döner platformda tek kişi var; arkadan görünümün başka kişilerde düzeldiği kanıtlanmadı. İki yön videolarında vuruşlar elle eşlenmiş, birkaç derece kayabilir.
+
+### Beş kamerayla ölçülmüş kaldırma işi: SyncMMH (29 Aralık 2026)
+
+Golf ve döner platform az kişiydi ve iş değildi. SyncMMH (Jung ve Xu, NC State, 2026; CC BY 4.0; github.com/s2h22/SyncMMH) 24 kişiyi raftan kutu alıp koyarken beş yönden çekmiş; açık
+olarak yalnız vücut noktaları veriliyor, video ve işaretleyici verisi yok. Doğru cevabı bu yüzden kendimiz hesapladık.
+
+1. **Kameraları bulmak.** Kameraların yeri yayımlanmamış. Aynı anın beş görüntüsünden kamera yerleri ve noktalar birlikte çözüldü. İyi kişilerde noktalar
+   4–6 pikselle tutuyor (omuzda yaklaşık 2 cm). Tutmayan kayıtlar atıldı; 24 kişiden 19'u kaldı.
+2. **Çöpü ayıklamak.** Kişi rafın arkasında kalınca model iskeleti rafa oturtuyor (bilek kalçanın üstünde). Böyle kareler elendi.
+3. **Kendini sınamayan cevap.** Bir kameranın karesinin doğru cevabı öteki kameralardan hesaplandı; yoksa ağ kendi hatasını doğru sanırdı.
+4. **Kişiler ayrı.** Kişiler beşe bölündü, her grup kendisini görmeyen ağla ölçüldü.
+
+İki ağ çıktı: `EK_AG3` (dönme ve yana eğilme; öteki iki ağla ortalaması alınır) ve `DZ_AG` (gövde, dirsek ve dizdeki kaymayı kestirir, yarısı uygulanır).
+
+| Ortalama hata, önce → sonra | SyncMMH, arkadan | SyncMMH, yandan | Üretilmiş kare | OpenCap (eğitimde yok) |
+|---|---|---|---|---|
+| Gövde | 7,2° → 5,4° | 3,5° → 3,1° | 9,5° → 8,0° | 5,0° → 4,7° |
+| Dirsek | 24,6° → 18,6° | 24,0° → 18,7° | 16,6° → 15,1° | 8,3° → 5,8° |
+| Diz (yalnız önden bakışta uygulanır) | 7,0° → 6,2° | uygulanmaz | 11,6° → 10,7° | 10,9° → 10,2° |
+
+- **Neden yarısı?** Tamı uygulanınca SyncMMH'de daha iyi, OpenCap'te gövde kötüydü. Bir veriye fazla uymak, öteki kişide zarar demektir.
+- **Neden üst kol yok?** SyncMMH'de 20°'den 13°'ye iniyordu ama OpenCap'te yandan 7°'den 10°'ye çıkardı. Kaldırma işinde kol hep kutuya uzanıyor; ağ o alışkanlığı öğreniyor.
+- **Dirsekteki büyük sayı:** raf ve kutu eli kapatıyor; bu hatanın bir bölümü doğru cevabın kendi belirsizliğidir.
+- **Dönme:** eğitime girmeyen golf oyuncularında önden yana eğilme hatası 7,5° → 6,6°. Kaldırma yapanlarda ayak da döndüğünden 15° üstü dönme azdır; gerçek
+  videoda yakalanan dönme sayısı değişmedi (16'da 10).
+- **Sınır:** doğru cevap da aynı nokta modelinin beş yönünden geliyor; modelin her yönde aynı yaptığı hatayı göremez. Bunun için işaretleyici verisi gerekir.
+  Diz için "yalnız önden" kuralı OpenCap'e bakılarak seçildi, o satır bu yüzden biraz iyimserdir.
+
+**İşyerinde doğruluk:** açık bir işyeri verisi bulunamadı. Yerine kullanıcının kendi düzeltmesi ölçü oldu: nokta bulununca açılar kayda yazılır (`oto`), nokta
+taşınınca fark hesaplanır. Yalnız düzeltilen açı sayılır, dokunulmayan kare "doğru" sayılmaz; bu yüzden sayı bütün karelerin ortalama hatası değildir.
+
 ### İki fotoğraf çeksek daha mı doğru olur? (29 Aralık 2026)
 
 Akla yatkın görünüyordu: kol ve gövde yandan, dönme ve yana eğilme önden okunsun. Kodu yazmadan ölçtük. Açısı bilinen 595 karede, gerçek
@@ -271,7 +353,7 @@ açılarla ve gerçek eklerle hesaplanan REBA puanından ortalama fark (yük 0, 
 **Karar:** ikinci fotoğraf eklenmedi; kullanıcıya iş çıkarıyor, puanı iyileştirmiyor. Asıl kayıp önden ve çaprazdan çekimde ve hata çoğunlukla
 düşük yönde. Bu yüzden özellik yerine uyarı kondu.
 
-**Ölçerken çıkan hata:** "Gövde yana eğik görünüyor" sorusu 3B okumaya dayanıyordu. Bu okuma eğik kişilerin yandan %18'ini, önden %8'ini
+**Ölçerken çıkan hata (2.0.26'da ağ bunun yerini aldı):** "Gövde yana eğik görünüyor" sorusu 3B okumaya dayanıyordu. Bu okuma eğik kişilerin yandan %18'ini, önden %8'ini
 yakalıyordu, düz duranların %5–17'sinde de boşuna soruyordu. Önden karede omuz ve kalça çizgisinin resimdeki farkı çok daha iyi çıktı (gövde
 eğilmesi 30°'den az iken 98 eğik kişinin 58'i; düz duran 91 kişinin 20'si; gerçek videoda %0–4). Dönme hiçbir yönde iyi okunmuyor.
 

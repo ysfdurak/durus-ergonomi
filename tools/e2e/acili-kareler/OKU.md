@@ -9,5 +9,5 @@ sürümde programın otomatik açılarını bunlarla karşılaştırır.
   açı kuralı yazılırken kullanılmadı.
 - **Sınırı:** Üretilmiş görüntüdür; gerçek işyeri fotoğrafındaki doğruluğu göstermez.
 
-`yana-egik.jpg` (18° yana eğik) ve `yana-duz.jpg` önden çekilmiş iki karedir; yana eğilme sorusunun doğru karede çıktığını sınar. Bunlar davranışı
+`yana-egik.jpg` (18° yana eğik) ve `yana-duz.jpg` önden çekilmiş iki karedir; yana eğilme sorusunun doğru karede çıktığını sınar. `donuk.jpg` (24° dönük, çaprazdan) dönme sorusunu sınar. Bunlar davranışı
 göstermek için seçildi, doğruluk ölçüsü değildir; ölçü `docs/PROJE.md`'de.

@@ -25,3 +25,20 @@ Kaynak: [stanfordnmbl/opencap-test-data](https://github.com/stanfordnmbl/opencap
 yatık çıktı; bu yüzden anatomik kalça merkezi (`RHJC_study`, `LHJC_study`) esas alınır.
 
 **İki yön ve ekler (29 Aralık 2026):** yana eğilme, dönme ve kol açıklığı ile puan farkı `ikiyon.mjs` ile hesaplanır.
+
+**Ek açılar ağı (30 Aralık 2026):** `uret-cok.py` (30 kişi, rastgele duruş) → `kareler.py`/ölçüm → `ozellik.mjs` (63 sayı) → `egit.py "(32,)3"` (`ag.json`) →
+`boyun.py` (puan basamağı, açma katsayısı). Betikler çalışma klasöründeki dosya adlarını bekler; avatarlar Microsoft Rocketbox (MIT), depoya konmaz.
+Sınama kişileri (Adult 13–15 ve üç meslek modeli) eğitime girmez.
+
+**Gerçek kişide sınama (29 Aralık 2026):** üretilmiş karede geçen her kural yayından önce gerçek kişide de denenir. Tarayıcıda açılan egzersiz videosu
+duraklatılır, kare `yeni` ve `ekAcilar` ile ölçülür. En değerlisi döner platformda duran kişi ("360 turnaround pose reference"): duruş aynı, açı da aynı kalmalı.
+Arkadan görünen kareler mutlaka olsun; ağın hatası orada çıktı. Video indirilmez, kare depoya konmaz.
+
+**Gerçek kişiyle eğitim (30 Aralık 2026), `gercek/`:** önden ve yandan aynı anı gösteren kareler `l.json`, döner platform kareleri `ld.json` olarak listelenir,
+`olc_hiz.py` ile ölçülür. `uc.py` iki yönden, `doner_coz.py` dönen kareden üç boyutlu duruşu çözer. `xyaz.mjs` ve `doner.mjs` ağın girdisini yazar, `gercek-egit.py`
+eğitir, oyuncuları ayırarak sınar ve `ag2.json` (EK_AG2) verir. Boyun için kullanılmaz: çözülen boyun dik duranda da 14–24° çıkıyor.
+
+**Beş kameralı kaldırma verisi (29 Aralık 2026), `sync/`:** SyncMMH vücut noktaları (Sehee Jung ve Xu Xu, NC State, 2026, CC BY 4.0, github.com/s2h22/SyncMMH);
+veri depoya konmaz. Sıra: `oku.c` ve `basla.py` (metni ikili dosyaya çevirir, blok dizini) → `kal2.py` (kamera yerleri) → `ger.py` (her karenin doğru duruşu, öteki
+kameralardan) → `oz.py`, `fz.py` (girdi, gerçek açı, programın açısı) → `k1.py` (dönme ve yana eğilme karşılaştırması), `k2.py`, `k3.py` (gövde, dirsek, diz) →
+`k4.py a` ve `k4.py b` (EK_AG3, DZ_AG). `dene.mjs` programın kendi koduyla bütün sınama kümelerini ölçer. Betikler çalışma klasöründeki yolları bekler.
