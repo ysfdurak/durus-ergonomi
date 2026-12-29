@@ -9,6 +9,7 @@ const html = fs.readFileSync(new URL('../../index.html', import.meta.url), 'utf8
 const blok = (bas, son) => { const a = html.indexOf(bas), b = html.indexOf(son, a + 1); if (a < 0 || b < a) throw new Error('hesap bloğu bulunamadı: ' + bas); return html.slice(a, b); };
 const F = new Function(`
   const nul=(nm)=>({v:null,nm}), f2=v=>v.toFixed(2).replace('.',','), pctS=v=>'%'+v, sicakUyari=()=>'';
+  ${blok('const WBGT_TABLO=', '\n')}
   ${blok('const OCRA_DUR=', '\n')}
   return {${blok("noise:{g:'Ortam", "light:{g:'Ortam")} ${blok("ocra:{g:'Tekrarlı iş'", '\n});')}};`)();
 let hata = 0, n = 0;
@@ -38,8 +39,8 @@ const isi = (o) => F.heat.calc({ env: 'in', tnw: 25, tg: 35, ta: 30, M: '300', a
 const ref = (M, acc) => { const r = isi({ M: String(M), acc }); return (.7 * 25 + .3 * 35) - r.v; };
 bak('WBGT iç ortam 0,7·25 + 0,3·35', isi({}).txt, '28,0°'); bak('WBGT güneşte 0,7·25 + 0,2·35 + 0,1·30', isi({ env: 'out' }).txt, '27,5°');
 const TABLO = { 115: [33, 32], 180: [30, 29], 300: [28, 26], 415: [26, 23], 520: [25, 20] };
-// Standart: denklem ile tablo genelde ±1 °C ayrılır. Alışık olmayan, çok ağır işte denklem 1,6 °C yüksektir (daha az temkinli).
-for (const [M, [a, u]] of Object.entries(TABLO)) { bak(`Tablo A.1 ${M} W, alışık`, ref(M, '1'), a, 1); bak(`Tablo A.1 ${M} W, alışık değil`, ref(M, '0'), u, M === '520' ? 1.8 : 1.3); }
+// Referans, standardın denklemi ile tablosundan düşük olanıdır (karar 29 Aralık 2026).
+for (const [M, t] of Object.entries(TABLO)) for (const acc of ['1', '0']) { const den = acc === '1' ? 56.7 - 11.5 * Math.log10(M) : 59.9 - 14.1 * Math.log10(M); bak(`WBGT referansı ${M} W, ${acc === '1' ? 'alışık' : 'alışık değil'}`, ref(M, acc), Math.min(den, t[acc === '1' ? 0 : 1]), .001); }
 
 // --- OCRA ---
 const bos = { hand: 'r', min: 450, rec: '0', dyn: '0', sta: '0', fm: '0', fi: '0', fx: '0', sh: '0', ovh: '0', elb: '0', wri: '0', grp: '0', ste: '0', phy: '0', org: '0' };

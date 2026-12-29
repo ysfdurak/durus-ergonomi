@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-hUqgPwmse0CCl1fR1Fa6eFy86X/H3XdYJTNrVu10qq4=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-/lsK2JcEKh1h2fki1g5DKhgd55iSaOblpEBofxNf9cI=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -1117,6 +1117,7 @@ function nioshTips(p,FM,prefix=''){
 const fx=v=>isFinite(v)?f2(v):'∞';
 // Akla yatkınlık uyarısı: tek kişinin elle kaldırdığı yük için olağan dışı ağırlık (değer kullanılır, yalnız uyarılır)
 // WBGT: sıcaklık alanlarında üst sınır yok (fırın başı gibi uç ortam ölçülebilir); 60 °C üstü yalnız uyarılır (karar 19 Aralık 2026)
+const WBGT_TABLO={115:[33,32],180:[30,29],300:[28,26],415:[26,23],520:[25,20]};   // ISO 7243:2017 Tablo A.1 (W: alışık, alışık değil)
 const sicakUyari=(d,out)=>{const a=[['tnw',d.tnw],['tg',d.tg],...(out?[['ta',d.ta]]:[])].filter(([,v])=>v!==''&&+v>60).map(([k,v])=>k+' '+String(v).replace('.','.')+' °C');
   return a.length?a.join(', ')+': unusually high temperature; check the measurement. The value is used in the calculation; under these conditions a detailed assessment (ISO 7933) is needed.':'';};
 const kgWarn=kg=>kg>50?`${String(kg).replace('.','.')} kg is unusual for one person to lift by hand; check the value. Manual lifting this heavy is outside the work the NIOSH equation is meant for; consider mechanical help.`:'';
@@ -1288,7 +1289,7 @@ const FORMS={
         bd:ts.map(t=>`${f2(t.a)} m/s² × ${String(t.T).replace('.','.')} h`).join(' · ')+`<br>A(8) = √(Σ a²·T / 8) = <b>${f2(A8)} m/s²</b><br>Action ${String(EAV).replace('.','.')} · limit ${String(ELV).replace('.','.')} m/s²`};
     }},
   heat:{g:'Environment',n:'Heat stress (WBGT)',short:'WBGT',
-    intro:'ISO 7243 WBGT method. WBGT is calculated from the measured temperatures and compared with the reference value for the workload (metabolic rate). Standard work clothing is assumed; special clothing such as protective coveralls needs a correction. Results close to the limit should be assessed in detail (ISO 7933).',
+    intro:'ISO 7243 WBGT method. WBGT is calculated from the measured temperatures and compared with the reference value for the workload (metabolic rate); the lower of the standard’s equation and table values is used. Standard work clothing is assumed; special clothing such as protective coveralls needs a correction. Results close to the limit should be assessed in detail (ISO 7933).',
     fields:[
       {id:'env',t:'sel',l:'Environment',def:'in',o:[['in','Indoors or outdoors without sun'],['out','Outdoors in the sun']],re:1},
       {sec:'Measurements'},
@@ -1301,7 +1302,8 @@ const FORMS={
     calc(d){
       const out=d.env==='out'; if(d.tnw===''||d.tg===''||(out&&d.ta===''))return nul('Measurement missing','Enter the temperature measurements.');
       const tnw=+d.tnw,tg=+d.tg,ta=+d.ta, W=out?.7*tnw+.2*tg+.1*ta:.7*tnw+.3*tg, M=+d.M, acc=d.acc==='1';
-      const lim=acc?56.7-11.5*Math.log10(M):59.9-14.1*Math.log10(M), diff=W-lim, lv=diff<=-2?1:diff<=0?2:diff<=2?3:4, tips=[];
+      // ISO 7243 Ek A iki referans verir: denklem ve Tablo A.1. Aralarında 1,6 °C'ye varan fark var; düşük olanı (daha temkinli) alınır (karar 29 Aralık 2026).
+      const lim=Math.min(acc?56.7-11.5*Math.log10(M):59.9-14.1*Math.log10(M), WBGT_TABLO[M][acc?0:1]), diff=W-lim, lv=diff<=-2?1:diff<=0?2:diff<=2?3:4, tips=[];
       if(lv>=2){
         tips.push(['Reduce the workload','Lowering the workload class with mechanical aids and pacing raises the reference value.']);
         tips.push(['Improve the environment','Ventilation and air speed, shielding radiant sources, shade, local cooling.']);

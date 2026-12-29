@@ -200,7 +200,7 @@ Gerekçe basit: farklı yöntemle ya da daha hafif yükle ölçülen "sonra" de�
 | `tools/e2e/arayuz-test.py` | 46 sınama, gerçek tarayıcı: yöntem seçimi, taşma, video tarama, yeniden ölçüm, dolu depo, yardım metni |
 | `tablo-karsilastir.mjs` | REBA ve RULA tablolarının her hücresi, yayımlanmış tabloyla |
 | `puan-karsilastir.mjs`, `yayimlanmis-ornekler.mjs` | REBA, RULA, NIOSH hesabı |
-| `ortam-ve-ocra.mjs` | Gürültü (HSE L108), titreşim (AB rehberi), ısı (ISO 7243 Tablo A.1), OCRA (özgün form). Bilinen fark: ısıya alışık olmayan ve çok ağır işte (520 W) denklem 21,6 °C, tablo 20 °C verir; Duruş denklemi kullanır. OCRA'da tam bir vakanın yayımlanmış puan dökümü bulunamadı, puanlar ve kurallar sınandı |
+| `ortam-ve-ocra.mjs` | Gürültü (HSE L108), titreşim (AB rehberi), ısı (ISO 7243 Tablo A.1), OCRA (özgün form). Isıda denklem ile tablo 1,6 °C'ye kadar ayrılır; Duruş düşük olanı alır (karar 29 Aralık 2026). OCRA'da tam bir vakanın yayımlanmış puan dökümü bulunamadı, puanlar ve kurallar sınandı |
 | `aci3b-kontrol.mjs`, `lux-kontrol.mjs` | 3B açılar, aydınlatma değerleri |
 | `masaustu-test.cjs`, `masaustu-esit.mjs` | Windows uygulaması web ile aynı mı |
 | `tests/ekran/` | Telefon ve bilgisayar düzeni, iki dil |
