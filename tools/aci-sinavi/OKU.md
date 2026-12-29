@@ -29,3 +29,7 @@ yatık çıktı; bu yüzden anatomik kalça merkezi (`RHJC_study`, `LHJC_study`)
 **Ek açılar ağı (30 Aralık 2026):** `uret-cok.py` (30 kişi, rastgele duruş) → `kareler.py`/ölçüm → `ozellik.mjs` (63 sayı) → `egit.py "(32,)3"` (`ag.json`) →
 `boyun.py` (puan basamağı, açma katsayısı). Betikler çalışma klasöründeki dosya adlarını bekler; avatarlar Microsoft Rocketbox (MIT), depoya konmaz.
 Sınama kişileri (Adult 13–15 ve üç meslek modeli) eğitime girmez.
+
+**Gerçek kişide sınama (29 Aralık 2026):** üretilmiş karede geçen her kural yayından önce gerçek kişide de denenir. Tarayıcıda açılan egzersiz videosu
+duraklatılır, kare `yeni` ve `ekAcilar` ile ölçülür. En değerlisi döner platformda duran kişi ("360 turnaround pose reference"): duruş aynı, açı da aynı kalmalı.
+Arkadan görünen kareler mutlaka olsun; ağın hatası orada çıktı. Video indirilmez, kare depoya konmaz.

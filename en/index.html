@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-fCw2o1MnB5TTzVv/bZSMMIh6ZJVRsFR1CJ4A3G5qZqw=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-g29PBi23sNTnoanjjzY1Oqs7Ur/NEbhb5DzonsKxsx4=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -693,7 +693,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
             <select data-adj="legMode" aria-label="Leg position"><option value="stand2">Standing, weight evenly on both feet</option><option value="stand1">Standing, weight on one foot / unstable</option><option value="sit">Sitting, feet supported</option><option value="sit2">Sitting, feet not supported</option><option value="kneel">Kneeling</option><option value="walk">Walking</option></select>
           </fieldset>
           <fieldset><legend>Which of these apply?</legend>
-            <p class="sub" style="margin:0 0 8px">The program misses about half of the twisted and side-bent postures. Even if it doesn’t ask, look at the photo and tick them if present.</p>
+            <p class="sub" style="margin:0 0 8px">The program usually doesn’t see slight twists and slight side bends. Look at the photo and tick them even if it doesn’t ask.</p>
             <div class="uyari" id="gozOneri" role="status"></div>
             <button type="button" class="wide" id="gozYok" style="margin:0 0 8px">None of these, show the result</button>
             <div class="gts">
@@ -1001,12 +1001,13 @@ const A3_NOKTA={ear:['neck'],sh:['trunk','neck','ua','la'],el:['ua','la','wr'],w
 /* Görüntüden gözlem önerisi (28 Aralık 2026): dönme, yana eğilme ve kolun yana açılması 3B tahminden okunur ama puana kendiliğinden girmez.
    Makale karelerinde denendi: çoğu yerinde, birkaçı açıkça yanlıştı; bu yüzden yalnız sorulur. REBA ve RULA bu ekler için derece vermez,
    eşikler bizimdir. Güvenilmez karede hiç sorulmaz. */
-/* Dönme ve yana eğilme (30 Aralık 2026) formülle değil küçük bir ağla okunur (EK_AG): açısı bilinen, 30 kişiyle üretilmiş karelerde eğitildi, hiç görmediği
-   9 kişide sınandı. Dönüklerin (15° ve üstü) %42'sini, yana eğiklerin (10° ve üstü) %47'sini yakalıyor; olmayanların %4 ve %7'sinde boşuna soruyor. Formül
-   %28 ve %26'sını yakalıyordu. Yarısı kaçtığı için ekranda "soru çıkmasa da bak" yazar. a3.ag olmayan eski kayıtta bu iki soru sorulmaz. */
-const ONERI=[['trunkTwist','twist',10,'Trunk twisted'],['trunkSide','side',4,'Trunk side-bent'],['uaAbd','abd',30,'Arm raised sideways']];
-const EGIM_ORAN=.7; // önden görünüm sınırı
-const gozOneri=c=>!c||!c.a3||c.kararsiz||c.zor||!c.auto||c.pointsEdited?[]:ONERI.filter(([k,a,e])=>!(c.adj||{})[k]&&!(c.oneriYok||{})[k]&&(a==='abd'?c.a3[a]>=e:!!c.a3.ag&&Math.abs(c.a3[a]??0)>=e)).map(([k,a,,ad])=>({k,ad,aci:a==='abd'?Math.abs(c.a3[a]):null}));
+/* Dönme ve yana eğilme (30 Aralık 2026): küçük ağ (EK_AG) üretilmiş karelerde eğitildi, sonra 23 videodan gerçek kişilerin 81 karesinde sınandı.
+   Yana eğilme ağdan okunur: gerçekte 10 eğikten 10'u soruluyor, 70 dik durandan 1'i. Dönmede ağ tek başına gerçek kişide boşuna soruyordu (arkadan
+   görünen düz duranlar); formülle ortası alınınca ve arkadan görünende eşik yükselince 16 dönükten 11'i soruluyor, 50 düz durandan 2'si. Bunlar belirgin
+   duruşlar: üretilmiş karelerde 15°'den başlayan dönmenin %27'si, 10°'den başlayan yana eğilmenin %56'sı yakalanıyor. a3.ag olmayan eski kayıtta sorulmaz. */
+const ONERI=[['trunkTwist','twist',16,'Trunk twisted'],['trunkSide','side',5,'Trunk side-bent'],['uaAbd','abd',30,'Arm raised sideways']];
+const EGIM_ORAN=.7, DONME_ARKA=25; // önden görünüm sınırı; arkadan görünende dönme eşiği
+const gozOneri=c=>!c||!c.a3||c.kararsiz||c.zor||!c.auto||c.pointsEdited?[]:ONERI.filter(([k,a,e])=>!(c.adj||{})[k]&&!(c.oneriYok||{})[k]&&(a==='abd'?c.a3[a]>=e:!!c.a3.ag&&Math.abs(c.a3[a]??0)>=(a==='twist'&&c.a3.arka?DONME_ARKA:e))).map(([k,a,,ad])=>({k,ad,aci:a==='abd'?Math.abs(c.a3[a]):null}));
 function uaBase(v){ if(v==null)return 1; if(v>=-20&&v<=20)return 1; if(v<-20||v<=45)return 2; if(v<=90)return 3; return 4; }
 /* İş türü → yöntem (16 Aralık 2026). Bir kare yalnız işe uyan yöntemle puanlanır: RULA kol-boyun ağırlıklı, oturarak ya da
    sabit istasyonda yapılan işler; REBA tüm vücudun çalıştığı işler; OWAS çok sayıda duruşun hızlı sınıflanması. Önceden üç
@@ -2463,10 +2464,10 @@ function pozOku(res,img,side){
   const ft=right?[30,32]:[29,31], facing=(v(ft[0])>=.5&&v(ft[1])>=.5&&Math.abs(L[ft[1]].x-L[ft[0]].x)*W>4)?(L[ft[1]].x>=L[ft[0]].x?1:-1):(L[0].x>=L[I.ear].x?1:-1);
   // Yandan görünüm: omuzlar arası 2B uzaklığın gövde boyuna oranı, 3B'deki oranın yarısından azsa kişi yandan görünüyor.
   const WL=res.poseWorldLandmarks, a3=WL?angles3(WL,right):null; let yan=true, oran=null;
-  if(a3){const e=ekAcilar(WL,right); a3.side=Math.round(e.side); a3.twist=Math.round(e.twist); if(a3.neck!=null)a3.neck=Math.round(e.neck); a3.ag=1;}
+  if(a3){const e=ekAcilar(WL,right); a3.side=Math.round(e.side); a3.twist=Math.round((a3.twist+1.5*e.twist)/2); if(a3.neck!=null)a3.neck=Math.round(e.neck); a3.ag=1;}
   if(WL){const d2=(a,b)=>Math.hypot((L[a].x-L[b].x)*W,(L[a].y-L[b].y)*H), d3=(a,b)=>Math.hypot(WL[a].x-WL[b].x,WL[a].y-WL[b].y,WL[a].z-WL[b].z);
     const t2=Math.hypot(((L[11].x+L[12].x)-(L[23].x+L[24].x))/2*W,((L[11].y+L[12].y)-(L[23].y+L[24].y))/2*H), t3=Math.hypot(((WL[11].x+WL[12].x)-(WL[23].x+WL[24].x))/2,((WL[11].y+WL[12].y)-(WL[23].y+WL[24].y))/2,((WL[11].z+WL[12].z)-(WL[23].z+WL[24].z))/2);
-    if(t2>0&&t3>0){oran=(d2(11,12)/t2)/(d3(11,12)/t3); yan=oran<.5;}}
+    if(t2>0&&t3>0){oran=(d2(11,12)/t2)/(d3(11,12)/t3); yan=oran<.5; if(a3&&!yan&&L[11].x<L[12].x)a3.arka=1;}}
   return {pts,right,facing,a3,yan,oran:a3&&oran!=null&&isFinite(oran)?+oran.toFixed(2):undefined};
 }
 async function autoPoints(){
@@ -4701,7 +4702,7 @@ const HELP=[
  {id:'exposure',t:'Daily exposure',b:`<p>When you enter the tasks’ durations per shift (min), the workstation card shows the shift profile: each task’s share of the shift, the time-weighted share of high-risk postures (REBA and OWAS) and a sub-activity table for the other methods. Tasks without a duration are weighted equally, and the screen says so.</p>`},
  {id:'limits',t:'Reading the results correctly: limits and points to watch',b:`<ul>
   <li><b>One frame, one moment:</b> REBA and RULA score a momentary posture. To represent a task, save the most demanding moment and the most frequent or longest-held posture separately; the workstation card shows the worst value.</li>
-  <li><b>Angles measured from images:</b> If the camera is not side-on and perpendicular, angles deviate. On real videos with multi-camera measurements (two people, squatting and walking, 805 frames), the automatic trunk angle was off by 4–5° on average; the upper arm by 7° from the side, 12° from an oblique view and 16° from the front. This has not been measured at a workplace. In test frames with known angles, REBA was off by 1 point on average from the side and 1.4 points from the front or at an angle, mostly on the low side. The neck angle was off by 8° on average in these frames. The program misses about half of the twisted and side-bent postures; look at the photo and tick them even if it doesn’t ask. Angles close to a threshold that changes the score are marked “borderline”; check them with a goniometer.</li>
+  <li><b>Angles measured from images:</b> If the camera is not side-on and perpendicular, angles deviate. On real videos with multi-camera measurements (two people, squatting and walking, 805 frames), the automatic trunk angle was off by 4–5° on average; the upper arm by 7° from the side, 12° from an oblique view and 16° from the front. This has not been measured at a workplace. In test frames with known angles, REBA was off by 1 point on average from the side and 1.4 points from the front or at an angle, mostly on the low side. The neck angle was off by 8° on average in these frames. In 81 frames of real people from 23 videos, a quarter of upright necks read above 10°, and two thirds of the clear twists were flagged. The program usually doesn’t see slight twists and slight side bends; look at the photo and tick them even if it doesn’t ask. Angles close to a threshold that changes the score are marked “borderline”; check them with a goniometer.</li>
   <li><b>What the image can’t show:</b> Load weight, twisting, side bending, arm abduction and wrist deviation are not visible from the side. If you don’t mark them under Observations, the score comes out low.</li>
   <li><b>Scope of the methods:</b> Methods such as NIOSH, RULA and REBA were developed for healthy adult workers. For young, pregnant or breastfeeding, disabled workers or those with complaints, limits should be kept lower; assess with the occupational physician.</li>
   <li><b>Methods don’t replace each other:</b> REBA is for the whole body, RULA for the upper limb, NIOSH for lifting, OCRA for repetitive work. If a job has several risks, use the suitable method for each; the Guide shows which are needed.</li>

@@ -686,7 +686,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
             <select data-adj="legMode" aria-label="Bacak durumu"><option value="stand2">Ayakta, ağırlık iki ayakta dengeli</option><option value="stand1">Ayakta, ağırlık tek ayakta / dengesiz</option><option value="sit">Oturuyor, ayaklar destekli</option><option value="sit2">Oturuyor, ayaklar desteksiz</option><option value="kneel">Diz çökmüş</option><option value="walk">Yürüyor</option></select>
           </fieldset>
           <fieldset><legend>Bunlardan hangisi var?</legend>
-            <p class="sub" style="margin:0 0 8px">Program dönmenin ve yana eğilmenin yarısını kaçırır. Soru çıkmasa da fotoğrafa bak, varsa işaretle.</p>
+            <p class="sub" style="margin:0 0 8px">Program hafif dönmeyi ve hafif yana eğilmeyi çoğu zaman görmez. Soru çıkmasa da fotoğrafa bak, varsa işaretle.</p>
             <div class="uyari" id="gozOneri" role="status"></div>
             <button type="button" class="wide" id="gozYok" style="margin:0 0 8px">Hiçbiri yok, sonucu göster</button>
             <div class="gts">
@@ -994,12 +994,13 @@ const A3_NOKTA={ear:['neck'],sh:['trunk','neck','ua','la'],el:['ua','la','wr'],w
 /* Görüntüden gözlem önerisi (28 Aralık 2026): dönme, yana eğilme ve kolun yana açılması 3B tahminden okunur ama puana kendiliğinden girmez.
    Makale karelerinde denendi: çoğu yerinde, birkaçı açıkça yanlıştı; bu yüzden yalnız sorulur. REBA ve RULA bu ekler için derece vermez,
    eşikler bizimdir. Güvenilmez karede hiç sorulmaz. */
-/* Dönme ve yana eğilme (30 Aralık 2026) formülle değil küçük bir ağla okunur (EK_AG): açısı bilinen, 30 kişiyle üretilmiş karelerde eğitildi, hiç görmediği
-   9 kişide sınandı. Dönüklerin (15° ve üstü) %42'sini, yana eğiklerin (10° ve üstü) %47'sini yakalıyor; olmayanların %4 ve %7'sinde boşuna soruyor. Formül
-   %28 ve %26'sını yakalıyordu. Yarısı kaçtığı için ekranda "soru çıkmasa da bak" yazar. a3.ag olmayan eski kayıtta bu iki soru sorulmaz. */
-const ONERI=[['trunkTwist','twist',10,'Gövde dönük'],['trunkSide','side',4,'Gövde yana eğik'],['uaAbd','abd',30,'Kol yana açık']];
-const EGIM_ORAN=.7; // önden görünüm sınırı
-const gozOneri=c=>!c||!c.a3||c.kararsiz||c.zor||!c.auto||c.pointsEdited?[]:ONERI.filter(([k,a,e])=>!(c.adj||{})[k]&&!(c.oneriYok||{})[k]&&(a==='abd'?c.a3[a]>=e:!!c.a3.ag&&Math.abs(c.a3[a]??0)>=e)).map(([k,a,,ad])=>({k,ad,aci:a==='abd'?Math.abs(c.a3[a]):null}));
+/* Dönme ve yana eğilme (30 Aralık 2026): küçük ağ (EK_AG) üretilmiş karelerde eğitildi, sonra 23 videodan gerçek kişilerin 81 karesinde sınandı.
+   Yana eğilme ağdan okunur: gerçekte 10 eğikten 10'u soruluyor, 70 dik durandan 1'i. Dönmede ağ tek başına gerçek kişide boşuna soruyordu (arkadan
+   görünen düz duranlar); formülle ortası alınınca ve arkadan görünende eşik yükselince 16 dönükten 11'i soruluyor, 50 düz durandan 2'si. Bunlar belirgin
+   duruşlar: üretilmiş karelerde 15°'den başlayan dönmenin %27'si, 10°'den başlayan yana eğilmenin %56'sı yakalanıyor. a3.ag olmayan eski kayıtta sorulmaz. */
+const ONERI=[['trunkTwist','twist',16,'Gövde dönük'],['trunkSide','side',5,'Gövde yana eğik'],['uaAbd','abd',30,'Kol yana açık']];
+const EGIM_ORAN=.7, DONME_ARKA=25; // önden görünüm sınırı; arkadan görünende dönme eşiği
+const gozOneri=c=>!c||!c.a3||c.kararsiz||c.zor||!c.auto||c.pointsEdited?[]:ONERI.filter(([k,a,e])=>!(c.adj||{})[k]&&!(c.oneriYok||{})[k]&&(a==='abd'?c.a3[a]>=e:!!c.a3.ag&&Math.abs(c.a3[a]??0)>=(a==='twist'&&c.a3.arka?DONME_ARKA:e))).map(([k,a,,ad])=>({k,ad,aci:a==='abd'?Math.abs(c.a3[a]):null}));
 function uaBase(v){ if(v==null)return 1; if(v>=-20&&v<=20)return 1; if(v<-20||v<=45)return 2; if(v<=90)return 3; return 4; }
 /* İş türü → yöntem (16 Aralık 2026). Bir kare yalnız işe uyan yöntemle puanlanır: RULA kol-boyun ağırlıklı, oturarak ya da
    sabit istasyonda yapılan işler; REBA tüm vücudun çalıştığı işler; OWAS çok sayıda duruşun hızlı sınıflanması. Önceden üç
@@ -2456,10 +2457,10 @@ function pozOku(res,img,side){
   const ft=right?[30,32]:[29,31], facing=(v(ft[0])>=.5&&v(ft[1])>=.5&&Math.abs(L[ft[1]].x-L[ft[0]].x)*W>4)?(L[ft[1]].x>=L[ft[0]].x?1:-1):(L[0].x>=L[I.ear].x?1:-1);
   // Yandan görünüm: omuzlar arası 2B uzaklığın gövde boyuna oranı, 3B'deki oranın yarısından azsa kişi yandan görünüyor.
   const WL=res.poseWorldLandmarks, a3=WL?angles3(WL,right):null; let yan=true, oran=null;
-  if(a3){const e=ekAcilar(WL,right); a3.side=Math.round(e.side); a3.twist=Math.round(e.twist); if(a3.neck!=null)a3.neck=Math.round(e.neck); a3.ag=1;}
+  if(a3){const e=ekAcilar(WL,right); a3.side=Math.round(e.side); a3.twist=Math.round((a3.twist+1.5*e.twist)/2); if(a3.neck!=null)a3.neck=Math.round(e.neck); a3.ag=1;}
   if(WL){const d2=(a,b)=>Math.hypot((L[a].x-L[b].x)*W,(L[a].y-L[b].y)*H), d3=(a,b)=>Math.hypot(WL[a].x-WL[b].x,WL[a].y-WL[b].y,WL[a].z-WL[b].z);
     const t2=Math.hypot(((L[11].x+L[12].x)-(L[23].x+L[24].x))/2*W,((L[11].y+L[12].y)-(L[23].y+L[24].y))/2*H), t3=Math.hypot(((WL[11].x+WL[12].x)-(WL[23].x+WL[24].x))/2,((WL[11].y+WL[12].y)-(WL[23].y+WL[24].y))/2,((WL[11].z+WL[12].z)-(WL[23].z+WL[24].z))/2);
-    if(t2>0&&t3>0){oran=(d2(11,12)/t2)/(d3(11,12)/t3); yan=oran<.5;}}
+    if(t2>0&&t3>0){oran=(d2(11,12)/t2)/(d3(11,12)/t3); yan=oran<.5; if(a3&&!yan&&L[11].x<L[12].x)a3.arka=1;}}
   return {pts,right,facing,a3,yan,oran:a3&&oran!=null&&isFinite(oran)?+oran.toFixed(2):undefined};
 }
 async function autoPoints(){
@@ -4694,7 +4695,7 @@ const HELP=[
  {id:'exposure',t:'Günlük maruziyet',b:`<p>Görevlerin vardiyadaki sürelerini (dk) girdiğinde istasyon kartı vardiya profilini gösterir: her görevin vardiyadaki payı, duruşta yüksek riskli duruşların süre ağırlıklı payı (REBA ve OWAS) ve diğer yöntemlerin alt aktivite tablosu. Süre girilmemiş görevlerde eşit ağırlık kullanılır ve bu ekranda belirtilir.</p>`},
  {id:'limits',t:'Sonuçları doğru okumak: sınırlar ve dikkat edilecekler',b:`<ul>
   <li><b>Tek kare, tek an:</b> REBA ve RULA bir anlık duruşu puanlar. Bir görevi temsil etmesi için en zorlayıcı anı ve en sık ya da en uzun süren duruşu ayrı kaydet; istasyon kartı en kötü değeri gösterir.</li>
-  <li><b>Görüntüden ölçülen açı:</b> Kamera yandan ve dik değilse açılar sapar. Çok kameralı ölçümü olan gerçek videolarda (iki kişi, çömelme ve yürüme, 805 kare) otomatik gövde açısı ortalama 4–5° şaştı; üst kol yandan 7°, çaprazdan 12°, önden 16°. İşyeri ortamında ölçülmedi. Açısı bilinen deneme karelerinde REBA yandan ortalama 1 puan, önden ve çaprazdan 1,4 puan şaştı ve çoğunlukla düşük çıktı. Boyun açısı bu karelerde ortalama 8° şaştı. Program dönmenin ve yana eğilmenin yarısını kaçırır; soru çıkmasa da fotoğrafa bakıp işaretle. Puanı değiştiren eşiğe yakın açılar “sınırda” etiketiyle işaretlenir; bunları açıölçerle doğrula.</li>
+  <li><b>Görüntüden ölçülen açı:</b> Kamera yandan ve dik değilse açılar sapar. Çok kameralı ölçümü olan gerçek videolarda (iki kişi, çömelme ve yürüme, 805 kare) otomatik gövde açısı ortalama 4–5° şaştı; üst kol yandan 7°, çaprazdan 12°, önden 16°. İşyeri ortamında ölçülmedi. Açısı bilinen deneme karelerinde REBA yandan ortalama 1 puan, önden ve çaprazdan 1,4 puan şaştı ve çoğunlukla düşük çıktı. Boyun açısı bu karelerde ortalama 8° şaştı. 23 videodan gerçek kişilerin 81 karesinde dik duran boynun dörtte biri 10°’nin üstünde okundu; belirgin dönmelerin üçte ikisi soruldu. Program hafif dönmeyi ve hafif yana eğilmeyi çoğu zaman görmez; soru çıkmasa da fotoğrafa bakıp işaretle. Puanı değiştiren eşiğe yakın açılar “sınırda” etiketiyle işaretlenir; bunları açıölçerle doğrula.</li>
   <li><b>Görüntüde görünmeyenler:</b> Yük ağırlığı, dönme, yana eğilme, kolun yana açılması ve bilek sapması yandan görünmez. Gözlemler bölümünden işaretlemezsen skor düşük çıkar.</li>
   <li><b>Yöntemlerin kapsamı:</b> NIOSH, RULA, REBA gibi yöntemler sağlıklı yetişkin çalışanlar için geliştirilmiştir. Genç, gebe veya emziren, engelli ya da şikâyeti olan çalışanlar için sınırlar daha düşük tutulmalı; işyeri hekimiyle değerlendir.</li>
   <li><b>Yöntemler birbirinin yerine geçmez:</b> REBA tüm vücut, RULA üst ekstremite, NIOSH kaldırma, OCRA tekrarlı iş içindir. İşte birden fazla risk varsa her biri için uygun yöntemi kullan; Rehber hangisinin gerektiğini gösterir.</li>

@@ -4,8 +4,8 @@ Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yay
 
 # Sıradaki sürüm (web ve masaüstü 2.0.26) · Boyun, dönme ve yana eğilme daha iyi okunuyor
 
-- **Boyun açısı:** ortalama hata 11°'den 8°'ye indi (açısı bilinen, programın hiç görmediği 9 kişi). Dik duran kişide "eğik" okuma çok azaldı. Yeniden okunan karede REBA ya da RULA puanı değişebilir; kayıtlı analizler değişmez.
-- **Dönme ve yana eğilme:** artık her çekim yönünde soruluyor. Program dönüklerin ve yana eğiklerin yaklaşık yarısını yakalıyor (öncekinde dörtte biri). Soru çıkmasa da fotoğrafa bakılmalı; puana ancak onaylayınca girer.
+- **Boyun açısı:** ortalama hata 11°'den 8°'ye indi (açısı bilinen, programın hiç görmediği 9 kişi). Gerçek videolarda dik duran boynu "eğik" okuma yarıya indi (61 karede 36'dan 17'ye). Yeniden okunan karede REBA ya da RULA puanı değişebilir; kayıtlı analizler değişmez.
+- **Dönme ve yana eğilme:** artık her çekim yönünde soruluyor. 23 videodan gerçek kişilerin karelerinde belirgin yana eğilmelerin hepsi, belirgin dönmelerin üçte ikisi soruldu. Hafif dönmenin çoğu hâlâ görülmez; soru çıkmasa da fotoğrafa bakılmalı. Puana ancak onaylayınca girer.
 - **Kendi karelerinde otomatik okuma ne kadar şaşıyor:** beş karede nokta düzelttikten sonra Açılar tablosunun altında açı açı ortalama fark yazar. Yalnız cihazdaki kayıtlardan hesaplanır.
 
 # 2026-12-29 (web ve masaüstü 2.0.25) · Depo aydınlatması, OCRA'nın güncel hesabı, giysi düzeltmesi

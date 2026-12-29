@@ -266,14 +266,28 @@ gösteriyor, boynu çekim yönüne göre kaydırıyor. Düzenli hata öğrenileb
 |---|---|---|
 | Boyun, ortalama hata | 11,3° | 8,3° |
 | Boyun, RULA basamağı doğru | %58 | %65 |
-| Dönme: yakalanan / boşuna sorulan | %28 / %9 | %42 / %4 |
-| Yana eğilme: yakalanan / boşuna sorulan | %26 / %9 | %47 / %7 |
+| Dönme (15° ve üstü): yakalanan / boşuna sorulan | %12 / %2 | %27 / %1 (ağ ile formülün ortası) |
+| Yana eğilme (10° ve üstü): yakalanan / boşuna sorulan | %26 / %9 | %56 / %5 |
 | Gerçek video, dik duran kişide boyun 10°'nin üstünde | %81 ve %2 (iki kişi) | %14 ve %2 |
 
 - **Neden gövde, kol ve dizde kullanılmıyor?** Üretilmiş karede iyi, gerçek videoda kötü çıktı (gövde 5,0° → 8–9°). Yalnız iki sınavı da geçen açılar alındı.
 - **Ağ neden ayrıca "açıldı"?** Hatayı küçültmek için uçları ortaya çekiyordu: dik boynu eğik, çok eğiği az gösteriyordu. Eğitim kişilerinden bulunan katsayıyla yarı yarıya geri açıldı.
 - **Denenip alınmayan:** kişinin dik karesini sıfır saymak. Hata 8,6°'den 12,1°'ye çıktı; tek karenin rastgele hatası öteki karelere taşınıyor.
-- **Sınır:** gerçek videoda dönen ya da yana eğilen kişi yok; bu ikisinin yakalama oranı yalnız üretilmiş karelerde ölçüldü.
+
+**Gerçek kişilerle sınama (29 Aralık 2026).** Üretilmiş karede iyi görünen kural gerçek kişide yanılabilir. YouTube'da oynatılan 23 egzersiz, fizyoterapi ve
+döner platform videosunun 81 karesi ölçüldü; kareler gözle "dönük, eğik, düz" diye ayrıldı, videolar indirilmedi, kareler saklanmadı.
+
+| Gerçek kişi | Yayındaki 2.0.25 | İlk taslak (yalnız ağ) | Son hâli |
+|---|---|---|---|
+| Dik duran boyun 10°'nin üstünde okunuyor | 36/61 | 17/61 | 17/61 |
+| Dönük olan soruluyor | 10/16 | 11/16 | 11/16 |
+| Düz duran boşuna "dönük" soruluyor | 1/50 | 10/50 | 2/50 |
+| Yana eğik olan soruluyor | 10/10 | 10/10 | 10/10 |
+| Dik duran boşuna "eğik" soruluyor | 3/70 | 6/70 | 1/70 |
+
+- **Bulunan hata:** ağ, arkadan görünen düz duran kişiyi dönük sanıyordu. Dönmede ağ ile eski formülün ortası alındı, arkadan görünende eşik 25°'ye çıktı.
+- **Eşik nasıl seçildi?** İlk 17 videoda seçildi, sonra seçimde kullanılmayan 6 videoda sınandı: 9 düz durandan ağ 2'sini, son hâli 0'ını boşuna sordu.
+- **Sınır:** gerçek karelerin açısı ölçülü değil, gözle ayrıldı; dönmeler belirgindi. Hafif dönmenin çoğu hâlâ görülmüyor.
 
 **İşyerinde doğruluk:** açık bir işyeri verisi bulunamadı. Yerine kullanıcının kendi düzeltmesi ölçü oldu: nokta bulununca açılar kayda yazılır (`oto`), nokta
 taşınınca fark hesaplanır. Yalnız düzeltilen açı sayılır, dokunulmayan kare "doğru" sayılmaz; bu yüzden sayı bütün karelerin ortalama hatası değildir.
