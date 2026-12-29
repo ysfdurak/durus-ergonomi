@@ -2,6 +2,13 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-29 (web ve masaüstü 2.0.27) · Önden çekilmiş karede nokta düzeltmek artık açıyı bozmuyor
+
+- **Düzeltilen hata:** önden ya da çaprazdan çekilmiş karede omuz, kalça, kulak ya da dirsek noktasını taşıyınca açı iyileşmek yerine bozulabiliyordu (birkaç piksellik düzeltmede üst kol onlarca derece sıçrıyordu). Artık noktanın yeri senden, derinliği otomatik okumadan alınır.
+- **Etkilenmiş olabilecek kayıtlar:** 2.0.26 ve öncesinde önden ya da çaprazdan çekilmiş ve noktası elle taşınmış kareler. Kayıtlı puanlar değişmez; bu kareleri açıp "Noktaları otomatik bul"a yeniden basman önerilir.
+- **Üst kol, yana yakın çekimde:** iki okumanın ortası alınıyor. İki gerçek kişinin yandan karelerinde ortalama hata 7°'den 5°'ye indi.
+- **Daha az uğraş:** noktaların hepsini kontrol etmen gerekmez; yalnız açıkça yanlış yerde duranı düzelt.
+
 # 2026-12-29 (web ve masaüstü 2.0.26) · Otomatik açılar gerçek kişilerle eğitildi
 
 - **Gövde, dirsek ve diz:** otomatik okumaya küçük bir düzeltme eklendi. Kaldırma işi yapan 19 kişinin beş kameralı ölçümüyle eğitildi. Programın hiç görmediği iki kişinin 805 karesinde dirsek hatası 8,3°'den 5,8°'ye, gövde 5,0°'den 4,7°'ye, diz 10,9°'den 10,2°'ye indi.
