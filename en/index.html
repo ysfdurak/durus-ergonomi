@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-hUqgPwmse0CCl1fR1Fa6eFy86X/H3XdYJTNrVu10qq4=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-pji9kdy0ok4N4wczyqU4pbYMkatY/4wDG68EEs6+CO8=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -692,6 +692,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
             <select data-adj="legMode" aria-label="Leg position"><option value="stand2">Standing, weight evenly on both feet</option><option value="stand1">Standing, weight on one foot / unstable</option><option value="sit">Sitting, feet supported</option><option value="sit2">Sitting, feet not supported</option><option value="kneel">Kneeling</option><option value="walk">Walking</option></select>
           </fieldset>
           <fieldset><legend>Which of these apply?</legend>
+            <p class="sub" style="margin:0 0 8px">Twisting and side bending can’t be read reliably from the image. Look at the photo and tick them if present.</p>
             <div class="uyari" id="gozOneri" role="status"></div>
             <button type="button" class="wide" id="gozYok" style="margin:0 0 8px">None of these, show the result</button>
             <div class="gts">
@@ -984,7 +985,11 @@ const A3_NOKTA={ear:['neck'],sh:['trunk','neck','ua','la'],el:['ua','la','wr'],w
 /* Görüntüden gözlem önerisi (28 Aralık 2026): dönme, yana eğilme ve kolun yana açılması 3B tahminden okunur ama puana kendiliğinden girmez.
    Makale karelerinde denendi: çoğu yerinde, birkaçı açıkça yanlıştı; bu yüzden yalnız sorulur. REBA ve RULA bu ekler için derece vermez,
    eşikler bizimdir. Güvenilmez karede hiç sorulmaz. */
-const ONERI=[['trunkTwist','twist',20,'Trunk twisted'],['trunkSide','side',15,'Trunk side-bent'],['uaAbd','abd',30,'Arm raised sideways']];
+/* Yana eğilme (29 Aralık 2026): açısı bilinen 595 karede 3B okuma eğik kişilerin yandan %18'ini, önden %8'ini yakalıyordu. Önden karede omuz
+   çizgisi ile kalça çizgisinin resimdeki farkı (egim, 10°) %59'unu yakalıyor, düz duranların %22'sinde boşuna soruyor; gerçek videoda %0–4.
+   Yandan ve çaprazdan okunamadığı için hiç sorulmaz. Dönme hiçbir yönde iyi okunmuyor (yakalama %6–16): sorulursa çoğu yerinde, sorulmaması dönme yok demek değil. */
+const ONERI=[['trunkTwist','twist',20,'Trunk twisted'],['trunkSide','egim',10,'Trunk side-bent'],['uaAbd','abd',30,'Arm raised sideways']];
+const EGIM_ORAN=.7, EGIM_GOVDE=30;
 const gozOneri=c=>!c||!c.a3||c.kararsiz||c.zor||!c.auto||c.pointsEdited?[]:ONERI.filter(([k,a,e])=>!(c.adj||{})[k]&&!(c.oneriYok||{})[k]&&(a==='abd'?c.a3[a]:Math.abs(c.a3[a]??0))>=e).map(([k,a,,ad])=>({k,ad,aci:Math.abs(c.a3[a])}));
 function uaBase(v){ if(v==null)return 1; if(v>=-20&&v<=20)return 1; if(v<-20||v<=45)return 2; if(v<=90)return 3; return 4; }
 /* İş türü → yöntem (16 Aralık 2026). Bir kare yalnız işe uyan yöntemle puanlanır: RULA kol-boyun ağırlıklı, oturarak ya da
@@ -1127,7 +1132,7 @@ const DUR_OPTS=[['0','Up to 1 hour (followed by at least as long of light work)'
 const BORG=[['0','0 · Nothing at all'],['1','1 · Very light'],['2','2 · Light'],['3','3 · Moderate'],['4','4 · Somewhat strong'],['5','5 · Strong'],['6','6 · Between strong and very strong'],['7','7 · Very strong'],['8','8 · Above very strong'],['9','9 · Close to maximal'],['10','10 · Maximal']];
 const REG=[['neck','Neck'],['sh','Shoulders'],['ub','Upper back'],['elb','Elbows'],['hw','Hand / wrist'],['lb','Lower back'],['hip','Hip / thigh'],['knee','Knees'],['ft','Ankle / foot']];
 const REG_TIP={neck:'Check screen or workpiece height with RULA (neck score) and, in offices, ROSA.',sh:'Look at the REBA/RULA upper-arm score and reach distances; check force frequency with HAL.',ub:'Check REBA/RULA trunk and neck scores; in the office, check the chair and screen.',elb:'Check force and repetition with the Revised Strain Index and HAL, and forearm posture with RULA.',hw:'Assess the repetitive work with the Revised Strain Index, HAL TLV and the RULA wrist score.',lb:'Check lifting and carrying with NIOSH (CLI for mixed lifting) and KIM, and trunk bending with REBA.',hip:'Check the seating arrangement (ROSA in offices) and the REBA leg score.',knee:'Check jobs requiring squatting and kneeling with REBA/OWAS; check the work height.',ft:'Assess prolonged standing, flooring and footwear; check leg postures with OWAS.'};
-const LUX=[['corr','Corridor, passageway',100,.4],['store','Warehouse, storage area',100,.4],['pick','Warehouse: picking, packing, dispatch',300,.6],['ramp','Loading ramp, loading and unloading',150,.4],['coarse','Rough assembly',200,.6],['med','Medium-precision assembly, machine work',300,.6],['office','Office: writing, reading, computer',500,.6],['fine','Fine assembly, sewing, quality control',750,.7],['vfine','Very fine assembly, colour inspection',1000,.7]];
+const LUX=[['corr','Corridor, passageway',100,.4],['store','Store room, stock room',100,.4],['rack','Rack storage: aisle between racks, measured at floor level',150,.5],['open','Open goods storage, no racks',200,.4],['pick','Warehouse: picking, packing, dispatch',300,.5],['ramp','Loading ramp, loading and unloading',200,.4],['coarse','Rough assembly',200,.6],['med','Medium-precision assembly, machine work',300,.6],['office','Office: writing, reading, computer',500,.6],['fine','Fine assembly, sewing, quality control',750,.7],['vfine','Very fine assembly, colour inspection',1000,.7]];
 const HT={stand:{prec:['Precision work',5,10],light:['Light work',-15,-10],heavy:['Heavy (force) work',-40,-15]},
           sit:{prec:['Precision work (forearm supported)',5,10],light:['Light work, keyboard, writing',-5,0],heavy:['Heavy (force) work',-15,-5]}};
 
@@ -1159,7 +1164,7 @@ const FORMS={
     fields:[
       {id:'dur',t:'sel',l:'Total work duration',def:'2',o:DUR_OPTS},
       {sec:'Lifting tasks'},
-      {id:'rows',t:'rows',l:'Subtasks',rl:'Task',min:2,max:8,h:'H, V, D, A: cm and degrees, as defined in the NIOSH form. F: lifts per minute for that task.',
+      {id:'rows',t:'rows',l:'Subtasks',rl:'Task',min:2,max:8,h:'H, V, D, A: cm and degrees, as defined in the NIOSH form. If the load varies within a task, enter the heaviest. F: lifts per minute for that task.',
         cols:[{id:'kg',l:'Load',u:'kg'},{id:'H',l:'H',u:'cm'},{id:'V',l:'V',u:'cm'},{id:'D',l:'D',u:'cm'},{id:'A',l:'A',u:'°'},{id:'F',l:'F',u:'/min',step:.1},{id:'cp',l:'Coupling',t:'sel',o:[['0','Good'],['1','Medium'],['2','Poor']]}],
         def:[{kg:15,H:40,V:15,D:60,A:0,F:1,cp:'1'},{kg:15,H:35,V:75,D:30,A:0,F:1,cp:'1'},{kg:15,H:45,V:140,D:40,A:30,F:.5,cp:'1'}],
         newRow:{kg:10,H:30,V:75,D:40,A:0,F:1,cp:'0'}}],
@@ -1288,7 +1293,7 @@ const FORMS={
         bd:ts.map(t=>`${f2(t.a)} m/s² × ${String(t.T).replace('.','.')} h`).join(' · ')+`<br>A(8) = √(Σ a²·T / 8) = <b>${f2(A8)} m/s²</b><br>Action ${String(EAV).replace('.','.')} · limit ${String(ELV).replace('.','.')} m/s²`};
     }},
   heat:{g:'Environment',n:'Heat stress (WBGT)',short:'WBGT',
-    intro:'ISO 7243 WBGT method. WBGT is calculated from the measured temperatures and compared with the reference value for the workload (metabolic rate). Standard work clothing is assumed; special clothing such as protective coveralls needs a correction. Results close to the limit should be assessed in detail (ISO 7933).',
+    intro:'ISO 7243 WBGT method. WBGT is calculated from the measured temperatures and compared with the reference value for the workload (metabolic rate). For clothing other than standard work clothes, the adjustment from the standard is added to the measured WBGT. Results close to the limit need a detailed assessment (ISO 7933).',
     fields:[
       {id:'env',t:'sel',l:'Environment',def:'in',o:[['in','Indoors or outdoors without sun'],['out','Outdoors in the sun']],re:1},
       {sec:'Measurements'},
@@ -1297,25 +1302,27 @@ const FORMS={
       {id:'ta',t:'num',l:'Dry-bulb temperature (ta)',u:'°C',def:32,min:-30,show:d=>d.env==='out',h:'Air temperature shielded from the sun.'},
       {sec:'Workload and acclimatisation'},
       {id:'M',t:'sel',l:'Workload (metabolic rate)',def:'300',o:[['115','Resting (sitting)'],['180','Light: seated hand work, light bench work standing, slow walking'],['300','Moderate: sustained arm-leg work, wheelbarrow, walking 3.5–5.5 km/h'],['415','Heavy: intense arm-trunk work, shovelling, carrying heavy material'],['520','Very heavy: near-maximal pace, stairs, running']]},
+      {id:'cav',t:'sel',l:'Clothing',def:'0',o:[['0','Work clothes or cloth coveralls'],['2','Non-woven polyolefin coveralls (+2)'],['3','Double-layer woven clothing (+3)'],['4','Long-sleeved vapour-barrier apron over cloth coveralls (+4)'],['10','Vapour-barrier coveralls without hood (+10)'],['11','Vapour-barrier coveralls with hood (+11)'],['12','Vapour-barrier over cloth coveralls, without hood (+12)']],h:'Clothing that stops sweat evaporating makes the same environment act hotter. Values are from ISO 7243:2017, Annex F. Do not use this method for fully encapsulating, air-supplied suits.'},
       {id:'acc',t:'sel',l:'Heat acclimatisation',def:'1',o:[['1','Acclimatised (working in these conditions for at least 1–2 weeks)'],['0','Not acclimatised (new starter, back from leave)']]}],
     calc(d){
       const out=d.env==='out'; if(d.tnw===''||d.tg===''||(out&&d.ta===''))return nul('Measurement missing','Enter the temperature measurements.');
       const tnw=+d.tnw,tg=+d.tg,ta=+d.ta, W=out?.7*tnw+.2*tg+.1*ta:.7*tnw+.3*tg, M=+d.M, acc=d.acc==='1';
-      const lim=acc?56.7-11.5*Math.log10(M):59.9-14.1*Math.log10(M), diff=W-lim, lv=diff<=-2?1:diff<=0?2:diff<=2?3:4, tips=[];
+      const lim=acc?56.7-11.5*Math.log10(M):59.9-14.1*Math.log10(M), cav=+d.cav||0, We=W+cav, diff=We-lim, lv=diff<=-2?1:diff<=0?2:diff<=2?3:4, tips=[];
       if(lv>=2){
         tips.push(['Reduce the workload','Lowering the workload class with mechanical aids and pacing raises the reference value.']);
         tips.push(['Improve the environment','Ventilation and air speed, shielding radiant sources, shade, local cooling.']);
         tips.push(['Organisation','Work-rest cycle, cool rest area, water and salt, avoiding the hottest hours.']);
       }
+      if(cav>=3&&lv>=2) tips.push(['Clothing','Clothing adds '+cav+' °C to the result: look for a way to do the job without this clothing, or split the time it is worn.']);
       if(!acc) tips.push(['Heat acclimatisation','Run a 1–2 week gradual acclimatisation programme for new workers and those returning from leave.']);
       const o=v=>v.toFixed(1).replace('.','.');
-      return {v:diff,txt:o(W)+'°',lv,tips,warn:sicakUyari(d,out),
+      return {v:diff,txt:o(We)+'°',lv,tips,warn:sicakUyari(d,out),
         nm:['','Below the reference value','Close to the reference value','Reference value exceeded','Reference value clearly exceeded'][lv],
         ac:['','Low risk of heat stress.','Borderline: provide water, shade and monitoring.','Heat stress risk: work-rest pattern and technical measures needed; detailed assessment recommended.','High risk: lighten the work, shorten the time, do a detailed assessment.'][lv],
-        bd:`WBGT = ${out?'0.7·tnw + 0.2·tg + 0.1·ta':'0.7·tnw + 0.3·tg'} = <b>${o(W)} °C</b><br>Reference (${acc?'acclimatised':'not acclimatised'}, M = ${M} W) = ${o(lim)} °C<br>Difference ${diff>0?'+':''}${o(diff)} °C`};
+        bd:`WBGT = ${out?'0.7·tnw + 0.2·tg + 0.1·ta':'0.7·tnw + 0.3·tg'} = <b>${o(W)} °C</b>${cav?`<br>Clothing adjustment +${cav} °C → effective WBGT <b>${o(We)} °C</b>`:''}<br>Reference (${acc?'acclimatised':'not acclimatised'}, M = ${M} W) = ${o(lim)} °C<br>Difference ${diff>0?'+':''}${o(diff)} °C`};
     }},
   light:{g:'Environment',n:'Lighting',short:'Lighting',
-    intro:'Compares the measured illuminance with the typical value the work requires. References are typical values from EN 12464-1; for special tasks check the relevant row of the standard. Measure with a lux meter at several points on the working plane.',
+    intro:'Compares the measured illuminance with the typical value the work requires. References are the minimum values in EN 12464-1:2021; for special tasks check the relevant row of the standard. Measure with a lux meter at several points on the working plane.',
     fields:[
       {id:'area',t:'sel',l:'Area / type of work',def:'pick',o:LUX.map(x=>[x[0],`${x[1]} · ${x[2]} lx`])},
       {sec:'Measurement'},
@@ -1389,6 +1396,10 @@ const ffLv=P=>P<.25?1:P<.5?2:4;
 const ffNm=P=>P<.25?'Low risk':P<.5?'Medium risk':'High risk';
 const pct=P=>Math.round(P*100)+'%';
 
+// Toparlanma çarpanı (2011 güncellemesi; Colombini ve Occhipinti). Süre çarpanının 60 dk altı satırları yalnız güncel hesapta kullanılır.
+const OCRA_REC=[[0,1],[1,1.05],[2,1.12],[3,1.2],[4,1.33],[5,1.48],[5.5,1.58],[6,1.7],[6.5,1.83],[7,2],[7.5,2.25],[8,2.5]];
+const ocraRec=h=>{if(h>=8)return 2.5; for(let i=1;i<OCRA_REC.length;i++){const [a,x]=OCRA_REC[i-1],[b,y]=OCRA_REC[i]; if(h<=b)return x+(y-x)*(Math.max(h,a)-a)/(b-a);} return 2.5;};
+const OCRA_KISA=[[1.9,.007],[3.7,.018],[7.5,.05],[15,.1],[30,.2],[60,.35]];
 const OCRA_DUR=[[120,.5],[180,.65],[240,.75],[300,.85],[360,.925],[420,.95],[480,1],[539,1.2],[599,1.5],[659,2],[719,2.8],[Infinity,4]];
 
 Object.assign(FORMS,{
@@ -1495,11 +1506,13 @@ Object.assign(FORMS,{
         bd:ms.map(m=>m[0]+' '+f2(m[1])).join(' × ')+` = <b>${f2(r)}</b>`+warn};
     }},
   ocra:{g:'Repetitive work',n:'OCRA checklist',short:'OCRA',
-    intro:'OCRA checklist, classic version (Colombini and Occhipinti). For repetitive upper-limb work it scores recovery, frequency, force, posture and additional factors, then multiplies by the net repetitive work time. Assess each arm separately. This tool applies the classic version; the 2011 revised version (ISO TR 12295), which applies recovery as a multiplier, is not included.',
+    intro:'OCRA checklist (Colombini and Occhipinti). For repetitive upper-limb work it scores frequency, force, posture and additional factors, then multiplies the total by the recovery and net repetitive duration multipliers. Assess each arm separately. In the classic calculation used by older records, recovery is a score, not a multiplier; results from the two calculations are not comparable.',
     fields:[{id:'hand',t:'sel',l:'Arm assessed',def:'r',o:[['r','Right'],['l','Left']]},
       {sec:'Duration and recovery'},
+      {id:'ver',t:'sel',l:'Calculator',def:'c',hazir:1,re:1,o:[['c','Current: recovery as multiplier'],['k','Classic: recovery as score']],h:'The current calculation was published in 2011 and is the one in use today. Pick the classic one only to compare with an older assessment.'},
       {id:'min',t:'num',l:'Net repetitive work time per shift',u:'minutes',def:420,max:1440,h:'Shift length minus breaks and non-repetitive work.'},
-      {id:'rec',t:'sel',l:'Recovery (breaks)',def:'4',o:[['0','At least 8 min break per hour (including lunch) or recovery within the cycle'],['2','4 breaks besides lunch in 7–8 hours (or 4 in 6 hours)'],['3','3 breaks besides lunch in 7–8 hours (or 2 in 6 hours)'],['4','2 breaks besides lunch in 7–8 hours; or 3 breaks without lunch; or 1 in 6 hours'],['6','1 break without lunch in 7 hours; or only a lunch break in 8 hours'],['10','No breaks except a few pauses shorter than 5 minutes']]},
+      {id:'nh',t:'num',l:'Hours without adequate recovery',u:'hours',def:4,max:8,step:.5,show:d=>d.ver==='c',h:'Count the working hours that contain no uninterrupted break of at least 8–10 minutes. The hour before the meal and the last hour of the shift are not counted. Example: 4 for an 8-hour shift with a meal and two short breaks.'},
+      {id:'rec',t:'sel',l:'Recovery (breaks)',def:'4',show:d=>d.ver!=='c',o:[['0','At least 8 min break per hour (including lunch) or recovery within the cycle'],['2','4 breaks besides lunch in 7–8 hours (or 4 in 6 hours)'],['3','3 breaks besides lunch in 7–8 hours (or 2 in 6 hours)'],['4','2 breaks besides lunch in 7–8 hours; or 3 breaks without lunch; or 1 in 6 hours'],['6','1 break without lunch in 7 hours; or only a lunch break in 8 hours'],['10','No breaks except a few pauses shorter than 5 minutes']]},
       {sec:'Frequency'},
       {id:'dyn',t:'sel',l:'Frequency of dynamic technical actions',def:'3',o:[['0','Slow, about 20 per minute; frequent short pauses'],['1','About 30 per minute; short pauses'],['3','More than 40 per minute; pauses possible'],['4','More than 40 per minute; pauses rare and irregular'],['6','More than 50 per minute'],['8','More than 60 per minute'],['10','70 or more per minute; no pauses']]},
       {id:'sta',t:'sel',l:'Static holding (holding an object for more than 5 s)',def:'0',o:[['0','None or negligible'],['2.5','About 2/3 of the cycle'],['4.5','The whole cycle (4 in one source)']]},
@@ -1521,14 +1534,14 @@ Object.assign(FORMS,{
       const m=+d.min; if(!(m>0))return nul('No duration entered','Enter the net repetitive work time.');
       const freq=Math.max(+d.dyn,+d.sta), force=(+d.fm)+(+d.fi)+(+d.fx);
       const sh=(+d.sh)*(d.ovh==='1'?2:1), pmax=Math.max(sh,+d.elb,+d.wri,+d.grp), post=pmax+(+d.ste);
-      const add=(+d.phy)+(+d.org), rec=+d.rec, sum=rec+freq+force+post+add;
-      const mult=m<60?.5:OCRA_DUR.find(x=>m<=x[0])[1], s=Math.round(sum*mult*10+1e-9)/10;   // bantlar tek ondalıkla verilir (≤7,5 · 7,6–11 …): puan önce yuvarlanır, ekran, bant ve dışa aktarma aynı sayıyı kullanır
+      const add=(+d.phy)+(+d.org), yeni=d.ver==='c', rec=yeni?0:+d.rec, rc=yeni?ocraRec(clamp(+d.nh||0,0,8)):1, sum=rec+freq+force+post+add;
+      const mult=m<60?(yeni?OCRA_KISA.find(x=>m<x[0])[1]:.5):OCRA_DUR.find(x=>m<=x[0])[1], s=Math.round(sum*rc*mult*10+1e-9)/10;   // bantlar tek ondalıkla verilir (≤7,5 · 7,6–11 …): puan önce yuvarlanır, ekran, bant ve dışa aktarma aynı sayıyı kullanır
       const lv=s<=7.5?1:s<=11?2:s<=14?3:4, zone=s<=7.5?'Green · acceptable':s<=11?'Yellow · borderline / very low risk':s<=14?'Light red · low risk':s<=22.5?'Red · medium risk':'Purple · high risk';
-      const parts=[['Recovery',rec,'Improve break distribution: at least 8–10 minutes of recovery every hour.'],['Frequency',freq,'Reduce technical actions: remove unnecessary movements, share between both hands, automate.'],['Force',force,'Lower the force requirement: tool maintenance, powered tools, lighter parts.'],['Duruş',post,'Correct shoulder, elbow and wrist postures through the layout of the work point; bring parts within arm’s reach.'],['Additional factors',add,'Review gloves, vibration and machine pace; add buffer stock.']];
+      const parts=[['Recovery',yeni?Math.round(sum*(rc-1)*10)/10:rec,'Improve break distribution: at least 8–10 minutes of recovery every hour.'],['Frequency',freq,'Reduce technical actions: remove unnecessary movements, share between both hands, automate.'],['Force',force,'Lower the force requirement: tool maintenance, powered tools, lighter parts.'],['Posture',post,'Correct shoulder, elbow and wrist postures through the layout of the work point; bring parts within arm’s reach.'],['Additional factors',add,'Review gloves, vibration and machine pace; add buffer stock.']];
       const tips=lv>1?parts.filter(p=>p[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(p=>[p[0]+' '+String(p[1]).replace('.','.'),p[2]]):[];
       return {v:s,txt:s.toFixed(1).replace('.','.'),lv,tips,nm:zone,
         ac:['','No further action needed.','Borderline risk; improvement recommended, should be monitored.','Improvement and health surveillance recommended.','The job must be reorganised; health surveillance needed.'][lv],
-        bd:`(Recovery ${String(rec).replace('.','.')} + Frequency ${String(freq).replace('.','.')} + Force ${force} + Posture ${String(post).replace('.','.')} + Additional ${add}) × duration multiplier ${String(mult).replace('.','.')}<br>= ${String(sum).replace('.','.')} × ${String(mult).replace('.','.')} = <b>${s.toFixed(1).replace('.','.')}</b>`+(m<60?'<br>⚠ Below 60 minutes is outside the table; 0.5 used.':'')+'<br>Bands: ≤7.5 green · ≤11 yellow · ≤14 light red · ≤22.5 red · above purple'};
+        bd:(yeni?`(Frequency ${String(freq).replace('.','.')} + Force ${force} + Posture ${String(post).replace('.','.')} + Additional ${add}) × recovery multiplier ${f2(rc)} × duration multiplier ${String(mult).replace('.','.')}<br>= ${String(sum).replace('.','.')} × ${f2(rc)} × ${String(mult).replace('.','.')} = <b>${s.toFixed(1).replace('.','.')}</b>`:`Classic calculation: (Recovery ${String(rec).replace('.','.')} + Frequency ${String(freq).replace('.','.')} + Force ${force} + Posture ${String(post).replace('.','.')} + Additional ${add}) × duration multiplier ${String(mult).replace('.','.')}<br>= ${String(sum).replace('.','.')} × ${String(mult).replace('.','.')} = <b>${s.toFixed(1).replace('.','.')}</b>`)+(m<60&&!yeni?'<br>⚠ Below 60 minutes is outside the table; 0.5 used.':'')+'<br>Bands: ≤7.5 green · ≤11 yellow · ≤14 light red · ≤22.5 red · above purple'};
     }}
 });
 
@@ -1812,8 +1825,8 @@ const LIB=[
   {k:'height',cat:'Workstation design',tag:'Calculator',n:'Work height',full:'Work surface height',what:'Recommended surface height from elbow height and type of work, and the difference from the current surface.',when:'Designing a new workstation, checking an existing bench, deciding on an adjustable desk.',need:'Elbow height (or body height) and current surface height.',scale:[['In range',1],['≤5 cm',2],['≤10 cm',3],['>10 cm',4]],lim:'The estimate from body height is approximate; an adjustable surface is the best solution for workers of different heights.',go:['tasks','height']},
   {k:'noise',cat:'Environment',tag:'Measurement',n:'Noise',full:'Daily noise exposure LEX,8h',what:'8-hour equivalent exposure from different levels and durations, and the regulatory thresholds.',when:'Noisy areas such as presses, compressors, cutting, assembly lines.',need:'dB(A) measurement and duration for each job or area; peak dB(C) if any.',scale:[['<80',1],['80–85',2],['85–87',3],['≥87',4]],lim:'Measure with a calibrated instrument; the limit value is assessed taking hearing protection into account.',go:['tasks','noise']},
   {k:'vib',cat:'Environment',tag:'Measurement / declared value',n:'Vibration',full:'Hand-arm and whole-body vibration A(8)',what:'Daily exposure from the sources’ acceleration and duration, with action/limit values.',when:'Grinders, breakers, drills; forklifts, construction machinery, vehicle use.',need:'m/s² value and daily use time for each tool or vehicle.',scale:[['<0.8 EAV',1],['<EAV',2],['EAV–ELV',3],['≥ELV',4]],lim:'Manufacturers’ declared values may differ from field values; use measurements where possible.',go:['tasks','vib']},
-  {k:'heat',cat:'Environment',tag:'Measurement',n:'Heat stress (WBGT)',full:'ISO 7243 WBGT reference value',what:'WBGT from temperature measurements and its difference from the reference value for the workload.',when:'Foundries, ovens, kitchens, warehouse and outdoor work in summer.',need:'Natural wet-bulb and globe temperatures (dry-bulb outdoors); workload class.',scale:[['below −2 °C',1],['Close to the limit',2],['0–2 °C over',3],['>2 °C over',4]],lim:'Standard work clothing is assumed; borderline results need a detailed assessment (ISO 7933).',go:['tasks','heat']},
-  {k:'light',cat:'Environment',tag:'Measurement',n:'Lighting',full:'Illuminance check',what:'Compares the measured average and lowest lux with the typical requirement of the task.',when:'Visually demanding work, warehouse picking areas, offices.',need:'Measurements with a lux meter at several points on the working plane.',scale:[['≥%100',1],['%80–99',2],['%50–79',3],['<%50',4]],lim:'References are typical values from EN 12464-1; glare and colour are not measured.',go:['tasks','light']},
+  {k:'heat',cat:'Environment',tag:'Measurement',n:'Heat stress (WBGT)',full:'ISO 7243 WBGT reference value',what:'WBGT from temperature measurements and its difference from the reference value for the workload.',when:'Foundries, ovens, kitchens, warehouse and outdoor work in summer.',need:'Natural wet-bulb and globe temperatures (dry-bulb outdoors); workload class.',scale:[['below −2 °C',1],['Close to the limit',2],['0–2 °C over',3],['>2 °C over',4]],lim:'Not for fully encapsulating, air-supplied suits; borderline results need a detailed assessment (ISO 7933).',go:['tasks','heat']},
+  {k:'light',cat:'Environment',tag:'Measurement',n:'Lighting',full:'Illuminance check',what:'Compares the measured average and lowest lux with the typical requirement of the task.',when:'Visually demanding work, warehouse picking areas, offices.',need:'Measurements with a lux meter at several points on the working plane.',scale:[['≥%100',1],['%80–99',2],['%50–79',3],['<%50',4]],lim:'References are the minimum values in EN 12464-1:2021; glare and colour are not measured.',go:['tasks','light']},
   {k:'nmq',cat:'Worker feedback',tag:'Survey',n:'Nordic questionnaire',full:'Nordic Musculoskeletal Questionnaire (NMQ)',what:'Pain/discomfort in nine body regions in the last 12 months and last 7 days.',when:'Collecting complaints systematically, setting analysis priorities, before-after comparison.',need:'A short interview with each worker (about 5 minutes).',scale:[['None',1],['Past',2],['Current',3],['Widespread',4]],lim:'Not a diagnostic tool; contains health information, use a code instead of a name.',go:['tasks','nmq']},
   {k:'lmm',cat:'Manual handling',tag:'Measurement',n:'LM-MMH',full:'Liberty Mutual push, pull and carry equations',what:'Calculates the maximum acceptable push-pull force or carrying weight for the task conditions and what percentage of the population finds the measured value acceptable.',when:'Pushing-pulling trolleys, pallet trucks, roller conveyors; manual carrying.',need:'Hand height, distance, frequency; initial and sustained force (N) with a force gauge, or the weight carried.',scale:[['≥%75',1],['%50–74',2],['%25–49',3],['<%25',4]],lim:'Results outside the valid ranges are given with a warning; an 8-hour day and temperate environment are assumed. The publication defines only the 75% of women target.',go:['tasks','lmm']},
   {k:'kim19',cat:'Manual handling',tag:'Observation',n:'KIM (BAuA)',full:'Key Indicator Method – Lifting, Holding, Carrying (2019)',what:'Separate load scores for women and men from daily count, load, handling, posture, unfavourable conditions and organisation.',when:'Common in Germany/EU; a detailed screening of manual handling jobs.',need:'Daily count, effective load, posture pictogram from the official form, observation of conditions.',scale:[['<20',1],['20–49',2],['50–99',3],['100+',4]],lim:'The posture weighting must be chosen from the pictograms on the official form: the form has no written description of these rows and Duruş does not show the pictograms. Linear interpolation is used for intermediate counts.',go:['tasks','kim19']},
@@ -1821,7 +1834,7 @@ const LIB=[
   {k:'lifft',cat:'Manual handling',tag:'Measurement',n:'LiFFT',full:'Lifting Fatigue Failure Tool',what:'Probability of a high-risk job from the fatigue damage that all lifts during the day accumulate in the low back.',when:'Many lifts with different weights and distances; comparing the effect of improvements.',need:'Load, horizontal distance from spine to load, and daily count for each type of lift.',scale:[['<%25',1],['%25–50',2],['>%50',4]],lim:'Interpret moments above 100 N·m with care. The probability is calculated with the coefficients published in the paper; one example value in the paper (25%) is not reproduced exactly with these coefficients, so interpret results near a boundary with care.',go:['tasks','lifft']},
   {k:'duet',cat:'Repetitive work',tag:'Observation',n:'DUET',full:'Distal Upper Extremity Tool (DUET)',what:'Cumulative damage and probability of discomfort for hand-wrist-elbow from exertion difficulty (OMNI-RES) and daily repetitions.',when:'Repetitive hand work; several movements of different difficulty.',need:'0–10 difficulty rating and daily count for each type of movement.',scale:[['<%25',1],['%25–50',2],['>%50',4]],lim:'Later web versions of the tool may have updated the coefficients; the published article values are used.',go:['tasks','duet']},
   {k:'rsi',cat:'Repetitive work',tag:'Measurement / observation',n:'Revised Strain Index',full:'Revised Strain Index (2017)',what:'A continuous risk index from force (%MVC), frequency, duration per exertion, wrist angle and daily duration.',when:'Repetitive hand work; when numerical measurements are available.',need:'%MVC (or Borg × 10), exertions per minute, seconds per exertion, wrist angle, daily hours.',scale:[['≤10',1],['>10',4]],lim:'For a single task; multi-task composite (COSI/CUSI) rules are not included.',go:['tasks','rsi']},
-  {k:'ocra',cat:'Repetitive work',tag:'Observation',n:'OCRA',full:'OCRA checklist (classic version)',what:'Combines recovery, frequency, force, posture and additional factor scores with a duration multiplier.',when:'Repetitive upper-limb work on assembly and packing lines; ISO 11228-3 approach.',need:'Break pattern, movement frequency, force durations, observation of shoulder-elbow-wrist-grip, net repetitive time.',scale:[['≤7,5',1],['≤11',2],['≤14',3],['>14',4]],lim:'The classic version is applied; the 2011 revised version (ISO TR 12295) is not included, and scores from assessments made with it may differ.',go:['tasks','ocra']},
+  {k:'ocra',cat:'Repetitive work',tag:'Observation',n:'OCRA',full:'OCRA checklist',what:'Combines recovery, frequency, force, posture and additional factor scores with a duration multiplier.',when:'Repetitive upper-limb work on assembly and packing lines; ISO 11228-3 approach.',need:'Break pattern, movement frequency, force durations, observation of shoulder-elbow-wrist-grip, net repetitive time.',scale:[['≤7,5',1],['≤11',2],['≤14',3],['>14',4]],lim:'The classic version is applied; the 2011 revised version (ISO TR 12295) is not included, and scores from assessments made with it may differ.',go:['tasks','ocra']},
   {k:'qec',cat:'Whole-body screening',tag:'Observation + worker',n:'QEC',full:'Quick Exposure Check',what:'Separate exposure levels for the back, shoulder-arm, wrist-hand and neck from observer and worker answers; driving, vibration, work pace and stress are also asked.',when:'Seeing quickly which body region a job strains; before-after comparison of measures; bringing the worker’s view into the assessment.',need:'Observing the job for a few cycles and asking the worker 8 short questions.',scale:[['Low',1],['Medium',2],['High',3],['Very high',4]],lim:'Regional scores are not added together; there is no single overall score. The lower bound of ‘very high’ for the static back is printed differently in some copies of the guide; 30 is used here.',go:['tasks','qec']},
   {k:'rosa',cat:'Workstation design',tag:'Observation',n:'ROSA',full:'Rapid Office Strain Assessment',what:'Office risk score of 1–10 from chair, monitor, telephone, mouse and keyboard.',when:'Computer work; a scored, comparable office assessment.',need:'A choice for each item while looking at the workstation, plus daily usage durations.',scale:[['1–2',1],['3–4',2],['5–7',3],['8–10',4]],lim:'Only the action level of 5 is published; the extra point for a non-adjustable seat depth appears on the official form but not in the method’s written description.',go:['tasks','rosa']},
 ];
@@ -1850,8 +1863,10 @@ function migrateAdj(adj){
   if(adj.legMode===undefined&&adj.legs!==undefined)j.legMode=adj.sitting?'sit':(+adj.legs===2?'stand1':'stand2');
   delete j.load; delete j.legs; delete j.sitting; delete j.niosh; return j;
 }
+// 2.0.24 öncesi kayıtların sonucu değişmesin: OCRA klasik hesapla, ısı stresi standart iş kıyafetiyle yapılmıştı.
+const eskiForm=r=>{if(r&&r.data){if(r.type==='ocra'&&r.data.ver===undefined)r.data.ver='k'; if(r.type==='heat'&&r.data.cav===undefined)r.data.cav='0';} return r;};
 function load(){
-  try{const d=JSON.parse(localStorage.getItem(LS)||'null'); if(d){S={...S,...d}; S.records.forEach(r=>{if(r.type==='posture')r.adj=migrateAdj(r.adj);}); return;}}catch(e){}
+  try{const d=JSON.parse(localStorage.getItem(LS)||'null'); if(d){S={...S,...d}; S.records.forEach(r=>{if(r.type==='posture')r.adj=migrateAdj(r.adj); eskiForm(r);}); return;}}catch(e){}
   // önceki sürümden (durus_v1) taşı
   try{const o=JSON.parse(localStorage.getItem('durus_v1')||'null'); if(o&&o.items){
     o.items.forEach(i=>{
@@ -2016,7 +2031,7 @@ const META={
   height:{lvl:'Calculator',time:'~3 min',tools:'Tape measure',not:'When a risk score is needed (RULA, ROSA).',sim:['rula','rosa'],vs:'It does not measure risk, it recommends a design; verify the posture after the change with RULA.',steps:['Measure the worker’s elbow height (or enter body height)','Choose the type of work','Measure the current surface height; raise or lower according to the difference']},
   noise:{lvl:'Measurement',time:'Depends on measurement time',tools:'Calibrated sound level meter or dosimeter',not:'Without measurements; a legal assessment can’t be made from estimated decibels.',sim:['vib'],vs:'Compares directly with the 80 / 85 / 87 dB(A) values in the regulation.',steps:['Measure LAeq for each job or area with a calibrated sound level meter','Determine the daily time spent at each level','If there is impulse noise, measure the peak value','Plan source reduction, time and hearing protection measures']},
   vib:{lvl:'Measurement',time:'~10 min',tools:'Vibration meter or manufacturer’s declaration, stopwatch',not:'If the usage time is unknown.',sim:['noise'],vs:'Compares hand-arm and whole-body vibration with the regulatory values.',steps:['Measure the tool’s or vehicle’s acceleration or take it from the manufacturer’s declaration','Determine the actual daily use (trigger) time','If the action value is exceeded, plan tool, maintenance and time measures']},
-  heat:{lvl:'Measurement',time:'~20 min',tools:'WBGT meter (natural wet-bulb + globe thermometer)',not:'For special clothing such as protective coveralls (correction needed).',sim:['light'],vs:'A quick screening method; a result near the limit needs a detailed assessment (ISO 7933).',steps:['Measure with natural wet-bulb and globe thermometers (plus dry-bulb outdoors)','Choose the workload class and acclimatisation','If close to or above the reference, plan a work-rest pattern and a detailed assessment']},
+  heat:{lvl:'Measurement',time:'~20 min',tools:'WBGT meter (natural wet-bulb + globe thermometer)',not:'With fully encapsulating, air-supplied suits.',sim:['light'],vs:'A quick screening method; a result near the limit needs a detailed assessment (ISO 7933).',steps:['Measure with natural wet-bulb and globe thermometers (plus dry-bulb outdoors)','Choose the workload class and acclimatisation','If close to or above the reference, plan a work-rest pattern and a detailed assessment']},
   light:{lvl:'Measurement',time:'~10 min',tools:'Lux meter',not:'For glare or colour problems (this method doesn’t measure them).',sim:['heat'],vs:'Compares the average and lowest values with the typical requirement of the task.',steps:['Measure with a lux meter at several points on the working plane','Enter the average and lowest values','Compare with the reference for the area type']},
   nmq:{lvl:'Survey',time:'~5 min per worker',tools:'Interview',not:'For diagnosis; the questionnaire only shows where complaints are and how widespread.',sim:[],vs:'Shows which region has a problem; that region is then analysed with a suitable method.',steps:['Hold a 5-minute interview with each worker; use a code instead of a name','Mark the 12-month, prevented-work and 7-day questions for the 9 regions','Save under the same task name; look at the regional summary on the Workstations page','Analyse the region with the most complaints using a suitable method']}
 };
@@ -2422,9 +2437,11 @@ function pozOku(res,img,side){
   const ft=right?[30,32]:[29,31], facing=(v(ft[0])>=.5&&v(ft[1])>=.5&&Math.abs(L[ft[1]].x-L[ft[0]].x)*W>4)?(L[ft[1]].x>=L[ft[0]].x?1:-1):(L[0].x>=L[I.ear].x?1:-1);
   // Yandan görünüm: omuzlar arası 2B uzaklığın gövde boyuna oranı, 3B'deki oranın yarısından azsa kişi yandan görünüyor.
   const WL=res.poseWorldLandmarks, a3=WL?angles3(WL,right):null; let yan=true, oran=null;
-  if(WL){const d2=(a,b)=>Math.hypot((L[a].x-L[b].x)*W,(L[a].y-L[b].y)*H), d3=(a,b)=>Math.hypot(WL[a].x-WL[b].x,WL[a].y-WL[b].y,WL[a].z-WL[b].z);
+  if(WL){const cz=(a,b)=>Math.atan2((L[a].y-L[b].y)*H,(L[a].x-L[b].x)*W)*180/Math.PI;
+    const d2=(a,b)=>Math.hypot((L[a].x-L[b].x)*W,(L[a].y-L[b].y)*H), d3=(a,b)=>Math.hypot(WL[a].x-WL[b].x,WL[a].y-WL[b].y,WL[a].z-WL[b].z);
     const t2=Math.hypot(((L[11].x+L[12].x)-(L[23].x+L[24].x))/2*W,((L[11].y+L[12].y)-(L[23].y+L[24].y))/2*H), t3=Math.hypot(((WL[11].x+WL[12].x)-(WL[23].x+WL[24].x))/2,((WL[11].y+WL[12].y)-(WL[23].y+WL[24].y))/2,((WL[11].z+WL[12].z)-(WL[23].z+WL[24].z))/2);
-    if(t2>0&&t3>0){oran=(d2(11,12)/t2)/(d3(11,12)/t3); yan=oran<.5;}}
+    if(t2>0&&t3>0){oran=(d2(11,12)/t2)/(d3(11,12)/t3); yan=oran<.5;}
+    if(a3&&oran>=EGIM_ORAN&&Math.abs(a3.trunk)<EGIM_GOVDE&&[11,12,23,24].every(i=>v(i)>=.5)){const e=((cz(11,12)-cz(23,24))%180+270)%180-90; a3.egim=Math.round(e);}}
   return {pts,right,facing,a3,yan,oran:a3&&oran!=null&&isFinite(oran)?+oran.toFixed(2):undefined};
 }
 async function autoPoints(){
@@ -2590,7 +2607,7 @@ function updateScores(){
     if(cur.auto&&r.a.trunk<GERI_SUPHE)W.push('<b>The trunk came out leaning back '+Math.round(-r.a.trunk)+'°.</b> This is rare at work. If the person faces the other way, change the direction in the Angles step.');
   }
   if(pstep===3||SC.p){
-    if(cur.a3&&cur.yan===false)W.push('<b>The person is not seen from the side.</b> Angles combine the drawing with a 3D estimate; check them.');
+    if(cur.a3&&cur.yan===false)W.push(cur.oran>=EGIM_ORAN?'<b>The person is seen from the front.</b> From here the upper arm angle is off by 16° on average (7° from the side) and the score may come out low. Use a side-view frame if you have one.':'<b>The person is seen at an angle.</b> From here the upper arm angle is off by 12° on average (7° from the side) and the score may come out low. Use a side-view frame if you have one.');
     if(cur.auto)W.push('<b>Points were found automatically.</b> Check their positions; hand, wrist and ear drift most often.');
   }
   if(pstep===5||SC.p){
@@ -2673,7 +2690,7 @@ $('#saveBtn').onclick=()=>{kaydetDurus();};
 const jclone=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
 const EXC={}, exRaw=k=>EXC[k]||(EXC[k]=Object.fromEntries(FORMS[k].fields.filter(f=>f.id).map(f=>[f.id,f.def])));
 const exampleOf=k=>jclone(exRaw(k));
-const reqF=f=>(f.t==='num'||f.t==='sel')&&f.def!==''&&f.def!=null;
+const reqF=f=>(f.t==='num'||f.t==='sel')&&!f.hazir&&f.def!==''&&f.def!=null; // hazir: seçili açılan alan; zorunlu sayılmaz
 const emptyRow=f=>Object.fromEntries(f.cols.map(c=>[c.id,'']));
 const defaults=k=>({...(k==='nmq'?{yok:false}:{}),...Object.fromEntries(FORMS[k].fields.filter(f=>f.id).map(f=>[f.id,reqF(f)?'':f.t==='rows'?Array.from({length:f.min||1},()=>emptyRow(f)):jclone(f.def)]))});
 // Nordik bölgesi işaretli mi; “yok” seçilmemiş boş anket eksiktir (yok alanı olmayan eski kayıtlar geçerli sayılır)
@@ -2813,12 +2830,12 @@ const KART={
   rosa:[['Seat',['Chair · seat height','Chair · seat depth']],['Support',['Chair · armrests','Chair · back support']],['Screen',['Screen','Telephone']],['Keyboard',['Mouse','Keyboard']]],
   lmm:[['Task',['']],['Measures',['Task characteristics']],['Force',['Measured value']]],
   nmq:[['Regions',['Body regions']],['More',['Additional information']]],
-  kim19:[['Load',['Time and load']],['Duruş',['Posture','Additional posture points']],['Conditions',['Unfavourable conditions','Work organisation']]],
-  kimpp:[['Device',['Vehicle and load','Time']],['Floor',['Floor']],['Conditions',['Unfavourable working conditions (total at most 4)','Unfavourable vehicle properties (total at most 4)']],['Duruş',['Posture and organisation']]],
+  kim19:[['Load',['Time and load']],['Body',['Posture','Additional posture points']],['Conditions',['Unfavourable conditions','Work organisation']]],
+  kimpp:[['Device',['Vehicle and load','Time']],['Floor',['Floor']],['Conditions',['Unfavourable working conditions (total at most 4)','Unfavourable vehicle properties (total at most 4)']],['Body',['Posture and organisation']]],
   niosh:[['Load',['Load']],['Distance',['Position measurements']],['Frequency',['Frequency and duration']]],
-  ocra:[['Duration',['','Duration and recovery']],['Movement',['Frequency']],['Force',['Force (Borg CR-10)']],['Duruş',['Posture','Additional factors']]]};
+  ocra:[['Duration',['','Duration and recovery']],['Movement',['Frequency']],['Force',['Force (Borg CR-10)']],['Body',['Posture','Additional factors']]]};
 // OCRA: seçeneğin değeri puanın kendisidir (puan). Aynı anda çok soru olan bölümlerde kart yerine açılır liste (dd) kullanılır.
-FORMS.ocra.fields.forEach(f=>{if(f.t!=='sel'||f.id==='hand')return; if(f.id!=='ovh')f.puan=1; if(f.id!=='rec'&&f.id!=='dyn')f.dd=1;});
+FORMS.ocra.fields.forEach(f=>{if(f.t!=='sel'||f.id==='hand'||f.id==='ver')return; if(f.id!=='ovh')f.puan=1; if(f.id!=='rec'&&f.id!=='dyn')f.dd=1;});
 /* NIOSH ölçüleri nereden alınır: özgün yandan (H, V, D) ve üstten (A) çizimler. Turuncu ok ölçülecek mesafedir. */
 const NCIZ=(()=>{const ok=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1), p=(x,y,b)=>`M${x} ${y}L${(x-6*Math.cos(b-.5)).toFixed(1)} ${(y-6*Math.sin(b-.5)).toFixed(1)}M${x} ${y}L${(x-6*Math.cos(b+.5)).toFixed(1)} ${(y-6*Math.sin(b+.5)).toFixed(1)}`; return `<path d="M${x1} ${y1}L${x2} ${y2}${p(x2,y2,a)}${p(x1,y1,a+Math.PI)}" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round"/>`;};
   const kes=d=>`<path d="${d}" fill="none" stroke="#9aa39e" stroke-width="1.5" stroke-dasharray="4 3"/>`, hf=(x,y,t)=>`<text x="${x}" y="${y}" font-size="15" font-weight="700" fill="#c2410c" font-family="Roboto, Arial, sans-serif">${t}</text>`;
@@ -3046,7 +3063,7 @@ $('#ioLoad').onclick=()=>{
     ['sites','stations','tasks','actions','field'].forEach(key=>{if(Array.isArray(d[key])){const have=new Set(S[key].map(x=>x.id)); d[key].forEach(x=>{if(x&&x.id&&!have.has(x.id))S[key].push(x);});}});
     // İşyeri kuralları işyeri kaydıyla gelir; aynı işyeri zaten varsa ve kendi kuralı yoksa yedektekiler alınır (var olan ezilmez).
     if(Array.isArray(d.sites))d.sites.forEach(x=>{const h=x&&x.rules&&S.sites.find(s=>s.id===x.id); if(h&&!h.rules)h.rules={...x.rules};}); if(d.riskOv)S.riskOv={...d.riskOv,...S.riskOv};
-    if(Array.isArray(d.records)) d.records.forEach(r=>{if(r&&r.type&&!ids.has(r.id)){if(r.type==='posture')r.adj=migrateAdj(r.adj); if(!r.img)delete r.imgDb; delete r.thDb; S.records.push(r); k++;}});
+    if(Array.isArray(d.records)) d.records.forEach(r=>{if(r&&r.type&&!ids.has(r.id)){if(r.type==='posture')r.adj=migrateAdj(r.adj); eskiForm(r); if(!r.img)delete r.imgDb; delete r.thDb; S.records.push(r); k++;}});
     else if(Array.isArray(d.items)) d.items.forEach(i=>{if(i&&i.points&&!ids.has(i.id)){S.records.push({id:i.id,type:'posture',task:'Imported',note:i.note||'',created:new Date().toISOString(),time:i.time,src:i.src,img:i.img,thumb:i.thumb,points:i.points,facing:i.facing||1,ov:i.ov||{},adj:migrateAdj(i.adj),side:''}); k++;}});
     else throw 0;
     ensureStructure(); renderAllCtx(); renderReport(); renderStations(); renderActions(); renderHome(); renderFieldList(); // biri çökerse içe aktarma bütünüyle geri alınır
@@ -4658,7 +4675,7 @@ const HELP=[
  {id:'exposure',t:'Daily exposure',b:`<p>When you enter the tasks’ durations per shift (min), the workstation card shows the shift profile: each task’s share of the shift, the time-weighted share of high-risk postures (REBA and OWAS) and a sub-activity table for the other methods. Tasks without a duration are weighted equally, and the screen says so.</p>`},
  {id:'limits',t:'Reading the results correctly: limits and points to watch',b:`<ul>
   <li><b>One frame, one moment:</b> REBA and RULA score a momentary posture. To represent a task, save the most demanding moment and the most frequent or longest-held posture separately; the workstation card shows the worst value.</li>
-  <li><b>Angles measured from images:</b> If the camera is not side-on and perpendicular, angles deviate. On real videos with multi-camera measurements (two people, squatting and walking, 805 frames), the automatic trunk angle was off by 4–5° on average; the upper arm by 7° from the side, 12° from an oblique view and 16° from the front. This has not been measured at a workplace. Angles close to a threshold that changes the score are marked “borderline”; check them with a goniometer.</li>
+  <li><b>Angles measured from images:</b> If the camera is not side-on and perpendicular, angles deviate. On real videos with multi-camera measurements (two people, squatting and walking, 805 frames), the automatic trunk angle was off by 4–5° on average; the upper arm by 7° from the side, 12° from an oblique view and 16° from the front. This has not been measured at a workplace. In test frames with known angles, REBA was off by 1 point on average from the side and 1.4 points from the front or at an angle, mostly on the low side. Trunk twisting can’t be read reliably from the image; tick it yourself. Angles close to a threshold that changes the score are marked “borderline”; check them with a goniometer.</li>
   <li><b>What the image can’t show:</b> Load weight, twisting, side bending, arm abduction and wrist deviation are not visible from the side. If you don’t mark them under Observations, the score comes out low.</li>
   <li><b>Scope of the methods:</b> Methods such as NIOSH, RULA and REBA were developed for healthy adult workers. For young, pregnant or breastfeeding, disabled workers or those with complaints, limits should be kept lower; assess with the occupational physician.</li>
   <li><b>Methods don’t replace each other:</b> REBA is for the whole body, RULA for the upper limb, NIOSH for lifting, OCRA for repetitive work. If a job has several risks, use the suitable method for each; the Guide shows which are needed.</li>

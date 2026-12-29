@@ -2,6 +2,16 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# Sıradaki sürüm (web ve masaüstü 2.0.24) · Depo aydınlatması, OCRA'nın güncel hesabı, giysi düzeltmesi
+
+- **Aydınlatmada depo değerleri yenilendi:** EN 12464-1'in 2021 baskısında yükleme rampası 150 değil 200 lx, paketlemede düzgünlük 0,60 değil 0,50. Raf arası koridor (150 lx) ve açık stok alanı (200 lx) ayrı satır oldu. Eski rampa ve paketleme kayıtları yeni değerle değerlendirilir; 150–199 lx ölçülen rampa artık "yeterli" çıkmaz.
+- **OCRA'da güncel hesap:** toparlanma artık puan değil çarpan (yeterli molası olmayan saat sayısından). Bir saatten kısa işlerde süre çarpanı da ayrıntılı. Eski kayıtlar klasik hesapla kalır, puanları değişmez; formda istersen klasik hesabı seçebilirsin.
+- **Isı stresinde giysi:** koruyucu tulum, iki kat giysi ya da buhar geçirmez önlük seçilince standarttaki düzeltme eklenir (0–12 °C). Seçilmemiş eski kayıtların sonucu aynı.
+- **Önden ve çaprazdan çekimde açık uyarı:** üst kol açısının o yönden ortalama kaç derece şaştığı ve puanın düşük çıkabileceği yazar.
+- **Yana eğilme doğru yerden soruluyor:** önden karede omuz ve kalça çizgisinden okunur. Yandan ve çaprazdan okunamadığı ölçüldü; oralarda artık boşuna sorulmaz.
+- **Çok görevli kaldırma:** NIOSH kılavuzunun dört örneğiyle sınandı. Yük değişiyorsa en ağırının yazılacağı eklendi.
+- **İngilizcede kalan bir Türkçe sözcük:** OCRA ve KIM formlarında "Duruş" adımı artık "Body".
+
 # 2026-12-29 (web ve masaüstü 2.0.23) · Daha doğru otomatik açılar, video tarama önde
 
 - **Videoyu tara öne çıktı:** video açılınca "Videonun tamamını tara" oynatıcının üstünde açık durur; eskiden sayfanın altında kapalı bir kutudaydı. Tek kare seçmek yine hemen altında.

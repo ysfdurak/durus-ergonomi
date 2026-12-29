@@ -338,7 +338,7 @@ def test_sade_akis(b, base):
     for k, v in (('H', '30'), ('V', '75'), ('D', '50'), ('A', '0')): pg.fill(f'[data-ff="{k}"]', v)
     pg.fill('[data-ff="A"]', '-9'); pg.click('#fSteps [data-fgo="3"]'); denetle(pg.is_visible('[data-ff="A"]'), 'aralık dışı açıyla sonuca atlanmıyor'); pg.fill('[data-ff="A"]', '0'); pg.click('#fFwd')
     pg.select_option('[data-ff="F"]', '1'); pg.click('[data-kv="dur"][data-v="1"]'); pg.click('#fFwd'); denetle(pg.inner_text('#fResult .num') == '0,78', 'NIOSH 0,78: adım adım aynı sonuç')
-    yontem(pg, 'ocra'); pg.click('#fExample'); pg.click('#fSteps [data-fgo="4"]'); denetle(pg.inner_text('#fResult .num') == '6,7', 'OCRA 6,7: adımlı formda aynı sonuç')
+    yontem(pg, 'ocra'); pg.click('#fExample'); pg.click('#fSteps [data-fgo="4"]'); denetle(pg.inner_text('#fResult .num') == '3,8', 'OCRA 3 × 1,33 × 0,95 = 3,8: adımlı formda aynı sonuç')
     denetle(pg.evaluate('document.documentElement.scrollWidth') <= 390, 'yatay taşma yok'); denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
 def test_diger_yontemler(b, base):
@@ -476,6 +476,33 @@ def test_acisi_bilinen_kareler(b, base):
         pg.mouse.move(*kut); pg.mouse.down(); pg.mouse.move(kut[0] + 14, kut[1] + 4, steps=3); pg.mouse.up(); pg.wait_for_timeout(200)
         z = pg.evaluate("()=>{const c=window.__durus.cur;return [c.a3.neck,c.a3.kn??null,Math.round(window.__durus.postureCompute(c).a.neck),c.sapan??null]}")
         denetle(z == [33, None, 33, None], f'ayak bileği taşınınca boyun aynı, diz çizimden, uyarı kalkıyor ({z})')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
+def test_yana_egilme_ocra_giysi(b, base):
+    print('Önden karede yana eğilme sorusu ve yön uyarısı; OCRA güncel/klasik; ısı giysi düzeltmesi (29 Aralık 2026)')
+    pg = yeni_sayfa(b, base + '#posture', 1280, 900, 'tr-TR'); kl = os.path.join(KOK, 'tools', 'e2e', 'acili-kareler')
+    for dosya, egik in (('yana-egik.jpg', True), ('yana-duz.jpg', False)):
+        if pg.evaluate('!!window.__durus.cur'): pg.evaluate("document.querySelector('#cancelBtn').click()")
+        pg.evaluate("document.querySelector('[data-work=fixed]').click()"); pg.set_input_files('#fileIn', os.path.join(kl, dosya)); pg.wait_for_timeout(900)
+        pg.click('#autoBtn'); pg.wait_for_function("!document.querySelector('#autoBtn').disabled", timeout=90000)
+        x = pg.evaluate("()=>[document.querySelector('#gozOneri').textContent,document.querySelector('#pWarn').textContent,window.__durus.cur.a3.egim,!!window.__durus.cur.adj.trunkSide]")
+        denetle(('yana eğik görünüyor' in x[0]) == egik and not x[3], f'{dosya}: yana eğilme {"soruluyor" if egik else "sorulmuyor"}, puana girmiyor (eğim {x[2]}°)')
+        denetle('önden görünüyor' in x[1] and '16°' in x[1], 'önden karede kol açısının hatası yazıyor')
+    # Yandan karede 3B yana eğilme artık sorulmaz
+    y = pg.evaluate("()=>{const c=window.__durus.cur;c.oneriYok={};c.a3={trunk:5,side:25,twist:0,abd:0};document.querySelector('[data-adj=shock]').dispatchEvent(new Event('change'));return document.querySelector('#gozOneri').textContent}")
+    denetle('yana' not in y, 'resimden okunamayan yana eğilme sorulmuyor'); denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+    # Eski OCRA kaydı klasik kalır, puanı değişmez; yeni form güncel hesapla açılır
+    eski = {'min': '420', 'hand': 'r', 'rec': '4', 'dyn': '3', 'sta': '0', 'fm': '0', 'fi': '0', 'fx': '0', 'sh': '0', 'ovh': '0', 'elb': '0', 'wri': '0', 'grp': '0', 'ste': '0', 'phy': '0', 'org': '0'}
+    pg = yeni_sayfa(b, base + '#tasks', 1280, 900, 'tr-TR')
+    pg.evaluate("d=>{const S=JSON.parse(localStorage.getItem('durus_v3')||'{}');S.records=[{id:'eskiocra1',type:'ocra',task:'Eski',note:'',created:'2026-12-01T09:00:00.000Z',data:d},{id:'eskiisi1',type:'heat',task:'Eski',note:'',created:'2026-12-01T09:00:00.000Z',data:{env:'in',tnw:'24',tg:'35',ta:'32',M:'300',acc:'1'}}];window.__yaz=JSON.stringify(S)}", eski)
+    v = pg.evaluate("window.__yaz"); pg.context.add_init_script("if(!sessionStorage.getItem('k')){sessionStorage.setItem('k','1');localStorage.setItem('durus_v3',%s)}" % json.dumps(v)); pg.reload(); pg.wait_for_timeout(500)
+    r = lambda i: pg.evaluate("i=>{const D=window.__durus,r=D.S.records.find(x=>x.id===i);return [r.data.ver??null,D.FORMS[r.type].calc(r.data).txt,D.FORMS[r.type].calc(r.data).bd]}", i)
+    x = r('eskiocra1'); denetle(x[0] == 'k' and x[1] == '6,7' and 'Klasik hesap' in x[2], f'eski OCRA kaydı klasik, puanı aynı ({x[:2]})')
+    x = r('eskiisi1'); denetle(x[1] == '27,3°' and 'Giysi' not in x[2], f'giysisi olmayan eski ısı kaydı aynı ({x[1]})')
+    yontem(pg, 'ocra'); denetle(pg.input_value('[data-ff="ver"]') == 'c' and pg.locator('[data-ff="nh"]').count() == 1 and pg.locator('[data-ff="rec"]').count() == 0, 'yeni form güncel hesapla açılıyor, molasız saat soruluyor')
+    pg.click('#fExample'); pg.click('[data-kv="ver"][data-v="k"]'); denetle(pg.locator('[data-ff="rec"]').count() == 1 and pg.locator('[data-ff="nh"]').count() == 0, 'klasik seçilince mola puanı soruluyor')
+    yontem(pg, 'heat'); pg.click('#fExample'); a = pg.inner_text('#fResult .num'); pg.select_option('[data-ff="cav"]', '11'); c = pg.inner_text('#fResult .num')
+    denetle(a == '27,3°' and c == '38,3°', f'buhar geçirmez başlıklı tulum 11 °C ekliyor ({a} → {c})')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
 def test_ondalik_virgul(b, base):
@@ -817,7 +844,8 @@ def test_bos_form(b, base):
         if k == 'cli': yontem(pg, 'niosh'); pg.click('#fMeta [data-mode="cli"]')
         else: yontem(pg, k)
         pg.wait_for_timeout(60)
-    secimler = "[...document.querySelectorAll('#fFields select')].filter(e=>e.offsetParent).map(e=>e.value)"
+    # OCRA'nın hesap seçimi ölçüm değil ayardır; güncel hesap seçili açılır
+    secimler = "[...document.querySelectorAll('#fFields select')].filter(e=>e.offsetParent&&e.dataset.ff!=='ver').map(e=>e.value)"
     sayilar = "[...document.querySelectorAll('#fFields input[type=number]')].filter(e=>e.offsetParent).map(e=>e.value)"
     for k in ['niosh', 'kim19', 'kimpp', 'lmm', 'ocra', 'cli', 'rsi', 'heat', 'noise', 'vib', 'lifft', 'duet', 'height', 'hal']:
         sec(k); v = pg.evaluate(sayilar); se = pg.evaluate(secimler)
@@ -945,7 +973,7 @@ def test_tarih_kaynak_yuvarlama(b, base):
     pg.click('#fSave'); pg.wait_for_timeout(150)
     for k in ['rosa', 'lifft']:
         yontem(pg, k); pg.click('#fExample'); pg.click('#fSave'); pg.wait_for_timeout(150)
-    denetle(ekran == '6.7', f'OCRA puanı tek ondalıkla ({ekran}) (C36)')
+    denetle(ekran == '3.8', f'OCRA puanı tek ondalıkla ({ekran}) (C36)')
     # C46: termin tarihi İngilizcede "1 Dec 2026"
     git(pg, 'actions'); pg.click('#acAdd'); pg.fill('#editBody [data-df="title"]', 'Lift table')
     pg.select_option('#editBody [data-df="tk"]', index=1); pg.fill('#editBody [data-df="due"]', '2026-12-01'); pg.click('#editBody [data-dsave]'); pg.wait_for_timeout(150)
@@ -995,12 +1023,12 @@ def test_ocra_toplu_sifir(b, base):
     pg.select_option('[data-ff="sh"]', '2')   # önce seçilen değer toplu işlemde ezilmemeli
     for i in range(3): pg.locator('#fFields [data-fzero]').nth(i).click(); pg.wait_for_timeout(40)
     toast = pg.inner_text('#toast')
-    v = pg.evaluate("Object.fromEntries(['fm','fi','fx','sh','ovh','elb','wri','grp','ste','phy','org','hand','min','rec','dyn','sta'].map(k=>[k,document.querySelector('[data-ff='+k+']').value]))")
+    v = pg.evaluate("Object.fromEntries(['fm','fi','fx','sh','ovh','elb','wri','grp','ste','phy','org','hand','min','nh','dyn','sta'].map(k=>[k,document.querySelector('[data-ff='+k+']').value]))")
     denetle(all(v[k] == '0' for k in ['fm','fi','fx','ovh','elb','wri','grp','ste','phy','org']) and v['sh'] == '2', f'bölüm alanları 0, önceden seçilen omuz (2) korunuyor: {v}')
-    denetle(all(v[k] == '' for k in ['hand','min','rec','dyn','sta']), 'süre, kol, toparlanma ve sıklık toplu doldurulmadı, boş kaldı')
+    denetle(all(v[k] == '' for k in ['hand','min','nh','dyn','sta']), 'süre, kol, toparlanma ve sıklık toplu doldurulmadı, boş kaldı')
     denetle(pg.locator('#fFields .bulkv').count() == 10 and pg.locator('#fFields .bulknote').count() == 10, f'10 alan “Set in bulk” işaretli ({pg.locator("#fFields .bulkv").count()})')
     denetle('Information missing' in pg.inner_text('#fResult'), 'süre ve sıklık boşken yine puan yok')
-    pg.select_option('[data-ff="hand"]', 'r'); pg.fill('[data-ff="min"]', '300'); pg.select_option('[data-ff="rec"]', '4'); pg.select_option('[data-ff="dyn"]', '3'); pg.select_option('[data-ff="sta"]', '0')
+    pg.select_option('[data-ff="hand"]', 'r'); pg.fill('[data-ff="min"]', '300'); pg.fill('[data-ff="nh"]', '4'); pg.select_option('[data-ff="dyn"]', '3'); pg.select_option('[data-ff="sta"]', '0')
     pg.select_option('[data-ff="elb"]', '2'); pg.wait_for_timeout(60)
     denetle(pg.locator('#fFields .bulkv').count() == 9 and not pg.evaluate("document.querySelector('[data-ff=elb]').classList.contains('bulkv')"), 'tek tek değiştirilen alanın (dirsek) işareti kalktı')
     sonuc = pg.inner_text('#fResult')
