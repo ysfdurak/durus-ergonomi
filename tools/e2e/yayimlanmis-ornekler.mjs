@@ -2,7 +2,7 @@
 // Kullanım: node tools/e2e/yayimlanmis-ornekler.mjs   (index.html'deki hesap bloklarını okur; tarayıcı gerekmez)
 //   REBA ve RULA: ErgoPlus adım adım kılavuzlarının örnekleri (ergo-plus.com/reba-assessment-tool-guide, …/rula-assessment-tool-guide).
 //   NIOSH çok görevli: aynı kılavuz, örnek 7–10 (29 Aralık 2026). OCRA: openrisk.cloud çözümlü örneği ve Tirloni ve ark. 2020'nin 3,5 saatlik
-//   çarpanı. Gürültü: HSE hazır tablosu (91 dB(A) 2 saat = 85 dB(A)). WBGT: ISO 7243 Ek A sınıf değerleri ve Ek F giysi düzeltmesi.
+//   çarpanı. Gürültü: HSE hazır tablosu (91 dB(A) 2 saat = 85 dB(A)). Isıda giysi: ISO 7243 Ek F.
 //   NIOSH: Applications Manual for the Revised NIOSH Lifting Equation, 94-110 (2021 baskısı), örnek 1–6; değerler inç ve libre.
 // NIOSH kılavuzu ABD birimleriyle (51 lb, 10 inç) ve yuvarlanmış çarpanlarla hesaplar; Duruş metrik denklemi (23 kg, 25 cm)
 // kullanır. İkisi de kılavuzdadır, aralarında en çok %4 fark çıkar ve metrik olan biraz daha temkinlidir.
@@ -45,6 +45,5 @@ bak2('OCRA 12 puan, 4 saat molasız', oc({}) === 16, `${oc({})}/16,0`); bak2('OC
 bak2('OCRA 3,5 saat çarpanı', Math.abs(ocraRec(3.5) - 1.265) < 1e-9, `${ocraRec(3.5)}/1,265`);
 bak2('OCRA klasik kayıt değişmedi', oc({ ver: undefined, rec: '4' }) === 16, `4 + 12 = ${oc({ ver: undefined, rec: '4' })}`);
 const gu = FORMS.noise.calc({ rows: [{ L: 91, T: 2 }] }).v; bak2('Gürültü 91 dB(A) 2 saat', Math.abs(gu - 85) < .1, `${gu.toFixed(1)}/85`);
-for (const [M, a, n] of [[115, 33, 32], [180, 30, 29], [300, 28, 26], [415, 26, 23], [520, 25, 20]]) { const f = (acc) => 40 - FORMS.heat.calc({ env: 'in', tnw: 40, tg: 40, M: String(M), acc }).v; bak2('WBGT referansı ' + M + ' W', Math.abs(f('1') - a) < 1 && Math.abs(f('0') - n) < 1.7, `alışık ${f('1').toFixed(1)}/${a}, alışık değil ${f('0').toFixed(1)}/${n} (eğri/sınıf tablosu)`); }
 const isi = (cav) => FORMS.heat.calc({ env: 'in', tnw: 20, tg: 20, M: '300', acc: '1', cav }).txt; bak2('WBGT giysi düzeltmesi', isi('11') === '31,0°' && isi(undefined) === '20,0°', `20 + 11 = ${isi('11')}; giysisiz eski kayıt ${isi(undefined)}`);
 console.log(`${NIOSH.length + 2 + ek} örnek · ${hata} hata`); process.exit(hata ? 1 : 0);

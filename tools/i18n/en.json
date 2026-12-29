@@ -648,7 +648,7 @@
  " · sınır ": " · limit ",
  " m/s²": " m/s²",
  "Isı stresi (WBGT)": "Heat stress (WBGT)",
- "ISO 7243 WBGT yöntemi. Ölçülen sıcaklıklardan WBGT hesaplanır ve iş yüküne (metabolizma hızı) göre referans değerle karşılaştırılır. Standart iş kıyafeti dışındaki giysi için ölçülen WBGT’ye standarttaki düzeltme eklenir. Sınıra yakın sonuçlarda ayrıntılı değerlendirme (ISO 7933) yapılmalıdır.": "ISO 7243 WBGT method. WBGT is calculated from the measured temperatures and compared with the reference value for the workload (metabolic rate). For clothing other than standard work clothes, the adjustment from the standard is added to the measured WBGT. Results close to the limit need a detailed assessment (ISO 7933).",
+ "ISO 7243 WBGT yöntemi. Ölçülen sıcaklıklardan WBGT hesaplanır ve iş yüküne (metabolizma hızı) göre referans değerle karşılaştırılır; standardın denklemi ile tablosundan düşük olanı alınır. Standart iş kıyafeti dışındaki giysi için ölçülen WBGT’ye standarttaki düzeltme eklenir. Sınıra yakın sonuçlarda ayrıntılı değerlendirme (ISO 7933) yapılmalıdır.": "ISO 7243 WBGT method. WBGT is calculated from the measured temperatures and compared with the reference value for the workload (metabolic rate); the lower of the standard’s equation and table is used. For clothing other than standard work clothes, the adjustment from the standard is added to the measured WBGT. Results close to the limit need a detailed assessment (ISO 7933).",
  "Ortam": "Environment",
  "İç ortam veya güneş almayan dış ortam": "Indoors or outdoors without sun",
  "Güneş altında dış ortam": "Outdoors in the sun",
