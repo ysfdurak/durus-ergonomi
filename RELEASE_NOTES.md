@@ -2,6 +2,12 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-29 (web ve masaüstü 2.0.24) · Isı stresi daha temkinli
+
+- **Isı stresi (WBGT):** ISO 7243 referans değeri hem denklemle hem tabloyla verir ve ikisi 1,6 °C'ye kadar ayrılır. Duruş yalnız denklemi kullanıyordu; artık ikisinden düşük olanı alınıyor. En büyük fark ısıya alışık olmayan ve çok ağır iş yapan kişide: 21,6 °C yerine 20 °C.
+- **Eski kayıtlar:** sonuç girdiden yeniden hesaplandığı için kayıtlı ısı değerlendirmelerinin düzeyi bir basamak ağırlaşabilir. Rapor verdiyseniz yeniden alın.
+- **English:** the heat stress (WBGT) reference is now the lower of the ISO 7243 equation and Table A.1 values. Saved heat assessments may move up one level.
+
 # 2026-12-29 (web ve masaüstü 2.0.23) · Daha doğru otomatik açılar, video tarama önde
 
 - **Videoyu tara öne çıktı:** video açılınca "Videonun tamamını tara" oynatıcının üstünde açık durur; eskiden sayfanın altında kapalı bir kutudaydı. Tek kare seçmek yine hemen altında.
