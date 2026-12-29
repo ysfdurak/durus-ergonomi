@@ -2,6 +2,14 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-29 (web ve masaüstü 2.0.27) · Hassas ölçüm: aynı duruş iki yönden
+
+- **Hassas ölçüm:** Açılar adımında "İkinci yönden kare ekle" ile aynı duruşun ikinci fotoğrafını verirsin (biri yandan, biri önden ya da arkadan). Program iki karedeki eklemlerden üç boyutlu duruşu çözer.
+- **Noktaları kontrol edince asıl kazanç gelir:** açısı bilinen üretilmiş duruşlarda, noktalar 1–2 cm kaymayla konunca gövde ortalama 2°, üst kol 4–7°, boyun 3–6°, diz 3–6° şaştı. Gerçek işyerinde ölçülmedi.
+- **Her açının yanında ± yazar:** noktalar 1,5 cm kaysa açının ne kadar oynayacağını gösterir. İki kare aynı yönden çekilmişse, uyuşmuyorsa ya da sağ ile sol karışmışsa program uyarır.
+- **İkinci fotoğraf kaydedilmez**, yalnız açılar kayda girer. Bilek açısı tek kareden okunur.
+- **Üst kol, yana yakın çekimde:** iki okumanın ortası alınıyor. İki kişinin yandan karelerinde ortalama hata 7°'den 5°'ye indi. Kayıtlı analizler değişmez; aynı kare yeniden okunursa puan değişebilir.
+
 # 2026-12-29 (web ve masaüstü 2.0.26) · Otomatik açılar gerçek kişilerle eğitildi
 
 - **Gövde, dirsek ve diz:** otomatik okumaya küçük bir düzeltme eklendi. Kaldırma işi yapan 19 kişinin beş kameralı ölçümüyle eğitildi. Programın hiç görmediği iki kişinin 805 karesinde dirsek hatası 8,3°'den 5,8°'ye, gövde 5,0°'den 4,7°'ye, diz 10,9°'den 10,2°'ye indi.

@@ -1,0 +1,6 @@
+import{cokYon}from'./iki.mjs';import{avatar,opencap,gor}from'./veri.mjs';const G=avatar(),O=opencap(),D=[],F=[],Z=[];
+const yuz=v=>{const p=v.W,s=(a,b)=>['x','y','z'].map(k=>a[k]-b[k]),m=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2});const t=s(m(p[11],p[12]),m(p[23],p[24])),l=s(p[24],p[23]);l[1]=0;const c=[t[1]*l[2]-t[2]*l[1],t[2]*l[0]-t[0]*l[2],t[0]*l[1]-t[1]*l[0]],n=s(p[0],m(p[7],p[8]));return c[0]*n[0]+c[1]*n[1]+c[2]*n[2];};
+const it=(A,B,L)=>{const c=cokYon([A,B]);if(c&&Math.abs(c.yon[0])>=45)L.push(c.art)};
+const gl=Object.values(G).filter(v=>v.length>1);const g=x=>gor(x.m,960,720);let ters=0,n=0;gl.forEach((v,i)=>{it(g(v[0]),g(v[1]),D);const w=gl[(i+7)%gl.length];it(g(v[0]),g(w[1]),F);for(const x of v){n++;if(yuz(g(x))<0)ters++;}});
+const ol=Object.values(O).filter(v=>v.length===5),go=x=>gor(x.m,x.q.k.W,x.q.k.H);const E=[],H=[];ol.forEach((v,i)=>{it(go(v[0]),go(v[2]),E);it(go(v[0]),go(ol[(i+4)%ol.length][2]),H);for(const x of v){n++;if(yuz(go(x))<0)ters++;}});
+const q=(a,p)=>a.sort((x,y)=>x-y)[Math.floor((a.length-1)*p)]?.toFixed(2);for(const[ad,a]of[['avatar aynı',D],['avatar farklı duruş',F],['gerçek aynı an',E],['gerçek ~1 sn kaymış',H]])console.log(ad,a.length,'%10',q(a,.1),'ortanca',q(a,.5),'%90',q(a,.9),'%95',q(a,.95));console.log('yüz-yan çelişen',ters,n);

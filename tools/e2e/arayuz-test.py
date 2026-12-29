@@ -485,6 +485,43 @@ def test_acisi_bilinen_kareler(b, base):
         denetle(z == [33, None, 33, None], f'ayak bileği taşınınca boyun aynı, diz çizimden, uyarı kalkıyor ({z})')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_hassas_olcum(b, base):
+    print('Hassas ölçüm: iki yönden üç boyutlu çözüm, ekran, kayıt ve uyarılar (29 Aralık 2026)')
+    pg = yeni_sayfa(b, base + '#posture', 1280, 900, 'tr-TR'); kl = os.path.join(KOK, 'tools', 'e2e', 'acili-kareler')
+    # Çözüm: bilinen üç boyutlu duruş iki kameraya izdüşürülür; derinlik ipucu bilerek 12 cm bozulur, açılar yine geri gelmeli
+    z = pg.evaluate("""()=>{const P={0:[0,-.72,-.42],7:[.07,-.74,-.3],8:[-.07,-.74,-.3],11:[.18,-.45,-.2],12:[-.18,-.45,-.2],13:[.2,-.35,-.45],14:[-.2,-.3,-.47],15:[.18,-.5,-.62],16:[-.18,-.42,-.68],23:[.1,0,0],24:[-.1,0,0],25:[.11,.38,-.12],26:[-.11,.4,-.02],27:[.11,.78,0],28:[-.11,.82,.02]};
+      const gor=(yon,egim)=>{const N=Array(33).fill(null),W=Array.from({length:33},()=>({x:0,y:0,z:0}));for(const i in P){const [x,y,z]=P[i],a=yon*Math.PI/180,e=egim*Math.PI/180,X=x*Math.cos(a)+z*Math.sin(a),Z=-x*Math.sin(a)+z*Math.cos(a),Y=y*Math.cos(e)-Z*Math.sin(e),Q=y*Math.sin(e)+Z*Math.cos(e);N[i]={x:640+1000*X/(3.4+Q),y:360+1000*Y/(3.4+Q),s:.01};W[i]={x:X,y:Y,z:Q+.12*Math.sin(+i*1.7)};}return {w:1280,h:720,N,W};};
+      const c=window.__durus.ikCoz([gor(90,4),gor(5,6)],{sz:.3}),u=(a,b)=>Math.hypot(c.P[a].x-c.P[b].x,c.P[a].y-c.P[b].y,c.P[a].z-c.P[b].z),v=(a,b,q)=>{const p=['x','y','z'].map(k=>c.P[a][k]-c.P[b][k]),r=['x','y','z'].map(k=>c.P[q][k]-c.P[b][k]),d=p.reduce((s,x,i)=>s+x*r[i],0);return Math.acos(d/Math.hypot(...p)/Math.hypot(...r))*180/Math.PI;},g=(a,b,q)=>{const p=P[a].map((x,i)=>x-P[b][i]),r=P[q].map((x,i)=>x-P[b][i]);return Math.acos(p.reduce((s,x,i)=>s+x*r[i],0)/Math.hypot(...p)/Math.hypot(...r))*180/Math.PI;};
+      const K=[[12,14,16],[11,13,15],[24,26,28],[14,12,24],[13,11,23]];return {fark:K.map(k=>+(v(...k)-g(...k)).toFixed(1)),yon:Math.round(c.yon[0]),art:+c.art.toFixed(2)};}""")
+    denetle(all(abs(x) <= 3 for x in z['fark']) and abs(abs(z['yon']) - 85) <= 4 and z['art'] < .3, f'bilinen duruş iki yönden 3 derece içinde geri geliyor ({z})')
+    pg.evaluate("document.querySelector('[data-work=fixed]').click()"); pg.set_input_files('#fileIn', os.path.join(kl, 'iki-yan.jpg')); pg.wait_for_timeout(900)
+    pg.click('#autoBtn'); pg.wait_for_function("!document.querySelector('#autoBtn').disabled", timeout=90000)
+    ac = "()=>{const r=window.__durus.postureCompute(window.__durus.cur).a;return ['trunk','ua','la','kn'].map(k=>r[k]==null?null:Math.round(r[k]))}"; tek = pg.evaluate(ac)
+    hazir = "()=>document.querySelector('#ikSon table')&&!document.querySelector('#ikBaska').disabled"
+    # Aynı kare ikinci kez verilirse yön farkı yoktur: uyarır, kullandırmaz
+    pg.click('#ikBtn'); pg.set_input_files('#ikDos', os.path.join(kl, 'iki-yan.jpg')); pg.wait_for_function(hazir, timeout=90000)
+    denetle('çok yakın yönden' in pg.inner_text('#ikSon') and not pg.is_enabled('#ikKul'), 'aynı yönden iki kare kullanılamıyor')
+    pg.evaluate("document.querySelector('#ikSon').innerHTML=''"); pg.set_input_files('#ikDos', os.path.join(kl, 'iki-on.jpg')); pg.wait_for_function(hazir, timeout=90000)
+    denetle(pg.is_enabled('#ikKul') and '±' not in pg.inner_text('#ikSon table'), 'ikinci yön eklenince iki yönün açıları geliyor; kontrol edilmeden ± yazmıyor')
+    # Sağ ile sol karışınca duruş tutmaz
+    pg.click('[data-iksw="1"]'); denetle('Sağ ile sol karışmış' in pg.inner_text('#ikSon'), 'sağ sol karışınca uyarıyor'); pg.click('[data-iksw="1"]'); denetle('karışmış' not in pg.inner_text('#ikSon'), 'geri değiştirince uyarı kalkıyor')
+    # Nokta sürüklenir: yalnız o nokta değişir ve elle konmuş sayılır
+    k = pg.evaluate("()=>{const v=window.__durus.ik.V[1],p=v.L[14],c=document.querySelector('#ikC1');c.scrollIntoView({block:'center'});const r=c.getBoundingClientRect();return [r.left+(p.x-v.k.x)/v.k.w*r.width,r.top+(p.y-v.k.y)/v.k.h*r.height,p.x]}")
+    pg.mouse.move(k[0], k[1]); pg.mouse.down(); pg.mouse.move(k[0] + 5, k[1], steps=3); pg.mouse.up()
+    y = pg.evaluate("()=>window.__durus.ik.V[1].L.map((p,i)=>p.tas?i:-1).filter(i=>i>=0)"); denetle(y == [14], f'sürüklenen nokta elle konmuş sayılıyor ({y})')
+    pg.check('#ikOnay'); denetle('±' in pg.inner_text('#ikSon table'), 'noktalar kontrol edilince ± yazıyor')
+    pg.click('#ikKul'); iki = pg.evaluate(ac)
+    # Gerçek açılar: gövde 36, üst kol 72, dirsek 84
+    denetle(abs(iki[0] - 36) <= 8 and abs(iki[1] - 72) <= 12 and abs(iki[2] - 84) <= 20, f'iki yönden açılar gerçeğe yakın: tek kare {tek}, iki yön {iki}, gerçek [36, 72, 84, 25]')
+    denetle('noktalar kontrol edildi' in pg.inner_text('#ikNot') and 'otomatik bulundu' not in pg.inner_text('#pWarn'), 'kartta ölçümün durumu yazıyor, tek kare uyarıları kalkıyor')
+    k = pg.evaluate("()=>JSON.stringify(window.__durus.cur.iki)"); denetle('data:' not in k and len(k) < 400, f'ikinci fotoğraf kayda girmiyor ({len(k)} karakter)')
+    # Nokta taşınınca hassas ölçüm düşer
+    kut = pg.evaluate("()=>{const e=document.querySelector('#cv');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),p=window.__durus.cur.points.kn;return [r.left+p.x*r.width/e.width,r.top+p.y*r.height/e.height]}")
+    pg.mouse.move(*kut); pg.mouse.down(); pg.mouse.move(kut[0] + 8, kut[1], steps=3); pg.mouse.up(); denetle(pg.evaluate("!window.__durus.cur.iki"), 'nokta taşınınca iki yönlü açı kalmıyor')
+    # Eski kayıt: a3.uo yoksa yana yakın çekimde üst kol eski kuralla (çizimden) okunur
+    y = pg.evaluate("()=>[undefined,1].map(uo=>Math.round(window.__durus.postureCompute({type:'posture',ov:{},adj:{...window.__durus.ADJ0,work:'fixed'},facing:1,oran:.4,a3:{ua:40,uo},points:{hip:{x:0,y:100},sh:{x:0,y:0},el:{x:0,y:50}}}).a.ua))")
+    denetle(y == [0, 20], f'üst kolun yeni kuralı eski kayda uygulanmıyor ({y})'); denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_yana_egilme_ocra_giysi(b, base):
     print('Önden karede yana eğilme sorusu ve yön uyarısı; OCRA güncel/klasik; ısı giysi düzeltmesi (29 Aralık 2026)')
     pg = yeni_sayfa(b, base + '#posture', 1280, 900, 'tr-TR'); kl = os.path.join(KOK, 'tools', 'e2e', 'acili-kareler')

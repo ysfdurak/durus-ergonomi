@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-AIbYpH64CvpAtn20YrUfNag9KeKzZzzztwQ0B4lBl10=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-AdnCB4lKZW1p6PWFNvMQRDRUlYuE5RdCKip+2og/Yt0=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -528,6 +528,11 @@ a.btnlink:hover{border-color:#c9cec8}
 .works button.on{border-color:var(--acc);background:var(--acc2)}
 .strip{grid-template-columns:1fr}.tile{min-height:0}
 .rap{border-color:var(--acc);color:var(--acc);font-weight:600}
+#ikDlg{border:0;border-radius:16px;padding:18px 20px;width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink)}#ikDlg::backdrop{background:rgba(0,0,0,.4)}
+.ikV{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}.ikV figure{margin:0;min-width:0}.ikV canvas{display:block;max-width:100%;max-height:58vh;margin:0 auto;border-radius:12px;background:#222;cursor:crosshair}.ikV figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:13px;flex-wrap:wrap}
+.ikR{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 8px}.ikO{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;font-weight:600}.ikO input{width:22px;height:22px;flex:none}.ikT{width:100%;max-width:460px;border-collapse:collapse}.ikT th,.ikT td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.ikk{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}.ikk>div{flex:1 1 220px;min-width:0}
+@media (max-width:600px){#ikDlg{margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
 #rapDlg{border:0;border-radius:16px;padding:18px 20px;width:min(440px,calc(100vw - 24px));color:var(--ink)}#rapDlg::backdrop{background:rgba(0,0,0,.4)}#rapDlg .telis{grid-template-columns:1fr}
 @media (max-width:600px){#rapDlg{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
 .pnav{display:flex;justify-content:space-between;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:10px 0;z-index:5}
@@ -682,6 +687,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
         <p class="muted" id="acKil" hidden>To estimate by eye, tap a zone in the drawing; if you know the angle, type it.</p>
         <table class="angles" id="angTable"></table>
         <p class="sub" id="otoOz" hidden></p>
+        <div class="ikk" id="ikKart" hidden><div><b>Precise measurement</b><div class="sub" id="ikNot"></div></div><button type="button" class="small" id="ikBtn">Add a frame from a second angle</button><button type="button" class="small ghost" id="ikKaldir">Remove</button></div>
         </div>
         <div data-ps="4">
         <div class="adj">
@@ -862,6 +868,14 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
 <div class="dlg" id="measDlg" hidden><div class="dlgin" id="measBody" role="dialog" aria-modal="true" aria-label="Measure distance" style="max-width:960px;width:100%"></div></div>
 <div class="dlg" id="cardDlg" hidden><div class="dlgin" id="cardBody" role="dialog" aria-modal="true" aria-label="Method card"></div></div>
 <button id="fMini" aria-label="Go to result"></button>
+<dialog id="ikDlg" aria-labelledby="ikT"><h2 id="ikT">Precise measurement: same posture, two angles</h2>
+<p class="muted">A single photo does not show depth. A second photo of the same posture (one from the side, one from the front or back) measures it. Have the worker hold the posture for a few seconds, or have two people take the photos at the same moment. The second photo is not saved.</p>
+<div id="ikBasla"><button type="button" class="primary wide" id="ikSec">Choose the second photo</button></div><input type="file" id="ikDos" accept="image/*" hidden><p class="muted" id="ikDur" role="status"></p>
+<div id="ikIki" hidden><div class="ikV"><figure><canvas id="ikC0" role="img" aria-label="First frame and joint points"></canvas><figcaption><span id="ikAd0">First frame</span><button type="button" class="small ghost" data-iksw="0">Swap left and right</button></figcaption></figure><figure><canvas id="ikC1" role="img" aria-label="Second frame and joint points"></canvas><figcaption><span id="ikAd1">Second frame</span><button type="button" class="small ghost" data-iksw="1">Swap left and right</button></figcaption></figure></div>
+<p class="sub"><i class="ikR" style="background:#0ea5e9"></i>person's right <i class="ikR" style="background:#f59e0b"></i>person's left. Drag each point to the centre of the joint. A faded point counts as hidden and is left out; move it if you know where it is.</p>
+<label class="ikO"><input type="checkbox" id="ikOnay"> <span>I have checked the points in both frames</span></label></div>
+<div id="ikSon" role="status"></div>
+<div class="row" style="margin-top:12px"><button type="button" class="primary" id="ikKul" hidden>Use these angles</button><button type="button" id="ikBaska" hidden>Another photo</button><button type="button" class="ghost" id="ikX">Cancel</button></div></dialog>
 <dialog id="rapDlg" aria-labelledby="rapT"><h2 id="rapT">Create report</h2><p class="muted" id="rapN"></p><div class="telis">
   <button id="rapPdf"><b>PDF</b><span>To print, sign and send</span></button>
   <button id="rapXl"><b>Excel</b><span>To edit further</span></button></div><button class="ghost wide" id="rapX">Cancel</button></dialog>
@@ -994,7 +1008,9 @@ function ekAcilar(W,right){
    kişinin 216 karesinde sınandı. oran = omuz genişliğinin görünen payı: yandan 0'a, önden 1'e yakın.
    Boyun: 2B, yakın omuzun öne gelmesini boyun eğilmesi sanıyor; değer ek açılar ağından gelir (ekAcilar).
    Diz ve bilek: 3B fazla büküyor; 2B, önden bakış dışında daha doğru. Önden bakışta çizim kameraya doğru bükülen dizi düz gösterir
-   (45°'den çok bükülü 41 dizin 21'i kaçıyordu): ikisinin büyüğü alınır. Dirsekte önden bakışta 2B az, 3B çok gösterir; ortası alınır. Gövdede 3B'nin payı
+   (45°'den çok bükülü 41 dizin 21'i kaçıyordu): ikisinin büyüğü alınır. Dirsekte önden bakışta 2B az, 3B çok gösterir; ortası alınır. Üst kolda tam yandan 2B, yana yakın çekimde (oran
+   .25–.5) ortası, önden 3B: ortası üç ayrı veride de 2B'den iyi çıktı (8,2° → 4,7°; 13,1° → 11,1°; 15,4° → 14,2°); a3.uo olmayan eski
+   kayıt eski kuralla açılır, puanı değişmez. Gövdede 3B'nin payı
    dik duruşta üçte iki, 35°'den sonra tamdır. Gövdedeki pay ve dizin büyük olanı, çok kameralı ölçümü olan gerçek videoda (2 kişi, 805 kare) seçildi:
    önden bakışta çizim 30°'den çok bükülü 275 dizin 219'unu düz gösterdi.
    İkisi 60°'den çok ayrılırsa ortası anlamsızdır (ters seçilen yön): 3B alınır ve uyarılır. */
@@ -1006,7 +1022,7 @@ const GOVDE_PAY=b=>2/3+clamp((Math.abs(b)-15)/20,0,1)/3; // dik duranı 3B öne 
 const AYRIK=60, aciFark=(a,b)=>((b-a+540)%360+360)%360-180;
 function aciBirlestir(au,a3,oran){
   const al=(k,ilk)=>{const a=au[k], b=a3[k]; if(a==null&&b==null)return; au[k]=ilk==='2'?a??b:ilk==='3'?b??a:a==null?b:b==null?a:Math.abs(aciFark(a,b))>AYRIK?b:a+aciFark(a,b)*(k==='trunk'?GOVDE_PAY(b):.5);};
-  al('trunk',oran<.35?'2':'o'); al('neck','3'); al('ua',oran<.5?'2':'3'); al('la',oran<.5?'2':'o'); al('wr',oran<.5?'2':'o'); al('kn','2'); if(oran>=.7&&a3.kn!=null&&!(au.kn>a3.kn))au.kn=a3.kn;
+  al('trunk',oran<.35?'2':'o'); al('neck','3'); al('ua',oran<.5?(a3.uo&&oran>=.25?'o':'2'):'3'); al('la',oran<.5?'2':'o'); al('wr',oran<.5?'2':'o'); al('kn','2'); if(oran>=.7&&a3.kn!=null&&!(au.kn>a3.kn))au.kn=a3.kn;
   if(a3.dz)for(const k in a3.dz)if(au[k]!=null&&a3[k]!=null)au[k]=k==='trunk'?au[k]+a3.dz[k]:Math.max(0,au[k]+a3.dz[k]);
 }
 const A3_NOKTA={ear:['neck'],sh:['trunk','neck','ua','la'],el:['ua','la','wr'],wr:['la','wr'],hd:['wr'],hip:['trunk','neck','ua','kn'],kn:['kn'],an:['kn']};
@@ -1019,7 +1035,9 @@ const A3_NOKTA={ear:['neck'],sh:['trunk','neck','ua','la'],el:['ua','la','wr'],w
    yana eğilmenin %57'si yakalanıyor. Arkadan görünende eşik yüksektir: ağ orada düz duranı dönük sanabiliyor. a3.ag olmayan eski kayıtta sorulmaz. */
 const ONERI=[['trunkTwist','twist',11,'Trunk twisted'],['trunkSide','side',6,'Trunk side-bent'],['uaAbd','abd',30,'Arm raised sideways']];
 const EGIM_ORAN=.7, DONME_ARKA=20; // önden görünüm sınırı; arkadan görünende dönme eşiği
-const gozOneri=c=>!c||!c.a3||c.kararsiz||c.zor||!c.auto||c.pointsEdited?[]:ONERI.filter(([k,a,e])=>!(c.adj||{})[k]&&!(c.oneriYok||{})[k]&&(a==='abd'?c.a3[a]>=e:!!c.a3.ag&&Math.abs(c.a3[a]??0)>=(a==='twist'&&c.a3.arka?DONME_ARKA:e))).map(([k,a,,ad])=>({k,ad,aci:a==='abd'?Math.abs(c.a3[a]):null}));
+// Hassas ölçümde (iki yön, noktalar kontrol edilmiş) dönme, yana eğilme ve kol açılması çözümden sorulur
+const ikOneri=c=>{const e=c.iki.ek||{}; return ONERI.filter(([k,a,t])=>!(c.adj||{})[k]&&!(c.oneriYok||{})[k]&&Number.isFinite(e[a])&&(a==='abd'?e[a]:Math.abs(e[a]))>=t).map(([k,a,,ad])=>({k,ad,aci:Math.abs(e[a])}));};
+const gozOneri=c=>c&&c.iki?ikOneri(c):!c||!c.a3||c.kararsiz||c.zor||!c.auto||c.pointsEdited?[]:ONERI.filter(([k,a,e])=>!(c.adj||{})[k]&&!(c.oneriYok||{})[k]&&(a==='abd'?c.a3[a]>=e:!!c.a3.ag&&Math.abs(c.a3[a]??0)>=(a==='twist'&&c.a3.arka?DONME_ARKA:e))).map(([k,a,,ad])=>({k,ad,aci:a==='abd'?Math.abs(c.a3[a]):null}));
 function uaBase(v){ if(v==null)return 1; if(v>=-20&&v<=20)return 1; if(v<-20||v<=45)return 2; if(v<=90)return 3; return 4; }
 /* İş türü → yöntem (16 Aralık 2026). Bir kare yalnız işe uyan yöntemle puanlanır: RULA kol-boyun ağırlıklı, oturarak ya da
    sabit istasyonda yapılan işler; REBA tüm vücudun çalıştığı işler; OWAS çok sayıda duruşun hızlı sınıflanması. Önceden üç
@@ -1085,7 +1103,7 @@ function calcOWAS(a,j){
 }
 /* Otomatik okumanın bu işyerindeki hatası: nokta bulununca açılar kayda yazılır (rec.oto); kullanıcı noktayı düzeltince eski ile yeni açı karşılaştırılır.
    Yalnız düzeltilen açılar sayılır; düzeltilmeyen kare "doğru" sayılmaz. Fotoğraf değil, cihazdaki kayıtların açıları kullanılır. */
-const otoAci=rec=>{const u=postureCompute({...rec,ov:{}}).au, o={}; ANG.forEach(d=>{if(u[d.k]!=null)o[d.k]=Math.round(u[d.k]);}); return o;};
+const otoAci=rec=>{const u=postureCompute({...rec,ov:{},iki:undefined}).au, o={}; ANG.forEach(d=>{if(u[d.k]!=null)o[d.k]=Math.round(u[d.k]);}); return o;};
 function otoFark(recs){
   const T={}; let n=0;
   recs.forEach(r=>{if(r.type!=='posture'||!r.auto||!r.pointsEdited||!r.oto||typeof r.oto!=='object')return; n++; const y=otoAci(r); ANG.forEach(d=>{const a=r.oto[d.k], b=y[d.k]; if(!Number.isFinite(a)||b==null)return; const f=Math.abs(aciFark(a,b)); if(f>=1)(T[d.k]=T[d.k]||[]).push(f);});});
@@ -1097,6 +1115,7 @@ function postureCompute(rec){
   // kişi yandan görünmüyorsa (rec.yan===false) 3B açılar 2B ölçümün yerine geçer. Nokta elle taşınınca ona bağlı açıların 3B değeri silinir.
   if(rec.a3&&rec.oran!=null)aciBirlestir(au,rec.a3,rec.oran);
   else if(rec.a3&&rec.yan===false)ANG.forEach(d=>{if(rec.a3[d.k]!=null)au[d.k]=rec.a3[d.k];});
+  if(rec.iki&&rec.iki.a)IK_ACI.forEach(k=>{const v=rec.iki.a[k]; if(Number.isFinite(v))au[k]=v;}); // iki yönden çözülen açı tek kareninkinin yerine geçer
   ANG.forEach(d=>{const o=rec.ov&&rec.ov[d.k]; a[d.k]=(o!==undefined&&o!==null&&o!=='')?+o:(au[d.k]??null);});
   const j=rec.adj, M=workM(j), miss=ANG.filter(d=>a[d.k]==null&&d.k!=='kn'&&usesAng(M,d.k)).map(d=>d.n);
   const r={a,au,miss,reba:calcREBA(a,j),rula:calcRULA(a,j),owas:calcOWAS(a,j)};
@@ -2365,13 +2384,13 @@ function openCur(step){
   if(cur.img){imgEl=new Image(); imgEl.onload=done; imgEl.src=cur.img;} else {imgEl=null; done();}
 }
 function sizeCanvas(){const w=imgEl?imgEl.naturalWidth:960, h=imgEl?imgEl.naturalHeight:600; cv.width=buf.width=w; cv.height=buf.height=h;}
-$$('#facingSeg button').forEach(b=>b.onclick=()=>{if(!cur)return; const f=+b.dataset.f; if(cur.a3&&f!==cur.facing)['trunk','neck','ua'].forEach(k=>{if(cur.a3[k])cur.a3[k]=-cur.a3[k];}); if(cur.a3&&cur.a3.dz&&f!==cur.facing)cur.a3.dz.trunk=-(cur.a3.dz.trunk||0); cur.facing=f; updateAll();});
+$$('#facingSeg button').forEach(b=>b.onclick=()=>{if(!cur)return; const f=+b.dataset.f; if(cur.a3&&f!==cur.facing)['trunk','neck','ua'].forEach(k=>{if(cur.a3[k])cur.a3[k]=-cur.a3[k];}); if(cur.a3&&cur.a3.dz&&f!==cur.facing)cur.a3.dz.trunk=-(cur.a3.dz.trunk||0); if(f!==cur.facing)ikSil(); cur.facing=f; updateAll();});
 $$('[data-adj]').forEach(el=>el.addEventListener(el.type==='number'?'input':'change',()=>{
   if(!cur)return; const k=el.dataset.adj;
   cur.adj[k]=el.type==='checkbox'?el.checked:el.type==='number'?Math.max(0,+el.value||0):(/^(owBack|owArms|owLegs|legMode)$/.test(k)?el.value:+el.value);
   if(k==='loadKg')cur.yukOk=el.value!==''?1:0; yukSync(); updateScores();}));
-$('#undoBtn').onclick=()=>{if(!cur)return; const ks=PTS.map(p=>p.k).filter(k=>cur.points[k]); const k=ks[ks.length-1]; if(k){delete cur.points[k]; updateAll();}};
-$('#clearBtn').onclick=()=>{if(!cur)return; cur.points={}; delete cur.a3; delete cur.yan; delete cur.oran; delete cur.sapan; delete cur.kararsiz; delete cur.zor; delete cur.oneriYok; activeKey=null; updateAll();};
+$('#undoBtn').onclick=()=>{if(!cur)return; const ks=PTS.map(p=>p.k).filter(k=>cur.points[k]); const k=ks[ks.length-1]; if(k){ikSil(); delete cur.points[k]; updateAll();}};
+$('#clearBtn').onclick=()=>{if(!cur)return; cur.points={}; delete cur.iki; delete cur.a3; delete cur.yan; delete cur.oran; delete cur.sapan; delete cur.kararsiz; delete cur.zor; delete cur.oneriYok; activeKey=null; updateAll();};
 $('#cancelBtn').onclick=()=>{cur=null; delete SC.p; workSel=''; pstep=1; showPs(); window.scrollTo({top:0});};
 
 /* ---------- otomatik nokta bulma (MediaPipe Pose; tarayıcıda çalışır, görüntü cihazdan çıkmaz) ---------- */
@@ -2478,7 +2497,7 @@ function pozOku(res,img,side){
   // Yandan görünüm: omuzlar arası 2B uzaklığın gövde boyuna oranı, 3B'deki oranın yarısından azsa kişi yandan görünüyor.
   const WL=res.poseWorldLandmarks, a3=WL?angles3(WL,right):null; let yan=true, oran=null;
   const e=a3&&ekAcilar(WL,right);
-  if(a3){a3.side=Math.round(e.side); a3.twist=Math.round(e.twist); if(a3.neck!=null)a3.neck=Math.round(e.neck); a3.ag=1;}
+  if(a3){a3.side=Math.round(e.side); a3.twist=Math.round(e.twist); if(a3.neck!=null)a3.neck=Math.round(e.neck); a3.ag=1; a3.uo=1;}
   if(WL){const d2=(a,b)=>Math.hypot((L[a].x-L[b].x)*W,(L[a].y-L[b].y)*H), d3=(a,b)=>Math.hypot(WL[a].x-WL[b].x,WL[a].y-WL[b].y,WL[a].z-WL[b].z);
     const t2=Math.hypot(((L[11].x+L[12].x)-(L[23].x+L[24].x))/2*W,((L[11].y+L[12].y)-(L[23].y+L[24].y))/2*H), t3=Math.hypot(((WL[11].x+WL[12].x)-(WL[23].x+WL[24].x))/2,((WL[11].y+WL[12].y)-(WL[23].y+WL[24].y))/2,((WL[11].z+WL[12].z)-(WL[23].z+WL[24].z))/2);
     if(t2>0&&t3>0){oran=(d2(11,12)/t2)/(d3(11,12)/t3); yan=oran<.5; if(a3&&!yan&&L[11].x<L[12].x)a3.arka=1;
@@ -2493,7 +2512,7 @@ async function autoPoints(){
   try{
     const d=await detectPose(imgEl,cur.side,true);
     if(!d||!Object.keys(d.pts).length){toast('No person found in the frame. Try a side-on frame in which the whole person is visible, or place the points by hand.');return;}
-    cur.points=d.pts; cur.facing=d.facing; cur.auto=true; cur.a3=d.a3; cur.yan=d.yan; cur.oran=d.oran; cur.kararsiz=d.kararsiz; cur.zor=d.zor; cur.sapan=d.sapan; delete cur.pointsEdited; delete cur.oneriYok; cur.oto=otoAci(cur); if(!cur.side){cur.side=d.right?'sag':'sol'; $('#pSide').value=cur.side;}
+    cur.points=d.pts; cur.facing=d.facing; cur.auto=true; cur.a3=d.a3; cur.yan=d.yan; cur.oran=d.oran; cur.kararsiz=d.kararsiz; cur.zor=d.zor; cur.sapan=d.sapan; delete cur.pointsEdited; delete cur.oneriYok; delete cur.iki; cur.oto=otoAci(cur); if(!cur.side){cur.side=d.right?'sag':'sol'; $('#pSide').value=cur.side;}
     activeKey=null; updateAll();
     const miss=PTS.filter(p=>!d.pts[p.k]).map(p=>p.n);
     toast(Object.keys(d.pts).length+' points placed'+(miss.length?' · not found: '+miss.join(', '):'')+'. Check every point and drag it if needed.');
@@ -2501,6 +2520,134 @@ async function autoPoints(){
   finally{b.disabled=false; b.textContent=old;}
 }
 $('#autoBtn').onclick=autoPoints;
+/* ---------- Hassas ölçüm: aynı duruş iki yönden (29 Aralık 2026) ----------
+   Tek karede derinlik tahmindir; ikinci yön onu ölçer. İki karedeki aynı eklemlerden üç boyutlu duruş, kameraların yönü ve eğimi birlikte çözülür
+   (en küçük kareler; kemik boyları sağda solda eşit, modelin derinlik tahmini yalnız gevşek ipucu). Noktalar kontrol edilmeden iki okumanın ortası
+   kullanılır, kontrol edilince yalnız çözüm. ± değeri: noktalar 1,5 cm sarsılıp yeniden çözülünce açının oynaması. Ölçümler: docs/PROJE.md. */
+const IK_NOK=[0,7,8,11,12,13,14,15,16,23,24,25,26,27,28], IK_AD={7:'Ear',11:'Shoulder',13:'Elbow',15:'Wrist',23:'Hip',25:'Knee',27:'Ankle'};
+const IK_CIZ=[[11,12],[23,24],[11,23],[12,24],[11,13],[13,15],[12,14],[14,16],[23,25],[25,27],[24,26],[26,28]], IK_K={ear:7,sh:11,el:13,wr:15,hip:23,kn:25,an:27};
+const IK_ACI=['trunk','neck','ua','la','kn'], IK_YON=45, IK_CM=.015;
+// Uyuşmazlık eşiği: aynı anın karelerinde artık %95 oranında .78'in altında, farklı duruşta ya da 1 sn kaymış karede yarıdan çoğu üstünde (209 ve 193 çift)
+const ikArt=()=>IK.onay?1.2:.8;
+// Yüzün baktığı yön ile sağ-sol etiketinin söylediği ön taraf çelişiyorsa o karede sağ ile sol karışmıştır (1040 karede 3)
+const ikTers=({W})=>{const s=(a,b)=>['x','y','z'].map(k=>a[k]-b[k]), m=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2}), t=s(m(W[11],W[12]),m(W[23],W[24])), l=s(W[24],W[23]), n=s(W[0],m(W[7],W[8]));
+  return t[1]*l[2]*n[0]+(t[2]*l[0]-t[0]*l[2])*n[1]-t[1]*l[0]*n[2]<0;};
+const IK_KEM=[[11,13,12,14],[13,15,14,16],[23,25,24,26],[25,27,26,28],[11,23,12,24]];
+const ikRot=r=>{const t=Math.hypot(...r);if(t<1e-9)return[1,0,0,0,1,0,0,0,1];const[x,y,z]=r.map(v=>v/t),c=Math.cos(t),s=Math.sin(t),k=1-c;return[c+x*x*k,x*y*k-z*s,x*z*k+y*s,y*x*k+z*s,c+y*y*k,y*z*k-x*s,z*x*k-y*s,z*y*k+x*s,c+z*z*k];};
+const ikCarp=(a,b)=>[0,1,2].flatMap(i=>[0,1,2].map(j=>a[3*i]*b[j]+a[3*i+1]*b[3+j]+a[3*i+2]*b[6+j]));
+const ikMv=(R,p)=>[R[0]*p[0]+R[1]*p[1]+R[2]*p[2],R[3]*p[0]+R[4]*p[1]+R[5]*p[2],R[6]*p[0]+R[7]*p[1]+R[8]*p[2]];
+function ikDenklem(H,g){const n=g.length,A=H.map((r,i)=>[...r,g[i]]);for(let i=0;i<n;i++){let p=i;for(let j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[p][i]))p=j;[A[i],A[p]]=[A[p],A[i]];const d=A[i][i]||1e-12;for(let j=i+1;j<n;j++){const f=A[j][i]/d;if(f)for(let k=i;k<=n;k++)A[j][k]-=f*A[i][k];}}const x=Array(n);for(let i=n-1;i>=0;i--){let s=A[i][n];for(let j=i+1;j<n;j++)s-=A[i][j]*x[j];x[i]=s/(A[i][i]||1e-12);}return x;}
+function ikCoz(V,o={}){
+  const {sr=.03,uz=.15,ky=.1,sz=.2,sv=.15,f0=.8,sf=.25,kem=.05,tekrar=30}=o;
+  const nv=V.length,id=IK_NOK.filter(i=>V.some(v=>v.N[i])),n=id.length,ix=Object.fromEntries(id.map((i,k)=>[i,k]));
+  if(![11,12,23,24].every(i=>V.every(v=>v.N[i])))return null;
+  const hp=v=>['x','y','z'].map(k=>(v.W[23][k]+v.W[24][k])/2);const Q=V.map(v=>{const h=hp(v);return id.map(i=>[v.W[i].x-h[0],v.W[i].y-h[1],v.W[i].z-h[2]]);});
+  const F0=V.map(v=>f0*Math.max(v.w,v.h));
+  // uzaklık: resimdeki yayılma / W'deki yayılma
+  const T0=V.map((v,q)=>{let a=0,b=0;const k=id.map((i,j)=>[i,j]).filter(([i])=>v.N[i]),m=['x','y'].map(e=>k.reduce((s,[i])=>s+v.N[i][e],0)/k.length),w=[0,1].map(e=>k.reduce((s,[,j])=>s+Q[q][j][e],0)/k.length);for(const[i,j]of k){a+=(v.N[i].x-m[0])**2+(v.N[i].y-m[1])**2;b+=(Q[q][j][0]-w[0])**2+(Q[q][j][1]-w[1])**2;}
+    const Z=F0[q]*Math.sqrt(b/a),h=[(v.N[23].x+v.N[24].x)/2,(v.N[23].y+v.N[24].y)/2];return[(h[0]-v.w/2)*Z/F0[q],(h[1]-v.h/2)*Z/F0[q],Z];});
+  const y0=V.map((_,q)=>{let s=0,c=0;for(let j=0;j<n;j++){s+=Q[0][j][2]*Q[q][j][0]-Q[0][j][0]*Q[q][j][2];c+=Q[0][j][0]*Q[q][j][0]+Q[0][j][2]*Q[q][j][2];}return q?Math.atan2(s,c):0;});
+  // bilinmeyenler: P (düşey çerçeve, 1. görünümün yönünde), görünüm başına T(3), yön, eğim, yatıklık; ortak log f
+  const nP=3*n,N=nP+6*nv+1,gi=q=>nP+6*q;
+  const K0=IK_KEM.map(k=>{const q=[];for(const v of V)for(const[a,b]of[[k[0],k[1]],[k[2],k[3]]])if(ix[a]!=null&&ix[b]!=null)q.push(Math.hypot(v.W[a].x-v.W[b].x,v.W[a].y-v.W[b].y,v.W[a].z-v.W[b].z));return q.reduce((a,b)=>a+b,0)/q.length;});
+  const calc=(x,W)=>{const r=[],dw=[],k=Math.exp(x[N-1]);
+    const H=[0,1,2].map(e=>(x[3*ix[23]+e]+x[3*ix[24]+e])/2);
+    for(let q=0;q<nv;q++){const e=gi(q),T=[x[e],x[e+1],x[e+2]],M=ikCarp(ikCarp(ikRot([x[e+4],0,0]),ikRot([0,0,x[e+5]])),ikRot([0,x[e+3],0])),f=F0[q]*k;
+      for(let j=0;j<n;j++){const p=[x[3*j]-H[0],x[3*j+1]-H[1],x[3*j+2]-H[2]],y=ikMv(M,p),z=Math.max(.3,y[2]+T[2]),m=V[q].N[id[j]];
+        if(m){const w=f/z,sg=(m.s??.015);r.push(((y[0]+T[0])*w+V[q].w/2-m.x)/(w*sg),((y[1]+T[1])*w+V[q].h/2-m.y)/(w*sg));dw.push(1,1);}
+        r.push((y[2]-Q[q][j][2])/sz);dw.push(0);}}
+    const u=(a,b)=>Math.hypot(x[3*a]-x[3*b],x[3*a+1]-x[3*b+1],x[3*a+2]-x[3*b+2]);
+    for(const[t,[a,b,c_,d]]of IK_KEM.entries())if([a,b,c_,d].every(i=>ix[i]!=null)){const p=u(ix[a],ix[b]),q=u(ix[c_],ix[d]);r.push(Math.log(p/q)/kem,Math.log(Math.sqrt(p*q)/K0[t])/ky);dw.push(0,0);}
+    const g=Math.hypot(...[0,1,2].map(e=>(x[3*ix[11]+e]+x[3*ix[12]+e])/2-H[e]));r.push((g-.5)/.04);dw.push(0);for(let q=0;q<nv;q++){const e=gi(q);r.push(Math.log(Math.max(.2,x[e+2])/T0[q][2]/k)/uz,x[e+4]/sv,x[e+5]/sr);dw.push(0,0,0);}
+    r.push(x[N-1]/sf,x[nP+3]*1e3);dw.push(0,0);for(let e=0;e<3;e++){r.push(H[e]*100);dw.push(0);}
+    return[r,dw];};
+  let en=null;for(const y of[y0]){let x=[...Q[0].flat(),...V.flatMap((_,q)=>[...T0[q],y[q],0,0]),0],lam=1e-3;const top=r=>{let t=0;const[a,d]=r;for(let i=0;i<a.length;i++)t+=d[i]?9*Math.log(1+a[i]*a[i]/9):a[i]*a[i];return t;};let R0=calc(x),c0=top(R0),J;
+    for(let t=0;t<tekrar;t++){const[r,d]=R0,m=r.length,w=r.map((v,i)=>d[i]?1/(1+v*v/9):1);J=[];for(let j=0;j<N;j++){const e=1e-5,k=x[j];x[j]=k+e;const q=calc(x)[0];x[j]=k;J.push(q.map((v,i)=>(v-r[i])/e));}
+      const H=J.map((a,i)=>J.map((b,j)=>{if(j<i)return 0;let s=0;for(let k=0;k<m;k++)s+=w[k]*a[k]*b[k];return s;}));for(let i=0;i<N;i++)for(let j=0;j<i;j++)H[i][j]=H[j][i];const g=J.map(a=>-a.reduce((s,v,k)=>s+w[k]*v*r[k],0));
+      let ok=false;for(let d2=0;d2<6;d2++){const dx=ikDenklem(H.map((h,i)=>h.map((v,j)=>i===j?v*(1+lam)+1e-9:v)),g),x2=x.map((v,i)=>v+dx[i]),R1=calc(x2),c1=top(R1);if(c1<c0){const az=(c0-c1)/c0;x=x2;R0=R1;c0=c1;lam=Math.max(1e-7,lam/5);ok=az>1e-5;break;}lam*=6;}if(!ok)break;}
+    if(!en||c0<en.c)en={c:c0,x,R0};}
+  const x=en.x,P=[];id.forEach((i,j)=>{P[i]={x:x[3*j],y:x[3*j+1],z:x[3*j+2],visibility:1};});for(let i=0;i<33;i++)P[i]??={x:0,y:0,z:0,visibility:0};
+  const D=en.R0[0].filter((_,i)=>en.R0[1][i]);const e2=D.reduce((s,v)=>s+Math.min(9,v*v),0)/D.length;
+  const a=180/Math.PI;return{P,yon:V.map((_,q)=>x[gi(q)+3]*a).slice(1),egim:V.map((_,q)=>x[gi(q)+4]*a),yuv:V.map((_,q)=>x[gi(q)+5]*a),f:Math.exp(x[N-1]),art:Math.sqrt(e2),c:en.c};
+}
+const ikAd=i=>IK_AD[i%2?i:i-1]+(i%2?' (left)':' (right)');
+const ikSil=()=>{if(cur&&cur.iki){delete cur.iki; toast('Precise measurement removed: a point or direction changed.');}};
+let IK=null; // {V:[{img,w,h,L,W,oku}], right, onay, sonuc, tas}
+async function ikOku(img,side){
+  const pose=await loadPose(); let b=await pozBul(pose,img); if(!b.res.poseLandmarks)b=await pozZorla(pose,img)||b;
+  const {res}=b; if(!res.poseLandmarks||!res.poseWorldLandmarks)return null;
+  const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+  return {img,w,h,L:res.poseLandmarks.map(p=>({x:p.x*w,y:p.y*h,v:p.visibility??1,tas:0})),W:res.poseWorldLandmarks.map(p=>({x:p.x,y:p.y,z:p.z})),oku:pozOku(res,img,side)};
+}
+const ikGor=(v,onay,sars)=>{const o=(a,b)=>({x:(v.L[a].x+v.L[b].x)/2,y:(v.L[a].y+v.L[b].y)/2}), g=o(11,12), k=o(23,24), px=sars?Math.max(Math.hypot(g.x-k.x,g.y-k.y),v.h*.08)*2*IK_CM:0;
+  return {w:v.w,h:v.h,W:v.W,N:v.L.map((p,i)=>!IK_NOK.includes(i)||(p.v<.3&&!p.tas)?null:{x:p.x+(sars?sars()*px:0),y:p.y+(sars?sars()*px:0),s:onay&&i?.01:p.tas?.01:.015/clamp(p.v,.3,1)})};};
+function ikHesap(){
+  const {V,right,onay}=IK, o={sz:onay?.3:.2}, c=ikCoz(V.map(v=>ikGor(v,onay)),o); if(!c)return null;
+  const yon=Math.abs(((c.yon[0]+540)%360+360)%360-180), a=angles3(c.P,right); if(!a||!IK_ACI.every(k=>a[k]==null||Number.isFinite(a[k])))return null;
+  const tek=[postureCompute({...cur,iki:undefined,ov:{}}).au,(()=>{const q=V[1].oku, u=autoAngles(q.pts,q.facing); if(q.a3&&q.oran!=null)aciBirlestir(u,q.a3,q.oran); return u;})()], iyi=(V[1].oku.oran??1)<(V[0].oku.oran??1)?1:0;
+  const s={yon:Math.round(yon),art:c.art,a:{},ek:{},tek:{},pm:null};
+  for(const k of IK_ACI){const x=a[k], y=tek[iyi][k]; s.tek[k]=tek[0][k]??null; s.a[k]=onay||y==null?x??y??null:x==null?y:y+aciFark(y,x)/2; if(s.a[k]!=null)s.a[k]=Math.round(s.a[k]);}
+  for(const k of['side','twist']){const q=V.map(v=>v.oku.a3?.[k]).filter(x=>x!=null); s.ek[k]=Math.round(onay||!q.length?a[k]:q.reduce((m,x)=>m+x,0)/q.length);} s.ek.abd=a.abd==null?null:Math.round(a.abd);
+  if(onay){let t=7; const rn=()=>{t=t*16807%2147483647; return t/2147483647;}, g=()=>Math.sqrt(-2*Math.log(rn()))*Math.cos(6.2832*rn()), R=[];
+    for(let i=0;i<6;i++){const q=ikCoz(V.map(v=>ikGor(v,true,g)),{...o,tekrar:12}), b=q&&angles3(q.P,right); if(b)R.push(b);}
+    s.pm={}; for(const k of IK_ACI){const d=R.filter(b=>b[k]!=null).map(b=>aciFark(a[k],b[k])**2); if(d.length>2&&a[k]!=null)s.pm[k]=Math.max(2,Math.round(Math.sqrt(d.reduce((m,x)=>m+x,0)/d.length)));}}
+  return s;
+}
+// Kişinin çevresi: küçük görünen kişide noktayı 1 cm duyarlıkla koymak için kare kırpılıp büyütülür
+const ikKirp=v=>{const P=IK_NOK.map(i=>v.L[i]), e=(k,f)=>f(...P.map(p=>p[k])), x0=e('x',Math.min), x1=e('x',Math.max), y0=e('y',Math.min), y1=e('y',Math.max), m=Math.max(x1-x0,y1-y0)*.18+8;
+  const x=clamp(x0-m,0,v.w-2), y=clamp(y0-m,0,v.h-2); return {x,y,w:clamp(x1+m,x+2,v.w)-x,h:clamp(y1+m,y+2,v.h)-y};};
+function ikCiz(q,p){
+  const v=IK.V[q], c=$('#ikC'+q), b=c.getContext('2d'); if(!v)return; const K=v.k=v.k||ikKirp(v), sc=v.sc=1100/Math.max(K.w,K.h), cw=Math.round(K.w*sc), ch=Math.round(K.h*sc); if(c.width!==cw||c.height!==ch){c.width=cw; c.height=ch;}
+  const u=cw/Math.max(160,c.clientWidth||320)/sc; b.setTransform(sc,0,0,sc,-K.x*sc,-K.y*sc); b.fillStyle='#222'; b.fillRect(K.x,K.y,K.w,K.h); b.drawImage(v.img,0,0,v.w,v.h); b.lineCap='round';
+  for(const [i,j] of IK_CIZ){const x=v.L[i], y=v.L[j]; b.strokeStyle='rgba(0,0,0,.55)'; b.lineWidth=4*u; b.beginPath(); b.moveTo(x.x,x.y); b.lineTo(y.x,y.y); b.stroke(); b.strokeStyle='#fff'; b.lineWidth=2*u; b.stroke();}
+  for(const i of IK_NOK){if(!i)continue; const x=v.L[i], z=x.v<.3&&!x.tas; b.fillStyle=z?'rgba(255,255,255,.35)':i%2?'#f59e0b':'#0ea5e9'; b.strokeStyle='#fff'; b.lineWidth=1.5*u; b.beginPath(); b.arc(x.x,x.y,5*u,0,7); b.fill(); b.stroke();}
+  if(p!=null){const x=v.L[p], S2=K.w*.32, src=S2/3, lx=x.x<K.x+K.w/2?K.x+K.w-S2-6*u:K.x+6*u, ly=K.y+6*u, g=ikCiz.t=ikCiz.t||document.createElement('canvas'); g.width=g.height=Math.ceil(S2*sc); const m=g.getContext('2d'); m.scale(sc,sc); m.fillStyle='#000'; m.fillRect(0,0,S2,S2); m.drawImage(v.img,(x.x-src/2)*(v.img.naturalWidth||v.w)/v.w,(x.y-src/2)*(v.img.naturalHeight||v.h)/v.h,src*(v.img.naturalWidth||v.w)/v.w,src*(v.img.naturalHeight||v.h)/v.h,0,0,S2,S2);
+    b.save(); b.beginPath(); b.arc(lx+S2/2,ly+S2/2,S2/2,0,7); b.clip(); b.drawImage(g,lx,ly,S2,S2); b.strokeStyle='#fff'; b.lineWidth=1.5*u; b.beginPath(); b.moveTo(lx+S2/2-12*u,ly+S2/2); b.lineTo(lx+S2/2+12*u,ly+S2/2); b.moveTo(lx+S2/2,ly+S2/2-12*u); b.lineTo(lx+S2/2,ly+S2/2+12*u); b.stroke(); b.restore(); b.strokeStyle='#fff'; b.lineWidth=2.5*u; b.beginPath(); b.arc(lx+S2/2,ly+S2/2,S2/2,0,7); b.stroke();}
+}
+function ikGoster(){
+  const v2=!!IK.V[1]; $('#ikIki').hidden=!v2; $('#ikBasla').hidden=v2; $('#ikKul').hidden=$('#ikBaska').hidden=!v2; if(!v2){$('#ikSon').innerHTML=''; return;}
+  [0,1].forEach(q=>ikCiz(q)); const s=IK.sonuc=ikHesap(), W=[];
+  if(!s)W.push('<b>Could not be calculated.</b> Shoulders and hips must be visible in both frames.');
+  else{
+    if(s.yon<IK_YON)W.push(`<b>The two frames were taken from nearly the same direction</b> (about ${s.yon}°). Take one from the side and one from the front or back.`);
+    if(IK.V.some(ikTers))W.push('<b>Left and right may be swapped.</b> Blue points should be on the person\'s own right; if not, use the button under that frame to swap them.');
+    if(s.art>ikArt())W.push('<b>The two frames may not show the same posture.</b> Are they from the same moment, are the points on the right joints?');
+  }
+  const D=k=>ANG.find(d=>d.k===k).n, y=x=>x==null?'—':Math.round(x)+'°';
+  $('#ikSon').innerHTML=(W.length?'<div class="pwarn">'+W.map(x=>'<div>'+x+'</div>').join('')+'</div>':'')+(s?`<table class="ikT"><thead><tr><th>Angle</th><th>One frame</th><th>Two angles</th></tr></thead><tbody>${IK_ACI.map(k=>`<tr><td>${D(k)}</td><td>${y(s.tek[k])}</td><td><b>${y(s.a[k])}</b>${s.pm&&s.pm[k]?` <span class="muted">± ${s.pm[k]}°</span>`:''}</td></tr>`).join('')}</tbody></table><p class="sub">${IK.onay?'±: how much the angle moves if the points are off by 1.5 cm.':'The points have not been checked yet: the average of the two-angle and one-frame readings is shown. The real gain comes once you check the points.'} The angle between the two frames is about ${s.yon}°.</p>`:'');
+  $('#ikKul').disabled=!s||s.yon<IK_YON||s.art>2*ikArt();
+}
+async function ikAc(){
+  if(!cur||!imgEl||cur.sample){toast('Open your own photo or video first.');return;}
+  const D=$('#ikDlg'); IK={V:[],right:cur.side!=='sol',onay:false,sonuc:null}; $('#ikOnay').checked=false; ikGoster(); D.showModal();
+}
+async function ikIkinci(f){
+  if(!f||!IK)return; const I=IK, b=$('#ikSec'), d=$('#ikDur'); b.disabled=$('#ikBaska').disabled=true; d.textContent='Finding points…';
+  try{
+    const url=URL.createObjectURL(f), im=new Image(); try{await new Promise((ok,no)=>{im.onload=ok; im.onerror=no; im.src=url;});}catch(e){toast('This file could not be opened as a photo.'); return;}finally{URL.revokeObjectURL(url);}
+    const im2=new Image(); im2.src=frameFrom(im,im.naturalWidth,im.naturalHeight); await im2.decode();
+    if(!cur.side){const d0=await detectPose(imgEl,'',true); if(d0)I.right=d0.right;}
+    const yan=I.right?'sag':'sol', A=I.V[0]||await ikOku(imgEl,yan), B=await ikOku(im2,yan); if(I!==IK)return;
+    if(!A||!B){toast(A?'No person was found in the second photo.':'No person was found in the first frame.'); return;}
+    // Kullanıcının ilk karede elle koyduğu noktalar korunur
+    if(!I.V[0])for(const k in IK_K){const p=cur.points[k], q=A.L[IK_K[k]+(I.right?1:0)]; if(p&&Math.hypot(p.x-q.x,p.y-q.y)>2){q.x=p.x; q.y=p.y; if(cur.pointsEdited||!cur.auto)q.tas=1;}}
+    I.V=[A,B]; I.onay=false; $('#ikOnay').checked=false; d.textContent=''; ikGoster();
+  }catch(e){toast(poseHata());}
+  finally{b.disabled=$('#ikBaska').disabled=false; d.textContent=''; $('#ikDos').value='';}
+}
+$('#ikBtn').onclick=ikAc; $('#ikX').onclick=()=>$('#ikDlg').close(); $('#ikSec').onclick=$('#ikBaska').onclick=()=>$('#ikDos').click(); $('#ikDos').onchange=e=>ikIkinci(e.target.files[0]);
+$('#ikDlg').addEventListener('close',()=>{IK=null; [0,1].forEach(q=>{const c=$('#ikC'+q); c.width=c.height=1;});});
+$('#ikOnay').onchange=e=>{if(!IK)return; IK.onay=e.target.checked; ikGoster();};
+$$('[data-iksw]').forEach(b=>b.onclick=()=>{const v=IK&&IK.V[+b.dataset.iksw]; if(!v)return; for(let i=7;i<33;i+=2){[v.L[i],v.L[i+1]]=[v.L[i+1],v.L[i]]; [v.W[i],v.W[i+1]]=[v.W[i+1],v.W[i]];} ikGoster();});
+[0,1].forEach(q=>{const c=$('#ikC'+q); let k=null; const yer=e=>{const r=c.getBoundingClientRect(), v=IK.V[q]; return {x:v.k.x+clamp((e.clientX-r.left)/r.width,0,1)*v.k.w,y:v.k.y+clamp((e.clientY-r.top)/r.height,0,1)*v.k.h};};
+  c.addEventListener('pointerdown',e=>{const v=IK&&IK.V[q]; if(!v)return; const p=yer(e); let bd=26*v.k.w/c.clientWidth; k=null; for(const i of IK_NOK){if(!i)continue; const d=Math.hypot(v.L[i].x-p.x,v.L[i].y-p.y); if(d<bd){bd=d; k=i;}} if(k==null)return; c.setPointerCapture(e.pointerId); e.preventDefault(); $('#ikAd'+q).textContent=ikAd(k); ikCiz(q,k);});
+  c.addEventListener('pointermove',e=>{if(k==null||!IK)return; Object.assign(IK.V[q].L[k],yer(e),{tas:1}); ikCiz(q,k);});
+  const son=()=>{if(k==null)return; k=null; if(IK)ikGoster();}; c.addEventListener('pointerup',son); c.addEventListener('pointercancel',son);
+  // Noktaya basılmadıysa parmak sayfayı kaydırır; noktaya basıldıysa kaydırma durur (pointerdown önce gelir)
+  c.addEventListener('touchstart',e=>{if(k!=null)e.preventDefault();},{passive:false});});
+$('#ikKul').onclick=()=>{const s=IK&&IK.sonuc; if(!s||!cur)return; cur.iki={a:s.a,ek:s.ek,yon:s.yon,onay:IK.onay?1:0,...(s.art>ikArt()?{uy:1}:{}),...(s.pm?{pm:s.pm}:{})}; if(!cur.side){cur.side=IK.right?'sag':'sol'; $('#pSide').value=cur.side;} delete cur.oneriYok; $('#ikDlg').close(); updateAll(); toast('Precise measurement is in use.');};
+$('#ikKaldir').onclick=()=>{if(cur){delete cur.iki; updateAll();}};
+$('#pSide').addEventListener('change',ikSil);
 // Yalnız seçilen yöntemin açıları, gözlemleri ve sonucu görünür.
 function setMethod(){const M=(cur&&workM(cur.adj))||'reba';
   $$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==M); $$('#workCard [data-m]').forEach(e=>e.hidden=!e.dataset.m.split(' ').includes(M));
@@ -2518,7 +2665,7 @@ cv.addEventListener('pointerdown',e=>{if(pstep!==3&&!SC.p)return;
   if(!activeKey&&near&&miss)toast(PTS.find(x=>x.k===near).n+' point was moved. '+PTS.find(x=>x.k===miss).n+': tap a little further away or pick it from the chips above.');
   // Var olan nokta taşınıyorsa düzeltme sayılır: önceki yer ve önceki sonuç saklanır, bırakınca fark gösterilir.
   corr=cur.points[drag]?{k:drag,pt:{...cur.points[drag]},r:postureCompute(cur)}:null;
-  delete cur.kararsiz; delete cur.zor; delete cur.sapan; if(cur.a3){if(cur.oran!=null)A3_NOKTA[drag].forEach(k=>delete cur.a3[k]); else {delete cur.a3; delete cur.yan;}} // taşınan noktaya bağlı açılar çizimden okunur
+  ikSil(); delete cur.kararsiz; delete cur.zor; delete cur.sapan; if(cur.a3){if(cur.oran!=null)A3_NOKTA[drag].forEach(k=>delete cur.a3[k]); else {delete cur.a3; delete cur.yan;}} // taşınan noktaya bağlı açılar çizimden okunur
   if(cur.auto)cur.pointsEdited=true; // raporda "otomatik, kontrol edilmedi" uyarısı kalkar (GH-007)
   cur.points[drag]=p; dragPos=p; cv.setPointerCapture(e.pointerId); e.preventDefault(); reqDraw(); updateScores();
 });
@@ -2642,14 +2789,16 @@ function updateScores(){
   {const el=$('#otoOz'), f=cur.auto?otoFark(S.records):{n:0,a:[]}; el.hidden=f.n<5||!f.a.length; if(!el.hidden)el.textContent='Automatic reading in your frames: you corrected points in '+f.n+' frames. Average difference in the angles you corrected: '+f.a.map(x=>x.n+' '+x.ort+'°').join(', ')+'.';}
   { const el=$('#gozOneri'), h=gozOneri(cur).filter(o=>M!=='owas'||o.k!=='uaAbd').map(o=>`<div style="margin:0 0 8px"><b>${o.ad}?</b> ${o.aci!=null?`(about ${o.aci}°, estimated from the picture)`:'(estimated from the picture)'}. Do you see it too?<div class="row" style="margin-top:6px"><button type="button" class="small" data-onevet="${o.k}">Yes, tick it</button><button type="button" class="small" data-onhayir="${o.k}">No</button></div></div>`).join('');
     if(el&&el._h!==h){el._h=h; el.innerHTML=h;} }
-  if(pstep===3||pstep===5||SC.p){
+  {const h=cur.iki, e=$('#ikKart'); e.hidden=!imgEl||!!cur.sample||!!SC.p; $('#ikKaldir').hidden=!h; $('#ikBtn').textContent=h?'Measure again':'Add a frame from a second angle';
+    $('#ikNot').textContent=h?(h.onay?'Angles solved from two directions, points checked.':'Angles read from two directions; points not checked.')+(h.uy?' The two frames do not fully match; check that they show the same moment.':''):'Upper arm, elbow and neck are the least accurate angles in a single photo. A photo of the same posture from a second angle corrects them.';}
+  if(!cur.iki&&(pstep===3||pstep===5||SC.p)){
     if(cur.kararsiz)W.push('<b>The person could not be found reliably in this frame.</b> Points may be on another person or an object. Check all of them; if needed, crop the frame so only this person is left.');
     else if(cur.zor)W.push('<b>The person was only found on a second attempt.</b> Check every point.');
     (cur.sapan||[]).forEach(x=>W.push(`<b>${x.k==='trunk'?'Trunk':'Upper arm'} angle is uncertain.</b> Two separate measurements disagree: ${x.a}° and ${x.b}°. Check the points.`));
     if(cur.auto&&r.a.trunk<GERI_SUPHE)W.push('<b>The trunk came out leaning back '+Math.round(-r.a.trunk)+'°.</b> This is rare at work. If the person faces the other way, change the direction in the Angles step.');
   }
-  if(pstep===3||SC.p){
-    if(cur.a3&&cur.yan===false)W.push(cur.oran>=EGIM_ORAN?'<b>The person is seen from the front.</b> From here the upper arm angle is off by 16° on average (7° from the side) and the score may come out low. Use a side-view frame if you have one.':'<b>The person is seen at an angle.</b> From here the upper arm angle is off by 12° on average (7° from the side) and the score may come out low. Use a side-view frame if you have one.');
+  if(!cur.iki&&(pstep===3||SC.p)){
+    if(cur.a3&&cur.yan===false)W.push(cur.oran>=EGIM_ORAN?'<b>The person is seen from the front.</b> From here the upper arm angle is off by 16° on average (5° from the side) and the score may come out low. Use a side-view frame if you have one, or add a frame from a second angle.':'<b>The person is seen at an angle.</b> From here the upper arm angle is off by 12° on average (5° from the side) and the score may come out low. Use a side-view frame if you have one, or add a frame from a second angle.');
     if(cur.auto)W.push('<b>Points were found automatically.</b> Check their positions; hand, wrist and ear drift most often.');
   }
   if(pstep===5||SC.p){
@@ -3161,6 +3310,7 @@ function recInputs(rec){
   if(rec.type==='posture'){
     const pc=postureCompute(rec), j=rec.adj, out=[{l:'Work type',v:j.work?workN(j.work):'—'},{sec:'Angles'}];
     ANG.filter(d=>usesAng(pc.m,d.k)).forEach(d=>{const v=pc.a[d.k]; out.push({l:d.n+' angle',v:v==null?'—':Math.round(v)+'°'+(rec.ov&&rec.ov[d.k]!=null?(rec.est&&rec.est[d.k]?' (estimated by eye)':rec.kop&&rec.kop[d.k]?' (from previous analysis)':' (manual)'):'')});});
+    if(rec.iki){const p=rec.iki.pm||{}, x=ANG.filter(d=>usesAng(pc.m,d.k)&&Number.isFinite(p[d.k])).map(d=>d.n+' ±'+p[d.k]+'°').join(', '); out.push({l:'Measurement',v:'From two angles, '+(rec.iki.onay?'points checked':'points not checked')+(rec.iki.uy?', the two frames do not fully match':'')+(x?' ('+x+')':'')});}
     out.push({l:'Direction the person faces',v:rec.facing>0?'Right':'Left'},{sec:'Observations'},
       {l:'Load / force',v:(+j.loadKg||0)+' kg'},{l:'Coupling',v:CPL[+j.coupling]||'—'},{l:'Legs',v:LEGL[j.legMode]||'—'});
     const fl=Object.keys(ADJ_LBL).filter(k=>j[k]).map(k=>ADJ_LBL[k]);
@@ -4357,7 +4507,7 @@ function pdfReport(stIds){
           {columns:[a.ver.phB?{width:170,stack:[{image:a.ver.phB,width:160},{text:'Before: '+a.before.n+' '+a.before.txt,fontSize:8}]}:{width:170,text:''},a.ver.phA?{width:170,stack:[{image:a.ver.phA,width:160},{text:'After'+(vm&&vm.s?': '+vm.s.n+' '+vm.s.txt:''),fontSize:8}]}:{width:170,text:''},{width:'*',text:condText(a),fontSize:8,color:'#57534e'}],columnGap:10,unbreakable:true});});}}
     // yöntemler ve onay
     // Denetim GH-007: her yöntemin sınırı raporda; otomatik bulunup elle dokunulmamış duruş noktaları ayrıca belirtilir.
-    const otoKontrolsuz=recs.filter(r=>r.type==='posture'&&r.auto&&!r.pointsEdited).length;
+    const otoKontrolsuz=recs.filter(r=>r.type==='posture'&&r.auto&&!r.pointsEdited&&!(r.iki&&r.iki.onay)).length;
     content.push(H(N()+'Methods and approval'),{ul:types.flatMap(t=>t==='posture'?['reba','rula','owas']:[t]).filter((v,i,a)=>a.indexOf(v)===i).map(k=>LIBK[k]?{text:[{text:`${LIBK[k].n} — ${LIBK[k].full}`},...(LIBK[k].lim?[{text:'\nLimitation: '+LIBK[k].lim,color:'#67706b'}]:[])]}:typeName(k)),fontSize:9},
       ...(otoKontrolsuz?[{text:[{text:'Automatic points: ',bold:true},`Joint points found by an AI model (MediaPipe Pose) and not corrected by hand: ${cnt(otoKontrolsuz,'posture records')}. The model can drift at the hand, wrist and ear; these scores should not be treated as final until the assessor has checked them.`],fontSize:9,color:'#9a3412',margin:[0,6,0,0]}]:[]),
       {text:[{text:'Rules: ',bold:true},ruleLines(site.id).join(' · ')+'.'],fontSize:8.5,margin:[0,6,0,0]},
@@ -4717,7 +4867,8 @@ const HELP=[
  {id:'exposure',t:'Daily exposure',b:`<p>When you enter the tasks’ durations per shift (min), the workstation card shows the shift profile: each task’s share of the shift, the time-weighted share of high-risk postures (REBA and OWAS) and a sub-activity table for the other methods. Tasks without a duration are weighted equally, and the screen says so.</p>`},
  {id:'limits',t:'Reading the results correctly: limits and points to watch',b:`<ul>
   <li><b>One frame, one moment:</b> REBA and RULA score a momentary posture. To represent a task, save the most demanding moment and the most frequent or longest-held posture separately; the workstation card shows the worst value.</li>
-  <li><b>Angles measured from images:</b> If the camera is not side-on and perpendicular, angles deviate. On real videos with multi-camera measurements (two people, squatting and walking, 805 frames), the automatic trunk angle was off by 4–5° on average; the upper arm by 7° from the side, 12° from an oblique view and 16° from the front. This has not been measured at a workplace. In test frames with known angles, REBA was off by 1 point on average from the side and 1.4 points from the front or at an angle, mostly on the low side. The neck angle was off by 8° on average in these frames. In 81 frames of real people from 23 videos, a quarter of upright necks read above 10°, and two thirds of the clear twists were flagged. The program usually doesn’t see slight twists and slight side bends; look at the photo and tick them even if it doesn’t ask. Angles close to a threshold that changes the score are marked “borderline”; check them with a goniometer.</li>
+  <li><b>If you need a more accurate angle: precise measurement.</b> In the Angles step, use “Add a frame from a second angle” to provide a second photo of the same posture; one from the side, one from the front or back. The program solves the three-dimensional posture from the joints in both frames. In generated postures with known angles, with points placed within 1–2 cm, the trunk was off by 2° on average, the upper arm by 4–7°, the neck by 3–6° and the knee by 3–6°; this has not been measured at a real workplace. The wrist angle is read from the single frame. If the two frames do not show the same moment the result is wrong; the program warns you but cannot always catch it.</li>
+  <li><b>Angles measured from images:</b> If the camera is not side-on and perpendicular, angles deviate. On real videos with multi-camera measurements (two people, squatting and walking, 805 frames), the automatic trunk angle was off by 4–5° on average; the upper arm by 5° from the side, 12° from an oblique view and 16° from the front. This has not been measured at a workplace. In test frames with known angles, REBA was off by 1 point on average from the side and 1.4 points from the front or at an angle, mostly on the low side. The neck angle was off by 8° on average in these frames. In 81 frames of real people from 23 videos, a quarter of upright necks read above 10°, and two thirds of the clear twists were flagged. The program usually doesn’t see slight twists and slight side bends; look at the photo and tick them even if it doesn’t ask. Angles close to a threshold that changes the score are marked “borderline”; check them with a goniometer.</li>
   <li><b>What the image can’t show:</b> Load weight, twisting, side bending, arm abduction and wrist deviation are not visible from the side. If you don’t mark them under Observations, the score comes out low.</li>
   <li><b>Scope of the methods:</b> Methods such as NIOSH, RULA and REBA were developed for healthy adult workers. For young, pregnant or breastfeeding, disabled workers or those with complaints, limits should be kept lower; assess with the occupational physician.</li>
   <li><b>Methods don’t replace each other:</b> REBA is for the whole body, RULA for the upper limb, NIOSH for lifting, OCRA for repetitive work. If a job has several risks, use the suitable method for each; the Guide shows which are needed.</li>
@@ -4798,7 +4949,7 @@ load(); S.records=S.records.filter(r=>r.type==='posture'||FORMS[r.type]); ensure
   $('#fMini').onclick=()=>{const m=$('#fMini'); (m.dataset.sc?$('#fScen'):$('#fResult')).scrollIntoView({behavior:'smooth',block:m.dataset.sc?'start':'center'});};
   addEventListener('resize',()=>updMini());
 })();
-window.__durus={otoFark,aciSvg,aciBolge,postureCompute,primary,FORMS,ADJ0,migrateAdj,S,get cur(){return cur;},_poz:{loadPose,pozBul,pozZorla,pozAkla,ZOR_DENEME}};
+window.__durus={ikCoz,ikGor,ikIkinci,get ik(){return IK;},otoFark,aciSvg,aciBolge,postureCompute,primary,FORMS,ADJ0,migrateAdj,S,get cur(){return cur;},_poz:{loadPose,pozBul,pozZorla,pozAkla,ZOR_DENEME}};
 go(location.hash.slice(1)||'home');
 })();
 

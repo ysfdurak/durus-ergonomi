@@ -335,6 +335,38 @@ olarak yalnız vücut noktaları veriliyor, video ve işaretleyici verisi yok. D
 - **Sınır:** doğru cevap da aynı nokta modelinin beş yönünden geliyor; modelin her yönde aynı yaptığı hatayı göremez. Bunun için işaretleyici verisi gerekir.
   Diz için "yalnız önden" kuralı OpenCap'e bakılarak seçildi, o satır bu yüzden biraz iyimserdir.
 
+### Hassas ölçüm: iki yönden üç boyutlu çözüm (29 Aralık 2026, 2.0.27)
+
+İlk denemede her açı, daha iyi göründüğü kareden alınmıştı; kazanç çıkmadı. Bu kez iki kare **birlikte** çözülüyor: aynı eklem iki resimde nerede
+görünüyorsa, uzayda ikisini de sağlayan tek bir yer vardır. Bu, haritacıların iki noktadan bakıp üçüncünün yerini bulmasıyla aynı iştir (nirengi).
+
+**Ne biliniyor, ne aranıyor?** Bilinen: 15 noktanın iki resimdeki yeri. Aranan: eklemlerin üç boyutlu yeri ile iki kameranın uzaklığı, yönü, eğimi ve
+merceği. Bilinen az olduğu için ipuçları eklenir: sağ ve sol kemikler eşit boydadır, kamera çoğunlukla düz tutulur, modelin derinlik tahmini yaklaşık doğrudur.
+`ikCoz` bunların hepsine en az ters düşen duruşu en küçük kareler yöntemiyle bulur (tek çözüm yaklaşık 25 ms, cihazda).
+
+| Ortalama hata | Tek kare (yandan olan) | İki yön, noktalar otomatik | İki yön, noktalar 1 cm içinde | 2 cm içinde |
+|---|---|---|---|---|
+| Gövde | 5,0° | 4,4° | 1,9° | 2,4° |
+| Üst kol | 13,6° | 11,7° | 4,4° | 7,2° |
+| Dirsek | 12,4° | 11,1° | 5,8° | 9,4° |
+| Boyun | 6,9° | 7,1° | 3,3° | 6,0° |
+| Diz | 6,6° | 7,1° | 2,9° | 6,1° |
+
+Üretilmiş, açısı bilinen duruşlar; ilk iki sütun 1475 çift, son ikisi yön farkı 60–120° olan 439 çift. Son iki sütunda noktanın elle konması benzetildi: doğru yere
+rastgele kayma eklendi. Gerçek kişide (OpenCap, bir kişi, 511 eşzamanlı çift) otomatik noktayla dirsek 11,6° → 8,5°, diz 7,9° → 6,0°, üst kol 7,7° → 6,3° oldu; gövde aynı kaldı.
+
+- **Neden "noktaları kontrol ettim" kutusu var?** Kazancın çoğu noktanın doğru yerde olmasından geliyor. Kutu işaretlenmeden iki yönün ve tek karenin ortası kullanılır.
+- **± nereden geliyor?** Noktalar 1,5 cm sarsılıp altı kez yeniden çözülür. Üretilmiş 231 çiftte bu yayılım gerçek hatayla aynı büyüklükte çıktı (gövde 3,6° / 2,6°, üst kol 7,2° / 6,7°).
+- **Neden 45°'den yakın iki yön kabul edilmiyor?** İki göz birbirine yaklaştıkça derinlik görünmez olur; 30–60° arasında üst kol hatası 4°'den 8°'ye çıkıyor.
+- **"Uyuşmuyor" uyarısı neyi kaçırır?** Aynı anın karelerinin %95'i eşiğin altında kalıyor, ama farklı duruşların yarıya yakını da. Uyarı çıkmaması doğruluk kanıtı değildir.
+- **Neden ikinci fotoğraf saklanmıyor?** Hesap için gerekmiyor; saklanan her fotoğraf korunması gereken kişisel veridir.
+- **Bilek** çözüme girmedi: el noktaları iki yönde tutmuyor, hata 12°'nin altına inmedi.
+- **Eşzamanlılık dersi:** ilk ölçüm kötü çıktı (üst kol 18°). Sebep yöntem değildi: kameralar aynı anda başlamamıştı, aynı sıradaki kareler farklı anlardı. Kayma düzeltilince
+  üst kol 6–7°'ye indi. Kullanıcıya "duruşu tutsun ya da iki kişi aynı anda çeksin" denmesi bundan.
+
+**Üst kolda yana yakın çekim:** omuz genişliğinin görünen payı 0,25–0,5 arasındaysa 2B ile 3B'nin ortası alınır. Üç ayrı veride de iyileştirdi: OpenCap 8,2° → 4,7°, üretilmiş kare
+13,1° → 11,1°, SyncMMH 15,4° → 14,2°. Aynı tarama gövde, dirsek, diz ve bilekte yapıldı; bugünkü paylar zaten en iyisine yakın çıktı, değişmedi.
+
 **İşyerinde doğruluk:** açık bir işyeri verisi bulunamadı. Yerine kullanıcının kendi düzeltmesi ölçü oldu: nokta bulununca açılar kayda yazılır (`oto`), nokta
 taşınınca fark hesaplanır. Yalnız düzeltilen açı sayılır, dokunulmayan kare "doğru" sayılmaz; bu yüzden sayı bütün karelerin ortalama hatası değildir.
 
@@ -350,7 +382,7 @@ açılarla ve gerçek eklerle hesaplanan REBA puanından ortalama fark (yük 0, 
 | Yalnız önden | 1,42 | 1,38 |
 | Yalnız çaprazdan | 1,43 | 1,35 |
 
-**Karar:** ikinci fotoğraf eklenmedi; kullanıcıya iş çıkarıyor, puanı iyileştirmiyor. Asıl kayıp önden ve çaprazdan çekimde ve hata çoğunlukla
+**Karar (o gün):** ikinci fotoğraf eklenmedi; açıları yönlere paylaştırmak puanı iyileştirmiyordu. Aynı gün başka bir yöntemle yeniden ele alındı: "Hassas ölçüm" bölümü. Asıl kayıp önden ve çaprazdan çekimde ve hata çoğunlukla
 düşük yönde. Bu yüzden özellik yerine uyarı kondu.
 
 **Ölçerken çıkan hata (2.0.26'da ağ bunun yerini aldı):** "Gövde yana eğik görünüyor" sorusu 3B okumaya dayanıyordu. Bu okuma eğik kişilerin yandan %18'ini, önden %8'ini
