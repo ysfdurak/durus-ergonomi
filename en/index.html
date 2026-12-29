@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-3iEJq8U71uVwcQXFs0sCMuNBHtaQ7GZdfhlyb4t3MrQ=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-KAc3mi6UcqWVl7//rO+zB2cgp9JY9omtvS08LULr57s=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -113,6 +113,13 @@ button.small{min-height:36px;padding:4px 10px;font-size:13px}
 
 /* duruş */
 .drop{border:2px dashed var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.cekim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:640px;margin:0 auto 14px}
+.cekim figure{margin:0;font-size:13px;line-height:1.35;color:var(--muted)}
+.cekim img{display:block;width:100%;height:auto;border-radius:10px;border:2px solid var(--line);margin-bottom:6px}
+.cekim b{display:block;color:var(--ink)}
+.cekim .iyi img{border-color:var(--acc)}
+.cekim .iyi b{color:var(--acc)}
+#pSrc:has(#player:not([hidden])) .cekim{display:none}
 .drop.over{border-color:var(--acc);background:var(--acc2)}
 video{width:100%;max-height:60vh;background:#111;border-radius:12px;display:block}
 #seek{width:100%;margin:10px 0 4px;accent-color:var(--acc)}
@@ -609,6 +616,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
   </div>
   <div class="card" id="pSrc" hidden>
     <h2>Choose the frame <button class="linkbtn hl" data-help="posture">How?</button></h2>
+    <div class="cekim"><figure class="iyi"><img src="/ornek/cekim-yandan.webp" width="360" height="360" alt="A worker photographed from the side, visible from head to foot"><figcaption><b>✓ From the side</b> head to foot in view</figcaption></figure><figure class="kotu"><img src="/ornek/cekim-onden.webp" width="360" height="360" alt="The same posture, photographed from the front"><figcaption><b>✗ From the front</b> arm angle is read wrong</figcaption></figure><figure class="kotu"><img src="/ornek/cekim-kapali.webp" width="360" height="360" alt="The same posture, legs hidden behind boxes"><figcaption><b>✗ Blocked view</b> knee can't be read</figcaption></figure></div>
     <div class="drop" id="drop">
       <input type="file" id="fileIn" accept="video/*,image/*" hidden>
       <div class="row" style="justify-content:center">
@@ -779,6 +787,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
     <h2>Field record <button class="linkbtn hl" data-help="field">How?</button></h2>
     <p class="about">Capture what you see in the field quickly, analyse later at your desk. Photos stay on this device.</p>
     <div class="savebox" style="margin-top:8px"><div class="full ctxpick" id="sCtx"></div></div>
+    <div class="cekim"><figure class="iyi"><img src="/ornek/cekim-yandan.webp" width="360" height="360" alt="A worker photographed from the side, visible from head to foot"><figcaption><b>✓ From the side</b> head to foot in view</figcaption></figure><figure class="kotu"><img src="/ornek/cekim-onden.webp" width="360" height="360" alt="The same posture, photographed from the front"><figcaption><b>✗ From the front</b> arm angle is read wrong</figcaption></figure><figure class="kotu"><img src="/ornek/cekim-kapali.webp" width="360" height="360" alt="The same posture, legs hidden behind boxes"><figcaption><b>✗ Blocked view</b> knee can't be read</figcaption></figure></div>
     <div class="row" style="margin-top:10px"><button class="primary tel" id="sCamBtn">📷 Take a photo</button><button class="primary" id="sPhotoBtn">Choose photos</button><button id="sVidBtn">🎞 Grab frame from video</button></div>
     <p class="muted wvNot" hidden>If the gallery opens instead of the camera, open this page in your phone's browser (Chrome, Safari).</p><input type="file" id="sCam" accept="image/*" capture="environment" hidden><input type="file" id="sPhoto" accept="image/*" multiple hidden><input type="file" id="sVidIn" accept="video/*" hidden>
     <div id="sVidBox" hidden style="margin-top:10px"><video id="sVid" playsinline muted preload="auto" style="width:100%;max-height:50vh;background:#000;border-radius:10px"></video>
@@ -2669,6 +2678,7 @@ function updateScores(){
   if(pstep===3||pstep===5||SC.p){
     if(cur.kararsiz)W.push('<b>The person could not be found reliably in this frame.</b> Points may be on another person or an object. Check all of them; if needed, crop the frame so only this person is left.');
     else if(cur.zor)W.push('<b>The person was only found on a second attempt.</b> Check every point.');
+    if(cur.auto&&dizYok(cur,r))W.push('<b>The knee is not visible.</b> The leg is counted as straight; if the knee is bent, the score comes out too low. Enter the knee angle in the table.');
     (cur.sapan||[]).forEach(x=>W.push(`<b>${x.k==='trunk'?'Trunk':'Upper arm'} angle is uncertain.</b> Two separate measurements disagree: ${x.a}° and ${x.b}°. Check the points.`));
     if(cur.auto&&r.a.trunk<GERI_SUPHE)W.push('<b>The trunk came out leaning back '+Math.round(-r.a.trunk)+'°.</b> This is rare at work. If the person faces the other way, change the direction in the Angles step.');
   }
@@ -3301,8 +3311,10 @@ const VEH_K={wb:'Barrow',ht:'Sack truck',bin:'Waste bin',sw:'Cage cart',cont:'La
 // Çıktı tek başına okunur: örnek değerle ya da eksik açıyla hesaplanan kayıt bunu formun başlığında ve listelerde söyler.
 // Aralık 2026'dan önceki kayıtlarda iş türü sorulmuyordu; seçilene kadar yöntem de puan da yoktur.
 const isTuruYok=rec=>rec.type==='posture'&&!workM(rec.adj);
+// Otomatik okumada diz bulunamadıysa bacak düz sayılır; puan düşük çıkabilir, sessiz kalmasın (29 Aralık 2026). RULA dizi kullanmaz; oturan, diz çöken ve yürüyende diz açısı puanı değiştirmez.
+const dizYok=(rec,r)=>!!rec.auto&&!r.none&&r.a.kn==null&&(r.m==='reba'||r.m==='owas')&&/^stand/.test((rec.adj||{}).legMode||'stand2');
 function recUyari(rec){
-  const o=[]; if(rec.type==='posture'){const r=postureCompute(rec); if(rec.sample)o.push('EXAMPLE FRAME, not a real measurement'); if(!r.m)o.push('WORK TYPE NOT CHOSEN, no score given'); else if(r.miss.length&&!r.none)o.push('MISSING ANGLES: '+r.miss.join(', ')+' (counted as neutral; the score may be too low)');}
+  const o=[]; if(rec.type==='posture'){const r=postureCompute(rec); if(rec.sample)o.push('EXAMPLE FRAME, not a real measurement'); if(!r.m)o.push('WORK TYPE NOT CHOSEN, no score given'); else if(r.miss.length&&!r.none)o.push('MISSING ANGLES: '+r.miss.join(', ')+' (counted as neutral; the score may be too low)'); if(dizYok(rec,r))o.push('KNEE NOT VISIBLE (leg counted as straight, score may be too low)');}
   else if((rec.ornek||[]).length)o.push('CONTAINS EXAMPLE VALUES, not a real measurement');
   return o.join(' · ');
 }

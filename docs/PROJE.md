@@ -335,6 +335,22 @@ olarak yalnız vücut noktaları veriliyor, video ve işaretleyici verisi yok. D
 - **Sınır:** doğru cevap da aynı nokta modelinin beş yönünden geliyor; modelin her yönde aynı yaptığı hatayı göremez. Bunun için işaretleyici verisi gerekir.
   Diz için "yalnız önden" kuralı OpenCap'e bakılarak seçildi, o satır bu yüzden biraz iyimserdir.
 
+### Çekim bilgisi neden fotoğraftan önce? (29 Aralık 2026, 2.0.28)
+
+Program "kişi önden görünüyor" uyarısını fotoğraf açıldıktan sonra veriyordu. O sırada kullanıcı çoğu kez sahadan ayrılmıştır, yeniden çekemez. Bilgi artık "Kareyi seç" ekranında
+ve saha kaydında, düğmelerin üstünde duruyor. Üç resim aynı kişi ve aynı duruştur; yalnız kamera ya da engel değişir. Programın bu üç resmi okuması:
+
+| Resim | Üst kol | Diz | Ne oluyor |
+|---|---|---|---|
+| Yandan | 39° | 30° | Karşılaştırmanın temeli |
+| Önden | 11° | 22° | Kol neredeyse sarkıyor görünüyor |
+| Önü kapalı | 44° | okunamadı | Bacak düz sayılıyordu, uyarı yoktu |
+
+- **Üçüncü resim bir hatayı ortaya çıkardı:** eksik açı listesi dizi bilerek dışarıda bırakıyordu; diz bulunamayınca bacak sessizce düz sayılıyordu. `dizYok` artık REBA ve OWAS'ta, ayakta duran
+  kişide ekranda ve raporda söyler. RULA diz açısını kullanmaz; oturan, diz çöken ve yürüyen kişide de sorulmaz.
+- **Neden gerçek fotoğraf değil?** Aynı anı iki yönden gösteren, yüzü açık olmayan ve yayımlama izni belli bir fotoğraf yoktu. Resimler Microsoft Rocketbox (MIT) kişisiyle üretildi; toplam 16 KB,
+  çevrimdışı da görünür.
+
 ### Kullanıcı düzeltince açı neden bozuluyordu? (29 Aralık 2026, 2.0.27)
 
 Kullanıcı noktayı taşıyınca o noktaya bağlı açılar yalnız çizimden okunuyordu. Yandan bu doğrudur. Önden ise çizimde derinlik yoktur: kameraya uzanan kol

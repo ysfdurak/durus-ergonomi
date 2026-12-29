@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-XKRvlTYkq5M1x8YHA6OBZzU5lTOurTFyrPiIFj63pIg=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-bmzUvKfsHDn4fua6DIPrk2qK09Y01Ufz/AWo2cp/0Gc=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -113,6 +113,13 @@ button.small{min-height:36px;padding:4px 10px;font-size:13px}
 
 /* duruş */
 .drop{border:2px dashed var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.cekim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:640px;margin:0 auto 14px}
+.cekim figure{margin:0;font-size:13px;line-height:1.35;color:var(--muted)}
+.cekim img{display:block;width:100%;height:auto;border-radius:10px;border:2px solid var(--line);margin-bottom:6px}
+.cekim b{display:block;color:var(--ink)}
+.cekim .iyi img{border-color:var(--acc)}
+.cekim .iyi b{color:var(--acc)}
+#pSrc:has(#player:not([hidden])) .cekim{display:none}
 .drop.over{border-color:var(--acc);background:var(--acc2)}
 video{width:100%;max-height:60vh;background:#111;border-radius:12px;display:block}
 #seek{width:100%;margin:10px 0 4px;accent-color:var(--acc)}
@@ -609,6 +616,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
   </div>
   <div class="card" id="pSrc" hidden>
     <h2>Kareyi seç <button class="linkbtn hl" data-help="posture">Nasıl?</button></h2>
+    <div class="cekim"><figure class="iyi"><img src="/ornek/cekim-yandan.webp" width="360" height="360" alt="Yandan çekilmiş, baştan ayağa görünen bir çalışan"><figcaption><b>✓ Yandan</b> baştan ayağa görünsün</figcaption></figure><figure class="kotu"><img src="/ornek/cekim-onden.webp" width="360" height="360" alt="Aynı duruş, önden çekilmiş"><figcaption><b>✗ Önden</b> kol açısı yanlış okunur</figcaption></figure><figure class="kotu"><img src="/ornek/cekim-kapali.webp" width="360" height="360" alt="Aynı duruş, bacaklar kolilerin arkasında"><figcaption><b>✗ Önü kapalı</b> diz okunamaz</figcaption></figure></div>
     <div class="drop" id="drop">
       <input type="file" id="fileIn" accept="video/*,image/*" hidden>
       <div class="row" style="justify-content:center">
@@ -779,6 +787,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
     <h2>Saha kaydı <button class="linkbtn hl" data-help="field">Nasıl?</button></h2>
     <p class="about">Sahada gördüğünü hızlıca topla, analizi sonra masada yap. Fotoğraflar bu cihazda kalır.</p>
     <div class="savebox" style="margin-top:8px"><div class="full ctxpick" id="sCtx"></div></div>
+    <div class="cekim"><figure class="iyi"><img src="/ornek/cekim-yandan.webp" width="360" height="360" alt="Yandan çekilmiş, baştan ayağa görünen bir çalışan"><figcaption><b>✓ Yandan</b> baştan ayağa görünsün</figcaption></figure><figure class="kotu"><img src="/ornek/cekim-onden.webp" width="360" height="360" alt="Aynı duruş, önden çekilmiş"><figcaption><b>✗ Önden</b> kol açısı yanlış okunur</figcaption></figure><figure class="kotu"><img src="/ornek/cekim-kapali.webp" width="360" height="360" alt="Aynı duruş, bacaklar kolilerin arkasında"><figcaption><b>✗ Önü kapalı</b> diz okunamaz</figcaption></figure></div>
     <div class="row" style="margin-top:10px"><button class="primary tel" id="sCamBtn">📷 Fotoğraf çek</button><button class="primary" id="sPhotoBtn">Fotoğraf seç</button><button id="sVidBtn">🎞 Videodan kare al</button></div>
     <p class="muted wvNot" hidden>Kamera yerine galeri açılıyorsa sayfayı telefonun tarayıcısında (Chrome, Safari) aç.</p><input type="file" id="sCam" accept="image/*" capture="environment" hidden><input type="file" id="sPhoto" accept="image/*" multiple hidden><input type="file" id="sVidIn" accept="video/*" hidden>
     <div id="sVidBox" hidden style="margin-top:10px"><video id="sVid" playsinline muted preload="auto" style="width:100%;max-height:50vh;background:#000;border-radius:10px"></video>
@@ -2669,6 +2678,7 @@ function updateScores(){
   if(pstep===3||pstep===5||SC.p){
     if(cur.kararsiz)W.push('<b>Bu karede kişi güvenilir bulunamadı.</b> Noktalar başka bir kişiye ya da eşyaya konmuş olabilir. Hepsini kontrol et; gerekirse kareyi yalnız bu kişi kalacak şekilde kırp.');
     else if(cur.zor)W.push('<b>Kişi ancak ikinci denemede bulundu.</b> Noktaların hepsini kontrol et.');
+    if(cur.auto&&dizYok(cur,r))W.push('<b>Diz görünmüyor.</b> Bacak düz sayıldı; diz bükükse puan düşük çıkar. Diz açısını tabloya gir.');
     (cur.sapan||[]).forEach(x=>W.push(`<b>${x.k==='trunk'?'Gövde':'Üst kol'} açısı kesin değil.</b> İki ayrı ölçüm farklı çıktı: ${x.a}° ve ${x.b}°. Noktaları kontrol et.`));
     if(cur.auto&&r.a.trunk<GERI_SUPHE)W.push('<b>Gövde geriye '+Math.round(-r.a.trunk)+'° eğik çıktı.</b> İşte bu az görülür. Kişi ters yöne bakıyorsa Açılar adımında yönü değiştir.');
   }
@@ -3301,8 +3311,10 @@ const VEH_K={wb:'El arabası',ht:'Çuval arabası',bin:'Çöp konteyneri',sw:'Ka
 // Çıktı tek başına okunur: örnek değerle ya da eksik açıyla hesaplanan kayıt bunu formun başlığında ve listelerde söyler.
 // Aralık 2026'dan önceki kayıtlarda iş türü sorulmuyordu; seçilene kadar yöntem de puan da yoktur.
 const isTuruYok=rec=>rec.type==='posture'&&!workM(rec.adj);
+// Otomatik okumada diz bulunamadıysa bacak düz sayılır; puan düşük çıkabilir, sessiz kalmasın (29 Aralık 2026). RULA dizi kullanmaz; oturan, diz çöken ve yürüyende diz açısı puanı değiştirmez.
+const dizYok=(rec,r)=>!!rec.auto&&!r.none&&r.a.kn==null&&(r.m==='reba'||r.m==='owas')&&/^stand/.test((rec.adj||{}).legMode||'stand2');
 function recUyari(rec){
-  const o=[]; if(rec.type==='posture'){const r=postureCompute(rec); if(rec.sample)o.push('ÖRNEK KARE, gerçek ölçüm değil'); if(!r.m)o.push('İŞ TÜRÜ SEÇİLMEDİ, puan verilmedi'); else if(r.miss.length&&!r.none)o.push('EKSİK AÇI: '+r.miss.join(', ')+' (nötr sayıldı, puan düşük çıkabilir)');}
+  const o=[]; if(rec.type==='posture'){const r=postureCompute(rec); if(rec.sample)o.push('ÖRNEK KARE, gerçek ölçüm değil'); if(!r.m)o.push('İŞ TÜRÜ SEÇİLMEDİ, puan verilmedi'); else if(r.miss.length&&!r.none)o.push('EKSİK AÇI: '+r.miss.join(', ')+' (nötr sayıldı, puan düşük çıkabilir)'); if(dizYok(rec,r))o.push('DİZ GÖRÜNMÜYOR (bacak düz sayıldı, puan düşük çıkabilir)');}
   else if((rec.ornek||[]).length)o.push('ÖRNEK DEĞER İÇERİR, gerçek ölçüm değil');
   return o.join(' · ');
 }
