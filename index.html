@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-mmRDRD7EppMzW5JGVoV1Eyn2d9chYt4+cVKcS3AzoCY=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rwzzBVryckMtEjIggOjYPagv/X5kD+2uI5mPQV4WeWM=' 'sha256-ssdQ1SPw/3b1UD2SlXqlaltUeELGPHoS91WxAJ/+mdE=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomi Analiz Merkezi</title>
 <meta name="description" content="Videodan ve gözlemden ergonomi risk analizi: REBA, RULA, NIOSH kaldırma denklemi ve diğer yöntemler tek yerde, Excel ve PDF raporla. Kurulum ve hesap yok.">
@@ -2036,7 +2036,8 @@ function go(v,opt){
   window.scrollTo({top:0});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b){e.preventDefault(); go(b.dataset.go);}});
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(h!==view&&(VIEWS.includes(h)||h==='wizard'||h==='library'||h==='records'))go(h);});
+const ORNEK={'ornek-owas':'many','ornek-rula':'fixed','ornek-reba':'lift'};
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(ORNEK[h]){ornekAc(ORNEK[h]); return;} if(h!==view&&(VIEWS.includes(h)||h==='wizard'||h==='library'||h==='records'))go(h);});
 function startMethod(k){const g=LIBK[k].go; if(g[0]==='tasks')go('tasks',g[1]); else {if(cur&&cur.id)$('#cancelBtn').click(); if(!cur)workSel={reba:'move',rula:'fixed',owas:'many'}[k]||''; pstep=cur?pstep:1; go('posture'); toast('İş türünü onayla; yöntem ona göre seçilir.');}}
 
 /* =====================================================================
@@ -4821,12 +4822,15 @@ load(); S.records=S.records.filter(r=>r.type==='posture'||FORMS[r.type]); ensure
   setH(); try{new ResizeObserver(setH).observe(hdr);}catch(e){addEventListener('resize',setH);}
   addEventListener('scroll',()=>hdr.classList.toggle('scrolled',scrollY>4),{passive:true});
   // “1 dakikada örnekle dene”: örnek kare noktaları yerleşmiş ve puanlanmış olarak açılır (boş kare ve “Kulak noktasına dokun” yerine).
-  document.addEventListener('click',async e=>{if(!e.target.closest('[data-demo]'))return; e.preventDefault(); go('posture');
+  // Adresten de açılır (#ornek-owas, #ornek-rula, #ornek-reba): GitHub sayfası ve yazışmalar yöntemi arayan kişiyi doğrudan o yöntemin örneğine götürür.
+  const ILETI={lift:'Örnek hazır: kaldırma işi, REBA ile puanlandı. “İleri” ile gözlemlere ve sonuca geç.',fixed:'Örnek hazır: sabit istasyon, RULA ile puanlandı. “İleri” ile gözlemlere ve sonuca geç.',many:'Örnek hazır: çok sayıda duruş, OWAS ile puanlandı. “İleri” ile gözlemlere ve sonuca geç.'};
+  window.ornekAc=async is=>{go('posture');
     let im; try{im=await ornekKare(false);}catch(_){toast('Örnek kare yüklenemedi.'); return;}
-    workSel='lift'; startAnalysis(im,null,'örnek'); cur.sample=true;
+    workSel=is; startAnalysis(im,null,'örnek'); cur.sample=true;
     for(let i=0;i<50&&!(imgEl&&imgEl.complete&&imgEl.naturalWidth);i++)await new Promise(r=>setTimeout(r,40));
     await autoPoints();
-    toast('Örnek hazır: kaldırma işi, REBA ile puanlandı. “İleri” ile gözlemlere ve sonuca geç.');});
+    toast(ILETI[is]);};
+  document.addEventListener('click',e=>{if(!e.target.closest('[data-demo]'))return; e.preventDefault(); ornekAc('lift');});
   const fr=$('#fResult'); if(fr){
     try{new MutationObserver(()=>updMini()).observe(fr,{childList:true,subtree:true,characterData:true});}catch(e){}
     try{new IntersectionObserver(es=>{fResVisible=es[0].isIntersecting; updMini();}).observe(fr);}catch(e){}
@@ -4835,7 +4839,7 @@ load(); S.records=S.records.filter(r=>r.type==='posture'||FORMS[r.type]); ensure
   addEventListener('resize',()=>updMini());
 })();
 window.__durus={otoFark,aciSvg,aciBolge,postureCompute,primary,FORMS,ADJ0,migrateAdj,S,get cur(){return cur;},_poz:{pozOku,loadPose,pozBul,pozZorla,pozAkla,ZOR_DENEME}};
-go(location.hash.slice(1)||'home');
+{const h=location.hash.slice(1); ORNEK[h]?ornekAc(ORNEK[h]):go(h||'home');}
 })();
 
 </script>

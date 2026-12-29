@@ -469,6 +469,16 @@ def test_ornek_yontemi_korur(b, base):
             r = pg.evaluate("[window.__durus.cur.adj.work,document.querySelector('#strip small').textContent]"); denetle(r == [w, m], f'{dil}: {w} → {m} ({r})')
         denetle(not pg._hatalar, f'{dil}: sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_ornek_adresten(b, base):
+    print('Örnek, adresteki yöntemle açılıyor: #ornek-owas, #ornek-rula, #ornek-reba (29 Aralık 2026)')
+    for dil, yol in (('tr-TR', ''), ('en-GB', 'en/')):
+        for h, w, m in (('ornek-owas', 'many', 'OWAS'), ('ornek-rula', 'fixed', 'RULA'), ('ornek-reba', 'lift', 'REBA')):
+            pg = yeni_sayfa(b, base + yol + '#' + h, 1280, 900, dil)
+            pg.wait_for_function("window.__durus.cur&&window.__durus.cur.sample&&document.querySelector('#toast').textContent.match(/OWAS|RULA|REBA/)", timeout=60000)
+            r = pg.evaluate("[window.__durus.cur.adj.work,document.querySelector('#strip small').textContent,Object.keys(window.__durus.cur.points).length>4,document.querySelector('#toast').textContent.includes('%s'),location.hash]" % m)
+            denetle(r == [w, m, True, True, '#posture'], f'{dil} #{h}: {r}')
+            denetle(not pg._hatalar, f'{dil} #{h}: sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_acisi_bilinen_kareler(b, base):
     print('Açısı bilinen kareler: otomatik açı hatası, açı birleştirme kuralı, nokta taşıma, ikinci ölçüm uyarısı (28 Aralık 2026)')
     pg = yeni_sayfa(b, base + '#posture', 1280, 900, 'tr-TR'); kl = os.path.join(KOK, 'tools', 'e2e', 'acili-kareler')

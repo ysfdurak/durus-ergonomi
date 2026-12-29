@@ -3355,6 +3355,8 @@
  "Ergonomi değerlendirmesi": "Ergonomic assessment",
  "--hh": "",
  "Örnek hazır: kaldırma işi, REBA ile puanlandı. “İleri” ile gözlemlere ve sonuca geç.": "Example ready: a lifting task scored with REBA. Use “Next” for the observations and the result.",
+ "Örnek hazır: sabit istasyon, RULA ile puanlandı. “İleri” ile gözlemlere ve sonuca geç.": "Example ready: a fixed-station task scored with RULA. Use “Next” for the observations and the result.",
+ "Örnek hazır: çok sayıda duruş, OWAS ile puanlandı. “İleri” ile gözlemlere ve sonuca geç.": "Example ready: many postures, scored with OWAS. Use “Next” for the observations and the result.",
  "/sw.js": "",
  "</body>\n</html>": ""
 }
