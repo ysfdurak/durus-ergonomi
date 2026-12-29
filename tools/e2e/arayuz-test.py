@@ -433,7 +433,7 @@ def test_makale_kareleri(b, base):
     # Gözlem önerisi: sorulur, onaylanmadan puana girmez
     pg.click('[data-work="fixed"]'); pg.set_input_files('#fileIn', os.path.join(KOK, 'ornek', 'kaldirma.jpg')); pg.wait_for_timeout(1200); pg.click('#autoBtn')
     pg.wait_for_function("Object.keys(window.__durus.cur.points||{}).length>0", timeout=60000)
-    pg.evaluate("()=>{const c=window.__durus.cur;Object.assign(c.a3,{twist:-32,side:4,abd:12});c.kararsiz=false;c.zor=false;c.oneriYok={};const x=document.querySelector('[data-adj=shock]');x.dispatchEvent(new Event('change'))}")
+    pg.evaluate("()=>{const c=window.__durus.cur;Object.assign(c.a3,{twist:-32,side:3,abd:12,ag:1});c.kararsiz=false;c.zor=false;c.oneriYok={};const x=document.querySelector('[data-adj=shock]');x.dispatchEvent(new Event('change'))}")
     M = lambda: pg.evaluate("()=>[document.querySelector('#gozOneri').textContent,window.__durus.cur.adj.trunkTwist]")
     y, on = M(); denetle('Gövde dönük görünüyor' in y and 'yana' not in y and not on, f'yalnız dönme soruluyor, kutu işaretsiz ({y[:60]})')
     pg.evaluate("document.querySelector('[data-onevet=trunkTwist]').click()"); y, on = M(); denetle(y == '' and on is True, '"Evet" kutuyu işaretler, soru kapanır')
@@ -455,7 +455,7 @@ def test_acisi_bilinen_kareler(b, base):
             if r['a'].get(x) is not None and k[r['s']].get(x) is not None: hata[x].append(abs((r['a'][x] - k[r['s']][x] + 540) % 360 - 180))
     ort = {x: sorted(v)[len(v) // 2] for x, v in hata.items()}; print('   ', {x: [round(e) for e in v] for x, v in hata.items()})
     denetle(len(hata['trunk']) >= 7, f"sekiz karenin en az yedisinde gövde okundu ({len(hata['trunk'])})")
-    denetle(ort['trunk'] <= 10 and ort['neck'] <= 15 and ort['kn'] <= 25, f"ortanca hata sınırda: gövde {ort['trunk']:.0f}°, boyun {ort['neck']:.0f}°, diz {ort['kn']:.0f}°")
+    denetle(ort['trunk'] <= 10 and ort['neck'] <= 12 and ort['kn'] <= 25, f"ortanca hata sınırda: gövde {ort['trunk']:.0f}°, boyun {ort['neck']:.0f}°, diz {ort['kn']:.0f}°")
     # Kural: oranı olan kayıt yeni, olmayan eski kuralla açılır
     h = lambda yan, oran: pg.evaluate("([yan,oran])=>{const r=window.__durus.postureCompute({type:'posture',ov:{},adj:{...window.__durus.ADJ0,work:'fixed'},facing:1,yan,...(oran==null?{}:{oran}),a3:{trunk:40,neck:5,ua:50,la:60,wr:30,kn:40},points:{hip:{x:0,y:100},sh:{x:0,y:0},ear:{x:20,y:-34.64},kn:{x:0,y:200},an:{x:0,y:300}}});return [r.a.trunk,r.a.neck,r.a.kn].map(Math.round)}", [yan, oran])
     denetle([h(True, .1), h(False, .6), h(False, 1.0)] == [[0, 5, 0], [40, 5, 0], [40, 5, 40]], f'boyun hep 3B, eğik gövde çaprazda 3B, diz çizimden, önden bakışta büyük olan ({[h(True, .1), h(False, .6), h(False, 1.0)]})')
@@ -481,16 +481,17 @@ def test_acisi_bilinen_kareler(b, base):
 def test_yana_egilme_ocra_giysi(b, base):
     print('Önden karede yana eğilme sorusu ve yön uyarısı; OCRA güncel/klasik; ısı giysi düzeltmesi (29 Aralık 2026)')
     pg = yeni_sayfa(b, base + '#posture', 1280, 900, 'tr-TR'); kl = os.path.join(KOK, 'tools', 'e2e', 'acili-kareler')
-    for dosya, egik in (('yana-egik.jpg', True), ('yana-duz.jpg', False)):
+    for dosya, egik, donuk in (('yana-egik.jpg', True, None), ('yana-duz.jpg', False, None), ('donuk.jpg', None, True)):
         if pg.evaluate('!!window.__durus.cur'): pg.evaluate("document.querySelector('#cancelBtn').click()")
         pg.evaluate("document.querySelector('[data-work=fixed]').click()"); pg.set_input_files('#fileIn', os.path.join(kl, dosya)); pg.wait_for_timeout(900)
         pg.click('#autoBtn'); pg.wait_for_function("!document.querySelector('#autoBtn').disabled", timeout=90000)
-        x = pg.evaluate("()=>[document.querySelector('#gozOneri').textContent,document.querySelector('#pWarn').textContent,window.__durus.cur.a3.egim,!!window.__durus.cur.adj.trunkSide]")
+        x = pg.evaluate("()=>[document.querySelector('#gozOneri').textContent,document.querySelector('#pWarn').textContent,window.__durus.cur.a3.side+'° / '+window.__durus.cur.a3.twist,!!window.__durus.cur.adj.trunkSide]")
+        if donuk: denetle('Gövde dönük görünüyor' in x[0] and not pg.evaluate('!!window.__durus.cur.adj.trunkTwist'), f'{dosya}: dönme soruluyor, puana girmiyor ({x[2]}°)'); continue
         denetle(('yana eğik görünüyor' in x[0]) == egik and not x[3], f'{dosya}: yana eğilme {"soruluyor" if egik else "sorulmuyor"}, puana girmiyor (eğim {x[2]}°)')
         denetle('önden görünüyor' in x[1] and '16°' in x[1], 'önden karede kol açısının hatası yazıyor')
-    # Yandan karede 3B yana eğilme artık sorulmaz
-    y = pg.evaluate("()=>{const c=window.__durus.cur;c.oneriYok={};c.a3={trunk:5,side:25,twist:0,abd:0};document.querySelector('[data-adj=shock]').dispatchEvent(new Event('change'));return document.querySelector('#gozOneri').textContent}")
-    denetle('yana' not in y, 'resimden okunamayan yana eğilme sorulmuyor'); denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+    # Ağdan önceki kayıtlarda (a3.ag yok) yana eğilme ve dönme sorulmaz
+    y = pg.evaluate("()=>{const c=window.__durus.cur;c.oneriYok={};c.a3={trunk:5,side:25,twist:40,abd:0};document.querySelector('[data-adj=shock]').dispatchEvent(new Event('change'));return document.querySelector('#gozOneri').textContent}")
+    denetle(y == '', 'eski okumayla yana eğilme ve dönme sorulmuyor'); denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
     # Eski OCRA kaydı klasik kalır, puanı değişmez; yeni form güncel hesapla açılır
     eski = {'min': '420', 'hand': 'r', 'rec': '4', 'dyn': '3', 'sta': '0', 'fm': '0', 'fi': '0', 'fx': '0', 'sh': '0', 'ovh': '0', 'elb': '0', 'wri': '0', 'grp': '0', 'ste': '0', 'phy': '0', 'org': '0'}
     pg = yeni_sayfa(b, base + '#tasks', 1280, 900, 'tr-TR')
@@ -503,6 +504,19 @@ def test_yana_egilme_ocra_giysi(b, base):
     pg.click('#fExample'); pg.click('[data-kv="ver"][data-v="k"]'); denetle(pg.locator('[data-ff="rec"]').count() == 1 and pg.locator('[data-ff="nh"]').count() == 0, 'klasik seçilince mola puanı soruluyor')
     yontem(pg, 'heat'); pg.click('#fExample'); a = pg.inner_text('#fResult .num'); pg.select_option('[data-ff="cav"]', '11'); c = pg.inner_text('#fResult .num')
     denetle(a == '27,3°' and c == '38,3°', f'buhar geçirmez başlıklı tulum 11 °C ekliyor ({a} → {c})')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
+def test_otomatik_okuma_farki(b, base):
+    print('Düzeltilen noktalardan otomatik okumanın hatası (30 Aralık 2026)')
+    pg = yeni_sayfa(b, base + '#posture', 1280, 900, 'tr-TR')
+    # Beş düzeltilmiş kare: gövde 10° okundu, düzeltince 20° (nokta yerinden hesaplanır); biri düzeltilmemiş, biri göz kararı
+    y = pg.evaluate("""()=>{const D=window.__durus,R=Math.PI/180,k=(i,o,e)=>({id:'o'+i,type:'posture',auto:true,pointsEdited:e,oto:o,ov:{},adj:{...D.ADJ0,work:'fixed'},facing:1,points:{hip:{x:0,y:100},sh:{x:100*Math.sin(20*R),y:100-100*Math.cos(20*R)}}});
+      const L=[1,2,3,4,5].map(i=>k(i,{trunk:10},true)).concat(k(6,{trunk:60},false),{...k(7,null,true)},k(8,{trunk:'<b>'},true)); return D.otoFark(L)}""")
+    denetle(y['n'] == 6 and y['a'] == [{'k': 'trunk', 'n': y['a'][0]['n'], 'say': 5, 'ort': 10}], f'yalnız düzeltilen kare ve sayı olan açı sayılıyor ({y})')
+    pg.click('[data-work="fixed"]'); pg.set_input_files('#fileIn', os.path.join(KOK, 'ornek', 'kaldirma.jpg')); pg.wait_for_timeout(900); pg.click('#autoBtn'); pg.wait_for_function("!document.querySelector('#autoBtn').disabled&&window.__durus.cur.oto", timeout=90000)
+    denetle(pg.locator('#otoOz').is_hidden(), 'beş düzeltilmiş kare yokken özet görünmüyor')
+    pg.evaluate("()=>{const D=window.__durus,c=D.cur;for(let i=0;i<5;i++)D.S.records.push({...JSON.parse(JSON.stringify(c)),id:'z'+i,img:null,pointsEdited:true,oto:{...c.oto,trunk:c.oto.trunk+12}});document.querySelector('[data-adj=shock]').dispatchEvent(new Event('change'))}")
+    z = pg.text_content('#otoOz'); denetle(not pg.locator('#otoOz').is_hidden() and '5 karede' in z and '12°' in z, f'özet yazıyor ({z})')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
 def test_ondalik_virgul(b, base):

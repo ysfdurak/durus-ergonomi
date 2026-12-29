@@ -2,6 +2,12 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# Sıradaki sürüm (web ve masaüstü 2.0.26) · Boyun, dönme ve yana eğilme daha iyi okunuyor
+
+- **Boyun açısı:** ortalama hata 11°'den 8°'ye indi (açısı bilinen, programın hiç görmediği 9 kişi). Dik duran kişide "eğik" okuma çok azaldı. Yeniden okunan karede REBA ya da RULA puanı değişebilir; kayıtlı analizler değişmez.
+- **Dönme ve yana eğilme:** artık her çekim yönünde soruluyor. Program dönüklerin ve yana eğiklerin yaklaşık yarısını yakalıyor (öncekinde dörtte biri). Soru çıkmasa da fotoğrafa bakılmalı; puana ancak onaylayınca girer.
+- **Kendi karelerinde otomatik okuma ne kadar şaşıyor:** beş karede nokta düzelttikten sonra Açılar tablosunun altında açı açı ortalama fark yazar. Yalnız cihazdaki kayıtlardan hesaplanır.
+
 # 2026-12-29 (web ve masaüstü 2.0.25) · Depo aydınlatması, OCRA'nın güncel hesabı, giysi düzeltmesi
 
 - **Aydınlatmada depo değerleri yenilendi:** EN 12464-1'in 2021 baskısında yükleme rampası 150 değil 200 lx, paketlemede düzgünlük 0,60 değil 0,50. Raf arası koridor (150 lx) ve açık stok alanı (200 lx) ayrı satır oldu. Eski rampa ve paketleme kayıtları yeni değerle değerlendirilir; 150–199 lx ölçülen rampa artık "yeterli" çıkmaz.

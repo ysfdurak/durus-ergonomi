@@ -674,6 +674,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
         <div data-ps="3"><h3>Açılar</h3>
         <p class="muted" id="acKil" hidden>Göz kararı için çizimde bölgeye dokun; açıyı biliyorsan yaz.</p>
         <table class="angles" id="angTable"></table>
+        <p class="sub" id="otoOz" hidden></p>
         </div>
         <div data-ps="4">
         <div class="adj">
@@ -685,7 +686,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
             <select data-adj="legMode" aria-label="Bacak durumu"><option value="stand2">Ayakta, ağırlık iki ayakta dengeli</option><option value="stand1">Ayakta, ağırlık tek ayakta / dengesiz</option><option value="sit">Oturuyor, ayaklar destekli</option><option value="sit2">Oturuyor, ayaklar desteksiz</option><option value="kneel">Diz çökmüş</option><option value="walk">Yürüyor</option></select>
           </fieldset>
           <fieldset><legend>Bunlardan hangisi var?</legend>
-            <p class="sub" style="margin:0 0 8px">Dönme ve yana eğilme görüntüden güvenilir okunmaz. Fotoğrafa bak, varsa işaretle.</p>
+            <p class="sub" style="margin:0 0 8px">Program dönmenin ve yana eğilmenin yarısını kaçırır. Soru çıkmasa da fotoğrafa bak, varsa işaretle.</p>
             <div class="uyari" id="gozOneri" role="status"></div>
             <button type="button" class="wide" id="gozYok" style="margin:0 0 8px">Hiçbiri yok, sonucu göster</button>
             <div class="gts">
@@ -960,9 +961,24 @@ function angles3(W,right){
   for(const k in r)r[k]=Math.round(r[k]);
   return r;
 }
+/* Ek açılar ağı: 21 noktanın 3B yeri (ölçülen taraf sağ olacak şekilde aynalanır; kalça ortası başlangıç, gövde boyu 1; yana, yukarı, öne) → yana eğilme,
+   dönme, boyun. Üretilmiş karelerle eğitildi (tools/aci-sinavi/egit.py). Boyunda ağ uçları ortaya çekiyordu, EK_BOYUN bunu yarı yarıya geri açar.
+   Gövde, kol ve dizde gerçek videoda formülden kötü çıktığı için kullanılmaz. */
+const EK_NOK=[0,2,5,7,8,11,12,13,14,15,16,19,20,23,24,25,26,27,28,31,32], EK_BOYUN=[1.35,-7.96];
+const EK_AG={o:[-.016,.884,.694,.01,.955,.693,-.051,.95,.701,.103,1.026,.525,-.179,1.006,.55,.279,.841,.338,-.364,.805,.364,.485,.573,.363,-.512,.488,.441,.599,.441,.606,-.556,.359,.662,.604,.404,.69,-.578,.328,.753,.217,.008,0,-.217,-.008,.0,.305,-.701,-.02,-.146,-.744,.052,.406,-1.329,-.24,-.104,-1.375,-.165,.437,-1.513,-.033,-.158,-1.56,.038],s:[.201,.436,.349,.212,.448,.375,.213,.448,.375,.204,.39,.404,.203,.39,.408,.165,.271,.333,.153,.272,.327,.191,.362,.32,.193,.357,.315,.315,.584,.387,.363,.59,.388,.355,.653,.412,.405,.665,.407,.036,.033,.03,.036,.033,.03,.161,.199,.211,.145,.189,.221,.281,.365,.377,.266,.359,.385,.299,.403,.432,.289,.396,.432],w:[[-.1,-.06,-.01,-.08,-.06,.03,-.08,-.06,.02,.02,-.03,.08,.02,.0,.04,.04,-.04,.08,.08,.14,-.03,-.01,-.1,.04,.0,.11,0,-.04,-.07,.01,-.03,.05,.04,-.04,-.07,.0,-.03,.04,.06,0,-.03,0,.0,.03,0,.03,.03,.03,0,-.07,-.05,-.06,.0,.02,-.07,-.04,-.04,.03,.03,.03,-.01,.01,-.02],[.04,.15,.17,.02,.16,.12,.02,.15,.13,-.06,.12,.04,-.03,.09,.05,-.03,.07,.03,0,-.1,.07,-.02,-.01,-.02,.03,-.16,.01,.03,-.05,.04,.08,-.05,0,.02,-.04,.05,.07,-.01,-.02,-.04,.04,0,.04,-.04,.0,.02,.02,-.12,-.04,.06,-.08,.08,-.01,-.07,.02,-.04,-.02,.03,-.05,-.01,-.03,-.09,.04],[.1,.03,0,.09,.03,0,.09,.04,.0,.01,.03,-.02,.03,.06,.01,-.05,.04,-.06,-.02,.09,.03,-.05,.01,-.07,.03,.07,.05,.0,-.02,-.05,-.04,-.01,-.03,.02,-.03,-.03,-.05,-.04,-.05,.04,.0,.0,-.04,0,.0,-.04,-.09,-.01,-.01,0,-.03,.06,-.05,-.08,.09,.0,-.06,-.02,-.11,-.1,-.03,-.02,-.07],[.02,-.17,-.08,.01,-.16,0,.01,-.16,.01,.03,-.01,.05,-.02,.0,.07,-.03,.13,-.01,.01,.24,-.11,.03,.03,-.06,-.01,.07,-.07,-.01,.03,-.04,.01,.02,-.02,.01,.0,-.02,.02,.01,.0,-.02,.02,.0,.02,-.01,0,-.02,-.04,-.03,.11,.02,-.01,-.13,-.02,.03,.05,.01,.06,-.01,.01,.03,.11,.05,.05],[-.07,.14,.07,-.03,.14,.03,-.04,.14,.04,.05,.05,0,.03,.07,-.01,.05,-.1,.06,.05,-.06,.01,.01,-.07,.01,-.06,0,-.03,-.06,-.03,.01,-.05,.01,.03,-.08,-.01,.01,-.06,.01,.1,.03,.03,.0,-.03,-.03,.0,.05,.03,-.03,.06,-.13,-.02,-.05,-.03,-.05,-.09,-.06,-.06,.05,-.01,.01,.08,-.09,.01],[0,.15,.08,0,.15,.03,-.01,.15,.04,-.05,.09,-.01,-.03,.05,-.01,.01,.06,.0,0,-.11,.1,.05,.09,.0,.04,-.05,.06,.03,.04,.01,-.02,-.01,.06,.01,.05,.01,-.04,.01,.04,.0,.02,0,0,-.02,.0,-.03,-.01,0,.0,.01,.0,.02,.03,-.05,.03,.02,.02,-.04,-.01,-.07,-.01,0,.01],[.01,.19,-.1,.04,.17,-.14,.04,.17,-.14,.04,.07,-.14,.07,.07,-.14,.02,.01,-.07,.02,0,.02,.04,.06,-.03,.07,.11,.03,.04,.0,-.01,.01,.01,.01,.03,0,-.01,-.01,-.01,.03,-.02,.01,0,.02,-.01,0,0,.01,-.02,-.03,-.08,-.03,.05,.01,-.05,.01,-.01,-.06,-.03,0,-.08,-.01,.0,-.07],[.07,-.02,-.03,.03,-.01,-.01,.03,-.02,-.01,-.04,.03,-.01,-.03,-.01,.0,.04,.09,-.1,.02,.02,.02,-.07,.01,-.09,.06,.01,.02,-.07,0,-.04,.05,.02,.0,-.05,-.01,-.02,.06,.03,-.05,0,0,0,.0,.0,.0,-.01,-.06,.04,-.12,.01,.03,.08,.01,.03,.06,-.02,.07,-.01,-.01,-.04,-.04,0,.01],[-.06,.03,.04,-.05,.03,.03,-.04,.03,.03,.01,.02,.02,.01,.05,.01,.01,-.02,.03,.05,.05,0,-.03,-.02,-.01,.03,.03,-.03,-.01,.01,-.01,-.01,.0,-.01,-.02,.02,-.01,-.01,-.01,.02,.03,-.04,.0,-.03,.04,0,.06,.03,.04,-.04,-.01,-.1,.01,.03,.04,-.14,.01,-.08,.1,.04,.05,-.08,.0,-.05],[0,-.02,.0,-.01,-.02,.01,-.01,-.02,.01,.01,-.02,.01,.0,-.01,.0,.04,-.03,.01,.04,.01,.0,-.01,-.06,.0,-.02,0,.02,-.03,-.02,.01,-.06,.03,.03,-.03,-.01,0,-.06,.04,.03,0,-.04,.0,.0,.04,.0,-.07,-.01,-.06,.01,.03,.02,-.03,0,-.02,.02,.03,.05,-.05,0,-.01,.03,.01,.06],[-.02,-.01,.03,-.02,-.02,.03,-.02,-.02,.03,.02,-.02,.04,.01,-.01,.03,.07,-.06,.05,.05,.01,.03,-.02,-.1,.0,-.02,-.03,.02,-.03,-.05,-.03,-.03,.0,.01,-.03,-.04,-.04,-.04,.0,.01,.08,-.05,.0,-.08,.05,0,-.09,-.01,-.07,-.05,.03,-.07,-.06,-.01,-.03,-.01,.02,0,-.05,-.01,-.01,.03,-.01,.01],[.02,-.1,-.08,.02,-.1,-.01,.02,-.09,-.01,.03,.01,.03,.0,.04,.04,.01,.09,-.02,-.01,.23,-.09,.03,-.04,-.01,0,.09,-.06,.02,-.03,.01,-.01,.03,-.04,.04,-.04,.03,-.01,.01,-.03,.03,0,0,-.03,.0,.0,.0,.0,.0,.05,.07,.0,.01,-.01,.01,.02,-.02,-.02,.06,0,.03,-.01,.01,0],[-.03,.03,-.01,-.02,.02,-.01,-.02,.03,-.01,.04,-.01,-.02,.03,.02,-.03,0,-.09,.01,.05,.01,-.04,.01,-.03,.01,.02,.05,-.01,-.01,.03,.01,.01,.05,0,-.02,.04,-.01,.0,.04,.02,-.03,-.06,.0,.03,.06,0,.01,.03,-.07,.04,.02,-.03,-.01,-.01,-.03,-.03,.0,-.01,.01,.01,.01,.01,.01,.03],[-.02,.03,.01,-.02,.03,0,-.02,.02,-.01,-.02,.02,.0,.01,-.01,-.02,.01,.0,-.04,-.02,-.03,.02,-.04,.01,.0,-.01,0,.02,-.09,.0,.01,.03,.0,.01,-.09,.01,.0,.01,.01,-.02,-.09,-.06,.0,.09,.06,.0,.06,.04,.03,.01,.02,.01,.08,.03,.08,.09,.02,.04,-.02,.05,.04,.01,.05,.0],[.05,-.01,.01,.0,0,.01,.01,-.02,.01,-.13,.01,-.01,-.06,-.06,.02,-.07,.09,-.09,.01,-.08,.07,-.07,.07,-.07,.07,-.05,.07,.01,.01,.01,.02,.01,.06,.03,-.01,.05,.04,.03,0,-.01,.03,0,.01,-.03,.0,-.05,-.12,.12,-.07,-.05,-.01,.01,-.04,.06,.02,-.06,.02,-.12,-.07,-.01,-.12,-.06,-.04],[.01,.01,.02,.01,.0,.04,.01,.0,.04,.03,.01,.05,.04,.02,.05,.01,.01,.04,.07,.07,.03,-.04,-.03,0,-.03,.03,.06,-.03,-.01,-.02,.02,.03,.07,-.02,-.01,-.03,.01,.03,.07,-.09,-.02,0,.09,.02,0,-.09,-.02,-.09,.04,-.03,-.02,-.05,-.01,0,.06,-.01,.06,-.04,.02,0,.1,.01,.05],[-.01,.24,.04,.01,.22,-.02,.01,.23,-.02,.0,.1,-.03,.06,.1,-.03,.02,-.01,.02,.03,-.04,.14,.01,.05,.01,.03,.07,.09,.04,.01,-.02,-.01,-.05,-.02,.04,.02,-.03,-.04,-.08,-.03,-.04,-.04,0,.04,.04,0,.08,.02,.0,.05,-.03,.05,.12,.01,-.01,.06,.01,.03,-.01,-.01,-.02,-.01,.01,.03],[.05,.01,.0,.04,.01,0,.04,.0,0,-.03,.0,-.01,.0,-.02,.0,-.03,.03,-.04,-.01,-.05,.04,.0,.02,-.02,.03,-.02,.04,0,-.01,.01,-.02,-.01,.01,.0,-.02,.03,-.01,.0,-.02,.01,0,0,-.01,.0,.0,-.01,.01,.07,.03,.01,-.06,.01,-.02,.08,.1,.02,-.09,-.06,-.03,.06,.03,.03,-.12],[-.03,.06,.11,-.01,.07,.1,-.01,.07,.1,.06,.07,.07,.04,.1,.06,.01,-.03,.07,.07,.09,.02,.0,-.02,.02,-.03,.06,0,.01,.03,.0,.02,.02,0,.01,.04,-.02,.02,.01,.02,-.07,-.06,.0,.07,.06,0,.07,.01,.03,.01,-.06,.03,.04,-.01,.04,-.09,.01,-.06,.13,-.01,.09,-.01,-.02,-.04],[-.05,-.07,-.03,-.04,-.06,.0,-.04,-.06,0,.01,-.02,.02,-.02,-.02,.01,.03,0,.01,.02,.06,-.06,.04,0,.03,0,.02,-.05,-.01,.03,.04,-.02,-.01,-.01,0,.03,.05,-.02,-.01,.0,.01,-.02,0,-.01,.02,0,.03,0,.0,.03,.02,.0,-.06,-.06,.04,-.07,-.05,.04,.01,-.04,.06,-.04,-.03,.06],[-.08,.13,.04,-.05,.12,.01,-.06,.12,.01,-.01,.06,.01,-.01,.04,-.02,.03,-.01,.03,-.02,-.04,.07,.03,.03,.04,-.01,.07,.06,-.01,.01,-.03,-.01,.03,-.01,-.01,.02,-.06,-.04,.03,-.04,-.03,-.02,0,.03,.02,.0,.06,.08,.04,.1,.0,.05,.04,.02,.06,.09,.04,.03,-.05,.03,.08,.03,.05,.03],[0,.07,0,.0,.06,-.03,.0,.06,-.02,0,.03,-.04,.0,.04,-.02,.01,0,-.02,-.01,.01,.03,-.02,-.05,-.06,-.04,-.03,0,.04,-.06,-.03,-.03,-.04,.02,.04,-.06,-.01,-.01,-.04,.04,.05,-.03,.0,-.05,.03,0,-.07,-.05,0,-.05,-.06,-.04,.01,-.06,.04,0,-.07,-.01,.0,-.07,.05,.03,-.08,.01],[-.03,.05,.02,.01,.04,.03,.01,.06,.03,.1,.04,.02,.09,.11,.01,.01,-.08,.05,.03,.15,-.07,-.01,-.08,.07,-.03,.1,-.04,-.02,.01,.09,.01,.04,-.01,-.01,.03,.07,0,.02,.03,.0,-.02,.0,0,.02,0,.04,.01,-.01,.05,-.07,.02,-.05,-.01,-.04,-.03,-.04,-.06,.04,.03,.02,.06,-.02,-.01],[-.02,-.12,-.02,-.01,-.12,.02,-.01,-.12,.02,-.01,-.04,.04,-.02,-.06,.05,.01,.04,-.04,-.03,.05,-.03,.11,.04,-.06,.01,0,-.02,.06,.0,-.05,-.03,-.07,0,.07,-.01,-.01,-.02,-.08,.01,.04,.01,0,-.05,-.01,0,.12,.05,-.01,-.04,.0,.06,.05,.02,.01,-.01,-.06,.07,.04,.02,-.02,-.06,-.03,.05],[.07,-.15,-.09,.04,-.14,-.02,.06,-.15,-.01,-.02,.01,.03,.0,-.01,.08,-.02,.21,-.05,.02,.23,-.03,-.01,.12,-.09,.01,.07,.01,-.02,.07,-.05,-.05,.02,.02,.01,.03,-.01,-.05,-.01,.01,-.03,.03,0,.03,-.03,.0,-.03,.02,-.06,-.01,-.01,-.06,0,.0,.06,.07,-.01,.06,.02,.02,.01,.02,.03,.0],[0,-.09,-.02,0,-.08,.02,.01,-.07,.02,-.01,.01,.04,.0,.02,.06,-.05,.09,0,-.02,.18,-.02,-.06,.03,.02,.02,.08,-.01,.0,.01,.05,.01,-.03,.01,.04,-.01,.08,.03,-.05,.01,-.01,-.01,0,.01,.01,.0,-.04,.02,-.12,.0,-.01,-.07,-.02,.06,-.1,.07,.01,-.06,.01,.05,-.1,.03,.03,-.06],[-.05,-.02,-.03,-.04,-.01,-.01,-.04,-.01,-.01,.0,.03,-.01,-.03,.02,-.01,-.02,.07,.03,0,.05,-.09,-.01,.05,.04,0,-.02,-.12,.01,.01,.01,-.01,-.02,-.07,0,-.01,.01,.01,-.02,-.03,.02,.08,0,-.02,-.08,0,-.01,.02,-.01,.09,.03,-.03,-.14,.01,-.07,-.07,.01,-.09,.03,.03,-.02,.05,-.02,-.04],[.02,-.08,-.02,.01,-.07,.02,.01,-.06,.03,.01,.01,.01,-.03,.04,.05,-.07,.03,-.01,-.02,.14,-.1,-.05,-.02,-.05,-.04,.05,-.09,-.04,.01,0,.01,.06,-.02,-.02,.0,.02,.02,.06,.01,-.01,.03,0,.01,-.03,.0,.08,-.02,-.01,.06,-.01,.03,.02,-.02,.02,-.02,-.05,.01,.14,.0,.06,.05,-.05,.04],[-.11,.06,-.04,-.08,.06,-.06,-.09,.06,-.06,-.02,.0,-.04,-.03,.02,-.07,-.06,-.04,.05,-.01,-.04,-.07,-.05,.04,.08,.02,.03,-.1,-.03,.01,.02,-.04,.01,-.05,-.04,.01,.01,-.05,0,.0,.04,.0,0,-.04,0,.0,-.01,-.02,-.01,.08,-.04,-.02,-.12,-.03,-.07,-.12,-.02,-.08,-.01,-.01,-.01,.01,-.03,0],[.03,-.09,-.01,.01,-.08,.02,.02,-.09,.02,-.04,-.02,.03,-.03,-.05,.05,-.02,.07,-.07,-.03,.05,.0,-.03,.01,-.09,-.01,-.01,.03,-.04,-.05,-.05,-.04,-.05,.05,-.01,-.07,-.01,-.02,-.06,.03,-.01,.05,.0,.01,-.05,0,.01,-.06,.05,-.06,-.03,.01,.01,-.04,.03,.03,-.07,.04,-.06,-.04,-.02,-.09,-.03,-.01],[.02,.03,.06,.0,.04,.04,.01,.03,.05,-.09,.03,.01,-.04,0,.03,-.04,.09,-.03,-.01,-.05,.07,.0,.06,-.08,.06,-.05,.01,.07,.03,-.03,-.04,.03,.03,.08,.02,.01,-.04,.05,.0,.06,.02,0,-.06,-.02,.0,-.08,-.06,-.01,-.04,.05,-.05,-.03,-.01,-.1,0,.03,-.05,-.08,-.07,-.12,-.09,0,-.06],[0,-.07,-.01,-.01,-.06,.02,0,-.07,.02,-.05,.0,.04,-.02,-.04,.04,-.05,.11,-.02,0,.03,.02,-.03,.09,.01,.12,-.04,.05,.01,.06,.06,.06,-.03,.09,.03,.05,.1,.08,-.03,.07,-.03,-.02,0,.03,.02,0,0,.03,.03,.0,.01,-.02,-.01,.04,-.01,.04,-.01,-.02,-.04,.03,-.04,-.02,.01,-.05]],b:[.53,.09,-.01,.54,.22,.35,-.54,.2,0,-.24,-.09,.37,.18,-.13,.21,-.04,-.02,.15,.0,.32,-.09,-.07,.45,.55,.53,.52,.37,.14,-.03,.78,.22,.57],v:[[-.074,.048,-.192,.04,.029,.163,-.055,.0,.015,.004,-.065,-.114,-.112,-.021,.092,-.044,-.072,.009,-.039,.033,-.049,.015,-.217,.026,.02,-.045,.147,.024,.129,.007,.109,.074],[-.262,.239,.296,-.191,-.232,.19,.127,.259,-.298,-.118,-.26,-.074,-.149,.261,.385,-.297,.17,.245,-.317,-.135,.114,.043,-.309,.082,.051,.025,-.252,-.229,-.301,.142,.345,.173],[.257,-.449,.107,.458,-.364,-.291,-.485,.171,.003,-.16,-.096,.335,-.093,-.089,.105,.045,-.475,.017,-.227,.192,-.347,-.28,.008,.342,.488,.358,.13,.249,-.168,.316,.001,.282]],c:[-.03,.002,.498]};
+const aynaEs=i=>!i?i:i<=3?i+3:i<=6?i-3:i%2?i+1:i-1;
+function ekAcilar(W,right){
+  const p=i=>{const q=W[right?i:aynaEs(i)]; return [right?q.x:-q.x,-q.y,-q.z];}, s=(a,b)=>a.map((x,i)=>x-b[i]), md=(a,b)=>a.map((x,i)=>(x+b[i])/2), dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], n=a=>Math.hypot(...a)||1;
+  const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], hp=md(p(23),p(24)), g=s(md(p(11),p(12)),hp), t=n(g), Y=[0,1,0];
+  let la=s(p(23),p(24)); la[1]=0; {const u=n(la); la=la.map(x=>x/u);} let fw=cr(la,Y);
+  if(dt(cr(la,g),s(p(0),md(p(7),p(8))))<0){la=la.map(x=>-x); fw=fw.map(x=>-x);}
+  const x=EK_NOK.flatMap(i=>{const v=s(p(i),hp); return [dt(v,la)/t,dt(v,Y)/t,dt(v,fw)/t];}).map((v,i)=>(v-EK_AG.o[i])/EK_AG.s[i]);
+  const h=EK_AG.w.map((r,i)=>Math.max(0,r.reduce((a,w,j)=>a+w*x[j],EK_AG.b[i]))), y=EK_AG.v.map((r,i)=>15*r.reduce((a,w,j)=>a+w*h[j],EK_AG.c[i])), yn=right?1:-1;
+  return {side:y[0]*yn,twist:y[1]*yn,neck:y[2]*EK_BOYUN[0]+EK_BOYUN[1]};
+}
 /* Hangi açı hangi okumadan (28 Aralık 2026): açısı bilinen 432 üretilmiş karede (6 kişi, 72 duruş, 6 kamera yönü) ölçüldü, 3 yeni
    kişinin 216 karesinde sınandı. oran = omuz genişliğinin görünen payı: yandan 0'a, önden 1'e yakın.
-   Boyun: 2B, yakın omuzun öne gelmesini boyun eğilmesi sanıyor; 3B iki omuzun ve iki kulağın ortasını kullanır.
+   Boyun: 2B, yakın omuzun öne gelmesini boyun eğilmesi sanıyor; değer ek açılar ağından gelir (ekAcilar).
    Diz ve bilek: 3B fazla büküyor; 2B, önden bakış dışında daha doğru. Önden bakışta çizim kameraya doğru bükülen dizi düz gösterir
    (45°'den çok bükülü 41 dizin 21'i kaçıyordu): ikisinin büyüğü alınır. Dirsekte önden bakışta 2B az, 3B çok gösterir; ortası alınır. Gövdede 3B'nin payı
    dik duruşta üçte iki, 35°'den sonra tamdır. Gövdedeki pay ve dizin büyük olanı, çok kameralı ölçümü olan gerçek videoda (2 kişi, 805 kare) seçildi:
@@ -978,12 +994,12 @@ const A3_NOKTA={ear:['neck'],sh:['trunk','neck','ua','la'],el:['ua','la','wr'],w
 /* Görüntüden gözlem önerisi (28 Aralık 2026): dönme, yana eğilme ve kolun yana açılması 3B tahminden okunur ama puana kendiliğinden girmez.
    Makale karelerinde denendi: çoğu yerinde, birkaçı açıkça yanlıştı; bu yüzden yalnız sorulur. REBA ve RULA bu ekler için derece vermez,
    eşikler bizimdir. Güvenilmez karede hiç sorulmaz. */
-/* Yana eğilme (29 Aralık 2026): açısı bilinen 595 karede 3B okuma eğik kişilerin yandan %18'ini, önden %8'ini yakalıyordu. Önden karede omuz
-   çizgisi ile kalça çizgisinin resimdeki farkı (egim, 10°) %59'unu yakalıyor, düz duranların %22'sinde boşuna soruyor; gerçek videoda %0–4.
-   Yandan ve çaprazdan okunamadığı için hiç sorulmaz. Dönme hiçbir yönde iyi okunmuyor (yakalama %6–16): sorulursa çoğu yerinde, sorulmaması dönme yok demek değil. */
-const ONERI=[['trunkTwist','twist',20,'Gövde dönük'],['trunkSide','egim',10,'Gövde yana eğik'],['uaAbd','abd',30,'Kol yana açık']];
-const EGIM_ORAN=.7, EGIM_GOVDE=30;
-const gozOneri=c=>!c||!c.a3||c.kararsiz||c.zor||!c.auto||c.pointsEdited?[]:ONERI.filter(([k,a,e])=>!(c.adj||{})[k]&&!(c.oneriYok||{})[k]&&(a==='abd'?c.a3[a]:Math.abs(c.a3[a]??0))>=e).map(([k,a,,ad])=>({k,ad,aci:Math.abs(c.a3[a])}));
+/* Dönme ve yana eğilme (30 Aralık 2026) formülle değil küçük bir ağla okunur (EK_AG): açısı bilinen, 30 kişiyle üretilmiş karelerde eğitildi, hiç görmediği
+   9 kişide sınandı. Dönüklerin (15° ve üstü) %42'sini, yana eğiklerin (10° ve üstü) %47'sini yakalıyor; olmayanların %4 ve %7'sinde boşuna soruyor. Formül
+   %28 ve %26'sını yakalıyordu. Yarısı kaçtığı için ekranda "soru çıkmasa da bak" yazar. a3.ag olmayan eski kayıtta bu iki soru sorulmaz. */
+const ONERI=[['trunkTwist','twist',10,'Gövde dönük'],['trunkSide','side',4,'Gövde yana eğik'],['uaAbd','abd',30,'Kol yana açık']];
+const EGIM_ORAN=.7; // önden görünüm sınırı
+const gozOneri=c=>!c||!c.a3||c.kararsiz||c.zor||!c.auto||c.pointsEdited?[]:ONERI.filter(([k,a,e])=>!(c.adj||{})[k]&&!(c.oneriYok||{})[k]&&(a==='abd'?c.a3[a]>=e:!!c.a3.ag&&Math.abs(c.a3[a]??0)>=e)).map(([k,a,,ad])=>({k,ad,aci:a==='abd'?Math.abs(c.a3[a]):null}));
 function uaBase(v){ if(v==null)return 1; if(v>=-20&&v<=20)return 1; if(v<-20||v<=45)return 2; if(v<=90)return 3; return 4; }
 /* İş türü → yöntem (16 Aralık 2026). Bir kare yalnız işe uyan yöntemle puanlanır: RULA kol-boyun ağırlıklı, oturarak ya da
    sabit istasyonda yapılan işler; REBA tüm vücudun çalıştığı işler; OWAS çok sayıda duruşun hızlı sınıflanması. Önceden üç
@@ -1046,6 +1062,14 @@ function calcOWAS(a,j){
     nm:['','Kategori 1 · Normal','Kategori 2 · Hafif zararlı','Kategori 3 · Belirgin zararlı','Kategori 4 · Çok zararlı'][s],
     ac:['','Önlem gerekmiyor.','Yakın gelecekte düzeltici önlem gerekli.','En kısa sürede düzeltici önlem gerekli.','Hemen düzeltici önlem gerekli.'][s],
     bd:`Sırt ${c.B} (${OW_BACK[c.B-1]}) · Kollar ${c.A} (${OW_ARMS[c.A-1]})<br>Bacaklar ${c.L} (${OW_LEGS[c.L-1]}) · Yük ${c.ld} (${['10 kg altı','10–20 kg','20 kg üzeri'][c.ld-1]})<br>Duruş kodu <b>${c.B}-${c.A}-${c.L}-${c.ld}</b> → <b>Eylem kategorisi ${s}</b>`};
+}
+/* Otomatik okumanın bu işyerindeki hatası: nokta bulununca açılar kayda yazılır (rec.oto); kullanıcı noktayı düzeltince eski ile yeni açı karşılaştırılır.
+   Yalnız düzeltilen açılar sayılır; düzeltilmeyen kare "doğru" sayılmaz. Fotoğraf değil, cihazdaki kayıtların açıları kullanılır. */
+const otoAci=rec=>{const u=postureCompute({...rec,ov:{}}).au, o={}; ANG.forEach(d=>{if(u[d.k]!=null)o[d.k]=Math.round(u[d.k]);}); return o;};
+function otoFark(recs){
+  const T={}; let n=0;
+  recs.forEach(r=>{if(r.type!=='posture'||!r.auto||!r.pointsEdited||!r.oto||typeof r.oto!=='object')return; n++; const y=otoAci(r); ANG.forEach(d=>{const a=r.oto[d.k], b=y[d.k]; if(!Number.isFinite(a)||b==null)return; const f=Math.abs(aciFark(a,b)); if(f>=1)(T[d.k]=T[d.k]||[]).push(f);});});
+  return {n,a:ANG.filter(d=>T[d.k]&&T[d.k].length>=3).map(d=>({k:d.k,n:d.n,say:T[d.k].length,ort:Math.round(T[d.k].reduce((x,y)=>x+y,0)/T[d.k].length)}))};
 }
 function postureCompute(rec){
   const au=autoAngles(rec.points||{},rec.facing||1), a={};
@@ -2203,7 +2227,7 @@ async function scanVideo(){
   }catch(e){toast(poseHata()+' Tarama yapılamadı.');}
   btn.disabled=false;
   if(!made.length){pr.innerHTML='<div class="muted" style="margin-top:6px">Kayıt oluşmadı: karelerde kişi bulunamadı. Kişinin yandan ve tamamen göründüğü bir video dene.</div>'; return;}
-  S.records.push(...made); const yazildi=persist(); refreshTaskList&&refreshTaskList();
+  made.forEach(r=>{r.oto=otoAci(r);}); S.records.push(...made); const yazildi=persist(); refreshTaskList&&refreshTaskList();
   const lv=[0,0,0,0,0], MN=WORK[workSel].toUpperCase(), ms=made.map(r=>primary(r).m), sira=i=>[made[i].kararsiz?0:1,ms[i].lv,ms[i].v], kotu=ms.reduce((a,m,i)=>{const x=sira(i),y=sira(a),k=x.findIndex((v,j)=>v!==y[j]); return k>=0&&x[k]>y[k]?i:a;},0); ms.forEach(m=>lv[m.lv]++); const hi=(lv[3]+lv[4])/made.length;
   pr.innerHTML=`<div class="scanres"><b>${made.length} ${yazildi?'kare kaydedildi':'kare incelendi ama saklanamadı'}</b> <span class="muted">· ${esc(tkLabel(tk.id))}${scanStop?' · tarama durduruldu':''}</span>
     ${stackBar([0,1,2,3,4].map(l=>({w:lv[l],c:LV[l],l:MN+' '+LVT[l]})),made.length)}
@@ -2376,7 +2400,6 @@ function pozAkla(res,w,h,en){
   if(Math.max(ar('x',w*en),ar('y',h))<.2)return false;
   const a=res.poseWorldLandmarks&&angles3(res.poseWorldLandmarks,true); return !a||Math.abs(a.trunk)<=110;
 }
-const aynaEs=i=>!i?i:i<=3?i+3:i<=6?i-3:i%2?i+1:i-1;
 async function pozZorla(pose,img){
   const W=img.naturalWidth||img.width, H=img.naturalHeight||img.height;
   try{for(const [x,y,w,h,ayna,esik] of ZOR_DENEME){
@@ -2408,6 +2431,7 @@ async function aynaSapma(pose,img,d){
   g.translate(c.width,0); g.scale(-1,1); g.drawImage(img,0,0); const {res}=await pozBul(pose,c); if(!res.poseLandmarks)return [];
   const cev=(A,f)=>A&&A.map((_,i)=>({...A[aynaEs(i)],...f(A[aynaEs(i)])}));
   const m=pozOku({poseLandmarks:cev(res.poseLandmarks,p=>({x:1-p.x})),poseWorldLandmarks:cev(res.poseWorldLandmarks,p=>({x:-p.x}))},img,d.right?'sag':'sol');
+  if(d.a3&&m.a3)['side','twist','neck'].forEach(k=>{if(d.a3[k]!=null&&m.a3[k]!=null)d.a3[k]=Math.round((d.a3[k]+m.a3[k])/2);}); // iki ölçümün ortası
   const ac=q=>{const a=autoAngles(q.pts,q.facing); if(q.a3&&q.oran!=null)aciBirlestir(a,q.a3,q.oran); return a;}, x=ac(d), y=ac(m), z=autoAngles(d.pts,d.facing).trunk;
   // Önden bakışta çizim ile 3B gövdede çok ayrıysa o da belirsizdir
   if(z!=null&&d.a3&&d.oran>=.35&&Math.abs(aciFark(z,d.a3.trunk))>AYRIK){x.trunk=z; y.trunk=d.a3.trunk;}
@@ -2432,11 +2456,10 @@ function pozOku(res,img,side){
   const ft=right?[30,32]:[29,31], facing=(v(ft[0])>=.5&&v(ft[1])>=.5&&Math.abs(L[ft[1]].x-L[ft[0]].x)*W>4)?(L[ft[1]].x>=L[ft[0]].x?1:-1):(L[0].x>=L[I.ear].x?1:-1);
   // Yandan görünüm: omuzlar arası 2B uzaklığın gövde boyuna oranı, 3B'deki oranın yarısından azsa kişi yandan görünüyor.
   const WL=res.poseWorldLandmarks, a3=WL?angles3(WL,right):null; let yan=true, oran=null;
-  if(WL){const cz=(a,b)=>Math.atan2((L[a].y-L[b].y)*H,(L[a].x-L[b].x)*W)*180/Math.PI;
-    const d2=(a,b)=>Math.hypot((L[a].x-L[b].x)*W,(L[a].y-L[b].y)*H), d3=(a,b)=>Math.hypot(WL[a].x-WL[b].x,WL[a].y-WL[b].y,WL[a].z-WL[b].z);
+  if(a3){const e=ekAcilar(WL,right); a3.side=Math.round(e.side); a3.twist=Math.round(e.twist); if(a3.neck!=null)a3.neck=Math.round(e.neck); a3.ag=1;}
+  if(WL){const d2=(a,b)=>Math.hypot((L[a].x-L[b].x)*W,(L[a].y-L[b].y)*H), d3=(a,b)=>Math.hypot(WL[a].x-WL[b].x,WL[a].y-WL[b].y,WL[a].z-WL[b].z);
     const t2=Math.hypot(((L[11].x+L[12].x)-(L[23].x+L[24].x))/2*W,((L[11].y+L[12].y)-(L[23].y+L[24].y))/2*H), t3=Math.hypot(((WL[11].x+WL[12].x)-(WL[23].x+WL[24].x))/2,((WL[11].y+WL[12].y)-(WL[23].y+WL[24].y))/2,((WL[11].z+WL[12].z)-(WL[23].z+WL[24].z))/2);
-    if(t2>0&&t3>0){oran=(d2(11,12)/t2)/(d3(11,12)/t3); yan=oran<.5;}
-    if(a3&&oran>=EGIM_ORAN&&Math.abs(a3.trunk)<EGIM_GOVDE&&[11,12,23,24].every(i=>v(i)>=.5)){const e=((cz(11,12)-cz(23,24))%180+270)%180-90; a3.egim=Math.round(e);}}
+    if(t2>0&&t3>0){oran=(d2(11,12)/t2)/(d3(11,12)/t3); yan=oran<.5;}}
   return {pts,right,facing,a3,yan,oran:a3&&oran!=null&&isFinite(oran)?+oran.toFixed(2):undefined};
 }
 async function autoPoints(){
@@ -2447,7 +2470,7 @@ async function autoPoints(){
   try{
     const d=await detectPose(imgEl,cur.side,true);
     if(!d||!Object.keys(d.pts).length){toast('Karede kişi bulunamadı. Kişinin tamamen göründüğü, yandan çekilmiş bir kare dene ya da noktaları elle koy.');return;}
-    cur.points=d.pts; cur.facing=d.facing; cur.auto=true; cur.a3=d.a3; cur.yan=d.yan; cur.oran=d.oran; cur.kararsiz=d.kararsiz; cur.zor=d.zor; cur.sapan=d.sapan; delete cur.oneriYok; if(!cur.side){cur.side=d.right?'sag':'sol'; $('#pSide').value=cur.side;}
+    cur.points=d.pts; cur.facing=d.facing; cur.auto=true; cur.a3=d.a3; cur.yan=d.yan; cur.oran=d.oran; cur.kararsiz=d.kararsiz; cur.zor=d.zor; cur.sapan=d.sapan; delete cur.pointsEdited; delete cur.oneriYok; cur.oto=otoAci(cur); if(!cur.side){cur.side=d.right?'sag':'sol'; $('#pSide').value=cur.side;}
     activeKey=null; updateAll();
     const miss=PTS.filter(p=>!d.pts[p.k]).map(p=>p.n);
     toast(Object.keys(d.pts).length+' nokta yerleştirildi'+(miss.length?' · bulunamayan: '+miss.join(', '):'')+'. Her noktayı kontrol et, gerekirse sürükle.');
@@ -2593,7 +2616,8 @@ function updateScores(){
     if(near!=null){if(!tag){tag=document.createElement('span'); tag.className='edge'; cell.querySelector('b').after(tag);} tag.textContent='sınırda ('+near+'°)'; tag.title='Puanı değiştiren eşik '+near+'°. Ölçüm hatası puanı bir basamak değiştirebilir.';}
     else if(tag)tag.remove();});
   const W=[], j=cur.adj||{}, M=r.m||'reba';
-  { const el=$('#gozOneri'), h=gozOneri(cur).filter(o=>M!=='owas'||o.k!=='uaAbd').map(o=>`<div style="margin:0 0 8px"><b>${o.ad} görünüyor</b> (yaklaşık ${o.aci}°, görüntüden tahmin). Sen de öyle görüyor musun?<div class="row" style="margin-top:6px"><button type="button" class="small" data-onevet="${o.k}">Evet, işaretle</button><button type="button" class="small" data-onhayir="${o.k}">Hayır</button></div></div>`).join('');
+  {const el=$('#otoOz'), f=cur.auto?otoFark(S.records):{n:0,a:[]}; el.hidden=f.n<5||!f.a.length; if(!el.hidden)el.textContent='Senin karelerinde otomatik okuma: '+f.n+' karede nokta düzelttin. Düzelttiğin açılardaki ortalama fark: '+f.a.map(x=>x.n+' '+x.ort+'°').join(', ')+'.';}
+  { const el=$('#gozOneri'), h=gozOneri(cur).filter(o=>M!=='owas'||o.k!=='uaAbd').map(o=>`<div style="margin:0 0 8px"><b>${o.ad} görünüyor</b> ${o.aci!=null?`(yaklaşık ${o.aci}°, görüntüden tahmin)`:'(görüntüden tahmin)'}. Sen de öyle görüyor musun?<div class="row" style="margin-top:6px"><button type="button" class="small" data-onevet="${o.k}">Evet, işaretle</button><button type="button" class="small" data-onhayir="${o.k}">Hayır</button></div></div>`).join('');
     if(el&&el._h!==h){el._h=h; el.innerHTML=h;} }
   if(pstep===3||pstep===5||SC.p){
     if(cur.kararsiz)W.push('<b>Bu karede kişi güvenilir bulunamadı.</b> Noktalar başka bir kişiye ya da eşyaya konmuş olabilir. Hepsini kontrol et; gerekirse kareyi yalnız bu kişi kalacak şekilde kırp.');
@@ -4670,7 +4694,7 @@ const HELP=[
  {id:'exposure',t:'Günlük maruziyet',b:`<p>Görevlerin vardiyadaki sürelerini (dk) girdiğinde istasyon kartı vardiya profilini gösterir: her görevin vardiyadaki payı, duruşta yüksek riskli duruşların süre ağırlıklı payı (REBA ve OWAS) ve diğer yöntemlerin alt aktivite tablosu. Süre girilmemiş görevlerde eşit ağırlık kullanılır ve bu ekranda belirtilir.</p>`},
  {id:'limits',t:'Sonuçları doğru okumak: sınırlar ve dikkat edilecekler',b:`<ul>
   <li><b>Tek kare, tek an:</b> REBA ve RULA bir anlık duruşu puanlar. Bir görevi temsil etmesi için en zorlayıcı anı ve en sık ya da en uzun süren duruşu ayrı kaydet; istasyon kartı en kötü değeri gösterir.</li>
-  <li><b>Görüntüden ölçülen açı:</b> Kamera yandan ve dik değilse açılar sapar. Çok kameralı ölçümü olan gerçek videolarda (iki kişi, çömelme ve yürüme, 805 kare) otomatik gövde açısı ortalama 4–5° şaştı; üst kol yandan 7°, çaprazdan 12°, önden 16°. İşyeri ortamında ölçülmedi. Açısı bilinen deneme karelerinde REBA yandan ortalama 1 puan, önden ve çaprazdan 1,4 puan şaştı ve çoğunlukla düşük çıktı. Gövdenin dönmesi görüntüden güvenilir okunmaz; kendin işaretle. Puanı değiştiren eşiğe yakın açılar “sınırda” etiketiyle işaretlenir; bunları açıölçerle doğrula.</li>
+  <li><b>Görüntüden ölçülen açı:</b> Kamera yandan ve dik değilse açılar sapar. Çok kameralı ölçümü olan gerçek videolarda (iki kişi, çömelme ve yürüme, 805 kare) otomatik gövde açısı ortalama 4–5° şaştı; üst kol yandan 7°, çaprazdan 12°, önden 16°. İşyeri ortamında ölçülmedi. Açısı bilinen deneme karelerinde REBA yandan ortalama 1 puan, önden ve çaprazdan 1,4 puan şaştı ve çoğunlukla düşük çıktı. Boyun açısı bu karelerde ortalama 8° şaştı. Program dönmenin ve yana eğilmenin yarısını kaçırır; soru çıkmasa da fotoğrafa bakıp işaretle. Puanı değiştiren eşiğe yakın açılar “sınırda” etiketiyle işaretlenir; bunları açıölçerle doğrula.</li>
   <li><b>Görüntüde görünmeyenler:</b> Yük ağırlığı, dönme, yana eğilme, kolun yana açılması ve bilek sapması yandan görünmez. Gözlemler bölümünden işaretlemezsen skor düşük çıkar.</li>
   <li><b>Yöntemlerin kapsamı:</b> NIOSH, RULA, REBA gibi yöntemler sağlıklı yetişkin çalışanlar için geliştirilmiştir. Genç, gebe veya emziren, engelli ya da şikâyeti olan çalışanlar için sınırlar daha düşük tutulmalı; işyeri hekimiyle değerlendir.</li>
   <li><b>Yöntemler birbirinin yerine geçmez:</b> REBA tüm vücut, RULA üst ekstremite, NIOSH kaldırma, OCRA tekrarlı iş içindir. İşte birden fazla risk varsa her biri için uygun yöntemi kullan; Rehber hangisinin gerektiğini gösterir.</li>
@@ -4751,7 +4775,7 @@ load(); S.records=S.records.filter(r=>r.type==='posture'||FORMS[r.type]); ensure
   $('#fMini').onclick=()=>{const m=$('#fMini'); (m.dataset.sc?$('#fScen'):$('#fResult')).scrollIntoView({behavior:'smooth',block:m.dataset.sc?'start':'center'});};
   addEventListener('resize',()=>updMini());
 })();
-window.__durus={aciSvg,aciBolge,postureCompute,primary,FORMS,ADJ0,migrateAdj,S,get cur(){return cur;},_poz:{loadPose,pozBul,pozZorla,pozAkla,ZOR_DENEME}};
+window.__durus={otoFark,aciSvg,aciBolge,postureCompute,primary,FORMS,ADJ0,migrateAdj,S,get cur(){return cur;},_poz:{loadPose,pozBul,pozZorla,pozAkla,ZOR_DENEME}};
 go(location.hash.slice(1)||'home');
 })();
 

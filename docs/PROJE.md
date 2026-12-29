@@ -256,6 +256,28 @@ aynı an birkaç telefondan çekilmiş, eklemler bu görüntülerin birleşimind
 bükülü 275 dizin 219'unu düz gösterdi. Gövdede de yarı yarıya karışım çapraz çekimi kötüleştiriyordu; şimdi 3B'nin payı dik duruşta üçte iki, kişi
 eğildikçe tama çıkıyor. Üretilmiş veri yön gösterir, son sözü gerçek veri söyler.
 
+### Formül yetmeyince: küçük bir ağ (30 Aralık 2026)
+
+Boyun, dönme ve yana eğilme noktalardan formülle hesaplanıyordu ve iyi çıkmıyordu. Nokta bulma modeli bu üçünde düzenli bir hata yapıyor: dönmeyi az
+gösteriyor, boynu çekim yönüne göre kaydırıyor. Düzenli hata öğrenilebilir. 30 üretilmiş insan modeli, açıları bilinen yaklaşık 4.600 karede çizildi;
+63 sayı alan (21 noktanın kalçaya göre yeri), 32 ara düğümlü bir ağ bu üç açıyı bulmayı öğrendi. Ağ 10 KB'dir ve cihazda çalışır.
+
+| Ölçü (eğitimde olmayan 9 kişi) | Formül | Ağ |
+|---|---|---|
+| Boyun, ortalama hata | 11,3° | 8,3° |
+| Boyun, RULA basamağı doğru | %58 | %65 |
+| Dönme: yakalanan / boşuna sorulan | %28 / %9 | %42 / %4 |
+| Yana eğilme: yakalanan / boşuna sorulan | %26 / %9 | %47 / %7 |
+| Gerçek video, dik duran kişide boyun 10°'nin üstünde | %81 ve %2 (iki kişi) | %14 ve %2 |
+
+- **Neden gövde, kol ve dizde kullanılmıyor?** Üretilmiş karede iyi, gerçek videoda kötü çıktı (gövde 5,0° → 8–9°). Yalnız iki sınavı da geçen açılar alındı.
+- **Ağ neden ayrıca "açıldı"?** Hatayı küçültmek için uçları ortaya çekiyordu: dik boynu eğik, çok eğiği az gösteriyordu. Eğitim kişilerinden bulunan katsayıyla yarı yarıya geri açıldı.
+- **Denenip alınmayan:** kişinin dik karesini sıfır saymak. Hata 8,6°'den 12,1°'ye çıktı; tek karenin rastgele hatası öteki karelere taşınıyor.
+- **Sınır:** gerçek videoda dönen ya da yana eğilen kişi yok; bu ikisinin yakalama oranı yalnız üretilmiş karelerde ölçüldü.
+
+**İşyerinde doğruluk:** açık bir işyeri verisi bulunamadı. Yerine kullanıcının kendi düzeltmesi ölçü oldu: nokta bulununca açılar kayda yazılır (`oto`), nokta
+taşınınca fark hesaplanır. Yalnız düzeltilen açı sayılır, dokunulmayan kare "doğru" sayılmaz; bu yüzden sayı bütün karelerin ortalama hatası değildir.
+
 ### İki fotoğraf çeksek daha mı doğru olur? (29 Aralık 2026)
 
 Akla yatkın görünüyordu: kol ve gövde yandan, dönme ve yana eğilme önden okunsun. Kodu yazmadan ölçtük. Açısı bilinen 595 karede, gerçek
@@ -271,7 +293,7 @@ açılarla ve gerçek eklerle hesaplanan REBA puanından ortalama fark (yük 0, 
 **Karar:** ikinci fotoğraf eklenmedi; kullanıcıya iş çıkarıyor, puanı iyileştirmiyor. Asıl kayıp önden ve çaprazdan çekimde ve hata çoğunlukla
 düşük yönde. Bu yüzden özellik yerine uyarı kondu.
 
-**Ölçerken çıkan hata:** "Gövde yana eğik görünüyor" sorusu 3B okumaya dayanıyordu. Bu okuma eğik kişilerin yandan %18'ini, önden %8'ini
+**Ölçerken çıkan hata (2.0.26'da ağ bunun yerini aldı):** "Gövde yana eğik görünüyor" sorusu 3B okumaya dayanıyordu. Bu okuma eğik kişilerin yandan %18'ini, önden %8'ini
 yakalıyordu, düz duranların %5–17'sinde de boşuna soruyordu. Önden karede omuz ve kalça çizgisinin resimdeki farkı çok daha iyi çıktı (gövde
 eğilmesi 30°'den az iken 98 eğik kişinin 58'i; düz duran 91 kişinin 20'si; gerçek videoda %0–4). Dönme hiçbir yönde iyi okunmuyor.
 

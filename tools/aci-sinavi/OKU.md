@@ -25,3 +25,7 @@ Kaynak: [stanfordnmbl/opencap-test-data](https://github.com/stanfordnmbl/opencap
 yatık çıktı; bu yüzden anatomik kalça merkezi (`RHJC_study`, `LHJC_study`) esas alınır.
 
 **İki yön ve ekler (29 Aralık 2026):** yana eğilme, dönme ve kol açıklığı ile puan farkı `ikiyon.mjs` ile hesaplanır.
+
+**Ek açılar ağı (30 Aralık 2026):** `uret-cok.py` (30 kişi, rastgele duruş) → `kareler.py`/ölçüm → `ozellik.mjs` (63 sayı) → `egit.py "(32,)3"` (`ag.json`) →
+`boyun.py` (puan basamağı, açma katsayısı). Betikler çalışma klasöründeki dosya adlarını bekler; avatarlar Microsoft Rocketbox (MIT), depoya konmaz.
+Sınama kişileri (Adult 13–15 ve üç meslek modeli) eğitime girmez.
