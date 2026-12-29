@@ -8,13 +8,28 @@
 
 | | |
 |---|---|
-| **1. Try it** | Open [durus.ysfdurak.com/en](https://durus.ysfdurak.com/en/) and choose *Try an example in 1 minute*. Nothing to install. **With your own photo:** *Working posture* → pick the kind of work → load the photo. The method follows the kind of work: *Many postures* gives OWAS, *Sitting* and *Standing, fixed station* give RULA, the others REBA. |
+| **1. Try it** | Open [durus.ysfdurak.com/en](https://durus.ysfdurak.com/en/) and choose *Try an example in 1 minute*. Nothing to install. To go straight to one method, see [Where to find each method](#where-to-find-each-method). |
 | **2. Run it on your own computer** | Either install it from Chrome or Edge (*Install*), or download the [Windows program](https://github.com/ysfdurak/durus-ergonomi/releases/latest). Both work offline and open the same backup file. |
 | **3. Set it up for an institution** | [KURULUM.md](KURULUM.md) covers single machines and Intune, SCCM or GPO (it has an English summary; for help write to contact@ysfdurak.com). It is a static site, so it can also be hosted on a department server. |
 
 ![Angles step on a sample frame: joints found automatically, trunk 73°, REBA 5 before load and observations are entered](docs/ekran/angles-en.webp)
 
 <sub>Real warehouse footage (Pexels Licence). The score is provisional here; it rises once load and other observations are added.</sub>
+
+## Where to find each method
+
+| Method | From the start screen |
+|---|---|
+| **OWAS** | *Working posture* → *Many postures* → photo or video |
+| **RULA** | *Working posture* → *Sitting* or *Standing, fixed station* → photo or video |
+| **REBA** | *Working posture* → the other kinds of work → photo or video |
+| **NIOSH** | *Recommended weight limit* |
+| **KIM (BAuA)** | *Lifting, holding, carrying* or *Pushing, pulling* |
+| **OCRA** | *Repetitive hand work* |
+| **LiFFT, DUET, Revised Strain Index, HAL** | *Other methods* → *Show expert methods* |
+| **QEC, ROSA, Nordic, Liberty Mutual, environment** | *Other methods* |
+
+If you already have the angles, no photo is needed: pick the kind of work, then *Enter angles manually*.
 
 ## What it covers
 

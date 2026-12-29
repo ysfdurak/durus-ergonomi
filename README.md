@@ -6,7 +6,7 @@
 
 | | Üç kullanım yolu |
 |---|---|
-| **1. Dene** | [durus.ysfdurak.com](https://durus.ysfdurak.com/) adresini aç, **1 dakikada örnekle dene**'ye bas: kurulum yok, hesap yok. **Kendi fotoğrafınla:** *Çalışma duruşu* → iş türünü seç → fotoğrafı yükle. Yöntem iş türünden gelir; OWAS için *Çok sayıda duruş*, RULA için *Oturarak* ya da *Ayakta, sabit istasyon*, REBA için ötekiler. ([English](https://durus.ysfdurak.com/en/)) |
+| **1. Dene** | [durus.ysfdurak.com](https://durus.ysfdurak.com/) adresini aç, **1 dakikada örnekle dene**'ye bas: kurulum yok, hesap yok. Aradığın yöntemi [aşağıdaki tabloda](#hangi-yöntem-nerede) bul. ([English](https://durus.ysfdurak.com/en/)) |
 | **2. Kendi bilgisayarında çalıştır** | Hangisini kullanabiliyorsan; ikisi aynı işi yapar ve aynı yedek dosyasını açar. **Tarayıcı uygulaması:** aynı adresi Chrome ya da Edge'de aç, **Yükle**'yi seç (adres çubuğundaki simge ya da menü → *Yükle*). Kendi penceresinde açılır, internetsiz de çalışır (otomatik nokta bulma, internet varken bir kez kullanıldıktan sonra), yönetici izni istemez. **Windows programı:** [Sürümler](https://github.com/ysfdurak/durus-ergonomi/releases/latest) sayfasından `Durus-…-kurulum.exe` (kurulumlu) ya da `Durus-…-tasinabilir.exe` (kurulumsuz); internet gerekmez. Program imzasız olduğu için Windows ilk açılışta "Tanınmayan yayımcı" uyarısı verir: **Ek bilgi → Yine de çalıştır**. Önce dosyayı `SHA256SUMS.txt` ile doğrulayabilirsin ([nasıl](KURULUM.md)). Görüntüler ve kayıtlar iki sürümde de cihazından çıkmaz. |
 | **3. Kurumda kur** | Tek bilgisayar, Intune/SCCM/GPO ile dağıtım ve BT bilgi tablosu: [KURULUM.md](KURULUM.md). |
 
@@ -20,6 +20,21 @@ Windows programı tarayıcı sürümünün dosyalarını birebir taşır; her de
 
 
 **Kurumda kullanacaksan:** Çalışanların kişisel verisi işlenir. KVKK notları, çalışan duyurusu ve (video projelerinde) çekim öncesi onay şablonu: [docs/KVKK_VE_CALISAN_BILGILENDIRME.md](docs/KVKK_VE_CALISAN_BILGILENDIRME.md).
+
+## Hangi yöntem nerede?
+
+| Yöntem | Açılış ekranından yol |
+|---|---|
+| **OWAS** | *Çalışma duruşu* → *Çok sayıda duruş* → fotoğraf ya da video |
+| **RULA** | *Çalışma duruşu* → *Oturarak* ya da *Ayakta, sabit istasyon* → fotoğraf ya da video |
+| **REBA** | *Çalışma duruşu* → öteki iş türleri → fotoğraf ya da video |
+| **NIOSH** | *Kaldırılabilir ağırlık sınırı* |
+| **KIM (BAuA)** | *Kaldırma, tutma, taşıma* ya da *İtme, çekme* |
+| **OCRA** | *Tekrarlı el işi* |
+| **LiFFT, DUET, Revize Strain Index, HAL** | *Diğer yöntemler* → *Uzman yöntemlerini göster* |
+| **QEC, ROSA, Nordik anket, Liberty Mutual, ortam ölçümleri** | *Diğer yöntemler* |
+
+Açılar elindeyse fotoğraf gerekmez: iş türünü seçtikten sonra *Açıları elle gir*.
 
 ## Neler var?
 - **En yaygın yöntemler tek yerde:** REBA, RULA, OWAS, QEC (Quick Exposure Check — sırt, omuz-kol, el-bilek ve boyun için hızlı tüm vücut taraması), NIOSH kaldırma denklemi, KIM kaldırma-tutma-taşıma ve KIM itme-çekme (BAuA), Liberty Mutual (Snook) itme-çekme-taşıma, OCRA kontrol listesi, ROSA (ofis) ve Nordik kas-iskelet anketi.
