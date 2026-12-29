@@ -266,8 +266,8 @@ gösteriyor, boynu çekim yönüne göre kaydırıyor. Düzenli hata öğrenileb
 |---|---|---|
 | Boyun, ortalama hata | 11,3° | 8,3° |
 | Boyun, RULA basamağı doğru | %58 | %65 |
-| Dönme (15° ve üstü): yakalanan / boşuna sorulan | %12 / %2 | %27 / %1 (ağ ile formülün ortası) |
-| Yana eğilme (10° ve üstü): yakalanan / boşuna sorulan | %26 / %9 | %56 / %5 |
+| Dönme (15° ve üstü): yakalanan / boşuna sorulan | %12 / %2 | %39 / %3 (iki ağın ortası) |
+| Yana eğilme (10° ve üstü): yakalanan / boşuna sorulan | %26 / %9 | %57 / %4 |
 | Gerçek video, dik duran kişide boyun 10°'nin üstünde | %81 ve %2 (iki kişi) | %14 ve %2 |
 
 - **Neden gövde, kol ve dizde kullanılmıyor?** Üretilmiş karede iyi, gerçek videoda kötü çıktı (gövde 5,0° → 8–9°). Yalnız iki sınavı da geçen açılar alındı.
@@ -277,17 +277,36 @@ gösteriyor, boynu çekim yönüne göre kaydırıyor. Düzenli hata öğrenileb
 **Gerçek kişilerle sınama (29 Aralık 2026).** Üretilmiş karede iyi görünen kural gerçek kişide yanılabilir. YouTube'da oynatılan 23 egzersiz, fizyoterapi ve
 döner platform videosunun 81 karesi ölçüldü; kareler gözle "dönük, eğik, düz" diye ayrıldı, videolar indirilmedi, kareler saklanmadı.
 
-| Gerçek kişi | Yayındaki 2.0.25 | İlk taslak (yalnız ağ) | Son hâli |
+| Gerçek kişi | Yayındaki 2.0.25 | İlk taslak (yalnız ağ) | İkinci ağla son hâli |
 |---|---|---|---|
 | Dik duran boyun 10°'nin üstünde okunuyor | 36/61 | 17/61 | 17/61 |
-| Dönük olan soruluyor | 10/16 | 11/16 | 11/16 |
-| Düz duran boşuna "dönük" soruluyor | 1/50 | 10/50 | 2/50 |
-| Yana eğik olan soruluyor | 10/10 | 10/10 | 10/10 |
-| Dik duran boşuna "eğik" soruluyor | 3/70 | 6/70 | 1/70 |
+| Dönük olan soruluyor | 10/16 | 11/16 | 10/16 |
+| Düz duran boşuna "dönük" soruluyor | 1/50 | 10/50 | 1/50 |
+| Yana eğik olan soruluyor | 10/10 | 10/10 | 9/10 |
+| Dik duran boşuna "eğik" soruluyor | 3/70 | 6/70 | 3/70 |
 
-- **Bulunan hata:** ağ, arkadan görünen düz duran kişiyi dönük sanıyordu. Dönmede ağ ile eski formülün ortası alındı, arkadan görünende eşik 25°'ye çıktı.
-- **Eşik nasıl seçildi?** İlk 17 videoda seçildi, sonra seçimde kullanılmayan 6 videoda sınandı: 9 düz durandan ağ 2'sini, son hâli 0'ını boşuna sordu.
+- **Bulunan hata:** ağ, arkadan görünen düz duran kişiyi dönük sanıyordu. Çözüm ikinci ağ (aşağıda) ve arkadan görünende daha yüksek eşik (20°) oldu.
 - **Sınır:** gerçek karelerin açısı ölçülü değil, gözle ayrıldı; dönmeler belirgindi. Hafif dönmenin çoğu hâlâ görülmüyor.
+
+**Gerçek kişilerle eğitim (30 Aralık 2026).** Gerçek kişinin açısını bilmek için aynı duruşu birden çok yönden görmek yeter: önden bakış sağ-solu, yandan
+bakış derinliği verir; kemik boyları sabit tutulup üç boyutlu duruş çözülür.
+
+- **Kaynak:** önden ve yandan aynı anı gösteren golf vuruşu videoları (23 oyuncu, 157 an) ve döner platformda aynı duruşta dönen bir kişi (5 duruş, 80 kare).
+  Yayınlandıkları sayfada oynatılıp duraklatıldı; video indirilmedi, kareler ölçümden sonra silindi, ağda yalnız eğitilmiş katsayılar kaldı.
+- **Doğru cevabın denetimi:** aynı kare aynalanarak iki kez çözüldü, 6–8°'den çok ayrılan anlar atıldı. Dönmede 157 anın 97'si kaldı.
+- **Sınama:** oyuncular beşe bölündü, her grup kendisini görmeyen ağla ölçüldü.
+
+| Eğitime girmeyen oyuncular | Formül | İlk ağ | İki ağın ortası |
+|---|---|---|---|
+| Yana eğilme hatası, önden | 11,7° | 10,4° | 7,5° |
+| Yana eğilme hatası, yandan ve arkadan | 7,8° | 6,5° | 5,7° |
+| Dönme hatası, önden | 9,4° | 7,0° | 6,8° |
+| Dönme hatası, yandan ve arkadan | 10,4° | 7,7° | 6,9° |
+
+- **Boyun neden bu veriyle eğitilmedi?** Dik duran kişide bile "gerçek" boyun 14–24° çıktı: nokta modelinin kulak ve omuz yeri iki yönde de aynı tarafa
+  kayık. Kayık cetvelle eğitilen ağ kaymayı öğrenir. Boyun eski ağda kaldı.
+- **Neden yalnız yeni ağ değil?** Golfte daha iyiydi ama öteki videolarda dik duranı daha sık eğik saydı. İki ağın ortası üç sınavda da dengeli kaldı.
+- **Sınır:** döner platformda tek kişi var; arkadan görünümün başka kişilerde düzeldiği kanıtlanmadı. İki yön videolarında vuruşlar elle eşlenmiş, birkaç derece kayabilir.
 
 **İşyerinde doğruluk:** açık bir işyeri verisi bulunamadı. Yerine kullanıcının kendi düzeltmesi ölçü oldu: nokta bulununca açılar kayda yazılır (`oto`), nokta
 taşınınca fark hesaplanır. Yalnız düzeltilen açı sayılır, dokunulmayan kare "doğru" sayılmaz; bu yüzden sayı bütün karelerin ortalama hatası değildir.

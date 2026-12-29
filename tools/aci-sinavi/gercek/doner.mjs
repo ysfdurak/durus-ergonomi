@@ -1,0 +1,6 @@
+import fs from 'fs';import{oz}from'./oz1.mjs';import{yeni,angles3}from'/home/claude/deneme/hesap.mjs';
+const oku=f=>JSON.parse(fs.readFileSync(f)),K=oku('ld.json'),O=oku('oc_d.json'),G=oku('gercek_d.json'),X=[];const nok=P=>{const Q=[];for(let i=0;i<33;i++)Q[i]={x:0,y:0,z:0,visibility:0};for(const i in P)Q[i]={x:P[i][0],y:P[i][1],z:P[i][2],visibility:1};return Q;};const gor={};
+for(const k of K){const o=O[k.ad],g=G[k.ad];if(!g?.AB||!g.A||!g.B)continue;const r0=yeni(o.A,k.w,k.h);if(!r0?.a3)continue;const R=r0.right,yn=R?1:-1,t=angles3(nok(g.AB),R),ta=angles3(nok(g.A),R),tb=angles3(nok(g.B),R),h={};for(const q of['trunk','side','twist','neck','ua','abd'])h[q]=Math.max(Math.abs(ta[q]-tb[q]),Math.abs(t[q]-ta[q]));
+ if(R&&!gor[k.v]){gor[k.v]=1;console.log(k.v,JSON.stringify(t),'±',JSON.stringify(h));}
+ const Q=o.A.L,rb=yeni(o.B,k.w,k.h,R);for(const y of['A','B']){const r=y==='A'?r0:rb;if(!r?.a3)continue;X.push({ad:k.ad,v:k.v,g:y,oran:r0.oran,arka:r0.oran>=.5&&Q[11][0]<Q[12][0],h,x:oz(o[y],{...r,right:R},k.w,k.h).slice(0,63),y:{...t,side:t.side*yn,twist:t.twist*yn},f:{side:(r0.a3.side+rb.a3.side)/2*yn,twist:(r0.a3.twist+rb.a3.twist)/2*yn,neck:(r0.a3.neck+rb.a3.neck)/2}});}}
+fs.writeFileSync('x_d.json',JSON.stringify(X));console.log(X.length);

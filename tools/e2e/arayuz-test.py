@@ -489,9 +489,9 @@ def test_yana_egilme_ocra_giysi(b, base):
         if donuk: denetle('Gövde dönük görünüyor' in x[0] and not pg.evaluate('!!window.__durus.cur.adj.trunkTwist'), f'{dosya}: dönme soruluyor, puana girmiyor ({x[2]}°)'); continue
         denetle(('yana eğik görünüyor' in x[0]) == egik and not x[3], f'{dosya}: yana eğilme {"soruluyor" if egik else "sorulmuyor"}, puana girmiyor (eğim {x[2]}°)')
         denetle('önden görünüyor' in x[1] and '16°' in x[1], 'önden karede kol açısının hatası yazıyor')
-    # Arkadan görünen düz duran kişi dönük sanılıyordu: arkadan eşik 25°, ötekinde 16°; yana eğilme 5°
+    # Arkadan görünen düz duran kişi dönük sanılıyordu: arkadan eşik 20°, ötekinde 12°; yana eğilme 6°
     d = lambda a: pg.evaluate("a=>{const c=window.__durus.cur;c.oneriYok={};c.kararsiz=false;c.zor=false;c.a3={trunk:5,side:0,twist:0,abd:0,ag:1,...a};document.querySelector('[data-adj=shock]').dispatchEvent(new Event('change'));return document.querySelector('#gozOneri').textContent}", a)
-    denetle(d({'twist': 24, 'arka': 1}) == '' and 'dönük' in d({'twist': -25, 'arka': 1}) and 'dönük' in d({'twist': 16}) and d({'twist': 15, 'side': 4}) == '' and 'yana eğik' in d({'side': -5}), 'dönme ve yana eğilme eşikleri; arkadan görünende daha yüksek')
+    denetle(d({'twist': 19, 'arka': 1}) == '' and 'dönük' in d({'twist': -20, 'arka': 1}) and 'dönük' in d({'twist': 12}) and d({'twist': 11, 'side': 5}) == '' and 'yana eğik' in d({'side': -6}), 'dönme ve yana eğilme eşikleri; arkadan görünende daha yüksek')
     # Ağdan önceki kayıtlarda (a3.ag yok) yana eğilme ve dönme sorulmaz
     y = pg.evaluate("()=>{const c=window.__durus.cur;c.oneriYok={};c.a3={trunk:5,side:25,twist:40,abd:0};document.querySelector('[data-adj=shock]').dispatchEvent(new Event('change'));return document.querySelector('#gozOneri').textContent}")
     denetle(y == '', 'eski okumayla yana eğilme ve dönme sorulmuyor'); denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()

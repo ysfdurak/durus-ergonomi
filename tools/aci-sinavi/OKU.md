@@ -33,3 +33,7 @@ Sınama kişileri (Adult 13–15 ve üç meslek modeli) eğitime girmez.
 **Gerçek kişide sınama (29 Aralık 2026):** üretilmiş karede geçen her kural yayından önce gerçek kişide de denenir. Tarayıcıda açılan egzersiz videosu
 duraklatılır, kare `yeni` ve `ekAcilar` ile ölçülür. En değerlisi döner platformda duran kişi ("360 turnaround pose reference"): duruş aynı, açı da aynı kalmalı.
 Arkadan görünen kareler mutlaka olsun; ağın hatası orada çıktı. Video indirilmez, kare depoya konmaz.
+
+**Gerçek kişiyle eğitim (30 Aralık 2026), `gercek/`:** önden ve yandan aynı anı gösteren kareler `l.json`, döner platform kareleri `ld.json` olarak listelenir,
+`olc_hiz.py` ile ölçülür. `uc.py` iki yönden, `doner_coz.py` dönen kareden üç boyutlu duruşu çözer. `xyaz.mjs` ve `doner.mjs` ağın girdisini yazar, `gercek-egit.py`
+eğitir, oyuncuları ayırarak sınar ve `ag2.json` (EK_AG2) verir. Boyun için kullanılmaz: çözülen boyun dik duranda da 14–24° çıkıyor.
