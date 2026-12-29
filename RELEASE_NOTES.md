@@ -2,6 +2,11 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-29 (web ve masaüstü 2.0.29) · Örnek kare seçtiğin yöntemle açılıyor
+
+- **Düzeltilen hata:** iş türünü seçtikten sonra "Örnek kareyle dene"ye basınca program sormadan kaldırma işine ve REBA'ya geçiyordu. Artık seçtiğin iş türü ve yöntemi (OWAS, RULA, REBA) korunur.
+- **Etkilenen kayıt yok:** hata yalnız örnek karedeydi.
+
 # 2026-12-29 (web ve masaüstü 2.0.28) · Nasıl çekileceği, fotoğraftan önce örnek resimle
 
 - **Örnek resimler:** kareyi seçmeden önce aynı duruşun üç çekimi görünüyor: yandan (doğru), önden ve önü kapalı (yanlış). Saha kaydında da var.

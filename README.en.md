@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| **1. Try it** | Open [durus.ysfdurak.com/en](https://durus.ysfdurak.com/en/) and use the sample frame. Nothing to install. |
+| **1. Try it** | Open [durus.ysfdurak.com/en](https://durus.ysfdurak.com/en/) and choose *Try an example in 1 minute*. Nothing to install. **With your own photo:** *Working posture* → pick the kind of work → load the photo. The method follows the kind of work: *Many postures* gives OWAS, *Sitting* and *Standing, fixed station* give RULA, the others REBA. |
 | **2. Run it on your own computer** | Either install it from Chrome or Edge (*Install*), or download the [Windows program](https://github.com/ysfdurak/durus-ergonomi/releases/latest). Both work offline and open the same backup file. |
 | **3. Set it up for an institution** | [KURULUM.md](KURULUM.md) covers single machines and Intune, SCCM or GPO (it has an English summary; for help write to contact@ysfdurak.com). It is a static site, so it can also be hosted on a department server. |
 
@@ -40,7 +40,9 @@
 ## How far it has been checked
 
 - REBA and RULA tables are compared cell by cell with published tables, and 12 published worked examples (REBA, RULA, NIOSH) run as automated tests.
-- **Not yet done:** angles read from video have not been compared with expert or laboratory measurements. Treat the scores as decision support, not as a measurement.
+- OWAS action categories match a published list of 252 codes.
+- **Angles read from a photo** were compared with angles computed from several cameras (Stanford OpenCap open data, two people, 805 frames). The average difference was 5° for the trunk, 6° for the elbow and 10° for the knee. For the upper arm it was 5° from the side and 16° from the front.
+- **Not yet done:** a comparison with expert or laboratory measurements on real workplace images, and a test of neck and wrist angles on real video. Trunk rotation and standing on one leg are not scored automatically; the user marks them. Treat the scores as decision support.
 
 Corrections are welcome: open an [issue](https://github.com/ysfdurak/durus-ergonomi/issues) or write to contact@ysfdurak.com.
 

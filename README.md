@@ -6,7 +6,7 @@
 
 | | Üç kullanım yolu |
 |---|---|
-| **1. Dene** | [durus.ysfdurak.com](https://durus.ysfdurak.com/) adresini aç, **örnekle dene**'ye bas: kurulum yok, hesap yok. ([English](https://durus.ysfdurak.com/en/)) |
+| **1. Dene** | [durus.ysfdurak.com](https://durus.ysfdurak.com/) adresini aç, **1 dakikada örnekle dene**'ye bas: kurulum yok, hesap yok. **Kendi fotoğrafınla:** *Çalışma duruşu* → iş türünü seç → fotoğrafı yükle. Yöntem iş türünden gelir; OWAS için *Çok sayıda duruş*, RULA için *Oturarak* ya da *Ayakta, sabit istasyon*, REBA için ötekiler. ([English](https://durus.ysfdurak.com/en/)) |
 | **2. Kendi bilgisayarında çalıştır** | Hangisini kullanabiliyorsan; ikisi aynı işi yapar ve aynı yedek dosyasını açar. **Tarayıcı uygulaması:** aynı adresi Chrome ya da Edge'de aç, **Yükle**'yi seç (adres çubuğundaki simge ya da menü → *Yükle*). Kendi penceresinde açılır, internetsiz de çalışır (otomatik nokta bulma, internet varken bir kez kullanıldıktan sonra), yönetici izni istemez. **Windows programı:** [Sürümler](https://github.com/ysfdurak/durus-ergonomi/releases/latest) sayfasından `Durus-…-kurulum.exe` (kurulumlu) ya da `Durus-…-tasinabilir.exe` (kurulumsuz); internet gerekmez. Program imzasız olduğu için Windows ilk açılışta "Tanınmayan yayımcı" uyarısı verir: **Ek bilgi → Yine de çalıştır**. Önce dosyayı `SHA256SUMS.txt` ile doğrulayabilirsin ([nasıl](KURULUM.md)). Görüntüler ve kayıtlar iki sürümde de cihazından çıkmaz. |
 | **3. Kurumda kur** | Tek bilgisayar, Intune/SCCM/GPO ile dağıtım ve BT bilgi tablosu: [KURULUM.md](KURULUM.md). |
 
@@ -20,9 +20,6 @@ Windows programı tarayıcı sürümünün dosyalarını birebir taşır; her de
 
 
 **Kurumda kullanacaksan:** Çalışanların kişisel verisi işlenir. KVKK notları, çalışan duyurusu ve (video projelerinde) çekim öncesi onay şablonu: [docs/KVKK_VE_CALISAN_BILGILENDIRME.md](docs/KVKK_VE_CALISAN_BILGILENDIRME.md).
-
-
-**Projeyi anlatırken:** Mülakatta sorulabilecek sorular, kısa cevaplar ve verilen kararlar (sorun → karar → bedel): [docs/MULAKAT.md](docs/MULAKAT.md). Projenin rehberi: [docs/PROJE.md](docs/PROJE.md).
 
 ## Neler var?
 - **En yaygın yöntemler tek yerde:** REBA, RULA, OWAS, QEC (Quick Exposure Check — sırt, omuz-kol, el-bilek ve boyun için hızlı tüm vücut taraması), NIOSH kaldırma denklemi, KIM kaldırma-tutma-taşıma ve KIM itme-çekme (BAuA), Liberty Mutual (Snook) itme-çekme-taşıma, OCRA kontrol listesi, ROSA (ofis) ve Nordik kas-iskelet anketi.
@@ -45,6 +42,11 @@ Windows programı tarayıcı sürümünün dosyalarını birebir taşır; her de
 | ![](docs/ekran/baslangic.webp) | ![](docs/ekran/formlar-niosh.webp) | ![](docs/ekran/rehber.webp) |
 
 - **İki dil:** Türkçe ve İngilizce; sağ üstteki düğmeyle geçilir, seçim hatırlanır. Tarayıcı dili Türkçe olmayan ziyaretçi ilk girişte İngilizce sürüme yönlendirilir. İki dil aynı kayıtları kullanır.
+
+## Ne kadar sınandı?
+- **Puan hesabı:** REBA ve RULA tabloları yayımlanmış tablolarla göz göz karşılaştırıldı; REBA, RULA ve NIOSH için yayımlanmış 12 çözümlü örnek her değişiklikte yeniden hesaplanır. OWAS'ta yayımlanmış 252 kodun eylem sınıfı aynı çıktı.
+- **Fotoğraftan okunan açı:** Stanford OpenCap'in açık verisindeki iki kişinin 805 karesi, birkaç kamerayla hesaplanan açılarla karşılaştırıldı. Ortalama fark gövdede 5°, dirsekte 6°, dizde 10°; üst kolda yandan çekimde 5°, önden çekimde 16°.
+- **Henüz yapılmadı:** işyeri görüntülerinde uzman ya da laboratuvar ölçümüyle karşılaştırma; boyun ve bileğin gerçek videoda sınanması. Dönme ve tek bacak kendiliğinden puana girmez, kullanıcı işaretler.
 
 ## Nasıl çalışıyor?
 - Tek bir HTML dosyası; sunucu yok. Hesaplar tarayıcıda yapılır.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-KAc3mi6UcqWVl7//rO+zB2cgp9JY9omtvS08LULr57s=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-ye3DNJrSYWag95FG/qR/LLBJ3ZGyJ8tm0NtJ13zzIF0=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -2303,7 +2303,7 @@ async function ornekKare(belirsiz){
 }
 // Noktalar modelin (MediaPipe Pose) bu kare için bulduğu konumlar; örnekte model indirilmeden hemen yerleştirilir.
 const ORNEK_PTS={ear:{x:684,y:295},sh:{x:613,y:316},el:{x:587,y:387},wr:{x:618,y:476},hd:{x:626,y:499},hip:{x:522,y:343},kn:{x:559,y:431},an:{x:514,y:532}};
-$('#sampleBtn').onclick=async()=>{try{const im=await ornekKare(false); workSel='lift'; startAnalysis(im,null,'sample'); if(cur)cur.sample=true;}catch(e){toast('The sample frame could not be loaded.');}};
+$('#sampleBtn').onclick=async()=>{try{const im=await ornekKare(false); workSel=workSel||'lift'; startAnalysis(im,null,'sample'); if(cur)cur.sample=true;}catch(e){toast('The sample frame could not be loaded.');}};
 // Tek karede belirsiz işaretleme: noktalar hazır, el noktası kolinin kenarına (görünen son yere) kondu. Kullanıcı eli
 // kolinin altında tahmin ettiği yere sürükleyince #corrDiff hangi açının ve hangi puanın değiştiğini gösterir (dış inceleme, Kasım 2026).
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-amb]'))return; e.preventDefault();

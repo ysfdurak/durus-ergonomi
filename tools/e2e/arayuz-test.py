@@ -459,6 +459,16 @@ def test_cekim_bilgisi(b, base):
     denetle(not U("delete c.ov.kn;c.adj.legMode='sit'"), 'oturan kişide sorulmuyor')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_ornek_yontemi_korur(b, base):
+    print('Örnek kare seçilen iş türünü ve yöntemi değiştirmiyor (29 Aralık 2026)')
+    for dil, yol in (('tr-TR', ''), ('en-GB', 'en/')):
+        pg = yeni_sayfa(b, base + yol + '#posture', 1280, 900, dil)
+        for w, m in (('many', 'OWAS'), ('fixed', 'RULA'), ('sit', 'RULA'), ('move', 'REBA'), ('lift', 'REBA')):
+            if pg.evaluate('!!window.__durus.cur'): pg.evaluate("document.querySelector('#cancelBtn').click()"); pg.wait_for_timeout(100)
+            pg.click(f'[data-work="{w}"]'); pg.click('#sampleBtn'); pg.wait_for_function('window.__durus.cur&&window.__durus.cur.sample'); pg.wait_for_timeout(300)
+            r = pg.evaluate("[window.__durus.cur.adj.work,document.querySelector('#strip small').textContent]"); denetle(r == [w, m], f'{dil}: {w} → {m} ({r})')
+        denetle(not pg._hatalar, f'{dil}: sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_acisi_bilinen_kareler(b, base):
     print('Açısı bilinen kareler: otomatik açı hatası, açı birleştirme kuralı, nokta taşıma, ikinci ölçüm uyarısı (28 Aralık 2026)')
     pg = yeni_sayfa(b, base + '#posture', 1280, 900, 'tr-TR'); kl = os.path.join(KOK, 'tools', 'e2e', 'acili-kareler')
