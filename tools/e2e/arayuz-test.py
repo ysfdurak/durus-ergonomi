@@ -441,6 +441,24 @@ def test_makale_kareleri(b, base):
     y, on = M(); denetle(y == '' and not on, '"Hayır" soruyu kapatır, puana girmez')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_cekim_bilgisi(b, base):
+    print('Çekim bilgisi: fotoğraf seçilmeden önce örnek resimler; diz görünmüyorsa uyarı (29 Aralık 2026)')
+    for dil, yol, bas in (('tr-TR', '', '✓ Yandan'), ('en-GB', 'en/', '✓ From the side')):
+        pg = yeni_sayfa(b, base + yol + '#posture', 390, 700, dil); pg.click('[data-work="move"]'); pg.wait_for_timeout(500)
+        r = pg.evaluate("()=>{const g=document.querySelector('#pSrc .cekim'),I=[...g.querySelectorAll('img')],k=document.querySelector('#camBtn').getBoundingClientRect(),p=document.querySelector('#pickBtn').getBoundingClientRect();return {n:I.filter(i=>i.complete&&i.naturalWidth>0&&i.alt).length,ust:g.getBoundingClientRect().bottom<=k.top,alt:p.bottom,yazi:g.innerText,tas:document.documentElement.scrollWidth-innerWidth}}")
+        denetle(r['n'] == 3 and r['ust'] and bas in r['yazi'], f"{dil}: üç örnek resim düğmelerin üstünde, yazısı kendi dilinde")
+        denetle(r['alt'] <= 700 and r['tas'] <= 0, f"{dil}: 390×700 telefonda iki çekim düğmesi de kaydırmadan görünüyor ({r['alt']:.0f})")
+        git(pg, 'field'); denetle(pg.is_visible('[data-view=field] .cekim'), f'{dil}: saha kaydında da var')
+        denetle(not pg._hatalar, f'{dil}: sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+    pg = yeni_sayfa(b, base + '#posture', 1280, 900, 'tr-TR'); pg.click('[data-work="move"]'); pg.set_input_files('#fileIn', os.path.join(KOK, 'ornek', 'kaldirma.jpg')); pg.wait_for_timeout(1000); pg.click('#autoBtn')
+    pg.wait_for_function("!document.querySelector('#autoBtn').disabled&&Object.keys(window.__durus.cur.points||{}).length>0", timeout=90000)
+    U = lambda js: pg.evaluate("js=>{const c=window.__durus.cur;(new Function('c',js))(c);document.querySelector('[data-adj=shock]').dispatchEvent(new Event('change'));return document.querySelector('#pWarn').innerText.includes('Diz görünmüyor')}", js)
+    denetle(not U(''), 'diz görünen karede uyarı yok')
+    denetle(U("c._kn=c.points.kn;c._a=c.a3;delete c.points.kn;delete c.points.an;c.a3={...c.a3};delete c.a3.kn"), 'diz bulunamayınca uyarı var')
+    denetle(not U("c.ov.kn=40"), 'diz açısı elle girilince uyarı kalkıyor')
+    denetle(not U("delete c.ov.kn;c.adj.legMode='sit'"), 'oturan kişide sorulmuyor')
+    denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_acisi_bilinen_kareler(b, base):
     print('Açısı bilinen kareler: otomatik açı hatası, açı birleştirme kuralı, nokta taşıma, ikinci ölçüm uyarısı (28 Aralık 2026)')
     pg = yeni_sayfa(b, base + '#posture', 1280, 900, 'tr-TR'); kl = os.path.join(KOK, 'tools', 'e2e', 'acili-kareler')

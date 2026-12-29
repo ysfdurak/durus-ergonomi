@@ -2,6 +2,12 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-29 (web ve masaüstü 2.0.28) · Nasıl çekileceği, fotoğraftan önce örnek resimle
+
+- **Örnek resimler:** kareyi seçmeden önce aynı duruşun üç çekimi görünüyor: yandan (doğru), önden ve önü kapalı (yanlış). Saha kaydında da var.
+- **Düzeltilen eksik:** diz görünmediğinde bacak düz sayılıyordu ve ekran bunu söylemiyordu; puan olduğundan düşük çıkabiliyordu. Artık ekranda ve raporda uyarı var.
+- **Etkilenmiş olabilecek kayıtlar:** bacağı kapalı ya da kadraj dışı olan REBA ve OWAS kayıtları. Puanları değişmez; açınca uyarı görünür, diz açısını tabloya girebilirsin.
+
 # 2026-12-29 (web ve masaüstü 2.0.27) · Önden çekilmiş karede nokta düzeltmek artık açıyı bozmuyor
 
 - **Düzeltilen hata:** önden ya da çaprazdan çekilmiş karede omuz, kalça, kulak ya da dirsek noktasını taşıyınca açı iyileşmek yerine bozulabiliyordu (birkaç piksellik düzeltmede üst kol onlarca derece sıçrıyordu). Artık noktanın yeri senden, derinliği otomatik okumadan alınır.
