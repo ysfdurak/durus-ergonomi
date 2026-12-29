@@ -2,7 +2,7 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
-# Sıradaki sürüm (web ve masaüstü 2.0.25) · Depo aydınlatması, OCRA'nın güncel hesabı, giysi düzeltmesi
+# 2026-12-29 (web ve masaüstü 2.0.25) · Depo aydınlatması, OCRA'nın güncel hesabı, giysi düzeltmesi
 
 - **Aydınlatmada depo değerleri yenilendi:** EN 12464-1'in 2021 baskısında yükleme rampası 150 değil 200 lx, paketlemede düzgünlük 0,60 değil 0,50. Raf arası koridor (150 lx) ve açık stok alanı (200 lx) ayrı satır oldu. Eski rampa ve paketleme kayıtları yeni değerle değerlendirilir; 150–199 lx ölçülen rampa artık "yeterli" çıkmaz.
 - **OCRA'da güncel hesap:** toparlanma artık puan değil çarpan (yeterli molası olmayan saat sayısından). Bir saatten kısa işlerde süre çarpanı da ayrıntılı. Eski kayıtlar klasik hesapla kalır, puanları değişmez; formda istersen klasik hesabı seçebilirsin.
