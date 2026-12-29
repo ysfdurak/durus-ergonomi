@@ -82,6 +82,8 @@ Açılar elindeyse fotoğraf gerekmez: iş türünü seçtikten sonra *Açılar�
 
 Portföy: https://ysfdurak.com/tr/projeler/durus-ergonomi-analizi/
 
+**Aynı gruptaki projeler (Operasyon ve Depo):** [Video İş Etüdü: videodan zaman etüdü](https://github.com/ysfdurak/video-zaman-etudu) · [İvme: öneri ve kaizen](https://github.com/ysfdurak/ivme-oneri-kaizen) · [Destek Merkezi: işgücü desteği](https://github.com/ysfdurak/destek-merkezi) · [Emanet: bilgi bağımlılığı](https://github.com/ysfdurak/emanet) · [bütün projeler](https://github.com/ysfdurak)
+
 ## Lisans
 
 Bu proje [PolyForm Shield 1.0.0](LICENSE.md) lisansıyla yayınlanır. Kaynak kodu açıktır, ancak resmi anlamda bir "açık kaynak" lisansı değildir.
