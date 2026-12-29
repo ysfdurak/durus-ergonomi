@@ -8,3 +8,6 @@ sürümde programın otomatik açılarını bunlarla karşılaştırır.
 - **Seçim:** 3 kişi × 12 duruş × 6 kamera yönünden oluşan 216 karelik setten sabit aralıkla alındı; sonuca bakılarak seçilmedi. Bu kişiler
   açı kuralı yazılırken kullanılmadı.
 - **Sınırı:** Üretilmiş görüntüdür; gerçek işyeri fotoğrafındaki doğruluğu göstermez.
+
+`yana-egik.jpg` (18° yana eğik) ve `yana-duz.jpg` önden çekilmiş iki karedir; yana eğilme sorusunun doğru karede çıktığını sınar. Bunlar davranışı
+göstermek için seçildi, doğruluk ölçüsü değildir; ölçü `docs/PROJE.md`'de.

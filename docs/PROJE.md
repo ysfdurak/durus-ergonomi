@@ -256,6 +256,25 @@ aynı an birkaç telefondan çekilmiş, eklemler bu görüntülerin birleşimind
 bükülü 275 dizin 219'unu düz gösterdi. Gövdede de yarı yarıya karışım çapraz çekimi kötüleştiriyordu; şimdi 3B'nin payı dik duruşta üçte iki, kişi
 eğildikçe tama çıkıyor. Üretilmiş veri yön gösterir, son sözü gerçek veri söyler.
 
+### İki fotoğraf çeksek daha mı doğru olur? (29 Aralık 2026)
+
+Akla yatkın görünüyordu: kol ve gövde yandan, dönme ve yana eğilme önden okunsun. Kodu yazmadan ölçtük. Açısı bilinen 595 karede, gerçek
+açılarla ve gerçek eklerle hesaplanan REBA puanından ortalama fark (yük 0, dönmeyi kullanıcı işaretliyor):
+
+| Kare | Kuralın yazıldığı 3 kişi | Başka 3 kişi |
+|---|---|---|
+| Yalnız yandan | 1,14 | 0,79 |
+| Yandan + önden | 1,12 | 0,79 |
+| Yalnız önden | 1,42 | 1,38 |
+| Yalnız çaprazdan | 1,43 | 1,35 |
+
+**Karar:** ikinci fotoğraf eklenmedi; kullanıcıya iş çıkarıyor, puanı iyileştirmiyor. Asıl kayıp önden ve çaprazdan çekimde ve hata çoğunlukla
+düşük yönde. Bu yüzden özellik yerine uyarı kondu.
+
+**Ölçerken çıkan hata:** "Gövde yana eğik görünüyor" sorusu 3B okumaya dayanıyordu. Bu okuma eğik kişilerin yandan %18'ini, önden %8'ini
+yakalıyordu, düz duranların %5–17'sinde de boşuna soruyordu. Önden karede omuz ve kalça çizgisinin resimdeki farkı çok daha iyi çıktı (gövde
+eğilmesi 30°'den az iken 98 eğik kişinin 58'i; düz duran 91 kişinin 20'si; gerçek videoda %0–4). Dönme hiçbir yönde iyi okunmuyor.
+
 **YouTube'daki depo görüntüleri:** 10 iş güvenliği videosunun kapak karesinde kişi ve eklemler hepsinde yerine oturdu (gözle bakıldı; doğru açı
 bilinmediği için ölçüm sayılmaz, bazıları yapay zekâ üretimi olabilir). Önden eğilmiş iki kişide çizim gövdeyi yanlış okuyordu; program 3B'yi aldı ve
 "açı kesin değil" diye uyardı.
