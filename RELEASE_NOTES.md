@@ -2,6 +2,11 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-29 (web ve masaüstü 2.0.30) · Her yöntemin örneğini doğrudan açan bağlantı
+
+- **Yeni:** `#ornek-owas`, `#ornek-rula` ve `#ornek-reba` ile biten adres, örnek kareyi o yöntemle puanlanmış açar. GitHub sayfasındaki "Dene" satırında üçü de var.
+- **Neden:** ana sayfadaki "1 dakikada örnekle dene" hep REBA ile açılıyordu; OWAS ya da RULA arayan kişi yanlış yöntemi görüyordu.
+
 # 2026-12-29 (web ve masaüstü 2.0.29) · Örnek kare seçtiğin yöntemle açılıyor
 
 - **Düzeltilen hata:** iş türünü seçtikten sonra "Örnek kareyle dene"ye basınca program sormadan kaldırma işine ve REBA'ya geçiyordu. Artık seçtiğin iş türü ve yöntemi (OWAS, RULA, REBA) korunur.

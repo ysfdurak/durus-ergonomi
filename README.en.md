@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| **1. Try it** | Open [durus.ysfdurak.com/en](https://durus.ysfdurak.com/en/) and choose *Try an example in 1 minute*. Nothing to install. To go straight to one method, see [Where to find each method](#where-to-find-each-method). |
+| **1. Try it** | Open [durus.ysfdurak.com/en](https://durus.ysfdurak.com/en/). Nothing to install. Start from a ready example: **[OWAS](https://durus.ysfdurak.com/en/#ornek-owas)** · **[RULA](https://durus.ysfdurak.com/en/#ornek-rula)** · **[REBA](https://durus.ysfdurak.com/en/#ornek-reba)**. For your own photo and the other methods, see [Where to find each method](#where-to-find-each-method). |
 | **2. Run it on your own computer** | Either install it from Chrome or Edge (*Install*), or download the [Windows program](https://github.com/ysfdurak/durus-ergonomi/releases/latest). Both work offline and open the same backup file. |
 | **3. Set it up for an institution** | [KURULUM.md](KURULUM.md) covers single machines and Intune, SCCM or GPO (it has an English summary; for help write to contact@ysfdurak.com). It is a static site, so it can also be hosted on a department server. |
 
