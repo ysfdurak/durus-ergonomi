@@ -485,6 +485,32 @@ def test_acisi_bilinen_kareler(b, base):
         denetle(z == [33, None, 33, None], f'ayak bileği taşınınca boyun aynı, diz çizimden, uyarı kalkıyor ({z})')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_nokta_duzeltme_derinlik(b, base):
+    print('Önden karede nokta düzeltilince açı bozulmaz: derinlik korunur (29 Aralık 2026)')
+    pg = yeni_sayfa(b, base + '#posture', 1280, 900, 'tr-TR'); kl = os.path.join(KOK, 'tools', 'e2e', 'acili-kareler')
+    ac = "()=>{const r=window.__durus.postureCompute(window.__durus.cur).a;return ['trunk','neck','ua','la','kn'].map(k=>r[k]==null?null:Math.round(r[k]))}"
+    kay = lambda k, dx, dy: (lambda q: (pg.mouse.move(*q), pg.mouse.down(), pg.mouse.move(q[0] + dx, q[1] + dy, steps=3), pg.mouse.up(), pg.wait_for_timeout(150)))(pg.evaluate("k=>{const e=document.querySelector('#cv');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),p=window.__durus.cur.points[k];return [r.left+p.x*r.width/e.width,r.top+p.y*r.height/e.height]}", k))
+    pg.evaluate("document.querySelector('[data-work=fixed]').click()"); pg.set_input_files('#fileIn', os.path.join(kl, 'onden-duzeltme.jpg')); pg.wait_for_timeout(900)
+    pg.click('#autoBtn'); pg.wait_for_function("!document.querySelector('#autoBtn').disabled", timeout=90000)
+    ilk = pg.evaluate(ac); yon = pg.evaluate("window.__durus.cur.oran"); denetle(yon >= .7, f'kare önden ({yon})')
+    # Nokta birkaç piksel oynatılır: açı da birkaç derece oynamalı. Eskiden derinlik düşüyor, üst kol ve boyun onlarca derece sıçrıyordu.
+    kay('sh', 3, 2); kay('el', 3, 0); son = pg.evaluate(ac)
+    denetle(all(abs(x - y) <= e for x, y, e in zip(ilk, son, (12, 15, 15, 25))), f'gövde, boyun, üst kol, dirsek küçük düzeltmede sıçramıyor: {ilk} → {son} (gerçek 36, 40, 72, 84)')
+    eski = pg.evaluate("()=>{const c=JSON.parse(JSON.stringify(window.__durus.cur));delete c.w3;const r=window.__durus.postureCompute(c).a;return ['trunk','neck','ua','la'].map(k=>r[k]==null?null:Math.round(r[k]))}")
+    denetle(max(abs(x - y) for x, y in zip(ilk[:4], eski)) >= 25, f'aynı düzeltme eski kuralla açıyı bozuyordu; eski kayıt o kuralla açılır ({eski})')
+    boy = pg.evaluate("JSON.stringify(window.__durus.cur.w3).length"); denetle(boy < 700, f'kayda eklenen yer küçük ({boy} karakter)')
+    # Yön değişince gövde, boyun ve üst kolun işareti döner; iki kez değişince eskiye döner
+    pg.evaluate("()=>document.querySelector(`#facingSeg button[data-f=\"${-window.__durus.cur.facing}\"]`).click()"); t = pg.evaluate(ac)
+    denetle(abs(t[2] + son[2]) <= 3, f'yön değişince üst kolun işareti dönüyor ({son[2]} → {t[2]})')
+    pg.evaluate("()=>document.querySelector(`#facingSeg button[data-f=\"${-window.__durus.cur.facing}\"]`).click()"); denetle(pg.evaluate(ac) == son, 'geri değişince aynı açı')
+    # Bozuk yedekten gelen kayıt ekranı çökertmez
+    z = pg.evaluate("()=>[{t:['sh'],w:'x',c:1},{t:'sh'},{t:['sh'],w:Array(21).fill(['a',1,2]),c:[1,2,3]},{t:['yok'],w:Array(21).fill([1,1,1]),c:[1,2,3]},7].map(w3=>{const c={...window.__durus.cur,w3};try{return Number.isFinite(window.__durus.postureCompute(c).a.trunk)}catch(e){return String(e)}})")
+    denetle(z == [True] * 5, f'bozuk ek veri hesabı düşürmüyor ({z})')
+    pg.click('#clearBtn', force=True) if pg.is_visible('#clearBtn') else pg.evaluate("document.querySelector('#clearBtn').click()"); denetle(pg.evaluate('window.__durus.cur.w3===undefined'), 'noktalar temizlenince ek veri de gidiyor')
+    # Eski kayıt: a3.uo yoksa yana yakın çekimde üst kol eski kuralla okunur
+    y = pg.evaluate("()=>[undefined,1].map(uo=>Math.round(window.__durus.postureCompute({type:'posture',ov:{},adj:{...window.__durus.ADJ0,work:'fixed'},facing:1,oran:.4,a3:{ua:40,uo},points:{hip:{x:0,y:100},sh:{x:0,y:0},el:{x:0,y:50}}}).a.ua))")
+    denetle(y == [0, 20], f'üst kolun yeni kuralı eski kayda uygulanmıyor ({y})'); denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_yana_egilme_ocra_giysi(b, base):
     print('Önden karede yana eğilme sorusu ve yön uyarısı; OCRA güncel/klasik; ısı giysi düzeltmesi (29 Aralık 2026)')
     pg = yeni_sayfa(b, base + '#posture', 1280, 900, 'tr-TR'); kl = os.path.join(KOK, 'tools', 'e2e', 'acili-kareler')

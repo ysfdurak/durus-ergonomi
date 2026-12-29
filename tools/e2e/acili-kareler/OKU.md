@@ -11,3 +11,5 @@ sürümde programın otomatik açılarını bunlarla karşılaştırır.
 
 `yana-egik.jpg` (18° yana eğik) ve `yana-duz.jpg` önden çekilmiş iki karedir; yana eğilme sorusunun doğru karede çıktığını sınar. `donuk.jpg` (24° dönük, çaprazdan) dönme sorusunu sınar. Bunlar davranışı
 göstermek için seçildi, doğruluk ölçüsü değildir; ölçü `docs/PROJE.md`'de.
+
+`onden-duzeltme.jpg` (gövde 36°, boyun 40°, üst kol 72°, dirsek 84°), önden karede nokta düzeltmenin açıyı bozmadığını sınar.

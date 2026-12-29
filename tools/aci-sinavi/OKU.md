@@ -42,3 +42,6 @@ eğitir, oyuncuları ayırarak sınar ve `ag2.json` (EK_AG2) verir. Boyun için 
 veri depoya konmaz. Sıra: `oku.c` ve `basla.py` (metni ikili dosyaya çevirir, blok dizini) → `kal2.py` (kamera yerleri) → `ger.py` (her karenin doğru duruşu, öteki
 kameralardan) → `oz.py`, `fz.py` (girdi, gerçek açı, programın açısı) → `k1.py` (dönme ve yana eğilme karşılaştırması), `k2.py`, `k3.py` (gövde, dirsek, diz) →
 `k4.py a` ve `k4.py b` (EK_AG3, DZ_AG). `dene.mjs` programın kendi koduyla bütün sınama kümelerini ölçer. Betikler çalışma klasöründeki yolları bekler.
+
+**Tek karede düzeltme ve video seçimi (29 Aralık 2026), `tek-kare/`:** `kaldir2.mjs`, `kaldir3.mjs` kullanıcı noktayı düzeltince açının ne olduğunu ölçer; `puanver.mjs` + `puan.py` aynı
+kareleri programın kendisinde puanlatır. `kol.mjs`, `kar.mjs` 2B ve 3B payını tarar; `video*.py` taramada kare seçimini sınar. Yeni bir okuma kuralında "kullanıcı düzelttikten sonra" da ölçülür.

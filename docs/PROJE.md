@@ -335,6 +335,37 @@ olarak yalnız vücut noktaları veriliyor, video ve işaretleyici verisi yok. D
 - **Sınır:** doğru cevap da aynı nokta modelinin beş yönünden geliyor; modelin her yönde aynı yaptığı hatayı göremez. Bunun için işaretleyici verisi gerekir.
   Diz için "yalnız önden" kuralı OpenCap'e bakılarak seçildi, o satır bu yüzden biraz iyimserdir.
 
+### Kullanıcı düzeltince açı neden bozuluyordu? (29 Aralık 2026, 2.0.27)
+
+Kullanıcı noktayı taşıyınca o noktaya bağlı açılar yalnız çizimden okunuyordu. Yandan bu doğrudur. Önden ise çizimde derinlik yoktur: kameraya uzanan kol
+aşağı sarkıyor görünür. Yani düzelten kullanıcı, dokunmayandan kötü sonuç alıyordu. Bir karede üç piksellik düzeltme üst kolu 38°'den −62°'ye, boynu 34°'den 100°'ye götürdü.
+
+**Çözüm:** modelin üç boyutlu noktaları kayıtta kalır (`w3`, yaklaşık 400 karakter). Taşınan noktanın sağ-sol ve yukarı-aşağı yeri kullanıcının koyduğu yerden, derinliği
+modelden alınır, açı yeniden hesaplanır (`w3Aci`). Diz ve bilekte çizim daha iyi çıktığı için onlar çizimden okunur.
+
+| Bütün noktalar doğru yere konunca, ortalama hata | Dokunulmadan | Eski yöntem | Yeni yöntem |
+|---|---|---|---|
+| Önden (474 kare): gövde / boyun / üst kol / dirsek | 12 / 9 / 24 / 18° | 24 / 34 / 50 / 25° | 11 / 10 / 21 / 16° |
+| Çaprazdan (163) | 5 / 7 / 14 / 12° | 8 / 16 / 13 / 12° | 4 / 7 / 9 / 11° |
+| Yandan (193) | 4 / 7 / 11 / 12° | 5 / 8 / 7 / 8° | 3 / 6 / 7 / 8° |
+| REBA risk düzeyi doğru (830 kare) | %68 | %54 | %65 |
+| RULA risk düzeyi doğru (830 kare) | %86 | %82 | %90 |
+
+Üretilmiş, açısı bilinen kareler; noktanın elle konması 1 cm rastgele kaymayla benzetildi.
+
+- **REBA neden düzeltmeyle iyileşmiyor?** Nokta düzelince birkaç derece kazanılıyor, ama REBA'nın eşikleri (5°, 20°) dar; kazanç risk düzeyine yansımıyor. Bu yüzden ekran artık bütün
+  noktaları kontrol ettirmiyor, yalnız açıkça yanlış duranı düzelttiriyor.
+- **Neden daha önce yakalanmadı?** Otomatik okuma ve çizim ayrı ayrı sınanmıştı; "kullanıcı düzelttikten sonra daha mı iyi?" sorusu hiç sorulmamıştı.
+
+**Denenip alınmayanlar (hiçbiri kullanıcıdan iş istemiyordu ya da az istiyordu):**
+
+- **Videoda yalnız yandan kareleri kullanmak:** 216 kayıtta en kötü an çoğu kez kişi dönükken oluyor ve kaçıyor; en büyük üst kol açısındaki hata 18°'den 41°'ye çıktı.
+- **En riskli anı komşu karelerle doğrulatmak:** 407 kayıtta seçilen karenin üst kol hatası 22,9°'den 20,6°'ye indi, gövdede fark yok; taramayı uzatmaya değmedi.
+- **"Puanı değiştirebilecek noktaya önce bak" demek:** gösterilen noktayı düzeltmek, aynı sayıda rastgele noktayı düzeltmekten iyi çıkmadı.
+- **İki yönden çekilen iki fotoğraf:** noktalar elle konunca çok daha doğru (üst kol 4–7°), ama sahada kimse uğraşmaz. Kod `hassas-olcum` dalında duruyor.
+
+**Üst kolda yana yakın çekim:** omuz genişliğinin görünen payı 0,25–0,5 arasındaysa 2B ile 3B'nin ortası alınır: OpenCap 8,2° → 4,7°, üretilmiş kare 13,1° → 11,1°, SyncMMH 15,4° → 14,2°.
+
 **İşyerinde doğruluk:** açık bir işyeri verisi bulunamadı. Yerine kullanıcının kendi düzeltmesi ölçü oldu: nokta bulununca açılar kayda yazılır (`oto`), nokta
 taşınınca fark hesaplanır. Yalnız düzeltilen açı sayılır, dokunulmayan kare "doğru" sayılmaz; bu yüzden sayı bütün karelerin ortalama hatası değildir.
 
