@@ -8,13 +8,28 @@
 
 | | |
 |---|---|
-| **1. Try it** | Open [durus.ysfdurak.com/en](https://durus.ysfdurak.com/en/) and use the sample frame. Nothing to install. |
+| **1. Try it** | Open [durus.ysfdurak.com/en](https://durus.ysfdurak.com/en/) and choose *Try an example in 1 minute*. Nothing to install. To go straight to one method, see [Where to find each method](#where-to-find-each-method). |
 | **2. Run it on your own computer** | Either install it from Chrome or Edge (*Install*), or download the [Windows program](https://github.com/ysfdurak/durus-ergonomi/releases/latest). Both work offline and open the same backup file. |
 | **3. Set it up for an institution** | [KURULUM.md](KURULUM.md) covers single machines and Intune, SCCM or GPO (it has an English summary; for help write to contact@ysfdurak.com). It is a static site, so it can also be hosted on a department server. |
 
 ![Angles step on a sample frame: joints found automatically, trunk 73°, REBA 5 before load and observations are entered](docs/ekran/angles-en.webp)
 
 <sub>Real warehouse footage (Pexels Licence). The score is provisional here; it rises once load and other observations are added.</sub>
+
+## Where to find each method
+
+| Method | From the start screen |
+|---|---|
+| **OWAS** | *Working posture* → *Many postures* → photo or video |
+| **RULA** | *Working posture* → *Sitting* or *Standing, fixed station* → photo or video |
+| **REBA** | *Working posture* → the other kinds of work → photo or video |
+| **NIOSH** | *Recommended weight limit* |
+| **KIM (BAuA)** | *Lifting, holding, carrying* or *Pushing, pulling* |
+| **OCRA** | *Repetitive hand work* |
+| **LiFFT, DUET, Revised Strain Index, HAL** | *Other methods* → *Show expert methods* |
+| **QEC, ROSA, Nordic, Liberty Mutual, environment** | *Other methods* |
+
+If you already have the angles, no photo is needed: pick the kind of work, then *Enter angles manually*.
 
 ## What it covers
 
@@ -40,9 +55,15 @@
 ## How far it has been checked
 
 - REBA and RULA tables are compared cell by cell with published tables, and 12 published worked examples (REBA, RULA, NIOSH) run as automated tests.
-- **Not yet done:** angles read from video have not been compared with expert or laboratory measurements. Treat the scores as decision support, not as a measurement.
+- OWAS action categories match a published list of 252 codes.
+- **Angles read from a photo** were compared with angles computed from several cameras (Stanford OpenCap open data, two people, 805 frames). The average difference was 5° for the trunk, 6° for the elbow and 10° for the knee. For the upper arm it was 5° from the side and 16° from the front.
+- **Not yet done:** a comparison with expert or laboratory measurements on real workplace images, and a test of neck and wrist angles on real video. Trunk rotation and standing on one leg are not scored automatically; the user marks them. Treat the scores as decision support.
 
 Corrections are welcome: open an [issue](https://github.com/ysfdurak/durus-ergonomi/issues) or write to contact@ysfdurak.com.
+
+## Related tools
+
+[Video Work Study: time study from video](https://github.com/ysfdurak/video-zaman-etudu/blob/main/README.en.md) · [İvme: suggestions and kaizen](https://github.com/ysfdurak/ivme-oneri-kaizen) · [Destek Merkezi: workforce support](https://github.com/ysfdurak/destek-merkezi) · [Emanet: key-person dependency](https://github.com/ysfdurak/emanet) · [all projects](https://github.com/ysfdurak)
 
 ## About
 

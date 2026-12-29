@@ -2296,7 +2296,7 @@ async function ornekKare(belirsiz){
 }
 // Noktalar modelin (MediaPipe Pose) bu kare için bulduğu konumlar; örnekte model indirilmeden hemen yerleştirilir.
 const ORNEK_PTS={ear:{x:684,y:295},sh:{x:613,y:316},el:{x:587,y:387},wr:{x:618,y:476},hd:{x:626,y:499},hip:{x:522,y:343},kn:{x:559,y:431},an:{x:514,y:532}};
-$('#sampleBtn').onclick=async()=>{try{const im=await ornekKare(false); workSel='lift'; startAnalysis(im,null,'örnek'); if(cur)cur.sample=true;}catch(e){toast('Örnek kare yüklenemedi.');}};
+$('#sampleBtn').onclick=async()=>{try{const im=await ornekKare(false); workSel=workSel||'lift'; startAnalysis(im,null,'örnek'); if(cur)cur.sample=true;}catch(e){toast('Örnek kare yüklenemedi.');}};
 // Tek karede belirsiz işaretleme: noktalar hazır, el noktası kolinin kenarına (görünen son yere) kondu. Kullanıcı eli
 // kolinin altında tahmin ettiği yere sürükleyince #corrDiff hangi açının ve hangi puanın değiştiğini gösterir (dış inceleme, Kasım 2026).
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-amb]'))return; e.preventDefault();
