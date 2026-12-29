@@ -464,9 +464,16 @@ def test_acisi_bilinen_kareler(b, base):
     denetle(y == 80, f'iki okuma 60 dereceden çok ayrılınca ortası alınmıyor ({y})')
     y = pg.evaluate("()=>{const r=window.__durus.postureCompute({type:'posture',ov:{},adj:{...window.__durus.ADJ0,work:'fixed'},facing:1,oran:1,a3:{trunk:12},points:{hip:{x:0,y:100},sh:{x:0,y:0}}});return Math.round(r.a.trunk)}")
     denetle(y == 8, f'dik duran kişide 3B gövde üçte iki pay alır ({y})')
+    # Son düzeltme (a3.dz): açıya eklenir, sıfırın altına inmez; açının 3B değeri düşünce (nokta elle taşınınca) düzeltme de düşer; yön değişince gövdede işaret döner
+    y = pg.evaluate("()=>{const f=(a3,fc=1)=>{const r=window.__durus.postureCompute({type:'posture',ov:{},adj:{...window.__durus.ADJ0,work:'fixed'},facing:fc,oran:.1,a3,points:{hip:{x:0,y:100},sh:{x:0,y:0},el:{x:0,y:50},wr:{x:50,y:50}}});return [r.a.trunk,r.a.la].map(Math.round)};const dz={trunk:-6,la:9};return [f({trunk:0,la:90}),f({trunk:0,la:90,dz}),f({la:90,dz}),f({trunk:0,la:90,dz:{la:-120}})]}")
+    denetle(y == [[0, 90], [-6, 99], [0, 99], [0, 0]], f'son düzeltme yalnız otomatik okunan açıya ekleniyor ({y})')
     # Yandan görünen kare (4.jpg) yeniden açılır
     pg.evaluate("document.querySelector('#cancelBtn').click()"); pg.evaluate("document.querySelector('[data-work=fixed]').click()"); pg.set_input_files('#fileIn', os.path.join(kl, '4.jpg')); pg.wait_for_timeout(900)
     pg.click('#autoBtn'); pg.wait_for_function("!document.querySelector('#autoBtn').disabled", timeout=90000)
+    y = pg.evaluate("()=>{const c=window.__durus.cur;return [c.a3?.dz,c.facing]}")
+    denetle(y[0] and all(abs(v) <= 15 for v in y[0].values()) and 'trunk' in y[0] and 'ua' not in y[0], f'okunan karede düzeltme kayda yazılıyor, 15 dereceyi geçmiyor ({y})')
+    pg.evaluate("()=>{const c=window.__durus.cur;c.a3.dz.trunk=4;document.querySelector(`#facingSeg button[data-f=\"${-c.facing}\"]`).click()}")
+    denetle(pg.evaluate("window.__durus.cur.a3.dz.trunk") == -4, 'yön değişince gövde düzeltmesinin işareti de dönüyor')
     # Ayak noktası taşınınca yalnız diz çizimden okunur; boyun değişmez
     pg.evaluate("()=>{const c=window.__durus.cur;c.oran=.1;c.a3={...c.a3,neck:33,kn:77};c.sapan=[{k:'trunk',a:20,b:48}];document.querySelector('[data-adj=shock]').dispatchEvent(new Event('change'))}")
     denetle('Gövde açısı kesin değil' in pg.inner_text('#pWarn') and '20° ve 48°' in pg.inner_text('#pWarn'), 'iki ölçüm ayrılınca iki açı da yazıyor')
@@ -489,9 +496,9 @@ def test_yana_egilme_ocra_giysi(b, base):
         if donuk: denetle('Gövde dönük görünüyor' in x[0] and not pg.evaluate('!!window.__durus.cur.adj.trunkTwist'), f'{dosya}: dönme soruluyor, puana girmiyor ({x[2]}°)'); continue
         denetle(('yana eğik görünüyor' in x[0]) == egik and not x[3], f'{dosya}: yana eğilme {"soruluyor" if egik else "sorulmuyor"}, puana girmiyor (eğim {x[2]}°)')
         denetle('önden görünüyor' in x[1] and '16°' in x[1], 'önden karede kol açısının hatası yazıyor')
-    # Arkadan görünen düz duran kişi dönük sanılıyordu: arkadan eşik 20°, ötekinde 12°; yana eğilme 6°
+    # Arkadan görünen düz duran kişi dönük sanılıyordu: arkadan eşik 20°, ötekinde 11°; yana eğilme 6°
     d = lambda a: pg.evaluate("a=>{const c=window.__durus.cur;c.oneriYok={};c.kararsiz=false;c.zor=false;c.a3={trunk:5,side:0,twist:0,abd:0,ag:1,...a};document.querySelector('[data-adj=shock]').dispatchEvent(new Event('change'));return document.querySelector('#gozOneri').textContent}", a)
-    denetle(d({'twist': 19, 'arka': 1}) == '' and 'dönük' in d({'twist': -20, 'arka': 1}) and 'dönük' in d({'twist': 12}) and d({'twist': 11, 'side': 5}) == '' and 'yana eğik' in d({'side': -6}), 'dönme ve yana eğilme eşikleri; arkadan görünende daha yüksek')
+    denetle(d({'twist': 19, 'arka': 1}) == '' and 'dönük' in d({'twist': -20, 'arka': 1}) and 'dönük' in d({'twist': 11}) and d({'twist': 10, 'side': 5}) == '' and 'yana eğik' in d({'side': -6}), 'dönme ve yana eğilme eşikleri; arkadan görünende daha yüksek')
     # Ağdan önceki kayıtlarda (a3.ag yok) yana eğilme ve dönme sorulmaz
     y = pg.evaluate("()=>{const c=window.__durus.cur;c.oneriYok={};c.a3={trunk:5,side:25,twist:40,abd:0};document.querySelector('[data-adj=shock]').dispatchEvent(new Event('change'));return document.querySelector('#gozOneri').textContent}")
     denetle(y == '', 'eski okumayla yana eğilme ve dönme sorulmuyor'); denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()

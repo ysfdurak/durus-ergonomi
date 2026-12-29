@@ -283,7 +283,7 @@ döner platform videosunun 81 karesi ölçüldü; kareler gözle "dönük, eğik
 | Dönük olan soruluyor | 10/16 | 11/16 | 10/16 |
 | Düz duran boşuna "dönük" soruluyor | 1/50 | 10/50 | 1/50 |
 | Yana eğik olan soruluyor | 10/10 | 10/10 | 9/10 |
-| Dik duran boşuna "eğik" soruluyor | 3/70 | 6/70 | 3/70 |
+| Dik duran boşuna "eğik" soruluyor | 3/70 | 6/70 | 3/70 (üçüncü ağla 2/70) |
 
 - **Bulunan hata:** ağ, arkadan görünen düz duran kişiyi dönük sanıyordu. Çözüm ikinci ağ (aşağıda) ve arkadan görünende daha yüksek eşik (20°) oldu.
 - **Sınır:** gerçek karelerin açısı ölçülü değil, gözle ayrıldı; dönmeler belirgindi. Hafif dönmenin çoğu hâlâ görülmüyor.
@@ -307,6 +307,33 @@ bakış derinliği verir; kemik boyları sabit tutulup üç boyutlu duruş çöz
   kayık. Kayık cetvelle eğitilen ağ kaymayı öğrenir. Boyun eski ağda kaldı.
 - **Neden yalnız yeni ağ değil?** Golfte daha iyiydi ama öteki videolarda dik duranı daha sık eğik saydı. İki ağın ortası üç sınavda da dengeli kaldı.
 - **Sınır:** döner platformda tek kişi var; arkadan görünümün başka kişilerde düzeldiği kanıtlanmadı. İki yön videolarında vuruşlar elle eşlenmiş, birkaç derece kayabilir.
+
+### Beş kamerayla ölçülmüş kaldırma işi: SyncMMH (29 Aralık 2026)
+
+Golf ve döner platform az kişiydi ve iş değildi. SyncMMH (Jung ve Xu, NC State, 2026; CC BY 4.0; github.com/s2h22/SyncMMH) 24 kişiyi raftan kutu alıp koyarken beş yönden çekmiş; açık
+olarak yalnız vücut noktaları veriliyor, video ve işaretleyici verisi yok. Doğru cevabı bu yüzden kendimiz hesapladık.
+
+1. **Kameraları bulmak.** Kameraların yeri yayımlanmamış. Aynı anın beş görüntüsünden kamera yerleri ve noktalar birlikte çözüldü. İyi kişilerde noktalar
+   4–6 pikselle tutuyor (omuzda yaklaşık 2 cm). Tutmayan kayıtlar atıldı; 24 kişiden 19'u kaldı.
+2. **Çöpü ayıklamak.** Kişi rafın arkasında kalınca model iskeleti rafa oturtuyor (bilek kalçanın üstünde). Böyle kareler elendi.
+3. **Kendini sınamayan cevap.** Bir kameranın karesinin doğru cevabı öteki kameralardan hesaplandı; yoksa ağ kendi hatasını doğru sanırdı.
+4. **Kişiler ayrı.** Kişiler beşe bölündü, her grup kendisini görmeyen ağla ölçüldü.
+
+İki ağ çıktı: `EK_AG3` (dönme ve yana eğilme; öteki iki ağla ortalaması alınır) ve `DZ_AG` (gövde, dirsek ve dizdeki kaymayı kestirir, yarısı uygulanır).
+
+| Ortalama hata, önce → sonra | SyncMMH, arkadan | SyncMMH, yandan | Üretilmiş kare | OpenCap (eğitimde yok) |
+|---|---|---|---|---|
+| Gövde | 7,2° → 5,4° | 3,5° → 3,1° | 9,5° → 8,0° | 5,0° → 4,7° |
+| Dirsek | 24,6° → 18,6° | 24,0° → 18,7° | 16,6° → 15,1° | 8,3° → 5,8° |
+| Diz (yalnız önden bakışta uygulanır) | 7,0° → 6,2° | uygulanmaz | 11,6° → 10,7° | 10,9° → 10,2° |
+
+- **Neden yarısı?** Tamı uygulanınca SyncMMH'de daha iyi, OpenCap'te gövde kötüydü. Bir veriye fazla uymak, öteki kişide zarar demektir.
+- **Neden üst kol yok?** SyncMMH'de 20°'den 13°'ye iniyordu ama OpenCap'te yandan 7°'den 10°'ye çıkardı. Kaldırma işinde kol hep kutuya uzanıyor; ağ o alışkanlığı öğreniyor.
+- **Dirsekteki büyük sayı:** raf ve kutu eli kapatıyor; bu hatanın bir bölümü doğru cevabın kendi belirsizliğidir.
+- **Dönme:** eğitime girmeyen golf oyuncularında önden yana eğilme hatası 7,5° → 6,6°. Kaldırma yapanlarda ayak da döndüğünden 15° üstü dönme azdır; gerçek
+  videoda yakalanan dönme sayısı değişmedi (16'da 10).
+- **Sınır:** doğru cevap da aynı nokta modelinin beş yönünden geliyor; modelin her yönde aynı yaptığı hatayı göremez. Bunun için işaretleyici verisi gerekir.
+  Diz için "yalnız önden" kuralı OpenCap'e bakılarak seçildi, o satır bu yüzden biraz iyimserdir.
 
 **İşyerinde doğruluk:** açık bir işyeri verisi bulunamadı. Yerine kullanıcının kendi düzeltmesi ölçü oldu: nokta bulununca açılar kayda yazılır (`oto`), nokta
 taşınınca fark hesaplanır. Yalnız düzeltilen açı sayılır, dokunulmayan kare "doğru" sayılmaz; bu yüzden sayı bütün karelerin ortalama hatası değildir.

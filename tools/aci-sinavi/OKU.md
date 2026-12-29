@@ -37,3 +37,8 @@ Arkadan görünen kareler mutlaka olsun; ağın hatası orada çıktı. Video in
 **Gerçek kişiyle eğitim (30 Aralık 2026), `gercek/`:** önden ve yandan aynı anı gösteren kareler `l.json`, döner platform kareleri `ld.json` olarak listelenir,
 `olc_hiz.py` ile ölçülür. `uc.py` iki yönden, `doner_coz.py` dönen kareden üç boyutlu duruşu çözer. `xyaz.mjs` ve `doner.mjs` ağın girdisini yazar, `gercek-egit.py`
 eğitir, oyuncuları ayırarak sınar ve `ag2.json` (EK_AG2) verir. Boyun için kullanılmaz: çözülen boyun dik duranda da 14–24° çıkıyor.
+
+**Beş kameralı kaldırma verisi (29 Aralık 2026), `sync/`:** SyncMMH vücut noktaları (Sehee Jung ve Xu Xu, NC State, 2026, CC BY 4.0, github.com/s2h22/SyncMMH);
+veri depoya konmaz. Sıra: `oku.c` ve `basla.py` (metni ikili dosyaya çevirir, blok dizini) → `kal2.py` (kamera yerleri) → `ger.py` (her karenin doğru duruşu, öteki
+kameralardan) → `oz.py`, `fz.py` (girdi, gerçek açı, programın açısı) → `k1.py` (dönme ve yana eğilme karşılaştırması), `k2.py`, `k3.py` (gövde, dirsek, diz) →
+`k4.py a` ve `k4.py b` (EK_AG3, DZ_AG). `dene.mjs` programın kendi koduyla bütün sınama kümelerini ölçer. Betikler çalışma klasöründeki yolları bekler.
