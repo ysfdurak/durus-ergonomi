@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-0xWRpkb/MF2KFjCFix/zd0OykSIyZlKRLdeLZwKLQhY=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IwTf3uOyogeIV8Bp7v94mjHwfYehBQiZ8IpiyH7ACeU=' 'sha256-+bGKUGYDewlYyqL2EiN/jxvQ2nCoG4JcU3Sb5/MjTD0=' 'sha256-vFt4DlDFi1avFJTRfaqoaiSSdPNPGWbdhZHqVoCj4Ic=' 'sha256-0xWRpkb/MF2KFjCFix/zd0OykSIyZlKRLdeLZwKLQhY=' 'sha256-bF4z/c7h/09SNC+7EpszYUceH/1wOMkIWFzwWAohVAo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duruş — Ergonomics Analysis Centre</title>
 <meta name="description" content="Ergonomic risk analysis from video and observation: REBA, RULA, the NIOSH lifting equation and other methods in one place, with Excel and PDF reports. No installation, no account.">
@@ -30,7 +30,98 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 <link rel="preload" href="/lib/fonts/ibm-plex-sans-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/lib/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/lib/fonts/ibm-plex-sans-latin-ext-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link href="/lib/fonts/fonts.css" rel="stylesheet">
+<style>
+/* ibm-plex-sans-latin-ext-400-normal */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 400;
+  src: url(/lib/fonts/ibm-plex-sans-latin-ext-400-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+/* ibm-plex-sans-latin-400-normal */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 400;
+  src: url(/lib/fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+/* ibm-plex-sans-latin-ext-500-normal */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 500;
+  src: url(/lib/fonts/ibm-plex-sans-latin-ext-500-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+/* ibm-plex-sans-latin-500-normal */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 500;
+  src: url(/lib/fonts/ibm-plex-sans-latin-500-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+/* ibm-plex-sans-latin-ext-600-normal */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 600;
+  src: url(/lib/fonts/ibm-plex-sans-latin-ext-600-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+/* ibm-plex-sans-latin-600-normal */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 600;
+  src: url(/lib/fonts/ibm-plex-sans-latin-600-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+/* ibm-plex-sans-latin-ext-700-normal */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 700;
+  src: url(/lib/fonts/ibm-plex-sans-latin-ext-700-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+/* ibm-plex-sans-latin-700-normal */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 700;
+  src: url(/lib/fonts/ibm-plex-sans-latin-700-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+/* ibm-plex-mono-latin-ext-500-normal */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 500;
+  src: url(/lib/fonts/ibm-plex-mono-latin-ext-500-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+/* ibm-plex-mono-latin-500-normal */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 500;
+  src: url(/lib/fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+</style>
 <style>
 :root{--bg:#f4f5f2;--card:#fff;--ink:#1b1f1d;--muted:#596159;--line:#e2e5e0;--acc:#0f6b5f;--acc2:#e6f2ef;--warn:#b45309}
 *{box-sizing:border-box}
@@ -616,7 +707,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
   </div>
   <div class="card" id="pSrc" hidden>
     <h2>Choose the frame <button class="linkbtn hl" data-help="posture">How?</button></h2>
-    <div class="cekim"><figure class="iyi"><img src="/ornek/cekim-yandan.webp" width="360" height="360" alt="A worker photographed from the side, visible from head to foot"><figcaption><b>✓ From the side</b> head to foot in view</figcaption></figure><figure class="kotu"><img src="/ornek/cekim-onden.webp" width="360" height="360" alt="The same posture, photographed from the front"><figcaption><b>✗ From the front</b> arm angle is read wrong</figcaption></figure><figure class="kotu"><img src="/ornek/cekim-kapali.webp" width="360" height="360" alt="The same posture, legs hidden behind boxes"><figcaption><b>✗ Blocked view</b> knee can't be read</figcaption></figure></div>
+    <div class="cekim"><figure class="iyi"><img loading="lazy" src="/ornek/cekim-yandan.webp" width="360" height="360" alt="A worker photographed from the side, visible from head to foot"><figcaption><b>✓ From the side</b> head to foot in view</figcaption></figure><figure class="kotu"><img loading="lazy" src="/ornek/cekim-onden.webp" width="360" height="360" alt="The same posture, photographed from the front"><figcaption><b>✗ From the front</b> arm angle is read wrong</figcaption></figure><figure class="kotu"><img loading="lazy" src="/ornek/cekim-kapali.webp" width="360" height="360" alt="The same posture, legs hidden behind boxes"><figcaption><b>✗ Blocked view</b> knee can't be read</figcaption></figure></div>
     <div class="drop" id="drop">
       <input type="file" id="fileIn" accept="video/*,image/*" hidden>
       <div class="row" style="justify-content:center">
@@ -787,7 +878,7 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
     <h2>Field record <button class="linkbtn hl" data-help="field">How?</button></h2>
     <p class="about">Capture what you see in the field quickly, analyse later at your desk. Photos stay on this device.</p>
     <div class="savebox" style="margin-top:8px"><div class="full ctxpick" id="sCtx"></div></div>
-    <div class="cekim"><figure class="iyi"><img src="/ornek/cekim-yandan.webp" width="360" height="360" alt="A worker photographed from the side, visible from head to foot"><figcaption><b>✓ From the side</b> head to foot in view</figcaption></figure><figure class="kotu"><img src="/ornek/cekim-onden.webp" width="360" height="360" alt="The same posture, photographed from the front"><figcaption><b>✗ From the front</b> arm angle is read wrong</figcaption></figure><figure class="kotu"><img src="/ornek/cekim-kapali.webp" width="360" height="360" alt="The same posture, legs hidden behind boxes"><figcaption><b>✗ Blocked view</b> knee can't be read</figcaption></figure></div>
+    <div class="cekim"><figure class="iyi"><img loading="lazy" src="/ornek/cekim-yandan.webp" width="360" height="360" alt="A worker photographed from the side, visible from head to foot"><figcaption><b>✓ From the side</b> head to foot in view</figcaption></figure><figure class="kotu"><img loading="lazy" src="/ornek/cekim-onden.webp" width="360" height="360" alt="The same posture, photographed from the front"><figcaption><b>✗ From the front</b> arm angle is read wrong</figcaption></figure><figure class="kotu"><img loading="lazy" src="/ornek/cekim-kapali.webp" width="360" height="360" alt="The same posture, legs hidden behind boxes"><figcaption><b>✗ Blocked view</b> knee can't be read</figcaption></figure></div>
     <div class="row" style="margin-top:10px"><button class="primary tel" id="sCamBtn">📷 Take a photo</button><button class="primary" id="sPhotoBtn">Choose photos</button><button id="sVidBtn">🎞 Grab frame from video</button></div>
     <p class="muted wvNot" hidden>If the gallery opens instead of the camera, open this page in your phone's browser (Chrome, Safari).</p><input type="file" id="sCam" accept="image/*" capture="environment" hidden><input type="file" id="sPhoto" accept="image/*" multiple hidden><input type="file" id="sVidIn" accept="video/*" hidden>
     <div id="sVidBox" hidden style="margin-top:10px"><video id="sVid" playsinline muted preload="auto" style="width:100%;max-height:50vh;background:#000;border-radius:10px"></video>
@@ -877,8 +968,129 @@ details.calc{margin-top:8px}details.calc summary{cursor:pointer;font-size:13.5px
 <div id="depoUyari" role="alert" hidden><span id="depoMetin"></span><button type="button" class="small" data-backup>Download the backup now</button><button type="button" class="small ghost" id="depoKapat">Close</button></div>
 <div id="toast"></div>
 
-<script src="/ortak-arayuz.js"></script>
-<script src="/ortak-zaman.js"></script>
+<script>// Ortak çatı paket 2: arayüz parçaları. Kaynak: ysfdurak.com/sablonlar/ortak-cati/arayuz.klasik.cjs
+// ÜRETİLMİŞ DOSYA: klasik-uret.mjs, arayuz.mjs'ten üretir; tek fark "export" yerine sondaki OrtakArayuz nesnesi.
+(function (kok) {
+'use strict';
+// Kopya `esitle.sh` ile gelir, elle değişmez (tara.py → kopya-sapma). Bağımlılık yok, stil yazmaz.
+// Geri bildirim düğmesi (sablonlar/geri-bildirim) ve alt bilgi sırası (docs/ORTAK_ARAYUZ.md) ayrı durur.
+
+const SURUM = '1.0.0';
+const kurulu = new WeakSet();
+
+/**
+ * Odaktaki sayı alanında fare tekerleği değeri değiştirmesin (hata defterinde 7 projede tekrarlanan hata).
+ * Alan odaktan çıkar, sayfa kaymaya devam eder. Bir kez çağrılır; ikinci çağrı ikinci dinleyici eklemez.
+ * Kendi içinde kaydırma yutan bölümler (harita, tuval) etkilenmesin diye yakalama aşamasında dinler.
+ */
+function sayiAlaniKoru(belge = document) {
+  if (kurulu.has(belge)) return;
+  kurulu.add(belge);
+  belge.addEventListener('wheel', olay => {
+    const a = belge.activeElement;
+    if (a && a.tagName === 'INPUT' && a.type === 'number' && (olay.target === a)) a.blur();
+  }, { passive: true, capture: true });
+}
+
+/**
+ * Boş durum kutusu: ne yok, neden yok, ne yapılır. Metin kullanıcının dilinde verilir; HTML olarak yorumlanmaz.
+ * bosDurum({ baslik: 'Kayıt yok', aciklama: 'Süzgece uyan kayıt bulunamadı.', dugme: 'Süzgeci temizle', tikla })
+ * Stil projede: .bos-durum, .bos-durum h3, .bos-durum p, .bos-durum button.
+ */
+function bosDurum({ baslik, aciklama = '', dugme = '', tikla = null, belge = document }) {
+  if (!baslik) throw new Error('bosDurum: baslik gerekli (boş kutu "yüklenemedi" sanılır)');
+  const kutu = belge.createElement('div');
+  kutu.className = 'bos-durum'; kutu.setAttribute('role', 'status');
+  const ekle = (etiket, metin) => { const e = belge.createElement(etiket); e.textContent = metin; kutu.append(e); return e; };
+  ekle('h3', baslik);
+  if (aciklama) ekle('p', aciklama);
+  if (dugme && tikla) { const d = ekle('button', dugme); d.type = 'button'; d.addEventListener('click', tikla); }
+  return kutu;
+}
+
+const api = { SURUM, sayiAlaniKoru, bosDurum };
+kok.OrtakArayuz = api;
+if (typeof module === 'object' && module.exports) module.exports = api;
+})(globalThis);
+</script>
+<script>// Ortak çatı paket 3: tarih ve saat. Kaynak: ysfdurak.com/sablonlar/ortak-cati/zaman.klasik.cjs
+// ÜRETİLMİŞ DOSYA: klasik-uret.mjs, zaman.mjs'ten üretir; tek fark "export" yerine sondaki OrtakZaman nesnesi.
+(function (kok) {
+'use strict';
+// Kopya `esitle.sh` ile gelir, elle değişmez (tara.py → kopya-sapma). Python eşi: zaman.py (aynı vakalar: vakalar.json).
+//
+// "Bugün" iki türlüdür, karıştırılmaz:
+//   trGunu()   sunucu ve ortak kayıt: Türkiye günü. UTC günü 00.00–03.00 arasında bir gün geridedir.
+//   yerelGun() verisi kullanıcının cihazında kalan araç: cihazın günü (dosya adı, seri, sertifika tarihi).
+// Gün "YYYY-AA-GG" metnidir; an, epoch milisaniyesidir.
+
+const SURUM = '1.0.0';
+const GUN_MS = 86_400_000;
+const UC_SAAT = 3 * 3_600_000;
+
+const iso = ms => new Date(ms).toISOString();
+const iki = n => String(n).padStart(2, '0');
+
+/**
+ * Türkiye takvim günü. zaman: epoch ms ya da Date. Sabit UTC+3 (27 Mart 2016'dan beri; daha eski kış anlarında 1 saat fark
+ * eder). Intl kullanılmaz: her çağrıda biçimleyici açmak yük testinde geri verilmeyen bellek biriktiriyordu.
+ */
+function trGunu(zaman = Date.now()) {
+  return iso(Number(zaman) + UC_SAAT).slice(0, 10);
+}
+/** Kullanıcının cihazındaki takvim günü (UTC günü değil). */
+function yerelGun(d = new Date()) { return `${String(d.getFullYear()).padStart(4, '0')}-${iki(d.getMonth() + 1)}-${iki(d.getDate())}`; }
+/** Türkiye saati (0-23). */
+const trSaati = (zaman = Date.now()) => new Date(Number(zaman) + UC_SAAT).getUTCHours();
+/** Gün + saat + dakika (Türkiye saati) → an. saat 24 = ertesi gün 00:00. */
+const trAni = (gun, saat = 0, dakika = 0) => Date.parse(`${gun}T00:00:00+03:00`) + (saat * 60 + dakika) * 60_000;
+/** An → "2026-11-24T14:05:00+03:00". */
+const trIso = ms => (ms == null ? null : iso(ms + UC_SAAT).slice(0, 19) + '+03:00');
+
+/** Takvimde olan gün mü? 30 Şubat hayır (Date.parse onu sessizce 2 Mart yapar). */
+const gunGecerli = g => typeof g === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(g)
+  && !Number.isNaN(Date.parse(`${g}T00:00:00Z`)) && iso(Date.parse(`${g}T00:00:00Z`)).slice(0, 10) === g;
+/** "2026-12-27" ya da "27.12.2026" → "2026-12-27"; takvimde yoksa ya da biçim farklıysa ("7.1.2027") null. */
+function gunOku(v) {
+  const s = String(v ?? '').trim(), m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(s);
+  const g = m ? `${m[3]}-${m[2]}-${m[1]}` : s;
+  return gunGecerli(g) ? g : null;
+}
+/** Gün → "27.12.2026" (en: "27/12/2026"); boşsa "–". */
+const gunYaz = (gun, dil = 'tr') => (gun ? [gun.slice(8, 10), gun.slice(5, 7), gun.slice(0, 4)].join(dil === 'en' ? '/' : '.') : '–');
+
+const gunEkle = (gun, n) => iso(Date.parse(`${gun}T12:00:00Z`) + n * GUN_MS).slice(0, 10);
+/** b - a, gün. */
+const gunFarki = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / GUN_MS);
+/** 0 pazar … 6 cumartesi. */
+const haftaGunu = gun => new Date(`${gun}T12:00:00Z`).getUTCDay();
+
+/**
+ * Aylık tekrar. hedefGun (1-31) kayıtta AYRI saklanır ve her adımda verilir; önceki sonuçtan türetilirse
+ * 31 Ocak → 28 Şubat → 28 Mart diye kalıcı kayar. ayEkle('2027-02-28', 1, 31) → '2027-03-31'.
+ */
+function ayEkle(gun, n, hedefGun = Number(gun.slice(8, 10))) {
+  const toplam = Number(gun.slice(0, 4)) * 12 + Number(gun.slice(5, 7)) - 1 + n, yil = Math.floor(toplam / 12), ay = toplam % 12;
+  const son = new Date(Date.UTC(yil, ay + 1, 0)).getUTCDate();
+  return `${String(yil).padStart(4, '0')}-${iki(ay + 1)}-${iki(Math.min(hedefGun, son))}`;
+}
+
+/**
+ * Anın ait olduğu vardiya günü: gün ilk vardiyanın saatinde başlar, gece yarısını aşan vardiya başladığı güne yazılır.
+ * vardiyaGunu(24 Kasım 02:30, '07:00') → '…-11-23'.
+ */
+function vardiyaGunu(zaman, gunBasi = '07:00') {
+  const [s, d] = gunBasi.split(':').map(Number);
+  return trGunu(Number(zaman) - (s * 60 + d) * 60_000);
+}
+/** Zaman penceresi her zaman iki uçludur: bas ≤ t < bit (gelecekteki kayıt "son 30 dakika"ya girmez). */
+const pencerede = (t, bas, bit) => t >= bas && t < bit;
+
+const api = { SURUM, GUN_MS, trGunu, yerelGun, trSaati, trAni, trIso, gunGecerli, gunOku, gunYaz, gunEkle, gunFarki, haftaGunu, ayEkle, vardiyaGunu, pencerede };
+kok.OrtakZaman = api;
+if (typeof module === 'object' && module.exports) module.exports = api;
+})(globalThis);
+</script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];

@@ -43,6 +43,24 @@ const ozetliCsp = (html) => {
   return html.replace(/(Content-Security-Policy" content="[^"]*script-src 'self') 'unsafe-inline'/, `$1 ${oz.join(' ')}`);
 };
 
+// İlk boyamayı bekleten üç küçük dosya (yazı tipi tanımları, ortak-arayuz.js, ortak-zaman.js) sayfaya gömülür: her biri ayrı
+// istek olduğunda telefonda açılış yaklaşık 0,9 sn uzuyordu (LCP bütçesi, 30 Aralık 2026). Kaynak yine o dosyalardır; sıra ve
+// içerik aynı kalır. Dosya değişince derleme yeniden çalıştırılır (CI, sayfanın güncel olduğunu denetler).
+const oku = (f) => fs.readFileSync(new URL(f, ROOT), 'utf8');
+const gom = (html) => {
+  const yer = (isaret, icerik) => {
+    if (html.split(isaret).length !== 2) throw new Error(`Gömülecek satır kaynakta bir kez olmalı: ${isaret}`);
+    html = html.replace(isaret, () => icerik);
+  };
+  yer('<link href="/lib/fonts/fonts.css" rel="stylesheet">', `<style>\n${oku('lib/fonts/fonts.css').replace(/url\((?!\/)/g, 'url(/lib/fonts/')}</style>`);
+  for (const f of ['ortak-arayuz.js', 'ortak-zaman.js']) {
+    const js = oku(f);
+    if (/<\/script/i.test(js)) throw new Error(`${f} içinde </script geçiyor, gömülemez.`);
+    yer(`<script src="/${f}"></script>`, `<script>${js}</script>`);
+  }
+  return html;
+};
+
 // ---------- Türkçe ----------
 let tr = src.replace('<!--HREFLANG-->', HREFLANG).replace('<!--DILYON-->', yon('tr', 'en', 'en/', true))
   .replace('<!--DIL-->', `<a class="langsw" href="en/" hreflang="en" lang="en" title="English version"${secim('en')}>English</a>`);
@@ -110,8 +128,8 @@ if (/'tr-TR'/.test(js)) err.push("İngilizce betikte 'tr-TR' kaldı");
 const en = head + js + tail;
 
 if (err.length) { console.error('HATA:\n' + err.join('\n')); process.exit(1); }
-fs.writeFileSync(new URL('index.html', ROOT), ozetliCsp(tr));
+fs.writeFileSync(new URL('index.html', ROOT), ozetliCsp(gom(tr)));
 fs.mkdirSync(new URL('en/', ROOT), { recursive: true });
-fs.writeFileSync(new URL('en/index.html', ROOT), ozetliCsp(en));
+fs.writeFileSync(new URL('en/index.html', ROOT), ozetliCsp(gom(en)));
 console.log(`Türkçe: index.html · İngilizce: en/index.html · parça ${segs.length} · çevrilmemiş Türkçe metin ${warn.length}`);
 if (warn.length) console.log(warn.slice(0, 20).map((w) => '  · ' + JSON.stringify(w).slice(0, 100)).join('\n'));
