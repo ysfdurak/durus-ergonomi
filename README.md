@@ -60,7 +60,7 @@ Açılar elindeyse fotoğraf gerekmez: iş türünü seçtikten sonra *Açılar�
 
 ## Ne kadar sınandı?
 - **Puan hesabı:** REBA ve RULA tabloları yayımlanmış tablolarla göz göz karşılaştırıldı; REBA, RULA ve NIOSH için yayımlanmış 12 çözümlü örnek her değişiklikte yeniden hesaplanır. OWAS'ta yayımlanmış 252 kodun eylem sınıfı aynı çıktı.
-- **Fotoğraftan okunan açı:** Stanford OpenCap'in açık verisindeki iki kişinin 805 karesi, birkaç kamerayla hesaplanan açılarla karşılaştırıldı. Ortalama fark gövdede 5°, dirsekte 6°, dizde 10°; üst kolda yandan çekimde 5°, önden çekimde 16°.
+- **Fotoğraftan okunan açı:** Stanford OpenCap'in açık verisindeki iki kişinin 805 karesi, birkaç kamerayla hesaplanan açılarla karşılaştırıldı. Ortalama fark gövdede 5°, dirsekte 6°, dizde 10°; üst kolda yandan çekimde 5°, önden çekimde 16°. Yandan kareler iki kişiden yalnız birine ait; bu yüzden sonuç ilk kanıttır.
 - **Henüz yapılmadı:** işyeri görüntülerinde uzman ya da laboratuvar ölçümüyle karşılaştırma; boyun ve bileğin gerçek videoda sınanması. Dönme ve tek bacak kendiliğinden puana girmez, kullanıcı işaretler.
 
 ## Nasıl çalışıyor?

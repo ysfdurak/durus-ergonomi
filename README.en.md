@@ -56,7 +56,7 @@ If you already have the angles, no photo is needed: pick the kind of work, then 
 
 - REBA and RULA tables are compared cell by cell with published tables, and 12 published worked examples (REBA, RULA, NIOSH) run as automated tests.
 - OWAS action categories match a published list of 252 codes.
-- **Angles read from a photo** were compared with angles computed from several cameras (Stanford OpenCap open data, two people, 805 frames). The average difference was 5° for the trunk, 6° for the elbow and 10° for the knee. For the upper arm it was 5° from the side and 16° from the front.
+- **Angles read from a photo** were compared with angles computed from several cameras (Stanford OpenCap open data, two people, 805 frames). The average difference was 5° for the trunk, 6° for the elbow and 10° for the knee. For the upper arm it was 5° from the side and 16° from the front. The side views come from only one of the two people, so this is early evidence.
 - **Not yet done:** a comparison with expert or laboratory measurements on real workplace images, and a test of neck and wrist angles on real video. Trunk rotation and standing on one leg are not scored automatically; the user marks them. Treat the scores as decision support.
 
 Corrections are welcome: open an [issue](https://github.com/ysfdurak/durus-ergonomi/issues) or write to contact@ysfdurak.com.
