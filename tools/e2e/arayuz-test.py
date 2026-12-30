@@ -461,6 +461,16 @@ def test_oteki_kol(b, base):
         denetle(soru not in pg.inner_text('#pWarn'), f'{dil}: "Öteki kola geç" tarafı değiştirir, soru yinelenmez')
         denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_acilis_istekleri(b, base):
+    print('Açılış: ilk boyamayı bekleten ayrı dosya yok, gizli ekranın resimleri inmiyor (30 Aralık 2026)')
+    for dil, yol in (('tr-TR', ''), ('en-GB', 'en/')):
+        pg = yeni_sayfa(b, base + yol, 390, 700, dil); pg.wait_for_timeout(500)
+        r = pg.evaluate("()=>({bekleten:performance.getEntriesByType('resource').filter(e=>e.renderBlockingStatus==='blocking').map(e=>e.name),resim:performance.getEntriesByType('resource').filter(e=>e.name.includes('/ornek/')).map(e=>e.name),yazi:[...document.fonts].length})")
+        denetle(not r['bekleten'], f"{dil}: ilk boyamayı bekleten dosya yok {r['bekleten']}")
+        denetle(not r['resim'], f"{dil}: ana sayfada örnek resim inmiyor {r['resim']}")
+        denetle(r['yazi'] >= 10, f"{dil}: yazı tipleri tanımlı ({r['yazi']})")
+        denetle(not pg._hatalar, f'{dil}: sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_cekim_bilgisi(b, base):
     print('Çekim bilgisi: fotoğraf seçilmeden önce örnek resimler; diz görünmüyorsa uyarı (29 Aralık 2026)')
     for dil, yol, bas in (('tr-TR', '', '✓ Yandan'), ('en-GB', 'en/', '✓ From the side')):

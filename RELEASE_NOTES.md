@@ -2,6 +2,11 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-30 (web ve masaüstü 2.0.33) · Telefonda daha hızlı açılış
+
+- **Hız:** açılışı bekleten üç küçük dosya sayfanın içine alındı; çekim örnekleri artık yalnız göründükleri ekranda iniyor.
+- **Değişmeyen:** hesaplar, puanlar, kayıtlar, örnek kareler ve `#ornek-…`, `#yontem-…` bağlantıları aynı.
+
 # 2026-12-30 (web ve masaüstü 2.0.32) · İşi yapan kol ölçülüyor
 
 - **Düzeltilen hata:** "Değerlendirilen taraf"ı değiştirmek noktaları değiştirmiyordu; seçim ancak kaydederken yazılıyor, puan eski kolda kalıyordu. Artık taraf değişince noktalar yeni tarafta yeniden bulunur.
