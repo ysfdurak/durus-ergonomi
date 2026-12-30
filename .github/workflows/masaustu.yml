@@ -37,6 +37,7 @@ jobs:
   # Yayımlamada: hangi commit derlenecek ve Release'in durumu ne (yok / dosyasız / dosyalı)?
   hazirla:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs:
       ref: ${{ steps.d.outputs.ref }}
       release: ${{ steps.d.outputs.release }}
@@ -71,6 +72,7 @@ jobs:
   derle:
     needs: hazirla
     runs-on: windows-latest
+    timeout-minutes: 20
     env:
       ETIKET: ${{ needs.hazirla.outputs.etiket }}
     defaults:
@@ -126,6 +128,7 @@ jobs:
     needs: [hazirla, derle]
     if: needs.hazirla.outputs.etiket != '' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       ETIKET: ${{ needs.hazirla.outputs.etiket }}
     permissions:
