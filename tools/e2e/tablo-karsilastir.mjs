@@ -1,6 +1,7 @@
 // Uygulamadaki (TR ve EN) ve referans.mjs'teki REBA/RULA tablolarını yayımlanmış tablolarla HÜCRE HÜCRE karşılaştırır (DUR-04).
 // Rastgele deneme (puan-karsilastir.mjs) iki tablo aynı yanlışı taşıyınca yeşil kalıyordu: 23 Aralık 2026'da RULA Tablo A'nın bir
 // hücresi ikisinde de 3'tü, doğrusu 4. Kaynak ve erişim tarihi: yayin-tablolari.mjs. Kullanım: node tools/e2e/tablo-karsilastir.mjs
+import { sayfa } from '../sayfa.mjs';
 import fs from 'node:fs'; import { YAYIN } from './yayin-tablolari.mjs'; import { TABLO } from './referans.mjs';
 const oku = m => m.trim().split('\n').map(s => s.trim().split(/\s+/).map(Number));
 const Y = Object.fromEntries(Object.entries(YAYIN).map(([k, v]) => [k, oku(v)]));
@@ -14,7 +15,7 @@ const TANIM = [
   ['rebaC', 12, 12, (T, r, c) => T[r][c], (r, c) => `A ${r + 1}, B ${c + 1}`],
 ];
 const uygulama = yol => {
-  const html = fs.readFileSync(new URL('../../' + yol, import.meta.url), 'utf8'), bas = html.indexOf('const ANG=['), son = html.indexOf('function owasCodes');
+  const html = sayfa(yol), bas = html.indexOf('const ANG=['), son = html.indexOf('function owasCodes');
   if (bas < 0 || son < bas) throw new Error(yol + ': hesap bloğu bulunamadı');
   return new Function('const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));\n' + html.slice(bas, son) + '\nreturn {rulaA:RULA_A,rulaB:RULA_B,rulaC:RULA_C,rebaA:REBA_A,rebaB:REBA_B,rebaC:REBA_C};')();
 };

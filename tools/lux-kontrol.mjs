@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 const BEKLENEN = { corr: [100, 0.4], store: [100, 0.4], rack: [150, 0.5], open: [200, 0.4], pick: [300, 0.5], ramp: [200, 0.4], coarse: [200, 0.6], med: [300, 0.6], office: [500, 0.6], fine: [750, 0.7], vfine: [1000, 0.7] };
 let hata = 0;
-for (const dosya of ['tools/i18n/source.html', 'index.html', 'en/index.html']) {
+for (const dosya of ['tools/i18n/source.html', 'uygulama.js', 'en/uygulama.js']) {
   const m = readFileSync(new URL('../' + dosya, import.meta.url), 'utf8').match(/const LUX=(\[[^;]*\]);/);
   if (!m) { console.error(`${dosya}: LUX tablosu bulunamadı`); hata++; continue; }
   const lux = Function(`return ${m[1]}`)();

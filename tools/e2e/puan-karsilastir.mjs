@@ -1,7 +1,8 @@
 // REBA ve RULA puanlarını uygulamadan bağımsız yazılmış çalışma kâğıdı tablolarıyla (referans.mjs) karşılaştırır.
-// Kullanım: node tools/e2e/puan-karsilastir.mjs   (index.html'deki hesap bloğunu okur; tarayıcı gerekmez)
+// Kullanım: node tools/e2e/puan-karsilastir.mjs   (uygulama.js'teki hesap bloğunu okur; tarayıcı gerekmez)
+import { sayfa } from '../sayfa.mjs';
 import fs from 'node:fs'; import { reba, rula } from './referans.mjs';
-const html = fs.readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const html = sayfa();
 const bas = html.indexOf('const ANG=['), son = html.indexOf('function owasCodes');
 const kod = 'const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));\n' + html.slice(bas, son) + '\nreturn {calcREBA,calcRULA,ADJ0};';
 const { calcREBA, calcRULA, ADJ0 } = new Function(kod)();

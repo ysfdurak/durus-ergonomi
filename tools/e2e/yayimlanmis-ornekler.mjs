@@ -1,13 +1,14 @@
 // Yayımlanmış çözümlü örnekler: puanları bizim üretmediğimiz vakalarla sınama (22 Aralık 2026).
-// Kullanım: node tools/e2e/yayimlanmis-ornekler.mjs   (index.html'deki hesap bloklarını okur; tarayıcı gerekmez)
+// Kullanım: node tools/e2e/yayimlanmis-ornekler.mjs   (uygulama.js'teki hesap bloklarını okur; tarayıcı gerekmez)
 //   REBA ve RULA: ErgoPlus adım adım kılavuzlarının örnekleri (ergo-plus.com/reba-assessment-tool-guide, …/rula-assessment-tool-guide).
 //   NIOSH çok görevli: aynı kılavuz, örnek 7–10 (29 Aralık 2026). OCRA: openrisk.cloud çözümlü örneği ve Tirloni ve ark. 2020'nin 3,5 saatlik
 //   çarpanı. Gürültü: HSE hazır tablosu (91 dB(A) 2 saat = 85 dB(A)). Isıda giysi: ISO 7243 Ek F.
 //   NIOSH: Applications Manual for the Revised NIOSH Lifting Equation, 94-110 (2021 baskısı), örnek 1–6; değerler inç ve libre.
 // NIOSH kılavuzu ABD birimleriyle (51 lb, 10 inç) ve yuvarlanmış çarpanlarla hesaplar; Duruş metrik denklemi (23 kg, 25 cm)
 // kullanır. İkisi de kılavuzdadır, aralarında en çok %4 fark çıkar ve metrik olan biraz daha temkinlidir.
+import { sayfa } from '../sayfa.mjs';
 import fs from 'node:fs';
-const html = fs.readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const html = sayfa();
 const blok = (bas, son) => { const a = html.indexOf(bas), b = html.indexOf(son); if (a < 0 || b < a) throw new Error('hesap bloğu bulunamadı: ' + bas); return html.slice(a, b); };
 const { calcREBA, calcRULA, ADJ0 } = new Function('const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));\n' + blok('const ANG=[', 'function owasCodes') + '\nreturn {calcREBA,calcRULA,ADJ0};')();
 const { nioshParts, fmAt } = new Function(blok('const NF_KEYS=', 'const liLevel=') + '\nreturn {nioshParts,fmAt};')();

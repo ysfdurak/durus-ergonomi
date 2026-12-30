@@ -10,9 +10,10 @@ durus-ergonomi/
 ├─ tools/i18n/en.json       ← İngilizce sözlük: "Türkçe metin" → "English text"
 ├─ tools/i18n/segments.mjs  ← kaynaktaki çevrilecek metinleri bulur
 ├─ tools/i18n/extract.mjs   ← yeni metinleri sözlüğe ekler
-├─ tools/i18n/build.mjs     ← index.html ve en/index.html dosyalarını üretir
+├─ tools/i18n/build.mjs     ← index.html, en/index.html ve iki uygulama.js dosyasını üretir
 ├─ index.html               ← ÜRETİLİR: Türkçe yayın (elle düzenleme, üzerine yazılır)
 ├─ en/index.html            ← ÜRETİLİR: İngilizce yayın
+├─ uygulama.js, en/uygulama.js ← ÜRETİLİR: kaynaktaki <script>'in aynısı (sayfa önce çizilsin diye ayrı dosya)
 ├─ desktop/                 ← Windows masaüstü uygulaması (Electron)
 ├─ .github/workflows/masaustu.yml ← Windows .exe üretimi
 ├─ wrangler.jsonc, .assetsignore  ← Cloudflare yayını

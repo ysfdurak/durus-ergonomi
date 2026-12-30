@@ -1,11 +1,12 @@
 // Gürültü, titreşim, ısı (WBGT) ve OCRA: hesaplar yayımlanmış örnek ve tablolarla aynı mı? (29 Aralık 2026)
-// Kullanım: node tools/e2e/ortam-ve-ocra.mjs   (index.html'deki hesap bloklarını okur; tarayıcı gerekmez)
+// Kullanım: node tools/e2e/ortam-ve-ocra.mjs   (uygulama.js'teki hesap bloklarını okur; tarayıcı gerekmez)
 //   Gürültü: HSE L108'deki örnek (aktaran: assess.unisim.co.uk/ergo/knowledge-base/noise).
 //   Titreşim: AB "Non-binding guide to good practice" (2002/44/EC), Bölüm I Ek E.1–E.2, Bölüm II Ek E.1–E.2.
 //   Isı: ISO 7243:2017 Ek A, Tablo A.1 ve iki denklem.
 //   OCRA: Occhipinti ve Colombini'nin kontrol listesi (özgün form ve süre çarpanları; INSHT belgesindeki toplam ve bantlar).
+import { sayfa } from '../sayfa.mjs';
 import fs from 'node:fs';
-const html = fs.readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const html = sayfa();
 const blok = (bas, son) => { const a = html.indexOf(bas), b = html.indexOf(son, a + 1); if (a < 0 || b < a) throw new Error('hesap bloğu bulunamadı: ' + bas); return html.slice(a, b); };
 const F = new Function(`
   const nul=(nm)=>({v:null,nm}), f2=v=>v.toFixed(2).replace('.',','), pctS=v=>'%'+v, sicakUyari=()=>'';

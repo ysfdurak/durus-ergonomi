@@ -16,14 +16,14 @@ for (const f of paket) if (!existsSync(f) || !readFileSync(f).equals(readFileSyn
 // Yalnız tarayıcıda işe yarayanlar: kurulum bildirimi, uygulama simgesi, service worker.
 const YALNIZ_WEB = /^(sw\.js|(en\/)?manifest\.webmanifest|ikon\/.*)$/;
 const istenen = new Set();
-for (const f of ['sw.js', 'index.html', 'en/index.html'])
+for (const f of ['sw.js', 'index.html', 'en/index.html', 'uygulama.js', 'en/uygulama.js'])
   for (const m of readFileSync(f, 'utf8').matchAll(/["'`]\/?((?:lib|ornek|ikon)\/[\w./-]+\.\w+|[\w-]+\.(?:js|svg|webmanifest))["'`]/g)) if (existsSync(m[1])) istenen.add(m[1]);
 for (const f of istenen) if (!YALNIZ_WEB.test(f) && !paket.includes(f)) hata.push(`pakette yok: ${f}`);
 
 const surum = JSON.parse(readFileSync('desktop/package.json', 'utf8')).version, etiket = 'v' + surum;
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
 if (git('tag', '--list', etiket)) {
-  const fark = git('diff', '--name-only', etiket, '--', 'index.html', 'en/index.html', 'geri-bildirim.js', 'ortak-arayuz.js', 'ortak-zaman.js', 'lib', 'ornek', 'desktop/main.js');
+  const fark = git('diff', '--name-only', etiket, '--', 'index.html', 'en/index.html', 'uygulama.js', 'en/uygulama.js', 'geri-bildirim.js', 'ortak-arayuz.js', 'ortak-zaman.js', 'lib', 'ornek', 'desktop/main.js');
   if (fark) hata.push(`${etiket} yayımlandıktan sonra şunlar değişti: ${fark.split('\n').join(', ')}. desktop/package.json (ve package-lock.json) sürümünü artır; birleştirilince Windows sürümü de kendiliğinden yayımlanır.`);
 }
 if (hata.length) { console.error(hata.map((h) => 'HATA: ' + h).join('\n')); process.exit(1); }
