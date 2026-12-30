@@ -1,7 +1,8 @@
 // 3B gövde/kol açısı (angles3) denetimi: bilinen duruşlardan üretilmiş dünya noktalarıyla.
-// Kullanım: node tools/e2e/aci3b-kontrol.mjs   (index.html'deki angles3'ü okur; tarayıcı gerekmez)
+// Kullanım: node tools/e2e/aci3b-kontrol.mjs   (uygulama.js'teki angles3'ü okur; tarayıcı gerekmez)
+import { sayfa } from '../sayfa.mjs';
 import fs from 'node:fs';
-const html = fs.readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const html = sayfa();
 const bas = html.indexOf('function angles3('), son = html.indexOf('function uaBase(');
 const angles3 = new Function('const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));\n' + html.slice(bas, son) + '\nreturn angles3;')();
 const R = d => d * Math.PI / 180;

@@ -471,6 +471,17 @@ def test_acilis_istekleri(b, base):
         denetle(r['yazi'] >= 10, f"{dil}: yazı tipleri tanımlı ({r['yazi']})")
         denetle(not pg._hatalar, f'{dil}: sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_kod_inmezse_ileti(b, base):
+    print('Uygulama kodu inmezse sayfa sessizce ölü kalmaz; adres sayfayla aynı derlemeden (30 Aralık 2026)')
+    import hashlib
+    for yol, soz in (('', 'Uygulama yüklenemedi'), ('en/', 'The app could not load')):
+        ctx = b.new_context(locale='tr-TR' if not yol else 'en-GB'); pg = ctx.new_page(); pg.route('**/uygulama.js*', lambda r: r.abort())
+        pg.goto(base + yol); pg.wait_for_selector('#yuklenemedi', timeout=5000)
+        denetle(soz in pg.inner_text('#yuklenemedi'), f'/{yol}: ileti kendi dilinde'); ctx.close()
+        html, kod = (open(os.path.join(KOK, yol, f), encoding='utf8').read() for f in ('index.html', 'uygulama.js'))
+        denetle(f"uygulama.js?v={hashlib.sha256(kod.encode()).hexdigest()[:10]}" in html, f'/{yol}: ?v= kodun özeti')
+        denetle(len(html) < 200_000, f'/{yol}: sayfa kabuğu küçük ({len(html)//1000} KB)')
+
 def test_cekim_bilgisi(b, base):
     print('Çekim bilgisi: fotoğraf seçilmeden önce örnek resimler; diz görünmüyorsa uyarı (29 Aralık 2026)')
     for dil, yol, bas in (('tr-TR', '', '✓ Yandan'), ('en-GB', 'en/', '✓ From the side')):
@@ -1134,7 +1145,7 @@ def test_tarih_kaynak_yuvarlama(b, base):
     denetle('Termin: 01.12.2026' in tr, 'Türkçede termin "01.12.2026": ' + ','.join(re.findall(r'Termin[^·\n]*', tr)))
     pg.context.close()
     # İngilizce sayfanın tamamında iç geliştirme notu kalmadı (yardım ve form metinleri dahil)
-    en = open(os.path.join(KOK, 'en', 'index.html'), encoding='utf8').read()
+    en = ''.join(open(os.path.join(KOK, 'en', f), encoding='utf8').read() for f in ('index.html', 'uygulama.js'))
     denetle(not re.search(r'could not be verified|extrapolated as 100', en), 'en/index.html içinde "could not be verified" / "extrapolated" yok (C18)')
 
 BAUA_EN = 'https://www.baua.de/EN/Topics/Work-design/Risk-assessment/Key-indicator-method/pdf/KIM-LHC-Lifting-Holding-Carrying.pdf?__blob=publicationFile&v=1#page=2'

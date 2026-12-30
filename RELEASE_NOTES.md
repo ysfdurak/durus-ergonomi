@@ -2,6 +2,12 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-30 (web ve masaüstü 2.0.34) · Sayfa koddan önce açılıyor
+
+- **Hız:** uygulama kodu ayrı dosyada; ana sayfa onu beklemeden görünüyor. İngilizce ziyaretçi artık Türkçe kodu indirmiyor.
+- **Yeni:** kod inemezse boş duran sayfa yerine ne yapılacağını söyleyen ileti çıkıyor.
+- **Değişmeyen:** hesaplar, puanlar, kayıtlar, örnek kareler ve bağlantılar aynı; internetsiz kullanım da.
+
 # 2026-12-30 (web ve masaüstü 2.0.33) · Telefonda daha hızlı açılış
 
 - **Hız:** açılışı bekleten üç küçük dosya sayfanın içine alındı; çekim örnekleri artık yalnız göründükleri ekranda iniyor.

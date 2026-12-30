@@ -43,22 +43,33 @@ const ozetliCsp = (html) => {
   return html.replace(/(Content-Security-Policy" content="[^"]*script-src 'self') 'unsafe-inline'/, `$1 ${oz.join(' ')}`);
 };
 
-// İlk boyamayı bekleten üç küçük dosya (yazı tipi tanımları, ortak-arayuz.js, ortak-zaman.js) sayfaya gömülür: her biri ayrı
-// istek olduğunda telefonda açılış yaklaşık 0,9 sn uzuyordu (LCP bütçesi, 30 Aralık 2026). Kaynak yine o dosyalardır; sıra ve
-// içerik aynı kalır. Dosya değişince derleme yeniden çalıştırılır (CI, sayfanın güncel olduğunu denetler).
-const oku = (f) => fs.readFileSync(new URL(f, ROOT), 'utf8');
+// İlk boyamayı bekleten küçük dosyalar (30 Aralık 2026): yazı tipi tanımları sayfaya gömülür (kaynak yine lib/fonts/fonts.css);
+// ortak-arayuz.js ve ortak-zaman.js `defer` ile iner, uygulama kodundan önce sırayla çalışır.
 const gom = (html) => {
   const yer = (isaret, icerik) => {
-    if (html.split(isaret).length !== 2) throw new Error(`Gömülecek satır kaynakta bir kez olmalı: ${isaret}`);
+    if (html.split(isaret).length !== 2) throw new Error(`Değişecek satır kaynakta bir kez olmalı: ${isaret}`);
     html = html.replace(isaret, () => icerik);
   };
-  yer('<link href="/lib/fonts/fonts.css" rel="stylesheet">', `<style>\n${oku('lib/fonts/fonts.css').replace(/url\((?!\/)/g, 'url(/lib/fonts/')}</style>`);
-  for (const f of ['ortak-arayuz.js', 'ortak-zaman.js']) {
-    const js = oku(f);
-    if (/<\/script/i.test(js)) throw new Error(`${f} içinde </script geçiyor, gömülemez.`);
-    yer(`<script src="/${f}"></script>`, `<script>${js}</script>`);
-  }
+  const css = fs.readFileSync(new URL('lib/fonts/fonts.css', ROOT), 'utf8');
+  yer('<link href="/lib/fonts/fonts.css" rel="stylesheet">', `<style>\n${css.replace(/url\((?!\/)/g, 'url(/lib/fonts/')}</style>`);
+  for (const f of ['ortak-arayuz.js', 'ortak-zaman.js']) yer(`<script src="/${f}"></script>`, `<script src="/${f}" defer></script>`);
   return html;
+};
+
+// Uygulama kodu (~540 KB) ayrı dosyaya yazılır (30 Aralık 2026): sayfanın içindeyken ilk boyama onun inmesini bekliyordu; tarayıcı
+// dili Türkçe olmayan ziyaretçi de İngilizceye geçmeden önce Türkçe kodu indiriyordu. Kod kaynaktaki <script> ile bayt bayt aynıdır.
+// ?v=<özet>: sayfa ile kod aynı derlemeden gelsin. Kod inmezse sayfa sessizce ölü kalmaz, ileti çıkar.
+const YUKLENEMEDI = {
+  tr: 'Uygulama yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile; kayıtların bu cihazda duruyor.',
+  en: 'The app could not load. Check your internet connection and reload the page; your records are still on this device.',
+};
+const ayir = (html, dil) => {
+  const bas = html.lastIndexOf('<script>\n(()=>{'), son = html.indexOf('</script>', bas);
+  if (bas < 0 || html.indexOf('<script>\n(()=>{') !== bas) throw new Error('Uygulama betiği kaynakta tam bir kez bulunmalı.');
+  const kod = html.slice(bas + '<script>'.length, son), v = createHash('sha256').update(kod, 'utf8').digest('hex').slice(0, 10);
+  const yol = dil === 'en' ? 'en/uygulama.js' : 'uygulama.js';
+  const uyari = `<script>addEventListener('error',function(e){if(!e.target||e.target.id!=='uygulama')return;var d=document.createElement('div');d.id='yuklenemedi';d.setAttribute('role','alert');d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;padding:14px;border-radius:12px;background:#7f1d1d;color:#fff';d.textContent=${JSON.stringify(YUKLENEMEDI[dil])};document.body.appendChild(d);},true);</script>`;
+  return { yol, kod, html: html.slice(0, bas) + uyari + `\n<script id="uygulama" src="/${yol}?v=${v}" defer>` + html.slice(son) };
 };
 
 // ---------- Türkçe ----------
@@ -128,8 +139,11 @@ if (/'tr-TR'/.test(js)) err.push("İngilizce betikte 'tr-TR' kaldı");
 const en = head + js + tail;
 
 if (err.length) { console.error('HATA:\n' + err.join('\n')); process.exit(1); }
-fs.writeFileSync(new URL('index.html', ROOT), ozetliCsp(gom(tr)));
 fs.mkdirSync(new URL('en/', ROOT), { recursive: true });
-fs.writeFileSync(new URL('en/index.html', ROOT), ozetliCsp(gom(en)));
+for (const [sayfa, metin, dil] of [['index.html', tr, 'tr'], ['en/index.html', en, 'en']]) {
+  const { yol, kod, html } = ayir(gom(metin), dil);
+  fs.writeFileSync(new URL(yol, ROOT), kod);
+  fs.writeFileSync(new URL(sayfa, ROOT), ozetliCsp(html));
+}
 console.log(`Türkçe: index.html · İngilizce: en/index.html · parça ${segs.length} · çevrilmemiş Türkçe metin ${warn.length}`);
 if (warn.length) console.log(warn.slice(0, 20).map((w) => '  · ' + JSON.stringify(w).slice(0, 100)).join('\n'));
