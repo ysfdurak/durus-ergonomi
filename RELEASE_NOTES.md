@@ -2,6 +2,13 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2026-12-30 (web ve masaüstü 2.0.32) · İşi yapan kol ölçülüyor
+
+- **Düzeltilen hata:** "Değerlendirilen taraf"ı değiştirmek noktaları değiştirmiyordu; seçim ancak kaydederken yazılıyor, puan eski kolda kalıyordu. Artık taraf değişince noktalar yeni tarafta yeniden bulunur.
+- **Yeni soru:** taraf seçilmemişse program kameraya daha iyi görünen kolu ölçer. Öteki kol belirgin biçimde daha zor duruştaysa bunu söyler ve hangi kolun değerlendirileceğini sorar. Video taramasında ve raporda da belirtilir.
+- **Düzeltilen hata:** başın üstüne kalkmış kol bazı karelerde "geride kol" (ör. -151°) okunuyor ve 4 yerine 2 puan alıyordu.
+- **Etkilenmiş olabilecek kayıtlar:** tek kolla çalışılan kareler (boya, uzanma) ve tarafı elle değiştirilmiş kayıtlar. Kareyi açıp doğru tarafı seçmen yeterli.
+
 # 2026-12-29 (web ve masaüstü 2.0.31) · Yöntemi doğrudan açan bağlantılar
 
 - **Yeni:** `#yontem-niosh` gibi biten adres o yöntemi açar. GitHub sayfasındaki "Hangi yöntem nerede?" tablosunda her yöntem artık tıklanır.
