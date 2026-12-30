@@ -441,6 +441,26 @@ def test_makale_kareleri(b, base):
     y, on = M(); denetle(y == '' and not on, '"Hayır" soruyu kapatır, puana girmez')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
 
+def test_oteki_kol(b, base):
+    print('İşi yapan kol: taraf seçimi noktaları yeniden buldurur, öteki kol daha zorsa sorulur (30 Aralık 2026)')
+    for dil, yol, soru in (('tr-TR', '', 'Öteki kol daha zor duruşta'), ('en-GB', 'en/', 'The other arm looks to be in a harder posture')):
+        pg = yeni_sayfa(b, base + yol + '#posture', 1280, 1000, dil); pg.click('[data-work="fixed"]')
+        o = pg.evaluate("()=>{const {otekiKol:f,kolUst:u}=window.__durus._poz;return [f(5,130),f(130,5),f(40,60),f(null,90),f(10,30),u(-151),u(-40),u(100)]}")
+        denetle(o == [{'a': 5, 'b': 130}, None, None, None, None, 180, -40, 100], f'{dil}: yalnız belirgin ve daha yüksek puanlı kolda sorulur; -151° başın üstündeki kol sayılır ({o})')
+        pg.set_input_files('#fileIn', os.path.join(KOK, 'ornek', 'kaldirma.jpg')); pg.wait_for_timeout(1200); pg.click('#autoBtn')
+        pg.wait_for_function("window.__durus.cur.side&&!document.querySelector('#autoBtn').disabled", timeout=60000)
+        D = lambda: pg.evaluate("()=>{const c=window.__durus.cur;return [c.side,JSON.stringify([c.points.sh,c.points.el])]}")
+        t1, p1 = D(); t2 = 'sol' if t1 == 'sag' else 'sag'
+        pg.evaluate("t=>{const e=document.querySelector('#pSide');e.value=t;e.dispatchEvent(new Event('change',{bubbles:true}))}", t2)
+        pg.wait_for_function("p=>!document.querySelector('#autoBtn').disabled&&JSON.stringify([window.__durus.cur.points.sh,window.__durus.cur.points.el])!==p", arg=p1, timeout=60000)
+        s2, p2 = D(); denetle(s2 == t2 and p2 != p1, f'{dil}: taraf değişince noktalar öteki kolda yeniden bulundu ({t1} → {s2})')
+        kur = "()=>{const c=window.__durus.cur;delete c.tarafSec;c.oteki={a:5,b:130};document.querySelector('[data-adj=shock]').dispatchEvent(new Event('change'));return document.querySelector('#pWarn').innerText}"
+        y = pg.evaluate(kur); denetle(soru in y and '130°' in y, f'{dil}: soru kendi dilinde görünüyor')
+        pg.click('[data-taraf=kal]'); denetle(soru not in pg.inner_text('#pWarn') and D()[0] == t2, f'{dil}: "Bu kol doğru" soruyu kapatır, taraf değişmez')
+        pg.evaluate(kur); pg.click('[data-taraf=gec]'); pg.wait_for_function("t=>window.__durus.cur.side===t&&!document.querySelector('#autoBtn').disabled", arg=t1, timeout=60000); pg.wait_for_timeout(200)
+        denetle(soru not in pg.inner_text('#pWarn'), f'{dil}: "Öteki kola geç" tarafı değiştirir, soru yinelenmez')
+        denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 def test_cekim_bilgisi(b, base):
     print('Çekim bilgisi: fotoğraf seçilmeden önce örnek resimler; diz görünmüyorsa uyarı (29 Aralık 2026)')
     for dil, yol, bas in (('tr-TR', '', '✓ Yandan'), ('en-GB', 'en/', '✓ From the side')):
