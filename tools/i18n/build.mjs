@@ -43,21 +43,16 @@ const ozetliCsp = (html) => {
   return html.replace(/(Content-Security-Policy" content="[^"]*script-src 'self') 'unsafe-inline'/, `$1 ${oz.join(' ')}`);
 };
 
-// İlk boyamayı bekleten üç küçük dosya (yazı tipi tanımları, ortak-arayuz.js, ortak-zaman.js) sayfaya gömülür: her biri ayrı
-// istek olduğunda telefonda açılış yaklaşık 0,9 sn uzuyordu (LCP bütçesi, 30 Aralık 2026). Kaynak yine o dosyalardır; sıra ve
-// içerik aynı kalır. Dosya değişince derleme yeniden çalıştırılır (CI, sayfanın güncel olduğunu denetler).
-const oku = (f) => fs.readFileSync(new URL(f, ROOT), 'utf8');
+// İlk boyamayı bekleten küçük dosyalar (30 Aralık 2026): yazı tipi tanımları sayfaya gömülür (kaynak yine lib/fonts/fonts.css);
+// ortak-arayuz.js ve ortak-zaman.js `defer` ile iner, uygulama kodundan önce sırayla çalışır.
 const gom = (html) => {
   const yer = (isaret, icerik) => {
-    if (html.split(isaret).length !== 2) throw new Error(`Gömülecek satır kaynakta bir kez olmalı: ${isaret}`);
+    if (html.split(isaret).length !== 2) throw new Error(`Değişecek satır kaynakta bir kez olmalı: ${isaret}`);
     html = html.replace(isaret, () => icerik);
   };
-  yer('<link href="/lib/fonts/fonts.css" rel="stylesheet">', `<style>\n${oku('lib/fonts/fonts.css').replace(/url\((?!\/)/g, 'url(/lib/fonts/')}</style>`);
-  for (const f of ['ortak-arayuz.js', 'ortak-zaman.js']) {
-    const js = oku(f);
-    if (/<\/script/i.test(js)) throw new Error(`${f} içinde </script geçiyor, gömülemez.`);
-    yer(`<script src="/${f}"></script>`, `<script>${js}</script>`);
-  }
+  const css = fs.readFileSync(new URL('lib/fonts/fonts.css', ROOT), 'utf8');
+  yer('<link href="/lib/fonts/fonts.css" rel="stylesheet">', `<style>\n${css.replace(/url\((?!\/)/g, 'url(/lib/fonts/')}</style>`);
+  for (const f of ['ortak-arayuz.js', 'ortak-zaman.js']) yer(`<script src="/${f}"></script>`, `<script src="/${f}" defer></script>`);
   return html;
 };
 
