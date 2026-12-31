@@ -1080,10 +1080,55 @@ function load(){
 const VERI_ANAHTARLARI=['records','sites','stations','tasks','actions','field','riskOv'];
 addEventListener('storage',e=>{if(e.key!==LS||e.newValue==null)return;
   try{const d=JSON.parse(e.newValue); if(!d||typeof d!=='object')return;
-    const kk=new Map(S.records.map(r=>[r.id,r.thumb])); VERI_ANAHTARLARI.forEach(k=>{if(k in d)S[k]=d[k];}); let eksik=false; S.records=(S.records||[]).filter(r=>r&&(r.type==='posture'||FORMS[r.type])); S.records.forEach(r=>{if(r.type==='posture')r.adj=migrateAdj(r.adj); if(r.thDb&&!r.thumb){r.thumb=kk.get(r.id)||null; eksik=eksik||!r.thumb;}}); if(eksik)kucukleriAl();
+    const kk=new Map(S.records.map(r=>[r.id,r.thumb])); VERI_ANAHTARLARI.forEach(k=>{if(k in d)S[k]=yerinde(S[k],d[k]);}); let eksik=false; S.records=(S.records||[]).filter(r=>r&&(r.type==='posture'||FORMS[r.type])); S.records.forEach(r=>{if(r.type==='posture')r.adj=migrateAdj(r.adj); if(r.thDb&&!r.thumb){r.thumb=kk.get(r.id)||null; eksik=eksik||!r.thumb;}}); if(eksik)kucukleriAl();
     if(S.ctx&&((S.ctx.st&&!S.stations.some(x=>x.id===S.ctx.st))||(S.ctx.tk&&!S.tasks.some(x=>x.id===S.ctx.tk))))S.ctx={site:S.sites.some(x=>x.id===S.ctx.site)?S.ctx.site:undefined};
-    ensureStructure(); refreshViews(); toast('A change made in another tab was brought into this one.');}
+    ensureStructure(); acikEsitle(); refreshViews(); toast('A change made in another tab was brought into this one.');}
   catch(_){}});
+// Aynı kayıt iki sekmede açıksa (31 Aralık 2026): açık form kaydın tamamını yazınca öteki sekmenin değiştirdiği ölçüyü eski hâline
+// döndürüyordu (yük 20 → 12 kg). Kayıt açılırken alanlar saklanır (baz); kaydederken yalnız burada değişen alan yazılır, orada değişen
+// alan forma alınır. Aynı alan iki yerde değiştiyse kayıt durur, iki değer söylenir; yeniden Kaydet'e basınca buradaki yazılır.
+const ayniMi=(a,b)=>JSON.stringify(a??'')===JSON.stringify(b??'');
+/** Liste depodan yenilenirken aynı kimlikli nesne korunur: açık pencere eski kopyaya yazıp değişikliği kaybetmesin. */
+const yerinde=(eski,yeni)=>{if(!Array.isArray(eski)||!Array.isArray(yeni))return yeni; const m=new Map(eski.filter(x=>x&&x.id).map(x=>[x.id,x]));
+  return yeni.map(y=>{const x=y&&m.get(y.id); if(!x)return y; Object.keys(x).forEach(k=>{if(!(k in y))delete x[k];}); return Object.assign(x,y);});};
+/** baz: açıldığındaki alanlar. al: yalnız depoda değişenler, cak: iki yerde farklı değişenler. Baz depodaki değere çekilir (cakTut: çakışanlar kalsın). */
+function ucBirlestir(baz,benim,depo,cakTut){const al={}, cak=[];
+  new Set([...Object.keys(baz),...Object.keys(depo)]).forEach(k=>{if(ayniMi(baz[k],depo[k]))return; if(ayniMi(baz[k],benim[k]))al[k]=depo[k]; else if(!ayniMi(benim[k],depo[k])){cak.push(k); if(cakTut)return;} baz[k]=jclone(depo[k]);});
+  return {al,cak};}
+function cakYaz(dugme,metin){const e=$('#cakisma'); if(e)e.remove(); if(metin){$(dugme).insertAdjacentHTML('beforebegin','<div id="cakisma" class="exnote full" role="alert"></div>'); $('#cakisma').textContent=metin;}}
+const cakMetin=l=>'This record was also changed in another tab. '+l.join(' · ')+'. Save again to keep the values here; to keep the other ones, correct the field.';
+const acikBaz={}; // 'p' (duruş) ya da yöntem anahtarı → {id, a: alanlar}
+const yerBu=()=>yerYeni.trim()?'yeni:'+yerYeni:S.ctx.tk||'';
+const formVeri=r=>{const d={...defaults(r.type),...jclone(r.data||{})}; if(r.type==='nmq')d.yok=!Object.values(d.g||{}).some(gridVar); return d;};
+const formAlan=(d,note,yer)=>{const a={'not:':(note||'').trim(),'yer:':yer||''}; Object.keys(d).forEach(k=>{if(k!=='bulk0')a[k]=d[k];}); return a;};
+const formBaz=r=>{acikBaz[r.type]={id:r.id,a:jclone(formAlan(formVeri(r),r.note,r.taskId))};};
+/** Açık yöntem formunu depodaki kayıtla birleştirir; çakışan alanların açıklamasını döner. */
+function formEsitle(k,cakTut){
+  const b=acikBaz[k], r=b&&fedit[k]===b.id&&S.records.find(x=>x.id===b.id); if(!r||SC['f:'+k])return [];
+  const d=fdraft[k], v=formVeri(r), acik=S.ftab===k; if(F_EL(k)&&d.hand!==b.a.hand&&d.hand!==v.hand)return []; // öbür kol ayrı kayıt olur
+  const dep=formAlan(v,r.note,r.taskId), {al,cak}=ucBirlestir(b.a,formAlan(d,acik?$('#fNote').value:b.a['not:'],acik?yerBu():b.a['yer:']),dep,cakTut);
+  const uye=(l,id,var_)=>{const s=new Set(l||[]); if(var_)s.add(id); else s.delete(id); return s;};
+  Object.keys(al).forEach(id=>{if(id==='yer:'){if(acik)setCtxFromRec(r); return;} if(id==='not:'){if(acik)$('#fNote').value=r.note||''; return;}
+    if(al[id]===undefined)delete d[id]; else d[id]=jclone(al[id]);
+    FEX[k]=uye(FEX[k],id,(r.ornek||[]).includes(id)); const t=(v.bulk0||[]).includes(id); if(t||d.bulk0)d.bulk0=[...uye(d.bulk0,id,t)];});
+  if(Object.keys(al).length&&acik)renderForm();
+  return cak.map(id=>{if(id==='yer:')return 'Place'; if(id==='not:')return 'Note: there “'+(r.note||'')+'”'; const f=FORMS[k].fields.find(x=>x.id===id); if(!f)return id;
+    const y=x=>isBlank(x)?'empty':f.t==='sel'?(f.o.find(o=>o[0]===String(x))||[0,x])[1]:x+(f.u?' '+f.u:''), l=(f.l||id)+(f.t==='num'||f.t==='sel'?': there '+y(v[id])+', here '+y(d[id]):''); return l.replace(/<[^>]*>/g,'');});
+}
+const DURUS_DIS=new Set(['id','type','task','created','img','thumb','imgDb','thDb','fieldId','note','taskId']), DURUS_IC=['adj','ov','points'];
+const durusAlan=(r,note,yer)=>{const a={'not:':(note||'').trim(),'yer:':yer||''}; Object.keys(r).forEach(k=>{if(DURUS_DIS.has(k))return; if(DURUS_IC.includes(k))Object.keys(r[k]||{}).forEach(x=>{a[k+'.'+x]=r[k][x];}); else a[k]=r[k];}); return a;};
+const durusBaz=r=>{acikBaz.p={id:r.id,a:jclone(durusAlan(r,r.note,r.taskId))};};
+function durusEsitle(cakTut){
+  const b=acikBaz.p, r=b&&cur&&cur.id===b.id&&S.records.find(x=>x.id===b.id); if(!r||SC.p||drag)return [];
+  const {al,cak}=ucBirlestir(b.a,durusAlan({...cur,side:$('#pSide').value},$('#pNote').value,yerBu()),durusAlan(r,r.note,r.taskId),cakTut), n=Object.keys(al);
+  n.forEach(k=>{if(k==='yer:'){setCtxFromRec(r); return;} if(k==='not:'){$('#pNote').value=r.note||''; return;} if(k==='side')$('#pSide').value=r.side||'';
+    const i=k.indexOf('.'), o=i<0?cur:cur[k.slice(0,i)]=cur[k.slice(0,i)]||{}, x=k.slice(i+1); if(al[k]===undefined)delete o[x]; else o[x]=jclone(al[k]);});
+  if(n.length){syncAdj(); buildAngTable(); setMethod(); updateAll();}
+  const ad=k=>k==='yer:'?'Place':k==='not:'?'Note':k==='side'?'Assessed side':k==='facing'?'Facing direction':k.startsWith('adj.')?'Load and observations':k.startsWith('ov.')?'Angles':k.startsWith('points.')?'Points':'';
+  return [...new Set(cak.map(ad).filter(Boolean))]; // puanı taşımayan iç alanda buradaki kalır
+}
+/** Öteki sekme kaydedince açık formda dokunulmamış alanlar yenilenir; çakışan alan kaydederken sorulur. */
+function acikEsitle(){Object.keys(acikBaz).forEach(k=>k==='p'?durusEsitle(true):formEsitle(k,true));}
 // Kayıtlar localStorage'da (~5 milyon harf), duruş kayıtlarının tam kareleri IndexedDB'de durur (r.imgDb). Kare önce kayıtla
 // birlikte yazılır, IndexedDB'ye geçince kayıttan çıkar. Eskiden kareler de localStorage'daydı: 37. fotoğraflı kayıtta hepsi
 // siliniyor, depo dolunca “Kaydedildi” yazıp saklamıyordu (denetim DUR-01, DUR-02, 23 Aralık 2026).
@@ -1516,6 +1561,7 @@ function startAnalysis(img,time,src){
   openCur(3);
 }
 function openCur(step){
+  cakYaz();
   delete SC.p; workSel=cur.adj.work||''; pstep=workM(cur.adj)?step:1;
   activeKey=null; drag=null; $('#corrDiff').hidden=true; corrLast=null;
   $('#workTime').textContent=cur.time!=null?('t = '+fmt(cur.time)):(cur.src||'photo');
@@ -1886,12 +1932,13 @@ function draw(){
 function makeThumb(){if(!imgEl)return null; const t=document.createElement('canvas'), s=320/cv.width; t.width=320; t.height=Math.round(cv.height*s); t.getContext('2d').drawImage(buf,0,0,t.width,t.height); return t.toDataURL('image/jpeg',.7);}
 // Kaydeder ve kaydı döndürür; eksik varsa uyarıp null döner. “Rapor oluştur” da bunu çağırır: rapor ile kayıt hep aynıdır.
 function kaydetDurus(){
-  if(!cur)return null; if(badField('#workCard'))return null; const tk=ctxTask(); if(!tk)return null;
+  if(!cur)return null; if(badField('#workCard'))return null; if(!ctxTask())return null;
+  {const c=durusEsitle(); if(c.length){cakYaz('#saveBtn',cakMetin(c)); toast('Not saved: this record was also changed in another tab.'); return null;} cakYaz();} const tk=tkOf(S.ctx.tk);
   draw(); {const kr=makeThumb(); if(kr){cur.thumb=kr; delete cur.thDb;}} /* tam karesi olmayan eski kayıtta küçük resim (ve depodaki yeri) korunur */ cur.taskId=tk.id; cur.task=tkLabel(tk.id); cur.note=$('#pNote').value.trim(); cur.side=$('#pSide').value;
   const r=postureCompute(cur); if(!r.m||r.none){goStep(r.m?3:1); return null;}
   if(cur.id){const i=S.records.findIndex(x=>x.id===cur.id); const k=JSON.parse(JSON.stringify(cur)); if(k.imgDb&&i>=0)k.img=null; else delete k.imgDb; if(i>=0)S.records[i]=k; else S.records.push(k);} /* ekranda açıkken listeden silinmiş kayıt yeniden eklenir */
   else {cur.id=uid(); cur.created=new Date().toISOString(); if(PEND&&PEND.k==='posture')cur.fieldId=PEND.cap; S.records.push(JSON.parse(JSON.stringify(cur)));}
-  linkPending('posture',cur.id); linkRemeasure('posture',cur);
+  linkPending('posture',cur.id); linkRemeasure('posture',cur); durusBaz(cur);
   persist(); toast('Saved · '+r.m.toUpperCase()+' '+r[r.m].txt+'. You can create actions from the suggestions.');
   $('#saveBtn').textContent='Save changes'; updateScores(); showPs();
   return S.records.find(x=>x.id===cur.id);
@@ -1997,7 +2044,7 @@ function renderForm(){
   $$('#fFields [data-gyok]').forEach(b=>b.onclick=()=>{d.yok=!d.yok; if(d.yok)d.g={}; delete FMISS[k]; renderForm();});
   $$('#fFields [data-gf]').forEach(b=>b.onclick=()=>{const [r,c]=b.dataset.gf.split('.'); d.g[r][c]=!d.g[r][c]; renderForm();});
   $('#fExBar').hidden=!hasExample(k); markMissing(k); $('#fKopya').innerHTML=!fedit[k]&&k!=='nmq'&&missingReq(k,d).length?kopyaBtn(k):'';
-  $('#fEditing').hidden=!fedit[k];
+  $('#fEditing').hidden=!fedit[k]; cakYaz();
   // Ankette kayıttan sonra aynı yerde sıradaki kişiye geçilir; not alanı çalışan kodudur (ad yazılmaz).
   const ank=k==='nmq'; $('#fScen').hidden=ank; $('#fNew').textContent=ank&&fedit[k]?'Next worker':'New / clear'; $('#fNew').className=ank&&fedit[k]?'primary wide':'small ghost'; $('#fSave').classList.toggle('primary',!(ank&&fedit[k]));
   $('#fNotT').textContent=$('#fNotL').textContent=ank?'Worker code (no names)':'Note'; $('#fNote').placeholder=ank?'e.g. W-07':'optional'; if(ank)$('#fNotT').closest('details').open=true;
@@ -2028,13 +2075,14 @@ function kaydetForm(){
   let elYeni=false;
   { const k=S.ftab; if(missingReq(k,fdraft[k]).length){if(kartOn(k)){kartGit(KART[k].length); return null;} FMISS[k]='Required field: enter a value.'; const ms=markMissing(k); const el=ms.length&&$('#fFields '+ms[0].q); if(el)el.focus();
     toast('Empty required fields: '+ms.length+'. Fill in the marked fields and save again; to try it out, use “Fill example values”.'); return null;} }
-  if(badField('#fFields'))return null; const k=S.ftab, tk=ctxTask(); if(!tk)return null; const task=tkLabel(tk.id);
+  if(badField('#fFields'))return null; const k=S.ftab; if(!ctxTask())return null;
+  {const c=formEsitle(k); if(c.length){cakYaz('#fSave',cakMetin(c)); toast('Not saved: this record was also changed in another tab.'); return null;}} const tk=tkOf(S.ctx.tk), task=tkLabel(tk.id);
   const m=FORMS[k].calc(fdraft[k]); if(m.v==null){toast('Fill in the form before saving.');return null;}
   const rec={id:fedit[k]||uid(),type:k,task,taskId:tk.id,note:$('#fNote').value.trim(),created:new Date().toISOString(),data:jclone(fdraft[k])}; if(FEX[k]&&FEX[k].size)rec.ornek=[...FEX[k]];
   if(fedit[k]){const i=S.records.findIndex(x=>x.id===fedit[k]); const e=S.records[i]; if(e&&F_EL(k)&&e.data&&e.data.hand!==rec.data.hand){rec.id=uid(); S.records.push(rec); elYeni=true;} else if(e){rec.created=e.created; S.records[i]=rec;} else S.records.push(rec);} else S.records.push(rec);
   linkPending(k,rec.id,rec); linkRemeasure(k,rec);
   const exN=FEX[k]?FEX[k].size:0; delete FMISS[k];
-  fedit[k]=rec.id; persist(); toast((elYeni?'The other arm was added as a separate record · ':'Saved · ')+FORMS[k].short+' '+m.txt+' ('+m.nm.toLowerCase()+').'+(exN?` Note: ${exN} field(s) were saved with an example value instead of a field measurement.`:k==='nmq'?' Continue with “Next worker”.':' You can create actions from the suggestions; for a new record, use “New / clear”.'));
+  fedit[k]=rec.id; formBaz(rec); persist(); toast((elYeni?'The other arm was added as a separate record · ':'Saved · ')+FORMS[k].short+' '+m.txt+' ('+m.nm.toLowerCase()+').'+(exN?` Note: ${exN} field(s) were saved with an example value instead of a field measurement.`:k==='nmq'?' Continue with “Next worker”.':' You can create actions from the suggestions; for a new record, use “New / clear”.'));
   renderForm();
   return rec;
 }
@@ -2172,13 +2220,12 @@ function riskSatir(ar,x,rec){
 function openRecord(id){
   const r=S.records.find(x=>x.id===id); if(!r)return;
   if(r.type==='posture'){
-    setCtxFromRec(r); go('posture'); cur=JSON.parse(JSON.stringify(r)); cur.adj=migrateAdj(cur.adj);
+    setCtxFromRec(r); go('posture'); cur=JSON.parse(JSON.stringify(r)); cur.adj=migrateAdj(cur.adj); durusBaz(cur);
     if(!cur.img&&cur.imgDb){const bu=cur; kareAl(r).then(v=>{if(cur!==bu)return; if(v)bu.img=v; else delete bu.imgDb; openCur(5);}); return;}
     if(!cur.img&&cur.time!=null&&vid.videoWidth){vid.pause(); const f=()=>{vid.removeEventListener('seeked',f); cur.img=frameFrom(vid,vid.videoWidth,vid.videoHeight); openCur(5);}; vid.addEventListener('seeked',f); vid.currentTime=cur.time; return;}
     openCur(5);
   } else {
-    delete SC['f:'+r.type]; if(KART[r.type])fstep[r.type]=KART[r.type].length; fdraft[r.type]={...defaults(r.type),...JSON.parse(JSON.stringify(r.data||{}))}; fedit[r.type]=r.id; FEX[r.type]=new Set(r.ornek||[]); delete FMISS[r.type];
-    if(r.type==='nmq')fdraft.nmq.yok=!Object.values(fdraft.nmq.g||{}).some(gridVar);
+    delete SC['f:'+r.type]; if(KART[r.type])fstep[r.type]=KART[r.type].length; fdraft[r.type]=formVeri(r); fedit[r.type]=r.id; formBaz(r); FEX[r.type]=new Set(r.ornek||[]); delete FMISS[r.type];
     setCtxFromRec(r); $('#fNote').value=r.note||''; go('tasks',r.type);
   }
 }
@@ -2723,7 +2770,7 @@ const worstSnap=ss=>ss.filter(Boolean).reduce((x,y)=>!x||y.lv>x.lv||(y.lv===x.lv
 const allM=rec=>rec&&rec.type==='posture'?results(rec).filter(([,m])=>m.v!=null).map(([n,m])=>n+' '+m.txt).join(' · '):'';
 
 /* ---------- genel düzenleme penceresi ---------- */
-function formDlg({title,fields,onSave,onDelete,saveLabel,note}){
+function formDlg({title,fields,onSave,onDelete,saveLabel,note,kayit}){ // kayit: düzenlenen nesne; pencere açıkken öteki sekmede değişen alan ezilmez
   $('#editBody').innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><h2 style="margin:0" id="editTitle">${title}</h2><button class="ghost" data-dx aria-label="${esc('Close')}">✕</button></div>${note?`<p class="about" style="margin:6px 0 0">${note}</p>`:''}<div class="dfields">${fields.map(f=>{
     const v=f.v??'';
     if(f.t==='sel')return `<label class="${esc(f.full?'full':'')}">${f.l}<select data-df="${esc(f.id)}">${f.o.map(([a,b])=>`<option value="${esc(a)}"${String(v)===String(a)?' selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
@@ -2737,7 +2784,11 @@ function formDlg({title,fields,onSave,onDelete,saveLabel,note}){
   // err(alan, ileti): alanın altında kalıcı uyarı gösterir, alana odaklanır ve kaydı durdurur (yalnız alt bilgi yerine).
   const err=(id,msg)=>{const el=$(`#editBody [data-df="${id}"]`); if(el){markRange(el,msg); el.focus();} else toast(msg); return false;};
   $$('#editBody [data-df]').forEach(el=>el.addEventListener('input',()=>{if(!ranged(el))markRange(el,'');}));
-  $('#editBody [data-dsave]').onclick=()=>{if(badField('#editBody'))return; if(onSave(get(),err)!==false)$('#editDlg').hidden=true;};
+  const ilk=get(), baz=kayit?Object.fromEntries(Object.keys(ilk).map(k=>[k,kayit[k]])):{};
+  $('#editBody [data-dsave]').onclick=()=>{if(badField('#editBody'))return; const v=get();
+    if(kayit)for(const k of Object.keys(ilk)){if(ayniMi(baz[k],kayit[k]))continue; const el=$(`#editBody [data-df="${k}"]`), o=kayit[k]??''; if(v[k]===ilk[k]){v[k]=ilk[k]=kayit[k]; if(el.type==='checkbox')el.checked=!!o; else el.value=o; ilk[k]=get()[k]; baz[k]=kayit[k];}
+      else {baz[k]=kayit[k]; if(String(v[k])!==String(o))return err(k,'This field was also changed in another tab; there: '+(o===''?'empty':el.type==='checkbox'?(o?'Yes':'No'):el.tagName==='SELECT'?([...el.options].find(x=>x.value===String(o))||{text:o}).text:o)+'. Save again to keep the value here.');}}
+    if(onSave(v,err)!==false)$('#editDlg').hidden=true;};
   if(onDelete)$('#editBody [data-ddel]').onclick=e=>{const b=e.currentTarget; if(b.dataset.sure){if(onDelete()!==false)$('#editDlg').hidden=true;} else {b.dataset.sure=1; b.textContent='Delete? Press again';}};
   // İlk alana odaklan; kullanıcı bu arada pencerede başka bir alana geçtiyse odağı geri alma (yazılan yanlış alana gitmesin).
   setTimeout(()=>{const f=$('#editBody input[data-df],#editBody select[data-df]'); if(f&&!$('#editBody').contains(document.activeElement))f.focus();},60);
@@ -2748,7 +2799,7 @@ function refreshViews(){renderAllCtx(); if(view==='report')renderReport(); if(vi
 
 function openSiteDlg(id){
   const s=id?S.sites.find(x=>x.id===id):null;
-  formDlg({title:s?'Site details':'New site',fields:[
+  formDlg({kayit:s,title:s?'Site details':'New site',fields:[
     {id:'name',l:'Site name',v:s?.name,full:true,ph:'e.g. Gebze Main Distribution Centre'},
     {id:'addr',l:'Address / unit',v:s?.addr,full:true},
     {id:'assessor',l:'Assessor (shown in reports)',v:s?.assessor,full:true,ph:'Name, title'}],
@@ -2782,7 +2833,7 @@ function openRulesDlg(id){
 }
 function openStationDlg(id,cb){
   const s=id?stOf(id):null;
-  formDlg({title:s?'Edit workstation':'New workstation',note:s?'':'A workstation is a place where one or more tasks are done (e.g. packing line, dispatch dock). A “Main task” is also added when you create it.',fields:[
+  formDlg({kayit:s,title:s?'Edit workstation':'New workstation',note:s?'':'A workstation is a place where one or more tasks are done (e.g. packing line, dispatch dock). A “Main task” is also added when you create it.',fields:[
     {id:'name',l:'Workstation name',v:s?.name,full:true,ph:'e.g. Line 3 – packing'},
     {id:'dept',l:'Department',v:s?.dept,ph:'e.g. Warehouse'},
     {id:'workers',l:'Number of workers at this workstation',t:'num',v:s?.workers,min:1},
@@ -2802,7 +2853,7 @@ function openStationDlg(id,cb){
 }
 function openTaskDlg(id,stId,cb){
   const t=id?tkOf(id):null, st=stOf(t?t.st:stId);
-  formDlg({title:t?'Edit task':'New task · '+esc(st?st.name:''),note:t?'':'A task is a separate job done at the workstation (e.g. lifting cartons, labelling). Its time per shift is used in the daily exposure calculation.',fields:[
+  formDlg({kayit:t,title:t?'Edit task':'New task · '+esc(st?st.name:''),note:t?'':'A task is a separate job done at the workstation (e.g. lifting cartons, labelling). Its time per shift is used in the daily exposure calculation.',fields:[
     {id:'name',l:'Task name',v:t?.name,full:true,ph:'e.g. Taking cartons from the pallet'},
     {id:'min',l:'Time spent on this task per shift (minutes)',t:'num',v:t?.min,full:true,max:720},
     {id:'desc',l:'Description',t:'area',v:t?.desc}],
@@ -3044,7 +3095,7 @@ function renderScen(kind){
 function openActionDlg(id,preset={}){
   const a=id?S.actions.find(x=>x.id===id):null, b=a||preset;
   const tks=S.tasks.filter(t=>{const s=stOf(t.st); return s&&s.site===curSite();}).map(t=>[t.id,tkLabel(t.id)]).sort((x,y)=>x[1].localeCompare(y[1],'en'));
-  formDlg({title:a?'Edit action':'New action',note:b.before?`Source result: ${esc(b.before.n)} ${esc(b.before.txt)} (${LVT[b.before.lv]})${b.exp?` · expected in scenario: ${esc(b.exp.n)} ${esc(b.exp.txt)} (${LVT[b.exp.lv]})`:''}`:'',fields:[
+  formDlg({kayit:a,title:a?'Edit action':'New action',note:b.before?`Source result: ${esc(b.before.n)} ${esc(b.before.txt)} (${LVT[b.before.lv]})${b.exp?` · expected in scenario: ${esc(b.exp.n)} ${esc(b.exp.txt)} (${LVT[b.exp.lv]})`:''}`:'',fields:[
     {id:'title',l:'Action',v:b.title,full:true,ph:'e.g. Buy a pallet raiser'},
     {id:'detail',l:'Description',t:'area',v:b.detail},
     {id:'tk',l:'Workstation › task',t:'sel',v:b.tk||S.ctx.tk||'',o:[['','Choose…'],...tks],full:true},
@@ -3752,8 +3803,9 @@ async function startFromCapture(c,k,i){
   toast('The field record’s information was copied to the form.'+fq+(ex.length?` Fields not in the field record were left empty and marked (${ex.join(', ')}); enter the measurement from the field.`:''));
 }
 function linkPending(k,id,rec){ if(!PEND||PEND.k!==k)return; const c=S.field.find(x=>x.id===PEND.cap); if(!c)return; if(!c.recs.includes(id))c.recs.push(id); if(rec)rec.fieldId=c.id; }
+const sahaAlan=c=>jclone({taskId:c.taskId||'',kg:c.kg||'',n:c.n||'',min:c.min||'',note:c.note||'',photos:c.photos,tags:c.tags});
 function editCapture(c){
-  SF={photos:c.photos.map(p=>({...p})),tags:[...c.tags],editing:c.id};
+  SF={photos:c.photos.map(p=>({...p})),tags:[...c.tags],editing:c.id,baz:sahaAlan(c)};
   ctxFromCapture(c); $('#sKg').value=c.kg||''; $('#sN').value=c.n||''; $('#sMin').value=c.min||''; $('#sNote').value=c.note||'';
   renderField(); $('[data-view="field"] .card').scrollIntoView({behavior:'smooth'});
 }
@@ -3780,8 +3832,12 @@ $('#sSave').onclick=()=>{
     if(+v.min>shM){const el=$('#sMin'); markRange(el,`The task time exceeds the shift length (${shM} min); check the value or the workstation’s shift length.`); el.focus(); return;} }
   if(!SF.photos.length&&!SF.tags.length&&!v.note){toast('To save, add at least one photo, hazard or note.');return;}
   const vname=(SF.photos.find(p=>p.vname)||{}).vname||'';
-  if(SF.editing){const c=S.field.find(x=>x.id===SF.editing); const gone=c.photos.filter(p=>!SF.photos.some(q=>q.id===p.id)); gone.forEach(p=>MDB.del(p.id).catch(()=>{}));
-    Object.assign(c,{taskId:tk,photos:SF.photos,tags:SF.tags,...v,vname});}
+  if(SF.editing&&!S.field.some(x=>x.id===SF.editing)){SF.editing=null; toast('This field record was deleted in another tab. Save again to add it as a new record.'); return;}
+  if(SF.editing){const c=S.field.find(x=>x.id===SF.editing); const ben={taskId:tk,photos:SF.photos,tags:SF.tags,...v}, {al,cak}=ucBirlestir(SF.baz,ben,sahaAlan(c));
+    if(cak.length){const ad={taskId:'Place',kg:'Load',n:'Repetitions',min:'Duration',note:'Note',photos:'Photos',tags:'Hazards'}; cakYaz('#sSave',cakMetin(cak.map(k=>ad[k]))); toast('Not saved: this record was also changed in another tab.'); return;}
+    cakYaz(); SF.photos=al.photos||SF.photos; SF.tags=al.tags||SF.tags; ['kg','n','min','note'].forEach(k=>{if(k in al)v[k]=al[k];});
+    const gone=c.photos.filter(p=>!SF.photos.some(q=>q.id===p.id)); gone.forEach(p=>MDB.del(p.id).catch(()=>{}));
+    Object.assign(c,{taskId:'taskId' in al?al.taskId:tk,photos:SF.photos,tags:SF.tags,...v,vname});}
   else S.field.push({id:uid(),created:new Date().toISOString(),taskId:tk,photos:SF.photos,tags:SF.tags,...v,vname,recs:[],done:false});
   if(tk&&v.min&&!tkOf(tk).min)tkOf(tk).min=+v.min;
   persist(); toast(SF.editing?'Field record updated.':'Field record added; it’s in the “Awaiting analysis” list.'+(tk?'':' No task selected; choose one before analysing.')); resetFieldForm();
