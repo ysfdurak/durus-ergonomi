@@ -2,7 +2,7 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
-# Yayınlanmadı · Aynı kayıt iki sekmede açıkken ölçü kaybolmuyor
+# 2027-01-01 (web ve masaüstü 2.0.35) · Aynı kayıt iki sekmede açıkken ölçü kaybolmuyor
 
 - **Düzeltilen hata:** aynı kayıt iki sekmede açıkken ikinci kaydeden, birincinin değiştirdiği ölçüyü eski hâline döndürüyordu (yük 20 kg yapılmışken yeniden 12 kg). Artık yalnız o sekmede değişen alan yazılır, öteki sekmede değişen değer açık forma gelir. Aynı alan iki yerde değiştiyse kayıt durur, iki değer de yazar; yeniden kaydedersen buradaki geçer. Yöntem formları, duruş analizi, saha kaydı, istasyon, görev, işyeri ve önlem pencereleri kapsandı.
 
