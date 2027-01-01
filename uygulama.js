@@ -2319,7 +2319,8 @@ function iceSayilar(d){let n=0; const dz=(o,k,lo,hi,bos,yedek)=>{if(!sayiUygun(o
   return n;}
 // Aynı kimlikli kayıt iki cihazda farklıysa (telefonda düzeltildi, yeniden aktarıldı) sessizce atlanmaz: sayısı söylenir, hangisinin
 // kalacağı sorulur. Kare ve küçük resim karşılaştırmaya girmez; bu cihazda varsa yerinde kalır.
-const kayitAlan=r=>r.type==='posture'?durusAlan(r,r.note,r.taskId):formAlan(formVeri(r),r.note,r.taskId);
+const kayitAlan=r=>r.type==='posture'?durusAlan({...r,facing:r.facing||1}, // eksik alan varsayılanıyla eşit
+  r.note,r.taskId):formAlan(formVeri(r),r.note,r.taskId);
 const kayitFarkli=(a,b)=>{if(a.type!==b.type)return false; const x=kayitAlan(a), y=kayitAlan(b); return [...new Set([...Object.keys(x),...Object.keys(y)])].some(k=>!ayniMi(x[k],y[k]));};
 function kayitDegistir(x,r){const y={...r}; if(x.img||x.imgDb||x.thumb||x.thDb)['img','imgDb','thumb','thDb'].forEach(k=>{if(x[k]===undefined)delete y[k]; else y[k]=x[k];}); else{if(!y.img)delete y.imgDb; delete y.thDb;} Object.keys(x).forEach(k=>{if(!(k in y))delete x[k];}); Object.assign(x,y);}
 $('#ioLoad').onclick=()=>{
@@ -2337,7 +2338,7 @@ $('#ioLoad').onclick=()=>{
     ['sites','stations','tasks','actions','field'].forEach(key=>{if(Array.isArray(d[key])){const have=new Set(S[key].map(x=>x.id)); d[key].forEach(x=>{if(x&&x.id&&!have.has(x.id))S[key].push(x);});}});
     // İşyeri kuralları işyeri kaydıyla gelir; aynı işyeri zaten varsa ve kendi kuralı yoksa yedektekiler alınır (var olan ezilmez).
     if(Array.isArray(d.sites))d.sites.forEach(x=>{const h=x&&x.rules&&S.sites.find(s=>s.id===x.id); if(h&&!h.rules)h.rules={...x.rules};}); if(d.riskOv)S.riskOv={...d.riskOv,...S.riskOv};
-    if(Array.isArray(d.records)) d.records.forEach(r=>{if(!r||!r.type)return; if(r.type==='posture')r.adj=migrateAdj(r.adj); eskiForm(r); const x=ids.has(r.id)&&S.records.find(y=>y.id===r.id); if(x){if(kayitFarkli(x,r))farkli.push([x,r]); return;} if(!ids.has(r.id)){if(!r.img)delete r.imgDb; delete r.thDb; S.records.push(r); k++;}});
+    if(Array.isArray(d.records)) d.records.forEach(r=>{if(!r||!r.type)return; if(r.type==='posture')r.adj=migrateAdj(r.adj); eskiForm(r); const x=ids.has(r.id)&&S.records.find(y=>y.id===r.id); if(x){/* eski yedekte görev bağı yok ya da görevi dosyada yok: bağı bu cihaz kurmuştu, fark sayılmaz */ if(!tkOf(r.taskId))r.taskId=x.taskId; if(kayitFarkli(x,r))farkli.push([x,r]); return;} if(!ids.has(r.id)){if(!r.img)delete r.imgDb; delete r.thDb; S.records.push(r); k++;}});
     else if(Array.isArray(d.items)) d.items.forEach(i=>{if(i&&i.points&&!ids.has(i.id)){S.records.push({id:i.id,type:'posture',task:'İçe aktarılan',note:i.note||'',created:new Date().toISOString(),time:i.time,src:i.src,img:i.img,thumb:i.thumb,points:i.points,facing:i.facing||1,ov:i.ov||{},adj:migrateAdj(i.adj),side:''}); k++;}});
     else throw 0;
     if(farkli.length){const ad=[...new Set(farkli.map(([x])=>tkLabel(x.taskId)||x.task||''))].filter(Boolean).slice(0,3).join('; ');

@@ -1605,7 +1605,11 @@ def test_yeniden_aktarma(b, base):
         t = al(kayit('a', 33, note='düzeltildi'), kayit('b', 8), durus(5)); denetle(len(sorulan) == 1 and soru in sorulan[0] and '1' in sorulan[0] and 'Koli' in sorulan[0] and kaldi in t and str(oku('a')['data']['kg']) == '12', f'{dil}: iptalde bu cihazdaki kaldı ve söylendi ({t})')
         cevap[0] = True; t = al(kayit('a', 33, note='düzeltildi'), kayit('b', 8), durus(15), kayit('c', 5)); r = oku('a')
         denetle(guncel in t and ' 2 ' in t and str(r['data']['kg']) == '33' and r['note'] == 'düzeltildi' and oku('d1')['adj']['loadKg'] == 15 and pg.evaluate("!!window.__durus.S.records.find(r=>r.id==='d1').thumb") and oku('c'), f'{dil}: tamamda dosyadaki alındı, küçük resim ve yeni kayıt duruyor ({t})')
-        denetle(len(pg.evaluate("JSON.parse(localStorage.getItem('durus_v3')).records")) == 4, f'{dil}: kayıt çoğalmadı'); denetle(not hata, f'{dil}: sayfa hatası yok ' + '; '.join(hata[:3])); ctx.close()
+        denetle(len(pg.evaluate("JSON.parse(localStorage.getItem('durus_v3')).records")) == 4, f'{dil}: kayıt çoğalmadı')
+        # Görev bağı olmayan (ya da görevi dosyada bulunmayan) eski yedek aynen yeniden alınınca soru çıkmaz; gerçek fark yine sorulur, görev yeri bozulmaz
+        bagsiz = lambda kg: [{k: v for k, v in kayit('e1', kg, task='Koli indirme').items() if k != 'taskId'}, {k: v for k, v in dict(durus(7), id='e2', task='Paketleme').items() if k not in ('taskId', 'facing', 'side')}, kayit('e3', 9, taskId='yok', task='Etiket')]
+        sorulan.clear(); al(*bagsiz(12)); once = [oku(i)['taskId'] for i in ('e1', 'e2', 'e3')]; al(*bagsiz(12)); denetle(not sorulan and all(once), f'{dil}: görev bağı olmayan aynı yedekte soru yok ({sorulan})')
+        al(*bagsiz(14)); denetle(len(sorulan) == 1 and ' 1 ' in sorulan[0] and str(oku('e1')['data']['kg']) == '14' and [oku(i)['taskId'] for i in ('e1', 'e2', 'e3')] == once, f'{dil}: bağsız yedekte gerçek fark alındı, görev yeri korundu ({sorulan})'); denetle(not hata, f'{dil}: sayfa hatası yok ' + '; '.join(hata[:3])); ctx.close()
 
 def test_bos_satir_ve_yarim_santim(b, base):
     print('Süresi 0 olan satır numarayı kaydırmaz; yarım santimden küçük fark “Uygun” sayılır (ileri hoyrat, 1 Ocak 2027)')
