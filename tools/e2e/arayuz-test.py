@@ -1360,6 +1360,63 @@ def test_iki_sekme(b, base):
     denetle(sorted(x.split(' › ')[0] for x in a.evaluate('window.__durus.S.records.map(r=>r.task)')) == ['Rampa A', 'Rampa B'], 'ilk sekme ikincinin kaydını gördü')
     denetle(not hata, 'sayfa hatası yok ' + '; '.join(hata[:3])); ctx.close()
 
+def test_iki_sekme_ayni_kayit(b, base):
+    print('İki sekme, aynı kayıt: yalnız bu sekmede değişen alan yazılır, aynı alan iki yerde değiştiyse sorulur (31 Aralık 2026)')
+    for dil, yol, degisti in (('tr-TR', '', 'başka bir sekmede de değişti'), ('en-GB', 'en/', 'changed in another tab')):
+        ctx = b.new_context(viewport={'width': 1300, 'height': 900}, locale=dil, bypass_csp=True); hata = []
+        def ac(bolum='tasks'):
+            pg = ctx.new_page(); pg.on('pageerror', lambda e: hata.append(str(e)))
+            pg.goto(base + yol + '#' + bolum); pg.wait_for_function('window.__durus&&window.__durus.S'); pg.wait_for_timeout(200); return pg
+        def kaydet(pg):
+            if pg.is_hidden('#fSave'): pg.locator('#fSteps button:visible').last.click()
+            pg.click('#fSave'); pg.wait_for_timeout(250)
+        def kayit(pg, tur='niosh'): return pg.evaluate("t=>JSON.parse(localStorage.getItem('durus_v3')).records.find(r=>r.type===t)", tur)
+        def ac_kayit(pg, tur='niosh'):
+            git(pg, 'home'); pg.wait_for_timeout(250)
+            pg.evaluate("t=>{const r=window.__durus.S.records.find(r=>r.type===t); [...document.querySelectorAll('[data-open]')].find(e=>e.dataset.open===r.id).click()}", tur); pg.wait_for_timeout(300)
+        def yaz(pg, k, v): pg.evaluate("([k,v])=>{const e=document.querySelector(`#fFields [data-ff=\"${k}\"]`); e.value=v; ['input','change'].forEach(t=>e.dispatchEvent(new Event(t,{bubbles:true})))}", [k, v])
+        deger = lambda pg, k: pg.evaluate("k=>document.querySelector(`#fFields [data-ff=\"${k}\"]`).value", k)
+        A = ac(); yontem(A, 'niosh'); A.click('#fExample')
+        if A.is_hidden('#fSave'): A.locator('#fSteps button:visible').last.click()
+        yer(A, 'Rampa'); B = ac(); ac_kayit(B); C = ac(); ac_kayit(C)
+        # farklı alanlar: ikisi de kalır; dokunulmamış alan öteki sekmenin formunda yenilenir
+        yaz(B, 'H', '45'); yaz(A, 'kg', '20'); kaydet(A); B.wait_for_timeout(300)
+        denetle(deger(B, 'kg') == '20' and deger(B, 'H') == '45', f'{dil}: açık formda yük yenilendi, yazılan H duruyor ({deger(B, "kg")}, {deger(B, "H")})')
+        kaydet(B); r = kayit(B)
+        denetle(str(r['data']['kg']) == '20' and str(r['data']['H']) == '45', f'{dil}: iki sekmenin değişikliği de kayıtta ({r["data"]["kg"]} kg, H {r["data"]["H"]})')
+        # aynı alan: sessizce ezilmez, yazılan kaybolmaz, bilerek yeniden kaydedince yazılır
+        yaz(C, 'kg', '25'); yaz(A, 'kg', '18'); kaydet(A); C.wait_for_timeout(300); denetle(deger(C, 'kg') == '25', f'{dil}: yazılan değer formda kaldı')
+        kaydet(C); ileti = C.inner_text('#cakisma') if C.locator('#cakisma').count() else ''
+        denetle(str(kayit(C)['data']['kg']) == '18' and degisti in ileti and '18' in ileti and '25' in ileti, f'{dil}: çakışan alan yazılmadı, iki değer söylendi ({ileti})')
+        kaydet(C); denetle(str(kayit(C)['data']['kg']) == '25' and str(kayit(C)['data']['H']) == '45' and not C.locator('#cakisma').count(), f'{dil}: yeniden kaydedince buradaki yazıldı, öteki alan duruyor')
+        n = len(C.evaluate('window.__durus.S.records')); denetle(n == 1, f'{dil}: tek kayıt ({n})')
+        # not alanı
+        A.wait_for_timeout(300); ac_kayit(A); ac_kayit(B); A.evaluate("document.querySelector('#fNote').value='A notu'"); kaydet(A); B.wait_for_timeout(300); yaz(B, 'V', '80'); kaydet(B)
+        denetle(kayit(B)['note'] == 'A notu' and str(kayit(B)['data']['V']) == '80', f'{dil}: öteki sekmenin notu silinmedi')
+        for pg in (B, C): pg.close()
+        # duruş kaydı: yük bir sekmede, açı öbüründe
+        duruş_kaydı(A, {'trunk': 40, 'neck': 10, 'ua': 30, 'la': 80, 'wr': 0, 'kn': 0}); B = ac(); ac_kayit(A, 'posture'); ac_kayit(B, 'posture')
+        A.evaluate("()=>{const e=document.querySelector('[data-adj=loadKg]'); e.value='12'; ['input','change'].forEach(t=>e.dispatchEvent(new Event(t,{bubbles:true})))}"); A.evaluate("document.querySelector('#saveBtn').click()"); A.wait_for_timeout(400)
+        B.evaluate("()=>{const e=document.querySelector('[data-ang=trunk]'); e.value='65'; e.dispatchEvent(new Event('input',{bubbles:true}))}"); B.evaluate("document.querySelector('#saveBtn').click()"); B.wait_for_timeout(300)
+        r = kayit(B, 'posture'); denetle(+r['adj']['loadKg'] == 12 and r['ov']['trunk'] == 65 and r['ov']['neck'] == 10, f'{dil}: duruş kaydında yük ve açı birlikte duruyor ({r["adj"]["loadKg"]} kg, {r["ov"]})')
+        A.wait_for_timeout(300); A.evaluate("()=>{const e=document.querySelector('[data-ang=neck]'); e.value='25'; e.dispatchEvent(new Event('input',{bubbles:true}))}"); B.evaluate("()=>{const e=document.querySelector('[data-ang=neck]'); e.value='35'; e.dispatchEvent(new Event('input',{bubbles:true}))}")
+        A.evaluate("document.querySelector('#saveBtn').click()"); B.wait_for_timeout(400); B.evaluate("document.querySelector('#saveBtn').click()"); B.wait_for_timeout(300)
+        denetle(kayit(B, 'posture')['ov']['neck'] == 25 and B.locator('#cakisma').count() == 1, f'{dil}: duruşta aynı açı iki yerde değişince kayıt durdu')
+        B.evaluate("document.querySelector('#saveBtn').click()"); B.wait_for_timeout(300); denetle(kayit(B, 'posture')['ov']['neck'] == 35, f'{dil}: duruşta yeniden kaydedince yazıldı')
+        # istasyon penceresi açıkken öteki sekme değiştirir
+        for pg in (A, B): git(pg, 'stations'); pg.wait_for_timeout(200)
+        pencere = "()=>{const s=window.__durus.S.stations[0]; const e=[...document.querySelectorAll('[data-sted]')].find(x=>Object.values(x.dataset).includes(s.id)); e.click(); return s.id}"
+        A.evaluate(pencere); B.evaluate(pencere)
+        A.fill('#editBody [data-df=dept]', 'Depo'); A.click('#editBody [data-dsave]'); B.wait_for_timeout(300)
+        B.fill('#editBody [data-df=workers]', '7'); B.click('#editBody [data-dsave]'); B.wait_for_timeout(200)
+        st = B.evaluate("JSON.parse(localStorage.getItem('durus_v3')).stations[0]"); denetle(st['dept'] == 'Depo' and str(st['workers']) == '7', f'{dil}: istasyon penceresi öteki alanı ezmedi ({st["dept"]!r}, {st["workers"]!r})')
+        # saha kaydı
+        git(A, 'field'); A.wait_for_timeout(150); A.fill('#sNote', 'ilk'); A.fill('#sKg', '5'); A.click('#sSave'); B.wait_for_timeout(300); git(B, 'field'); B.wait_for_timeout(200)
+        for pg in (A, B): pg.evaluate("()=>document.querySelector('[data-sfed]').click()")
+        A.fill('#sNote', 'A notu'); A.click('#sSave'); B.wait_for_timeout(300); B.fill('#sKg', '9'); B.click('#sSave'); B.wait_for_timeout(200)
+        c = B.evaluate("JSON.parse(localStorage.getItem('durus_v3')).field"); denetle(len(c) == 1 and c[0]['note'] == 'A notu' and str(c[0]['kg']) == '9', f'{dil}: saha kaydında iki değişiklik de duruyor ({[(x["note"], x["kg"]) for x in c]})')
+        denetle(not hata, f'{dil}: sayfa hatası yok ' + '; '.join(hata[:3])); ctx.close()
+
 def test_dolu_depo(b, base):
     print('Dolu depo: saklanamayan kayıt "Kaydedildi" demez, tam kareler kaybolmaz (denetim DUR-01, DUR-02)')
     pg = yeni_sayfa(b, base + '#tasks', 1300, 900, 'tr-TR')

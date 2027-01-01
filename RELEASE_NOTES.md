@@ -2,6 +2,10 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# 2027-01-01 (web ve masaüstü 2.0.35) · Aynı kayıt iki sekmede açıkken ölçü kaybolmuyor
+
+- **Düzeltilen hata:** aynı kayıt iki sekmede açıkken ikinci kaydeden, birincinin değiştirdiği ölçüyü eski hâline döndürüyordu (yük 20 kg yapılmışken yeniden 12 kg). Artık yalnız o sekmede değişen alan yazılır, öteki sekmede değişen değer açık forma gelir. Aynı alan iki yerde değiştiyse kayıt durur, iki değer de yazar; yeniden kaydedersen buradaki geçer. Yöntem formları, duruş analizi, saha kaydı, istasyon, görev, işyeri ve önlem pencereleri kapsandı.
+
 # 2026-12-30 (web ve masaüstü 2.0.34) · Sayfa koddan önce açılıyor
 
 - **Hız:** uygulama kodu ayrı dosyada; ana sayfa onu beklemeden görünüyor. İngilizce ziyaretçi artık Türkçe kodu indirmiyor.
