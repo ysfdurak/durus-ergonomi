@@ -1307,11 +1307,11 @@ const FORMS={
       const cur=+d.cur, gen=['Farklı boyda kullanıcılar','İstasyonu birden fazla kişi kullanıyorsa yüksekliği ayarlanabilir tezgâh veya kişiye özel platform en iyi çözüm.'];
       if(!(cur>0))return {v:lo,txt:lo+'–'+hi,lv:0,nm:'Önerilen yüzey yüksekliği',ac:'Mevcut yüksekliği girersen karşılaştırırım.',bd,tips:[gen]};
       const dev=cur<lo?cur-lo:cur>hi?cur-hi:0, a=Math.abs(Math.round(dev)), lv=a===0?1:a<=5?2:a<=10?3:4, tips=[];
-      if(dev<0) tips.push(['Yüzey alçak ('+a+' cm)','Yüzeyi yükselt: ayarlanabilir ayak, yükseltici; ya da iş parçasını fikstürle yukarı al. Alçak yüzey öne eğilmeye yol açar.']);
-      if(dev>0) tips.push(['Yüzey yüksek ('+a+' cm)','Yüzeyi alçalt veya çalışana platform ver (platform tüm hareket alanını kaplamalı). Yüksek yüzey omuz kaldırmaya yol açar.']);
+      if(a&&dev<0) tips.push(['Yüzey alçak ('+a+' cm)','Yüzeyi yükselt: ayarlanabilir ayak, yükseltici; ya da iş parçasını fikstürle yukarı al. Alçak yüzey öne eğilmeye yol açar.']);
+      if(a&&dev>0) tips.push(['Yüzey yüksek ('+a+' cm)','Yüzeyi alçalt veya çalışana platform ver (platform tüm hareket alanını kaplamalı). Yüksek yüzey omuz kaldırmaya yol açar.']);
       tips.push(gen);
-      return {v:a,txt:dev===0?'Uygun':(dev>0?'+':'−')+a+' cm',lv,tips,nm:['','Önerilen aralıkta','Hafif uyumsuz','Uyumsuz','Belirgin uyumsuz'][lv],
-        ac:dev===0?'Mevcut yükseklik önerilen aralıkta.':`Mevcut yüzey ${cur} cm; önerilen aralığın ${a} cm ${dev>0?'üstünde':'altında'}.`,bd};
+      return {v:a,txt:a===0?'Uygun':(dev>0?'+':'−')+a+' cm',lv,tips,nm:['','Önerilen aralıkta','Hafif uyumsuz','Uyumsuz','Belirgin uyumsuz'][lv],
+        ac:a===0?'Mevcut yükseklik önerilen aralıkta.':`Mevcut yüzey ${cur} cm; önerilen aralığın ${a} cm ${dev>0?'üstünde':'altında'}.`,bd};
     }},
 
   /* ----------------------------- ORTAM KOŞULLARI ----------------------------- */
@@ -1324,7 +1324,7 @@ const FORMS={
       {sec:'Darbeli gürültü'},
       {id:'peak',t:'num',l:'Tepe ses basıncı (varsa)',u:'dB(C)',def:'',h:'Darbe, çekiç, pres gibi ani gürültüde ölçülen LpC,peak. Eşikler 135 / 137 / 140 dB(C).'}],
     calc(d){
-      const ts=(d.rows||[]).filter(r=>+r.T>0&&r.L!==''&&!isNaN(+r.L)).map((r,i)=>({i:i+1,L:+r.L,T:+r.T,e:(+r.T/8)*Math.pow(10,+r.L/10)}));
+      const ts=(d.rows||[]).map((r,i)=>({...r,i:i+1})).filter(r=>+r.T>0&&r.L!==''&&!isNaN(+r.L)).map(r=>({i:r.i,L:+r.L,T:+r.T,e:(+r.T/8)*Math.pow(10,+r.L/10)}));
       if(!ts.length)return nul('Ölçüm girilmedi','En az bir ses düzeyi ve süre gir.');
       const sum=ts.reduce((a,t)=>a+t.e,0), lex=10*Math.log10(sum), Tt=ts.reduce((a,t)=>a+t.T,0), pk=+d.peak;
       let lv=lex<80?1:lex<85?2:lex<87?3:4; if(pk>0)lv=Math.max(lv,pk<135?1:pk<137?2:pk<140?3:4);
@@ -1348,7 +1348,7 @@ const FORMS={
         cols:[{id:'a',l:'İvme',u:'m/s²'},{id:'T',l:'Günlük süre',u:'saat',max:24}],def:[{a:6,T:1},{a:3,T:2}],newRow:{a:3,T:1}}],
     calc(d){
       const hav=d.kind!=='wbv', EAV=hav?2.5:.5, ELV=hav?5:1.15;
-      const ts=(d.rows||[]).filter(r=>+r.a>0&&+r.T>0).map((r,i)=>({i:i+1,a:+r.a,T:+r.T,e:(+r.a)**2*(+r.T)}));
+      const ts=(d.rows||[]).map((r,i)=>({...r,i:i+1})).filter(r=>+r.a>0&&+r.T>0).map(r=>({i:r.i,a:+r.a,T:+r.T,e:(+r.a)**2*(+r.T)}));
       if(!ts.length)return nul('Kaynak girilmedi','En az bir ivme ve süre gir.');
       const sum=ts.reduce((s,t)=>s+t.e,0), A8=Math.sqrt(sum/8), lv=A8<.8*EAV?1:A8<EAV?2:A8<ELV?3:4;
       const top=ts.reduce((a,b)=>b.e>a.e?b:a), tE=8*(EAV/top.a)**2, tL=8*(ELV/top.a)**2, h=v=>v>=1?f2(v)+' sa':Math.round(v*60)+' dk', tips=[];
@@ -1526,7 +1526,7 @@ Object.assign(FORMS,{
       {id:'rows',t:'rows',l:'Kaldırmalar',rl:'Kaldırma',min:1,max:10,h:'Yatay mesafe: kaldırma sırasında omurgadan ellere/yüke en büyük yatay mesafe.',
         cols:[{id:'kg',l:'Yük',u:'kg',step:.5},{id:'H',l:'Yatay mesafe',u:'cm'},{id:'n',l:'Günlük sayı',u:'adet'}],def:[{kg:13,H:40,n:400}],newRow:{kg:10,H:40,n:100}}],
     calc(d){
-      const ts=(d.rows||[]).filter(r=>+r.kg>0&&+r.H>0&&+r.n>0).map((r,i)=>{const PLM=(+r.kg)*9.81*(+r.H)/100, dpc=Math.exp(.038*PLM+.32)/902416; return {i:i+1,PLM,dpc,n:+r.n,cd:dpc*(+r.n)};});
+      const ts=(d.rows||[]).map((r,i)=>({...r,i:i+1})).filter(r=>+r.kg>0&&+r.H>0&&+r.n>0).map(r=>{const PLM=(+r.kg)*9.81*(+r.H)/100, dpc=Math.exp(.038*PLM+.32)/902416; return {i:r.i,PLM,dpc,n:+r.n,cd:dpc*(+r.n)};});
       if(!ts.length)return nul('Kaldırma girilmedi','En az bir kaldırma için yük, mesafe ve sayı gir.');
       const CD=ts.reduce((a,t)=>a+t.cd,0), P=logit(1.72+1.03*Math.log10(CD)), lv=ffLv(P), top=ts.reduce((a,b)=>b.cd>a.cd?b:a), tips=[];
       if(P>=.25){tips.push([`En büyük hasar: kaldırma ${top.i} (%${Math.round(top.cd/CD*100)})`,'Hasar momentle üstel arttığı için önce bu kaldırmada yükü vücuda yaklaştır veya ağırlığı azalt; mesafeyi kısaltmak sayıyı azaltmaktan daha etkilidir.']);
@@ -1543,7 +1543,7 @@ Object.assign(FORMS,{
       {id:'rows',t:'rows',l:'Uygulamalar',rl:'Uygulama',min:1,max:10,h:'OMNI-RES: çalışanın veya gözlemcinin “bu kuvvet ne kadar zor?” değerlendirmesi. Günlük sayı: vardiyadaki toplam tekrar.',
         cols:[{id:'o',l:'Zorluk (OMNI-RES)',t:'sel',o:OMNI},{id:'n',l:'Günlük sayı',u:'adet'}],def:[{o:'2',n:5400}],newRow:{o:'4',n:500}}],
     calc(d){
-      const ts=(d.rows||[]).filter(r=>+r.n>0).map((r,i)=>{const dpc=DUET_DPC[clamp(Math.round(+r.o),0,10)]; return {i:i+1,o:+r.o,n:+r.n,cd:dpc*(+r.n)};});
+      const ts=(d.rows||[]).map((r,i)=>({...r,i:i+1})).filter(r=>+r.n>0).map(r=>{const dpc=DUET_DPC[clamp(Math.round(+r.o),0,10)]; return {i:r.i,o:+r.o,n:+r.n,cd:dpc*(+r.n)};});
       if(!ts.length)return nul('Uygulama girilmedi','En az bir zorluk ve günlük sayı gir.');
       const CD=ts.reduce((a,t)=>a+t.cd,0), P=logit(.573+.747*Math.log10(CD)), lv=ffLv(P), top=ts.reduce((a,b)=>b.cd>a.cd?b:a), tips=[];
       if(P>=.25){tips.push([`En büyük hasar: uygulama ${top.i} (OMNI ${top.o}, %${Math.round(top.cd/CD*100)})`,'Zorluk derecesini bir kademe düşürmek hasarı yaklaşık üçte birine indirir: güç destekli alet, bakım, daha iyi tutamak, parça toleransları.']);
@@ -1956,7 +1956,7 @@ addEventListener('storage',e=>{if(e.key!==LS||e.newValue==null)return;
   try{const d=JSON.parse(e.newValue); if(!d||typeof d!=='object')return;
     const kk=new Map(S.records.map(r=>[r.id,r.thumb])); VERI_ANAHTARLARI.forEach(k=>{if(k in d)S[k]=yerinde(S[k],d[k]);}); let eksik=false; S.records=(S.records||[]).filter(r=>r&&(r.type==='posture'||FORMS[r.type])); S.records.forEach(r=>{if(r.type==='posture')r.adj=migrateAdj(r.adj); if(r.thDb&&!r.thumb){r.thumb=kk.get(r.id)||null; eksik=eksik||!r.thumb;}}); if(eksik)kucukleriAl();
     if(S.ctx&&((S.ctx.st&&!S.stations.some(x=>x.id===S.ctx.st))||(S.ctx.tk&&!S.tasks.some(x=>x.id===S.ctx.tk))))S.ctx={site:S.sites.some(x=>x.id===S.ctx.site)?S.ctx.site:undefined};
-    ensureStructure(); acikEsitle(); refreshViews(); toast('Başka bir sekmede yapılan değişiklik buraya da alındı.');}
+    ensureStructure(); odakKoru(()=>{acikEsitle(); refreshViews();}); toast('Başka bir sekmede yapılan değişiklik buraya da alındı.');}
   catch(_){}});
 // Aynı kayıt iki sekmede açıksa (31 Aralık 2026): açık form kaydın tamamını yazınca öteki sekmenin değiştirdiği ölçüyü eski hâline
 // döndürüyordu (yük 20 → 12 kg). Kayıt açılırken alanlar saklanır (baz); kaydederken yalnız burada değişen alan yazılır, orada değişen
@@ -2002,6 +2002,10 @@ function durusEsitle(cakTut){
   return [...new Set(cak.map(ad).filter(Boolean))]; // puanı taşımayan iç alanda buradaki kalır
 }
 /** Öteki sekme kaydedince açık formda dokunulmamış alanlar yenilenir; çakışan alan kaydederken sorulur. */
+/** Form öteki sekmenin kaydıyla yeniden çizilirken yazılan alan ve imleç korunur; yoksa o anda basılan harfler düşüyordu. */
+function odakKoru(f){const e=document.activeElement, a=e&&e.matches('input,textarea,select')&&[...e.attributes].find(x=>/^(data-(ff|rf|fc|ang|adj)|id)$/.test(x.name)), v=a&&e.value; let s=null; if(a)try{s=[e.selectionStart,e.selectionEnd];}catch(_){}
+  f(); if(!a||e.isConnected)return; const y=document.querySelector(`[${a.name}="${CSS.escape(a.value)}"]`); if(!y)return; if(a.name==='id'&&y.value!==v)y.value=v;
+  y.focus({preventScroll:true}); if(y.type==='number'){y.type='text'; y.setSelectionRange(y.value.length,y.value.length); y.type='number';} else if(s&&s[0]!=null)try{y.setSelectionRange(...s);}catch(_){}}
 function acikEsitle(){Object.keys(acikBaz).forEach(k=>k==='p'?durusEsitle(true):formEsitle(k,true));}
 // Kayıtlar localStorage'da (~5 milyon harf), duruş kayıtlarının tam kareleri IndexedDB'de durur (r.imgDb). Kare önce kayıtla
 // birlikte yazılır, IndexedDB'ye geçince kayıttan çıkar. Eskiden kareler de localStorage'daydı: 37. fotoğraflı kayıtta hepsi
@@ -3187,8 +3191,13 @@ function iceSayilar(d){let n=0; const dz=(o,k,lo,hi,bos,yedek)=>{if(!sayiUygun(o
       Object.keys(ov).forEach(k=>{if(izin[k]){if(!izin[k].some(([v])=>v===+ov[k])){delete ov[k]; n++;}} else if(k!=='hazard'&&k!=='harm'||!metinMi(ov[k])){delete ov[k]; n++;}});});}
   else if(d.riskOv!=null){d.riskOv=null; n++;}
   return n;}
+// Aynı kimlikli kayıt iki cihazda farklıysa (telefonda düzeltildi, yeniden aktarıldı) sessizce atlanmaz: sayısı söylenir, hangisinin
+// kalacağı sorulur. Kare ve küçük resim karşılaştırmaya girmez; bu cihazda varsa yerinde kalır.
+const kayitAlan=r=>r.type==='posture'?durusAlan(r,r.note,r.taskId):formAlan(formVeri(r),r.note,r.taskId);
+const kayitFarkli=(a,b)=>{if(a.type!==b.type)return false; const x=kayitAlan(a), y=kayitAlan(b); return [...new Set([...Object.keys(x),...Object.keys(y)])].some(k=>!ayniMi(x[k],y[k]));};
+function kayitDegistir(x,r){const y={...r}; if(x.img||x.imgDb||x.thumb||x.thDb)['img','imgDb','thumb','thDb'].forEach(k=>{if(x[k]===undefined)delete y[k]; else y[k]=x[k];}); else{if(!y.img)delete y.imgDb; delete y.thDb;} Object.keys(x).forEach(k=>{if(!(k in y))delete x[k];}); Object.assign(x,y);}
 $('#ioLoad').onclick=()=>{
-  const once=JSON.stringify(S); let atlanan=0, sayiAlinmadi=0;
+  const once=JSON.stringify(S); let atlanan=0, sayiAlinmadi=0, farkli=[], guncel=false;
   try{const d=JSON.parse($('#ioText').value); if(!nesne(d))throw 0; const ids=new Set(S.records.map(i=>i.id)); let k=0;
     Object.entries(iceUygun).forEach(([key,uy])=>{if(Array.isArray(d[key])){const n=d[key].length; d[key]=d[key].filter(uy); atlanan+=n-d[key].length;}}); // programda olmayan yöntem ve bozuk öğe alınmaz
     sayiAlinmadi=iceSayilar(d);
@@ -3202,11 +3211,13 @@ $('#ioLoad').onclick=()=>{
     ['sites','stations','tasks','actions','field'].forEach(key=>{if(Array.isArray(d[key])){const have=new Set(S[key].map(x=>x.id)); d[key].forEach(x=>{if(x&&x.id&&!have.has(x.id))S[key].push(x);});}});
     // İşyeri kuralları işyeri kaydıyla gelir; aynı işyeri zaten varsa ve kendi kuralı yoksa yedektekiler alınır (var olan ezilmez).
     if(Array.isArray(d.sites))d.sites.forEach(x=>{const h=x&&x.rules&&S.sites.find(s=>s.id===x.id); if(h&&!h.rules)h.rules={...x.rules};}); if(d.riskOv)S.riskOv={...d.riskOv,...S.riskOv};
-    if(Array.isArray(d.records)) d.records.forEach(r=>{if(r&&r.type&&!ids.has(r.id)){if(r.type==='posture')r.adj=migrateAdj(r.adj); eskiForm(r); if(!r.img)delete r.imgDb; delete r.thDb; S.records.push(r); k++;}});
+    if(Array.isArray(d.records)) d.records.forEach(r=>{if(!r||!r.type)return; if(r.type==='posture')r.adj=migrateAdj(r.adj); eskiForm(r); const x=ids.has(r.id)&&S.records.find(y=>y.id===r.id); if(x){if(kayitFarkli(x,r))farkli.push([x,r]); return;} if(!ids.has(r.id)){if(!r.img)delete r.imgDb; delete r.thDb; S.records.push(r); k++;}});
     else if(Array.isArray(d.items)) d.items.forEach(i=>{if(i&&i.points&&!ids.has(i.id)){S.records.push({id:i.id,type:'posture',task:'İçe aktarılan',note:i.note||'',created:new Date().toISOString(),time:i.time,src:i.src,img:i.img,thumb:i.thumb,points:i.points,facing:i.facing||1,ov:i.ov||{},adj:migrateAdj(i.adj),side:''}); k++;}});
     else throw 0;
+    if(farkli.length){const ad=[...new Set(farkli.map(([x])=>tkLabel(x.taskId)||x.task||''))].filter(Boolean).slice(0,3).join('; ');
+      guncel=confirm(`Dosyadaki ${farkli.length} kayıt bu cihazdakinden farklı${ad?' ('+ad+')':''}. Tamam: dosyadaki hâli alınır. İptal: bu cihazdaki kalır.`); if(guncel)farkli.forEach(([x,r])=>kayitDegistir(x,r));}
     ensureStructure(); renderAllCtx(); renderReport(); renderStations(); renderActions(); renderHome(); renderFieldList(); // biri çökerse içe aktarma bütünüyle geri alınır
-    persist(); refreshViews(); $('#ioBox').hidden=true; toast(k+' kayıt içe aktarıldı.'+(atlanan?` Bozuk ${atlanan} öğe alınmadı.`:'')+(sayiAlinmadi?` Sayı olmayan ya da aralık dışındaki ${sayiAlinmadi} sayı alınmadı; boş bırakıldı ya da varsayılana döndü.`:''));}
+    if(guncel)acikEsitle(); persist(); refreshViews(); $('#ioBox').hidden=true; toast(k+' kayıt içe aktarıldı.'+(farkli.length?(guncel?` ${farkli.length} kayıt dosyadaki hâliyle güncellendi.`:` Farklı olan ${farkli.length} kayıt bu cihazdaki hâliyle kaldı.`):'')+(atlanan?` Bozuk ${atlanan} öğe alınmadı.`:'')+(sayiAlinmadi?` Sayı olmayan ya da aralık dışındaki ${sayiAlinmadi} sayı alınmadı; boş bırakıldı ya da varsayılana döndü.`:''));}
   catch(e){const o=JSON.parse(once); Object.keys(S).forEach(x=>delete S[x]); Object.assign(S,o); try{refreshViews();}catch(_){}
     toast(ioFile?`“${ioFile}” bir Duruş yedeği (.json) değil ya da bozuk. “Yedeği indir (.json)” ile alınan dosyayı seç.`:'JSON okunamadı. Duruş’tan kopyalanan metni yapıştırdığından emin ol.');}
 };

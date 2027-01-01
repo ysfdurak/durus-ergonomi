@@ -2,6 +2,13 @@
 
 Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yayın tarihidir. Windows paketinin sürümleri ve dosyaları GitHub Releases'tadır.
 
+# Yayınlanmadı
+
+- **Düzeltilmiş kayıt yeniden aktarılınca sorulur:** telefonda düzeltilen kayıt ikinci kez içe aktarıldığında sessizce atlanıyor, ekran yalnız "0 kayıt içe aktarıldı" diyordu. Artık kaç kaydın farklı olduğu ve hangi görevde olduğu söylenir, hangisinin kalacağı sorulur.
+- **"En büyük katkı" doğru satırı gösterir:** gürültü, titreşim, LiFFT ve DUET'te süresi ya da sayısı 0 olan satır varsa numara kayıyordu.
+- **Çalışma yüksekliği:** sınırdan yarım santimden az sapma "+0 cm" yerine "Uygun" yazar.
+- **İki sekme:** öteki sekme kaydettiği anda bu sekmede yazılan alan odağını kaybetmiyor, harf düşmüyor.
+
 # 2027-01-01 (web ve masaüstü 2.0.35) · Aynı kayıt iki sekmede açıkken ölçü kaybolmuyor
 
 - **Düzeltilen hata:** aynı kayıt iki sekmede açıkken ikinci kaydeden, birincinin değiştirdiği ölçüyü eski hâline döndürüyordu (yük 20 kg yapılmışken yeniden 12 kg). Artık yalnız o sekmede değişen alan yazılır, öteki sekmede değişen değer açık forma gelir. Aynı alan iki yerde değiştiyse kayıt durur, iki değer de yazar; yeniden kaydedersen buradaki geçer. Yöntem formları, duruş analizi, saha kaydı, istasyon, görev, işyeri ve önlem pencereleri kapsandı.
