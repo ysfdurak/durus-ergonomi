@@ -1590,6 +1590,80 @@ def test_ice_aktarma_aralik(b, base):
     denetle('5 sayı' in ileti and 'alınmadı' in ileti, f'iletide aralık dışı sayının adedi söyleniyor ({ileti})')
     denetle(not pg._hatalar, 'sayfa hatası yok ' + '; '.join(pg._hatalar[:3])); pg.context.close()
 
+def test_yeniden_aktarma(b, base):
+    print('Düzeltilen kayıt yeniden aktarılınca sessizce atlanmaz: sayısı söylenir, hangisinin kalacağı sorulur (ileri hoyrat, 1 Ocak 2027)')
+    for dil, yol, guncel, kaldi, soru in (('tr-TR', '', 'dosyadaki hâliyle güncellendi', 'bu cihazdaki hâliyle kaldı', 'bu cihazdakinden farklı'), ('en-GB', 'en/', 'updated from the file', 'Kept this device', 'differ from this device')):
+        ctx = b.new_context(viewport={'width': 1300, 'height': 900}, locale=dil, bypass_csp=True); hata, sorulan, cevap = [], [], [False]
+        pg = ctx.new_page(); pg.on('pageerror', lambda e: hata.append(str(e))); pg.on('dialog', lambda d: (sorulan.append(d.message), d.accept() if cevap[0] else d.dismiss()))
+        pg.goto(base + yol); pg.wait_for_function('window.__durus&&window.__durus.S')
+        kayit = lambda id, kg, **k: dict({'id': id, 'type': 'niosh', 'taskId': 'g1', 'note': 'ilk', 'created': '2026-12-20T08:00:00.000Z', 'data': {'kg': kg, 'H': 40, 'V': 75, 'D': 25, 'A': 0, 'F': 1, 'dur': '8', 'cp': '0'}}, **k)
+        durus = lambda yuk: {'id': 'd1', 'type': 'posture', 'taskId': 'g1', 'note': '', 'created': '2026-12-20T08:00:00.000Z', 'points': {}, 'facing': 1, 'ov': {'trunk': 40}, 'adj': {'loadKg': yuk}, 'side': '', 'thumb': 'data:image/png;base64,iVBORw0KGgo='}
+        paket = lambda *r: {'name': 'aktarim.txt', 'mimeType': 'text/plain', 'buffer': json.dumps({'app': 'durus', 'v': 4, 'sites': [{'id': 'i1', 'name': 'Depo'}], 'stations': [{'id': 's1', 'site': 'i1', 'name': 'Rampa'}], 'tasks': [{'id': 'g1', 'st': 's1', 'name': 'Koli'}], 'actions': [], 'field': [], 'records': list(r)}).encode()}
+        def al(*r): pg.set_input_files('#jsonFile', paket(*r)); pg.wait_for_timeout(350); return pg.inner_text('#toast')
+        oku = lambda id: pg.evaluate("i=>JSON.parse(localStorage.getItem('durus_v3')).records.find(r=>r.id===i)", id)
+        al(kayit('a', 12), kayit('b', 8), durus(5)); al(kayit('a', 12), kayit('b', 8), durus(5)); denetle(not sorulan, f'{dil}: aynı dosya ikinci kez alınınca soru yok ({sorulan})')
+        t = al(kayit('a', 33, note='düzeltildi'), kayit('b', 8), durus(5)); denetle(len(sorulan) == 1 and soru in sorulan[0] and '1' in sorulan[0] and 'Koli' in sorulan[0] and kaldi in t and str(oku('a')['data']['kg']) == '12', f'{dil}: iptalde bu cihazdaki kaldı ve söylendi ({t})')
+        cevap[0] = True; t = al(kayit('a', 33, note='düzeltildi'), kayit('b', 8), durus(15), kayit('c', 5)); r = oku('a')
+        denetle(guncel in t and ' 2 ' in t and str(r['data']['kg']) == '33' and r['note'] == 'düzeltildi' and oku('d1')['adj']['loadKg'] == 15 and pg.evaluate("!!window.__durus.S.records.find(r=>r.id==='d1').thumb") and oku('c'), f'{dil}: tamamda dosyadaki alındı, küçük resim ve yeni kayıt duruyor ({t})')
+        denetle(len(pg.evaluate("JSON.parse(localStorage.getItem('durus_v3')).records")) == 4, f'{dil}: kayıt çoğalmadı')
+        # Görev bağı olmayan (ya da görevi dosyada bulunmayan) eski yedek aynen yeniden alınınca soru çıkmaz; gerçek fark yine sorulur, görev yeri bozulmaz
+        bagsiz = lambda kg: [{k: v for k, v in kayit('e1', kg, task='Koli indirme').items() if k != 'taskId'}, {k: v for k, v in dict(durus(7), id='e2', task='Paketleme').items() if k not in ('taskId', 'facing', 'side')}, kayit('e3', 9, taskId='yok', task='Etiket')]
+        sorulan.clear(); al(*bagsiz(12)); once = [oku(i)['taskId'] for i in ('e1', 'e2', 'e3')]; al(*bagsiz(12)); denetle(not sorulan and all(once), f'{dil}: görev bağı olmayan aynı yedekte soru yok ({sorulan})')
+        al(*bagsiz(14)); denetle(len(sorulan) == 1 and ' 1 ' in sorulan[0] and str(oku('e1')['data']['kg']) == '14' and [oku(i)['taskId'] for i in ('e1', 'e2', 'e3')] == once, f'{dil}: bağsız yedekte gerçek fark alındı, görev yeri korundu ({sorulan})'); denetle(not hata, f'{dil}: sayfa hatası yok ' + '; '.join(hata[:3])); ctx.close()
+
+def test_bos_satir_ve_yarim_santim(b, base):
+    print('Süresi 0 olan satır numarayı kaydırmaz; yarım santimden küçük fark “Uygun” sayılır (ileri hoyrat, 1 Ocak 2027)')
+    for dil, yol, maruz, kaynak, uygun in (('tr-TR', '', 'maruziyet 2', 'kaynak 2', 'Uygun'), ('en-GB', 'en/', 'exposure 2', 'source 2', 'OK')):
+        pg = yeni_sayfa(b, base + yol, dil=dil); h = pg._hatalar
+        F = lambda k, d: pg.evaluate("([k,d])=>{const r=window.__durus.FORMS[k].calc(d); return {txt:r.txt, ac:r.ac, lv:r.lv, tips:(r.tips||[]).map(t=>t[0]).join('|'), bd:r.bd}}", [k, d])
+        r = F('noise', {'rows': [{'L': 80, 'T': 0}, {'L': 95, 'T': 8}], 'peak': ''}); denetle(maruz in r['tips'].lower(), f'{dil}: gürültüde katkı ikinci satırda ({r["tips"][:60]})')
+        r = F('vib', {'kind': 'hav', 'rows': [{'a': 5, 'T': 0}, {'a': 6, 'T': 4}]}); denetle(kaynak in r['tips'].lower(), f'{dil}: titreşimde katkı ikinci satırda ({r["tips"][:60]})')
+        for k in ('lifft', 'duet'):
+            satir = {'lifft': [{'kg': 0, 'H': 40, 'n': 100}, {'kg': 15, 'H': 50, 'n': 900}], 'duet': [{'o': 5, 'n': 0}, {'o': 9, 'n': 9000}]}[k]
+            r = F(k, {'hand': 'r', 'rows': satir}); m = re.findall(r'(?:kaldırma|uygulama|lift|task|application|exertion) (\d+)', r['tips']); denetle(m and m[0] == '2', f'{dil}: {k} katkısı ikinci satırda ({r["tips"][:60]})')
+        H = lambda cur: F('height', {'pos': 'stand', 'src': 'elbow', 'work': 'light', 'elbow': 108, 'cur': cur})
+        o = H('')['txt'].split('–'); lo, hi = float(o[0]), float(o[1])
+        for c in (hi + .4, lo - .4, hi, lo): r = H(c); denetle(r['lv'] == 1 and '0 cm' not in r['txt'] and '0 cm' not in r['ac'] and '(0 cm)' not in r['tips'], f'{dil}: {c} cm uygun ({r["txt"]}, {r["tips"][:40]})')
+        for c, e in ((hi + .6, '+1 cm'), (lo - 2, '−2 cm')): denetle(H(c)['txt'] == e, f'{dil}: {c} cm {e} ({H(c)["txt"]})')
+        denetle(not h, f'{dil}: sayfa hatası yok ' + '; '.join(map(str, h[:2]))); pg.context.close()
+
+def test_yazarken_harf_dusmez(b, base):
+    print('Öteki sekme kaydedince bu sekmede yazılan alan odağını ve harfleri kaybetmez (ileri hoyrat, 1 Ocak 2027)')
+    ctx = b.new_context(viewport={'width': 1300, 'height': 900}, bypass_csp=True); hata = []
+    def sekme(): pg = ctx.new_page(); pg.on('pageerror', lambda e: hata.append(str(e))); pg.goto(base + '#tasks'); pg.wait_for_function('window.__durus&&window.__durus.S'); pg.wait_for_timeout(200); return pg
+    def kaydet(pg):
+        if pg.is_hidden('#fSave'): pg.locator('#fSteps button:visible').last.click()
+        pg.click('#fSave'); pg.wait_for_timeout(200)
+    def ac_kayit(pg): git(pg, 'home'); pg.wait_for_timeout(200); pg.evaluate("()=>{const r=window.__durus.S.records[0]; [...document.querySelectorAll('[data-open]')].find(e=>e.dataset.open===r.id).click()}"); pg.wait_for_timeout(300)
+    A = sekme(); yontem(A, 'noise'); A.click('#fExample')
+    yer(A, 'Pres'); ac_kayit(A); B = sekme(); ac_kayit(B)
+    B.fill('#fFields [data-ff=peak]', ''); B.focus('#fFields [data-ff=peak]'); B.keyboard.type('13')
+    A.evaluate("()=>{const e=document.querySelector('#fFields [data-rf=\"rows.0.L\"]'); e.value='91'; e.dispatchEvent(new Event('input',{bubbles:true}))}"); kaydet(A); B.wait_for_timeout(300)
+    B.keyboard.type('7'); d = B.evaluate("()=>[document.querySelector('#fFields [data-ff=peak]').value, document.querySelector('#fFields [data-rf=\"rows.0.L\"]').value]")
+    denetle(d == ['137', '91'], f'yazılan 137 tam, öteki sekmenin 91 değeri geldi ({d})')
+    if B.is_visible('#fNote'):
+        B.fill('#fNote', 'yarim'); B.focus('#fNote'); A.evaluate("()=>{const e=document.querySelector('#fFields [data-rf=\"rows.0.L\"]'); e.value='92'; e.dispatchEvent(new Event('input',{bubbles:true}))}"); kaydet(A); B.wait_for_timeout(300); B.keyboard.type(' not')
+        denetle(B.input_value('#fNote') == 'yarim not', f'not alanındaki yazı ve odak duruyor ({B.input_value("#fNote")})')
+    denetle(not hata, 'sayfa hatası yok ' + '; '.join(hata[:3])); ctx.close()
+
+def test_kart_dugmeleri_ve_ornek_taraf(b, base):
+    print('Kayıt kartının bütün düğmeleri kartın içinde; örnek karede taraf seçimi yanıtsız kalmaz (gerçek bilgisayar denemesi, 2 Ocak 2027)')
+    for dil, yol, soz in (('tr-TR', '', 'taraf değişmez'), ('en-GB', 'en/', 'the side stays')):
+        for en in (1350, 390):
+            pg = yeni_sayfa(b, base + yol + '#posture', en, 896, dil); pg.click('[data-work="lift"]'); pg.click('#sampleBtn')
+            pg.wait_for_function('window.__durus.cur&&window.__durus.cur.sample'); pg.evaluate("()=>{const e=document.querySelector('#pSide');e.value='sol';e.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#autoBtn').click()}")
+            pg.wait_for_function('window.__durus.cur.auto'); pg.wait_for_timeout(300)
+            D = lambda: pg.evaluate("()=>{const c=window.__durus.cur;return [c.side,document.querySelector('#pSide').value,JSON.stringify(c.points)]}")
+            once = D(); t2 = 'sol'; denetle(once[:2] == ['sag', 'sag'], f'{dil} {en}: örneğin noktaları sağ kolda, taraf da sağ ({once[:2]})')
+            pg.evaluate("t=>{const e=document.querySelector('#pSide');e.value=t;e.dispatchEvent(new Event('change',{bubbles:true}))}", t2); pg.wait_for_timeout(100)
+            denetle(D() == once and soz in pg.inner_text('#toast'), f'{dil} {en}: taraf ve noktalar aynı, nedeni yazıyor ({pg.inner_text("#toast")[:50]})')
+            pg.evaluate("()=>{window.__durus.cur.time=2}"); adim(pg, 5); yer(pg, 'Kart', dugme='#saveBtn'); pg.wait_for_timeout(400)
+            git(pg, 'stations'); pg.wait_for_timeout(300)
+            pg.evaluate("()=>{if(!document.querySelector('.item [data-del]'))document.querySelector('[data-stog]').click()}"); pg.wait_for_timeout(300)
+            k = pg.evaluate("()=>{const d=document.querySelector('.item [data-del]'); if(!d)return null; const c=d.closest('.item'); const t=()=>[...c.querySelectorAll('.acts button')].filter(x=>{const a=x.getBoundingClientRect(),k=c.getBoundingClientRect();return a.width<1||a.right>k.right+.5||a.left<k.left-.5||x.scrollWidth>x.clientWidth+1}).map(x=>x.textContent); const n=c.querySelectorAll('.acts button').length, ilk=t(); d.click(); return [n,ilk,t()]}")
+            denetle(k == [5, [], []], f'{dil} {en}: beş düğme de kartın içinde, onay yazısında da ({k})')
+            denetle(not pg._hatalar, f'{dil} {en}: sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()
