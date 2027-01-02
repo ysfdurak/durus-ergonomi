@@ -8,6 +8,8 @@ Web sürümü (durus.ysfdurak.com) sürüm numarası taşımaz; her başlık yay
 - **"En büyük katkı" doğru satırı gösterir:** gürültü, titreşim, LiFFT ve DUET'te süresi ya da sayısı 0 olan satır varsa numara kayıyordu.
 - **Çalışma yüksekliği:** sınırdan yarım santimden az sapma "+0 cm" yerine "Uygun" yazar.
 - **İki sekme:** öteki sekme kaydettiği anda bu sekmede yazılan alan odağını kaybetmiyor, harf düşmüyor.
+- **Kayıt kartında "Sil" görünür:** videodan alınan duruş kaydında beşinci düğme kartın dışında kalıyor, kayıt fareyle silinemiyordu. Düğmeler artık alt satıra geçer.
+- **Örnek karede taraf:** sol taraf seçilince noktalar değişmiyor, nedeni yazmıyordu. Artık örneğin noktalarının sabit olduğu söylenir, taraf olduğu gibi kalır.
 
 # 2027-01-01 (web ve masaüstü 2.0.35) · Aynı kayıt iki sekmede açıkken ölçü kaybolmuyor
 

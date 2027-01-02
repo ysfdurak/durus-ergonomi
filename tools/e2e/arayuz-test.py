@@ -1646,6 +1646,24 @@ def test_yazarken_harf_dusmez(b, base):
         denetle(B.input_value('#fNote') == 'yarim not', f'not alanındaki yazı ve odak duruyor ({B.input_value("#fNote")})')
     denetle(not hata, 'sayfa hatası yok ' + '; '.join(hata[:3])); ctx.close()
 
+def test_kart_dugmeleri_ve_ornek_taraf(b, base):
+    print('Kayıt kartının bütün düğmeleri kartın içinde; örnek karede taraf seçimi yanıtsız kalmaz (gerçek bilgisayar denemesi, 2 Ocak 2027)')
+    for dil, yol, soz in (('tr-TR', '', 'taraf değişmez'), ('en-GB', 'en/', 'the side stays')):
+        for en in (1350, 390):
+            pg = yeni_sayfa(b, base + yol + '#posture', en, 896, dil); pg.click('[data-work="lift"]'); pg.click('#sampleBtn')
+            pg.wait_for_function('window.__durus.cur&&window.__durus.cur.sample'); pg.evaluate("()=>{const e=document.querySelector('#pSide');e.value='sol';e.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#autoBtn').click()}")
+            pg.wait_for_function('window.__durus.cur.auto'); pg.wait_for_timeout(300)
+            D = lambda: pg.evaluate("()=>{const c=window.__durus.cur;return [c.side,document.querySelector('#pSide').value,JSON.stringify(c.points)]}")
+            once = D(); t2 = 'sol'; denetle(once[:2] == ['sag', 'sag'], f'{dil} {en}: örneğin noktaları sağ kolda, taraf da sağ ({once[:2]})')
+            pg.evaluate("t=>{const e=document.querySelector('#pSide');e.value=t;e.dispatchEvent(new Event('change',{bubbles:true}))}", t2); pg.wait_for_timeout(100)
+            denetle(D() == once and soz in pg.inner_text('#toast'), f'{dil} {en}: taraf ve noktalar aynı, nedeni yazıyor ({pg.inner_text("#toast")[:50]})')
+            pg.evaluate("()=>{window.__durus.cur.time=2}"); adim(pg, 5); yer(pg, 'Kart', dugme='#saveBtn'); pg.wait_for_timeout(400)
+            git(pg, 'stations'); pg.wait_for_timeout(300)
+            pg.evaluate("()=>{if(!document.querySelector('.item [data-del]'))document.querySelector('[data-stog]').click()}"); pg.wait_for_timeout(300)
+            k = pg.evaluate("()=>{const d=document.querySelector('.item [data-del]'); if(!d)return null; const c=d.closest('.item'); const t=()=>[...c.querySelectorAll('.acts button')].filter(x=>{const a=x.getBoundingClientRect(),k=c.getBoundingClientRect();return a.width<1||a.right>k.right+.5||a.left<k.left-.5||x.scrollWidth>x.clientWidth+1}).map(x=>x.textContent); const n=c.querySelectorAll('.acts button').length, ilk=t(); d.click(); return [n,ilk,t()]}")
+            denetle(k == [5, [], []], f'{dil} {en}: beş düğme de kartın içinde, onay yazısında da ({k})')
+            denetle(not pg._hatalar, f'{dil} {en}: sayfa hatası yok ' + '; '.join(pg._hatalar)); pg.context.close()
+
 if __name__ == '__main__':
     with sunucu() as base, sync_playwright() as p:
         b = p.chromium.launch()

@@ -2002,6 +2002,7 @@
  " · bulunamayan: ": " · not found: ",
  ". Her noktayı kontrol et, gerekirse sürükle.": ". Check every point and drag it if needed.",
  " Noktaları elle koyabilirsin.": " You can place the points by hand.",
+ "Örnek karede noktalar hazır gelir, taraf değişmez. Kendi karende taraf seçince noktalar o kolda yeniden aranır.": "In the sample frame the points are fixed, so the side stays as it is. In your own frame, choosing a side searches for the points again on that arm.",
  "Taraf değişti ama noktalar hâlâ öteki kolda. “Noktaları otomatik bul”a bas ya da omuz, dirsek ve bileği elle taşı.": "The side changed, but the points are still on the other arm. Press “Find points automatically” or move the shoulder, elbow and wrist by hand.",
  " noktası taşındı. ": " point was moved. ",
  " için biraz daha uzağa dokun ya da üstteki çipten seç.": ": tap a little further away or pick it from the chips above.",

@@ -3,7 +3,7 @@
 // Strateji: önce ağ (her zaman en yeni sürüm), ağ yoksa önbellek. Otomatik nokta bulma dosyaları (lib/pose, ~25 MB)
 // baştan indirilmez; ilk kullanımda önbelleğe girer ve sonrasında internetsiz de çalışır.
 // Yeni sürümde CACHE adını değiştir; eski önbellek "activate" adımında silinir.
-const CACHE = 'durus-2027-01-01-yeniden-aktarma-2';
+const CACHE = 'durus-2027-01-02-kart-dugmeleri';
 const FILES = ['/', '/index.html', '/en/', '/en/index.html', '/uygulama.js', '/en/uygulama.js', '/favicon.svg', '/geri-bildirim.js', '/ortak-arayuz.js', '/ortak-zaman.js', '/manifest.webmanifest', '/en/manifest.webmanifest', '/ikon/192.png', '/ikon/512.png', '/ikon/512-maskable.png', '/ornek/uzanma.jpg', '/ornek/kaldirma.jpg', '/ornek/cekim-yandan.webp', '/ornek/cekim-onden.webp', '/ornek/cekim-kapali.webp', '/lib/fonts/fonts.css', '/lib/exceljs.min.js', '/lib/pdfmake.min.js', '/lib/vfs_fonts.js'];
 
 self.addEventListener('install', (e) => {

@@ -1701,7 +1701,7 @@ function pozOku(res,img,side){
 }
 async function autoPoints(){
   if(!cur||!imgEl){toast('Pick a frame first.');return;}
-  if(cur.sample){cur.points=JSON.parse(JSON.stringify(ORNEK_PTS)); cur.facing=1; cur.auto=true; if(!cur.side){cur.side='sag'; $('#pSide').value=cur.side;} activeKey=null; updateAll();
+  if(cur.sample){cur.points=JSON.parse(JSON.stringify(ORNEK_PTS)); cur.facing=1; cur.auto=true; cur.side='sag'; $('#pSide').value='sag'; activeKey=null; updateAll();
     toast('In the sample frame the points were placed right away from the positions the model found for this frame. On your own photo or video the model finds the points on your device.'); return;}
   const b=$('#autoBtn'), old=b.textContent; b.disabled=true; b.textContent='Searching…';
   try{
@@ -1717,7 +1717,10 @@ async function autoPoints(){
 $('#autoBtn').onclick=autoPoints;
 // Taraf değişince noktalar yeni tarafta yeniden bulunur (30 Aralık 2026'ya kadar seçim ancak kaydederken okunuyordu: puan eski kolda kalıyordu).
 function tarafSec(v){
-  if(!cur)return; const eski=cur.side; cur.side=v; cur.tarafSec=v?1:undefined; delete cur.oteki; $('#pSide').value=v;
+  if(!cur)return; const eski=cur.side;
+  // Örnek karenin noktaları sabittir: taraf değişse de puan değişmiyor, nedeni söylenmiyordu (2 Ocak 2027).
+  if(cur.sample&&cur.auto&&v&&v!==eski){$('#pSide').value=eski||''; toast('In the sample frame the points are fixed, so the side stays as it is. In your own frame, choosing a side searches for the points again on that arm.'); return;}
+  cur.side=v; cur.tarafSec=v?1:undefined; delete cur.oteki; $('#pSide').value=v;
   if(!v||v===eski||!imgEl||!cur.auto||cur.sample){updateScores(); return;}
   if(cur.pointsEdited){updateScores(); toast('The side changed, but the points are still on the other arm. Press “Find points automatically” or move the shoulder, elbow and wrist by hand.'); return;}
   autoPoints();
